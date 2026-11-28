@@ -1,0 +1,43 @@
+/*
+ * Tailwind CSS v4 隔离配置：
+ * 1. 所有工具类强制加 we: 前缀，避免与宿主项目冲突
+ * 2. 省略全局 preflight，仅在 .we-root 作用域内做局部基础重置
+ * 3. 通过根节点 data-theme 属性切换主题预设（浅色/深色/多预设扩展）
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(we);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(we);
+
+@source "../";
+@source "../../../file-explorer/src";
+
+.we-root {
+  --we-bg-canvas: #f3f3f3;
+  --we-bg-surface: #ffffff;
+  --we-text-primary: #1a1a1a;
+  --we-text-secondary: #5c5c5c;
+  --we-border-subtle: rgba(0, 0, 0, 0.08);
+  --we-accent: #0067c0;
+  --we-radius-sm: 4px;
+  --we-radius-md: 8px;
+
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--we-text-primary);
+  background-color: var(--we-bg-canvas);
+  box-sizing: border-box;
+}
+
+.we-root[data-theme="win11-dark"] {
+  --we-bg-canvas: #191919;
+  --we-bg-surface: #202020;
+  --we-text-primary: #ffffff;
+  --we-text-secondary: #a6a6a6;
+  --we-border-subtle: rgba(255, 255, 255, 0.08);
+  --we-accent: #4cc2ff;
+}
+
+.we-root *,
+.we-root *::before,
+.we-root *::after {
+  box-sizing: border-box;
+}

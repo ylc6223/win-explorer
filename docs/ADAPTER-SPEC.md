@@ -1,0 +1,140 @@
+# FileSystemAdapter 与核心数据协议（ADAPTER-SPEC）
+
+本文档与 `@win-explorer/core` 实际导出的类型保持 100% 一致。所有数据源（内存 Mock、后端 REST API、S3/OSS 对象存储）都只需实现统一的 `FileSystemAdapter` 接口，即可接入 Zustand 核心引擎（`createFinderStore`）与 `<FileExplorer />`，UI 层与具体后端完全解耦。
+
+> 核心状态机与内存文件系统参考并精简自 `@marimo-team/react-finder`（Apache-2.0），仅依赖 `zustand`，无任何 UI 框架耦合。
+
+---
+
+## 一、核心数据模型：`FileItem`
+
+```ts
+export interface FilePermissions {
+  canRead: boolean;
+  canWrite: boolean;
+  canDelete: boolean;
+  canRename: boolean;
+}
+
+export interface FileItem {
+  /** 规范化绝对路径，以 "/" 开头（根目录为 "/"），作为全库唯一标识 */
+  path: string;
+  /** 文件或文件夹名称，例如 "2026年度产品规划.pdf" */
+  name: string;
+  /** 类型：文件或目录 */
+  kind: "file" | "directory";
+  /** 文件大小（字节），目录可选 */
+  size?: number;
+  /** 最后修改时间（毫秒时间戳） */
+  modifiedAt?: number;
+  /** 创建时间（毫秒时间戳） */
+  createdAt?: number;
+  /** MIME 类型，例如 "application/pdf"、"image/png" */
+  mimeType?: string;
+  /** 扩展名（小写，不含点，例如 "pdf"），目录通常为 undefined */
+  extension?: string;
+  /** 缩略图地址（通常由后端生成返回） */
+  thumbnailUrl?: string;
+  /** 权限信息（缺省时视为全部允许） */
+  permissions?: Partial<FilePermissions>;
+  /** 目录是否包含子项（用于目录树决定是否显示展开箭头） */
+  hasChildren?: boolean;
+  /** ETag / 版本号（用于缓存校验与冲突检测） */
+  etag?: string;
+  /** 业务扩展字段（后端 ID、自定义元数据等） */
+  meta?: Record<string, unknown>;
+}
+```
+
+---
+
+## 二、统一适配器接口与能力探测：`FileSystemAdapter`
+
+适配器**只有 `list` 是必选方法**，其余均为可选方法。核心引擎通过 `getCapabilities(adapter)` 自动探测实现了哪些方法，UI 据此自动启用或禁用对应按钮（如只读适配器不实现 `delete` / `move`，对应命令自动禁用）：
+
+```ts
+export interface RequestOptions {
+  signal?: AbortSignal;
+}
+
+export interface ListOptions extends RequestOptions {
+  cursor?: string;
+}
+
+export interface ListResult {
+  items: FileItem[];
+  /** 下一页游标；无更多数据时省略 */
+  cursor?: string;
+}
+
+export interface FileSystemAdapter {
+  list(path: string, opts?: ListOptions): Promise<ListResult>;
+  stat?(path: string, opts?: RequestOptions): Promise<FileItem>;
+  createDirectory?(path: string, opts?: RequestOptions): Promise<FileItem>;
+  createFile?(path: string, opts?: { content?: Blob | string; signal?: AbortSignal }): Promise<FileItem>;
+  delete?(path: string, opts?: RequestOptions): Promise<void>;
+  move?(from: string, to: string, opts?: RequestOptions): Promise<FileItem>;
+  copy?(from: string, to: string, opts?: RequestOptions): Promise<FileItem>;
+  readFile?(path: string, opts?: RequestOptions): Promise<Blob>;
+  writeFile?(path: string, data: Blob | string, opts?: RequestOptions): Promise<FileItem>;
+  getDownloadUrl?(path: string, opts?: RequestOptions): Promise<string>;
+  search?(query: string, opts?: { path?: string; signal?: AbortSignal }): Promise<FileItem[]>;
+  watch?(callback: (event: { type: "changed"; path: string }) => void): () => void;
+  dispose?(): void;
+}
+```
+
+---
+
+## 三、统一错误分类：`FinderError`
+
+适配器内部捕获网络或后端异常后，统一抛出 `FinderError`（或使用 `toFinderError` 归一化）：
+
+```ts
+export type FinderErrorCode =
+  | "not_found"    // 文件或目录不存在
+  | "exists"       // 同名文件/目录已存在
+  | "permission"   // 无权限操作
+  | "unsupported"  // 当前适配器不支持该能力
+  | "aborted"      // 请求被取消（如快速切换目录）
+  | "unknown";
+```
+
+---
+
+## 四、后续接入真实后端的做法（`RestAdapter` 示例）
+
+Zustand 核心 Store 内部只依赖 `adapter` 协议，不关心数据来自内存还是远端接口。接入真实后端时，只需写一个 `RestAdapter` 实现 `FileSystemAdapter`，交给 `createFinderStore({ adapter })` 或 `<FileExplorer adapter={adapter} />` 即可：
+
+```ts
+const restAdapter: FileSystemAdapter = {
+  async list(path, { cursor, signal } = {}) {
+    const params = new URLSearchParams({ path });
+    if (cursor) params.set("cursor", cursor);
+    const res = await fetch(`/api/fs/list?${params}`, { signal });
+    if (!res.ok) throw new FinderError("unknown", `HTTP ${res.status}`, { path });
+    return res.json(); // 返回 { items: FileItem[], cursor?: string }
+  },
+  async createDirectory(path, { signal } = {}) {
+    const res = await fetch("/api/fs/mkdir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path }),
+      signal,
+    });
+    return res.json();
+  },
+  // 按需补齐 move / copy / delete / search ...
+};
+```
+
+当用户切换目录、刷新、重命名或移动文件时，Zustand Store 会自动调用对应 `adapter` 方法、传入 `AbortSignal` 防止竞态覆盖，并原子更新目录缓存、选中态、剪贴板与历史栈。
+
+---
+
+## 五、V1 内置适配器
+
+`@win-explorer/core` 已内置并经过完整单测验证：
+- `VirtualFS` / `MemoryAdapter`：完整实现所有可选方法，支持 `seed`、`latency`（模拟延迟）、`failRate`（模拟随机报错）、`pageSize`（游标分页）、`persist`（`localStorage` / `sessionStorage` 持久化）。
+- `createWin11DemoAdapter(options?)`：一键创建带 Win11 中文演示目录树（`文档 / 图片 / 下载 / 项目资料`）的内存适配器。
+- `readOnlyAdapter(adapter)`：将任意适配器包装为只读版本。
