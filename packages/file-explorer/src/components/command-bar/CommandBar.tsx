@@ -20,7 +20,7 @@ import type { ReactNode } from "react";
  */
 export function CommandBar() {
   return (
-    <div className="we:flex we:h-[44px] we:items-center we:gap-1 we:border-t we:border-[var(--we-border-divider)] we:bg-[var(--we-bg-layer-alt)] we:px-2.5">
+    <div className="we:flex we:h-[44px] we:items-center we:gap-1 we:border-t we:border-we-border-divider we:bg-we-layer-alt we:px-2.5">
       <CommandButton icon={<AddCircleRegular className="we:size-4" />} label="新建" hasDropdown />
       <CommandDivider />
       <CommandButton icon={<CutRegular className="we:size-4" />} title="剪切" disabled />
@@ -61,22 +61,20 @@ function CommandButton({
       aria-label={title ?? label}
       disabled={disabled}
       className={cn(
-        "we:flex we:h-[32px] we:items-center we:gap-1.5 we:rounded-[var(--we-radius-control)] we:border-0 we:bg-transparent we:text-[12.5px] we:transition-colors we:duration-[var(--we-duration-fast)]",
+        "we-focus-ring we:flex we:h-[32px] we:items-center we:gap-1.5 we:rounded-we-control we:border-0 we:bg-transparent we:text-[12.5px] we:transition-colors we:duration-150",
         label ? "we:px-2.5" : "we:w-[32px] we:justify-center",
         disabled
-          ? "we:cursor-default we:text-[var(--we-text-disabled)]"
-          : "we:cursor-pointer we:text-[var(--we-text-primary)] hover:we:bg-[var(--we-subtle-hover)] active:we:bg-[var(--we-subtle-active)]"
+          ? "we:cursor-default we:text-we-disabled"
+          : "we:cursor-pointer we:text-we-primary hover:we:bg-we-subtle-hover active:we:bg-we-subtle-active"
       )}
     >
       {icon}
       {label && <span>{label}</span>}
-      {hasDropdown && (
-        <ChevronDownRegular className="we:size-3 we:text-[var(--we-text-secondary)]" />
-      )}
+      {hasDropdown && <ChevronDownRegular className="we:size-3 we:text-we-secondary" />}
     </button>
   );
 }
 
 function CommandDivider() {
-  return <div className="we:mx-1 we:h-5 we:w-px we:bg-[var(--we-border-divider)]" />;
+  return <div className="we:mx-1 we:h-5 we:w-px we:bg-we-border-divider" />;
 }

@@ -40,19 +40,19 @@ export function NavigationBar() {
         </NavIconButton>
       </div>
 
-      {/* 胶囊圆角面包屑地址栏 */}
+      {/* 胶囊圆角面包屑地址栏（采用 Win11 微立体边框） */}
       <nav
         aria-label="地址栏"
-        className="we:flex we:h-[32px] we:min-w-0 we:flex-1 we:items-center we:gap-1 we:overflow-hidden we:rounded-[var(--we-radius-control)] we:border we:border-[var(--we-border-control)] we:bg-[var(--we-control-bg)] we:px-2.5 we:transition-colors we:duration-[var(--we-duration-fast)] hover:we:bg-[var(--we-control-hover)]"
+        className="we-control-elevation we:flex we:h-[32px] we:min-w-0 we:flex-1 we:items-center we:gap-1 we:overflow-hidden we:rounded-we-control we:bg-we-control we:px-2.5 we:transition-colors we:duration-150 hover:we:bg-we-control-hover"
       >
         <FileIcon entry={{ kind: "directory", path: "/" }} size={16} className="we:shrink-0" />
         <div className="we:flex we:min-w-0 we:items-center we:gap-0.5 we:overflow-hidden">
           {breadcrumbs.map((crumb, index) => (
             <div key={crumb.path} className="we:flex we:min-w-0 we:items-center we:gap-0.5">
               {index > 0 && (
-                <ChevronRightRegular className="we:size-3 we:shrink-0 we:text-[var(--we-text-tertiary)]" />
+                <ChevronRightRegular className="we:size-3 we:shrink-0 we:text-we-tertiary" />
               )}
-              <span className="we:truncate we:rounded-[var(--we-radius-control)] we:px-1.5 we:py-0.5 we:text-[12.5px] we:text-[var(--we-text-primary)] hover:we:bg-[var(--we-subtle-hover)]">
+              <span className="we:truncate we:rounded-we-control we:px-1.5 we:py-0.5 we:text-[12.5px] we:text-we-primary hover:we:bg-we-subtle-hover">
                 {crumb.isRoot ? "此电脑" : crumb.name}
               </span>
             </div>
@@ -61,15 +61,15 @@ export function NavigationBar() {
       </nav>
 
       {/* 搜索框（仅 UI 壳层，不实现搜索逻辑） */}
-      <div className="we:flex we:h-[32px] we:w-[220px] we:shrink-0 we:items-center we:gap-2 we:rounded-[var(--we-radius-control)] we:border we:border-[var(--we-border-control)] we:bg-[var(--we-control-bg)] we:px-2.5 we:text-[var(--we-text-secondary)] we:transition-colors we:duration-[var(--we-duration-fast)] hover:we:bg-[var(--we-control-hover)]">
-        <SearchRegular className="we:size-3.5 we:shrink-0 we:text-[var(--we-text-tertiary)]" />
+      <div className="we-control-elevation we:flex we:h-[32px] we:w-[220px] we:shrink-0 we:items-center we:gap-2 we:rounded-we-control we:bg-we-control we:px-2.5 we:text-we-secondary we:transition-colors we:duration-150 hover:we:bg-we-control-hover">
+        <SearchRegular className="we:size-3.5 we:shrink-0 we:text-we-tertiary" />
         <input
           type="text"
           readOnly
           tabIndex={-1}
           aria-label="搜索"
           placeholder={`搜索 ${currentFolderName}`}
-          className="we:w-full we:cursor-default we:border-0 we:bg-transparent we:p-0 we:text-[12.5px] we:text-[var(--we-text-primary)] we:outline-none placeholder:we:text-[var(--we-text-tertiary)]"
+          className="we:w-full we:cursor-default we:border-0 we:bg-transparent we:p-0 we:text-[12.5px] we:text-we-primary we:outline-none placeholder:we:text-we-tertiary"
         />
       </div>
     </div>
@@ -92,10 +92,10 @@ function NavIconButton({
       aria-label={label}
       disabled={disabled}
       className={cn(
-        "we:flex we:h-[30px] we:w-[30px] we:items-center we:justify-center we:rounded-[var(--we-radius-control)] we:border-0 we:bg-transparent we:transition-colors we:duration-[var(--we-duration-fast)]",
+        "we-focus-ring we:flex we:h-[30px] we:w-[30px] we:items-center we:justify-center we:rounded-we-control we:border-0 we:bg-transparent we:transition-colors we:duration-150",
         disabled
-          ? "we:cursor-default we:text-[var(--we-text-disabled)]"
-          : "we:cursor-pointer we:text-[var(--we-text-primary)] hover:we:bg-[var(--we-subtle-hover)] active:we:bg-[var(--we-subtle-active)]"
+          ? "we:cursor-default we:text-we-disabled"
+          : "we:cursor-pointer we:text-we-primary hover:we:bg-we-subtle-hover active:we:bg-we-subtle-active"
       )}
     >
       {children}

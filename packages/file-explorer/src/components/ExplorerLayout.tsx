@@ -19,9 +19,9 @@ export interface ExplorerLayoutProps {
  */
 export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   return (
-    <div className="we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:select-none we:bg-[var(--we-bg-canvas)] we:text-[var(--we-text-primary)]">
+    <div className="we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:select-none we:bg-we-canvas we:text-we-primary">
       <header
-        className="we:shrink-0 we:border-b we:border-[var(--we-border-divider)]"
+        className="we:shrink-0 we:border-b we:border-we-border-divider"
         style={{ background: "var(--we-bg-chrome)" }}
       >
         <NavigationBar />
@@ -30,7 +30,7 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
 
       <div className="we:flex we:min-h-0 we:flex-1 we:overflow-hidden">
         <SidebarNav />
-        <main className="we-scroll we:flex we:min-w-0 we:flex-1 we:flex-col we:overflow-auto we:bg-[var(--we-bg-content)]">
+        <main className="we-scroll we:flex we:min-w-0 we:flex-1 we:flex-col we:overflow-auto we:bg-we-content">
           {children ?? <ContentPlaceholder />}
         </main>
       </div>

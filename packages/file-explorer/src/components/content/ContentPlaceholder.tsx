@@ -13,14 +13,14 @@ export function ContentPlaceholder() {
   return (
     <div className="we:flex we:flex-1 we:flex-col we:items-center we:justify-center we:gap-2 we:p-8 we:text-center">
       <FileIcon entry={{ kind: "directory", path: "/" }} size={48} />
-      <div className="we:text-[14px] we:font-medium we:text-[var(--we-text-primary)]">
+      <div className="we:text-[14px] we:font-medium we:text-we-primary">
         主文件视图区已就绪（P0-4 四分区框架）
       </div>
-      <div className="we:text-[12px] we:text-[var(--we-text-secondary)]">
+      <div className="we:text-[12px] we:text-we-secondary">
         当前路径：<code className="we:font-mono">{currentPath}</code> ·{" "}
         {isLoading ? "正在加载目录..." : `已通过 Core 引擎加载 ${items.length} 个项目`}
       </div>
-      <div className="we:mt-1 we:text-[12px] we:text-[var(--we-text-tertiary)]">
+      <div className="we:mt-1 we:text-[12px] we:text-we-tertiary">
         下一步 P0-5 将在此区域接入图标视图与详情视图（@tanstack/react-table）
       </div>
     </div>

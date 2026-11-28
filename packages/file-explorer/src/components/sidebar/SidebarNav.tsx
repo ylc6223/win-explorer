@@ -26,7 +26,7 @@ export function SidebarNav() {
   return (
     <aside
       aria-label="导航窗格"
-      className="we-scroll we:flex we:w-[220px] we:shrink-0 we:flex-col we:gap-0.5 we:overflow-y-auto we:border-r we:border-[var(--we-border-divider)] we:px-1.5 we:py-2"
+      className="we-scroll we:flex we:w-[220px] we:shrink-0 we:flex-col we:gap-0.5 we:overflow-y-auto we:border-r we:border-we-border-divider we:px-1.5 we:py-2"
       style={{ background: "var(--we-bg-chrome)" }}
     >
       <SidebarNavRow
@@ -34,7 +34,7 @@ export function SidebarNav() {
         entry={{ kind: "directory", path: "/" }}
         active={currentPath === "/"}
       />
-      <div className="we:my-1.5 we:h-px we:bg-[var(--we-border-divider)]" />
+      <div className="we:my-1.5 we:h-px we:bg-we-border-divider" />
       {SIDEBAR_QUICK_ACCESS.map((item) => (
         <SidebarNavRow
           key={item.path}
@@ -59,15 +59,15 @@ function SidebarNavRow({
   return (
     <div
       className={cn(
-        "we:relative we:flex we:h-[32px] we:cursor-pointer we:items-center we:gap-2 we:rounded-[var(--we-radius-control)] we:px-2.5 we:text-[13px] we:transition-colors we:duration-[var(--we-duration-fast)]",
+        "we:relative we:flex we:h-[32px] we:cursor-pointer we:items-center we:gap-2 we:rounded-we-control we:px-2.5 we:text-[13px] we:transition-colors we:duration-150",
         active
-          ? "we:bg-[var(--we-subtle-hover)] we:font-medium we:text-[var(--we-text-primary)]"
-          : "we:text-[var(--we-text-primary)] hover:we:bg-[var(--we-subtle-hover)]"
+          ? "we:bg-we-subtle-hover we:font-medium we:text-we-primary"
+          : "we:text-we-primary hover:we:bg-we-subtle-hover"
       )}
     >
       {/* Win11 标志性左侧 3px 强调色竖条指示器 */}
       {active && (
-        <span className="we:absolute we:left-0 we:top-1/2 we:h-4 we:w-[3px] we:-translate-y-1/2 we:rounded-full we:bg-[var(--we-accent)]" />
+        <span className="we:absolute we:left-0 we:top-1/2 we:h-4 we:w-[3px] we:-translate-y-1/2 we:rounded-full we:bg-we-accent" />
       )}
       <FileIcon entry={entry} size={18} className="we:shrink-0" />
       <span className="we:truncate">{label}</span>

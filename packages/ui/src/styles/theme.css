@@ -1,10 +1,10 @@
 /*
- * Tailwind CSS v4 隔离配置：
+ * Tailwind CSS v4 隔离配置与完整 Windows 11 Design Tokens：
  * 1. 所有工具类强制加 we: 前缀，避免与宿主项目冲突
  * 2. 省略全局 preflight，仅在 .we-root 作用域内做局部基础重置
- * 3. 通过根节点 data-theme 属性切换主题预设（win11-light / win11-dark，预留多预设扩展）
- * 4. 通过根节点 data-material="mica" | "solid" 控制顶部与侧栏材质（默认 mica 柔和渐变模拟）
- * 5. Win11 语义令牌严格对照微软官方 WinUI 3 源码：
+ * 3. 通过根节点 data-theme="win11-light" | "win11-dark" 切换主题预设（预留多预设扩展）
+ * 4. 通过根节点 data-material="mica" | "solid" 控制顶部与侧栏材质
+ * 5. 全部官方语义色值严格提取自微软 WinUI 3 源码：
  *    https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml
  */
 @layer theme, base, components, utilities;
@@ -18,69 +18,118 @@
 
 .we-root {
   /* =========================================================================
-   * Win11 浅色主题令牌（对照 Common_themeresources_any.xaml Light 字典）
+   * Win11 浅色主题完整令牌（对照 Common_themeresources_any.xaml Light 字典）
    * ========================================================================= */
 
-  /* 表面与材质层 (Surface & Materials) */
+  /* 1. 表面与材质层 (Surface & Materials) */
   --we-bg-canvas: #f3f3f3; /* SolidBackgroundFillColorBase: #F3F3F3 */
   --we-bg-canvas-secondary: #eeeeee; /* SolidBackgroundFillColorSecondary: #EEEEEE */
   --we-bg-layer-alt: #f9f9f9; /* SolidBackgroundFillColorTertiary: #F9F9F9 */
   --we-bg-elevated: #ffffff; /* SolidBackgroundFillColorQuarternary: #FFFFFF */
   --we-bg-layer: rgba(255, 255, 255, 0.5); /* LayerFillColorDefault: #80FFFFFF */
+  --we-bg-card: rgba(255, 255, 255, 0.702); /* CardBackgroundFillColorDefault: #B3FFFFFF */
+  --we-bg-card-secondary: rgba(246, 246, 246, 0.502); /* CardBackgroundFillColorSecondary: #80F6F6F6 */
   --we-bg-content: #ffffff; /* Web 端适配：Win11 资源管理器主内容区纯白底板 */
   --we-bg-mica: linear-gradient(180deg, #eff4f9 0%, #f3f3f3 100%); /* Web 端适配：柔和 Mica 云母渐变模拟 */
-  --we-bg-chrome: var(--we-bg-mica); /* 顶部与左侧栏实际背景（solid 模式切换为 canvas） */
+  --we-bg-chrome: var(--we-bg-mica); /* 顶部与侧栏实际背景（solid 模式切换为 canvas） */
   --we-bg-flyout: rgba(252, 252, 252, 0.88); /* AcrylicBackgroundFillColorDefault 近似 */
+  --we-bg-smoke: rgba(0, 0, 0, 0.302); /* SmokeFillColorDefault: #4D000000（Modal 遮罩） */
 
-  /* 文字层 (Text Fill) */
+  /* 2. 文字层 (Text Fill) */
   --we-text-primary: rgba(0, 0, 0, 0.894); /* TextFillColorPrimary: #E4000000 */
   --we-text-secondary: rgba(0, 0, 0, 0.62); /* TextFillColorSecondary: #9E000000 */
   --we-text-tertiary: rgba(0, 0, 0, 0.447); /* TextFillColorTertiary: #72000000 */
   --we-text-disabled: rgba(0, 0, 0, 0.361); /* TextFillColorDisabled: #5C000000 */
   --we-text-on-accent: #ffffff; /* TextOnAccentFillColorPrimary: #FFFFFF */
+  --we-text-on-accent-secondary: rgba(255, 255, 255, 0.702); /* TextOnAccentFillColorSecondary: #B3FFFFFF */
+  --we-text-on-accent-disabled: #ffffff; /* TextOnAccentFillColorDisabled: #FFFFFF */
 
-  /* 交互填充层 (Subtle & Control Fill) */
+  /* 3. 交互填充层 (Subtle / Control / ControlAlt / ControlStrong) */
   --we-subtle-hover: rgba(0, 0, 0, 0.035); /* SubtleFillColorSecondary: #09000000 */
   --we-subtle-active: rgba(0, 0, 0, 0.024); /* SubtleFillColorTertiary: #06000000 */
   --we-control-bg: rgba(255, 255, 255, 0.702); /* ControlFillColorDefault: #B3FFFFFF */
   --we-control-hover: rgba(249, 249, 249, 0.502); /* ControlFillColorSecondary: #80F9F9F9 */
   --we-control-active: rgba(249, 249, 249, 0.302); /* ControlFillColorTertiary: #4DF9F9F9 */
   --we-control-disabled: rgba(249, 249, 249, 0.302); /* ControlFillColorDisabled: #4DF9F9F9 */
+  --we-control-alt-secondary: rgba(0, 0, 0, 0.024); /* ControlAltFillColorSecondary: #06000000 */
+  --we-control-alt-tertiary: rgba(0, 0, 0, 0.059); /* ControlAltFillColorTertiary: #0F000000 */
+  --we-control-alt-quarternary: rgba(0, 0, 0, 0.094); /* ControlAltFillColorQuarternary: #18000000 */
+  --we-control-strong: rgba(0, 0, 0, 0.447); /* ControlStrongFillColorDefault: #72000000 */
+  --we-control-strong-disabled: rgba(0, 0, 0, 0.318); /* ControlStrongFillColorDisabled: #51000000 */
 
-  /* 强调色与状态色 (Accent & Semantic) */
-  --we-accent: #005fb8; /* Web 端适配：Win11 默认强调蓝 SystemAccentColorDark1 */
+  /* 4. 强调色与 4 组官方系统状态色 (Accent & SystemFillColor) */
+  --we-accent: #005fb8; /* Win11 默认强调蓝 SystemAccentColorDark1 */
   --we-accent-hover: #196ebf;
   --we-accent-active: #327ec6;
-  --we-danger: #c42b1c; /* SystemFillColorCritical: #C42B1C */
+  --we-accent-disabled: rgba(0, 0, 0, 0.216); /* AccentFillColorDisabled: #37000000 */
+  --we-accent-text: #003e92; /* AccentTextFillColorPrimary（浅色链接文字蓝） */
 
-  /* 文件列表选中态与框选矩形 (Web 端适配) */
+  --we-status-success: #0f7b0f; /* SystemFillColorSuccess: #0F7B0F */
+  --we-status-success-bg: #dff6dd; /* SystemFillColorSuccessBackground: #DFF6DD */
+  --we-status-caution: #9d5d00; /* SystemFillColorCaution: #9D5D00 */
+  --we-status-caution-bg: #fff4ce; /* SystemFillColorCautionBackground: #FFF4CE */
+  --we-status-critical: #c42b1c; /* SystemFillColorCritical: #C42B1C */
+  --we-status-critical-bg: #fde7e9; /* SystemFillColorCriticalBackground: #FDE7E9 */
+  --we-status-neutral: rgba(0, 0, 0, 0.447); /* SystemFillColorNeutral: #72000000 */
+  --we-status-neutral-bg: rgba(0, 0, 0, 0.024); /* SystemFillColorNeutralBackground: #06000000 */
+  --we-status-attention: var(--we-accent);
+  --we-status-attention-bg: rgba(246, 246, 246, 0.502); /* SystemFillColorAttentionBackground: #80F6F6F6 */
+  --we-danger: var(--we-status-critical);
+
+  /* 5. 文件列表选中态与框选矩形 (Web 端适配) */
   --we-item-selected: rgba(0, 95, 184, 0.1);
   --we-item-selected-hover: rgba(0, 95, 184, 0.16);
   --we-item-selected-border: rgba(0, 95, 184, 0.35);
   --we-marquee-bg: rgba(0, 120, 212, 0.18);
   --we-marquee-border: #0078d4;
 
-  /* 描边与分割线 (Stroke & Divider) */
+  /* 6. 描边、微立体边框与双层焦点环 (Stroke & Focus) */
   --we-border-control: rgba(0, 0, 0, 0.059); /* ControlStrokeColorDefault: #0F000000 */
   --we-border-control-strong: rgba(0, 0, 0, 0.161); /* ControlStrokeColorSecondary: #29000000 */
+  --we-border-elevation-top: var(--we-border-control);
+  --we-border-elevation-bottom: var(--we-border-control-strong);
+  --we-border-strong: rgba(0, 0, 0, 0.447); /* ControlStrongStrokeColorDefault: #72000000 */
+  --we-border-strong-disabled: rgba(0, 0, 0, 0.216); /* ControlStrongStrokeColorDisabled: #37000000 */
   --we-border-card: rgba(0, 0, 0, 0.059); /* CardStrokeColorDefault: #0F000000 */
   --we-border-divider: rgba(0, 0, 0, 0.059); /* DividerStrokeColorDefault: #0F000000 */
   --we-border-flyout: rgba(0, 0, 0, 0.059); /* SurfaceStrokeColorFlyout: #0F000000 */
   --we-border-subtle: var(--we-border-divider);
+  --we-focus-outer: rgba(0, 0, 0, 0.894); /* FocusStrokeColorOuter: #E4000000 */
+  --we-focus-inner: rgba(255, 255, 255, 0.702); /* FocusStrokeColorInner: #B3FFFFFF */
 
-  /* 几何圆角、阴影与动效 (Win11 Geometry & Elevation) */
+  /* 7. 几何圆角、阴影层级与动效曲线 (Geometry, Elevation & Motion) */
   --we-radius-control: 4px; /* ControlCornerRadius: 4px */
   --we-radius-overlay: 8px; /* OverlayCornerRadius: 8px */
   --we-radius-sm: var(--we-radius-control);
   --we-radius-md: var(--we-radius-overlay);
+  --we-shadow-tooltip: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  --we-shadow-card: 0 2px 4px rgba(0, 0, 0, 0.04), 0 0 2px rgba(0, 0, 0, 0.06);
   --we-shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   --we-shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.15);
   --we-ease-standard: cubic-bezier(0, 0, 0, 1);
+  --we-ease-accelerate: cubic-bezier(0.7, 0, 1, 0.5);
+  --we-ease-decelerate: cubic-bezier(0.1, 0.9, 0.2, 1);
   --we-duration-fast: 120ms;
+  --we-duration-normal: 167ms; /* WinUI 标准 FastInvoke 时长 */
+  --we-duration-slow: 250ms;
 
-  /* 滚动条令牌 */
-  --we-scrollbar-thumb: rgba(0, 0, 0, 0.32);
-  --we-scrollbar-thumb-hover: rgba(0, 0, 0, 0.48);
+  /* 8. Win11 官方排版字阶 (Type Ramp) */
+  --we-font-caption: 12px;
+  --we-leading-caption: 16px;
+  --we-font-body-compact: 13px;
+  --we-leading-body-compact: 18px;
+  --we-font-body: 14px;
+  --we-leading-body: 20px;
+  --we-font-body-large: 18px;
+  --we-leading-body-large: 24px;
+  --we-font-subtitle: 20px;
+  --we-leading-subtitle: 28px;
+  --we-font-title: 28px;
+  --we-leading-title: 36px;
+
+  /* 9. 滚动条令牌 */
+  --we-scrollbar-thumb: var(--we-control-strong);
+  --we-scrollbar-thumb-hover: var(--we-text-secondary);
 
   /* =========================================================================
    * shadcn/ui v4 语义令牌映射（局部作用域隔离，自动继承 Win11 主题）
@@ -100,16 +149,16 @@
   --muted-foreground: var(--we-text-secondary);
   --accent: var(--we-subtle-hover);
   --accent-foreground: var(--we-text-primary);
-  --destructive: var(--we-danger);
+  --destructive: var(--we-status-critical);
   --destructive-foreground: #ffffff;
   --border: var(--we-border-divider);
   --input: var(--we-border-control-strong);
   --ring: var(--we-accent);
-  --chart-1: #005fb8;
-  --chart-2: #0f7b0f;
-  --chart-3: #9d5d00;
+  --chart-1: var(--we-accent);
+  --chart-2: var(--we-status-success);
+  --chart-3: var(--we-status-caution);
   --chart-4: #8764b8;
-  --chart-5: #c42b1c;
+  --chart-5: var(--we-status-critical);
   --sidebar: var(--we-bg-canvas);
   --sidebar-foreground: var(--we-text-primary);
   --sidebar-primary: var(--we-accent);
@@ -120,8 +169,8 @@
   --sidebar-ring: var(--we-accent);
 
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--we-font-body-compact);
+  line-height: var(--we-leading-body-compact);
   color: var(--we-text-primary);
   background-color: var(--we-bg-canvas);
   box-sizing: border-box;
@@ -130,59 +179,86 @@
 }
 
 /* ===========================================================================
- * Win11 深色主题令牌（对照 Common_themeresources_any.xaml Default 字典）
+ * Win11 深色主题完整令牌（对照 Common_themeresources_any.xaml Default 字典）
  * =========================================================================== */
 .we-root[data-theme="win11-dark"] {
-  /* 表面与材质层 */
+  /* 1. 表面与材质层 */
   --we-bg-canvas: #202020; /* SolidBackgroundFillColorBase: #202020 */
   --we-bg-canvas-secondary: #1c1c1c; /* SolidBackgroundFillColorSecondary: #1C1C1C */
   --we-bg-layer-alt: #282828; /* SolidBackgroundFillColorTertiary: #282828 */
   --we-bg-elevated: #2c2c2c; /* SolidBackgroundFillColorQuarternary: #2C2C2C */
   --we-bg-layer: rgba(58, 58, 58, 0.3); /* LayerFillColorDefault: #4C3A3A3A */
+  --we-bg-card: rgba(255, 255, 255, 0.051); /* CardBackgroundFillColorDefault: #0DFFFFFF */
+  --we-bg-card-secondary: rgba(255, 255, 255, 0.031); /* CardBackgroundFillColorSecondary: #08FFFFFF */
   --we-bg-content: #191919; /* Web 端适配：Win11 深色资源管理器主内容区底板 */
   --we-bg-mica: linear-gradient(180deg, #1d2028 0%, #202020 100%);
   --we-bg-flyout: rgba(44, 44, 44, 0.88);
+  --we-bg-smoke: rgba(0, 0, 0, 0.302); /* SmokeFillColorDefault: #4D000000 */
 
-  /* 文字层 */
+  /* 2. 文字层 */
   --we-text-primary: #ffffff; /* TextFillColorPrimary: #FFFFFF */
   --we-text-secondary: rgba(255, 255, 255, 0.773); /* TextFillColorSecondary: #C5FFFFFF */
   --we-text-tertiary: rgba(255, 255, 255, 0.529); /* TextFillColorTertiary: #87FFFFFF */
   --we-text-disabled: rgba(255, 255, 255, 0.365); /* TextFillColorDisabled: #5DFFFFFF */
   --we-text-on-accent: #000000; /* TextOnAccentFillColorPrimary: #000000 */
+  --we-text-on-accent-secondary: rgba(0, 0, 0, 0.502); /* TextOnAccentFillColorSecondary: #80000000 */
+  --we-text-on-accent-disabled: rgba(255, 255, 255, 0.529); /* TextOnAccentFillColorDisabled: #87FFFFFF */
 
-  /* 交互填充层 */
+  /* 3. 交互填充层 */
   --we-subtle-hover: rgba(255, 255, 255, 0.059); /* SubtleFillColorSecondary: #0FFFFFFF */
   --we-subtle-active: rgba(255, 255, 255, 0.039); /* SubtleFillColorTertiary: #0AFFFFFF */
   --we-control-bg: rgba(255, 255, 255, 0.059); /* ControlFillColorDefault: #0FFFFFFF */
   --we-control-hover: rgba(255, 255, 255, 0.082); /* ControlFillColorSecondary: #15FFFFFF */
   --we-control-active: rgba(255, 255, 255, 0.031); /* ControlFillColorTertiary: #08FFFFFF */
   --we-control-disabled: rgba(255, 255, 255, 0.043); /* ControlFillColorDisabled: #0BFFFFFF */
+  --we-control-alt-secondary: rgba(0, 0, 0, 0.098); /* ControlAltFillColorSecondary: #19000000 */
+  --we-control-alt-tertiary: rgba(255, 255, 255, 0.043); /* ControlAltFillColorTertiary: #0BFFFFFF */
+  --we-control-alt-quarternary: rgba(255, 255, 255, 0.071); /* ControlAltFillColorQuarternary: #12FFFFFF */
+  --we-control-strong: rgba(255, 255, 255, 0.545); /* ControlStrongFillColorDefault: #8BFFFFFF */
+  --we-control-strong-disabled: rgba(255, 255, 255, 0.247); /* ControlStrongFillColorDisabled: #3FFFFFFF */
 
-  /* 强调色与状态色 */
-  --we-accent: #60cdff; /* Web 端适配：Win11 深色默认强调蓝 SystemAccentColorLight2 */
+  /* 4. 强调色与 4 组官方系统状态色 */
+  --we-accent: #60cdff; /* Win11 深色默认强调蓝 SystemAccentColorLight2 */
   --we-accent-hover: #58bce9;
   --we-accent-active: #50abd4;
-  --we-danger: #ff99a4; /* SystemFillColorCritical: #FF99A4 */
+  --we-accent-disabled: rgba(255, 255, 255, 0.157); /* AccentFillColorDisabled: #28FFFFFF */
+  --we-accent-text: #99ebff; /* AccentTextFillColorPrimary（深色链接文字蓝） */
 
-  /* 文件列表选中态与框选矩形 */
+  --we-status-success: #6ccb5f; /* SystemFillColorSuccess: #6CCB5F */
+  --we-status-success-bg: #393d1b; /* SystemFillColorSuccessBackground: #393D1B */
+  --we-status-caution: #fce100; /* SystemFillColorCaution: #FCE100 */
+  --we-status-caution-bg: #433519; /* SystemFillColorCautionBackground: #433519 */
+  --we-status-critical: #ff99a4; /* SystemFillColorCritical: #FF99A4 */
+  --we-status-critical-bg: #442726; /* SystemFillColorCriticalBackground: #442726 */
+  --we-status-neutral: rgba(255, 255, 255, 0.545); /* SystemFillColorNeutral: #8BFFFFFF */
+  --we-status-neutral-bg: rgba(255, 255, 255, 0.031); /* SystemFillColorNeutralBackground: #08FFFFFF */
+  --we-status-attention-bg: rgba(255, 255, 255, 0.031); /* SystemFillColorAttentionBackground: #08FFFFFF */
+
+  /* 5. 文件列表选中态与框选矩形 */
   --we-item-selected: rgba(255, 255, 255, 0.09);
   --we-item-selected-hover: rgba(255, 255, 255, 0.13);
   --we-item-selected-border: rgba(255, 255, 255, 0.18);
   --we-marquee-bg: rgba(96, 205, 255, 0.2);
   --we-marquee-border: #60cdff;
 
-  /* 描边与分割线 */
+  /* 6. 描边、微立体边框与双层焦点环（深色模式下顶边略亮，底边回归默认） */
   --we-border-control: rgba(255, 255, 255, 0.071); /* ControlStrokeColorDefault: #12FFFFFF */
   --we-border-control-strong: rgba(255, 255, 255, 0.094); /* ControlStrokeColorSecondary: #18FFFFFF */
+  --we-border-elevation-top: var(--we-border-control-strong);
+  --we-border-elevation-bottom: var(--we-border-control);
+  --we-border-strong: rgba(255, 255, 255, 0.545); /* ControlStrongStrokeColorDefault: #8BFFFFFF */
+  --we-border-strong-disabled: rgba(255, 255, 255, 0.157); /* ControlStrongStrokeColorDisabled: #28FFFFFF */
   --we-border-card: rgba(0, 0, 0, 0.098); /* CardStrokeColorDefault: #19000000 */
   --we-border-divider: rgba(255, 255, 255, 0.082); /* DividerStrokeColorDefault: #15FFFFFF */
   --we-border-flyout: rgba(0, 0, 0, 0.2); /* SurfaceStrokeColorFlyout: #33000000 */
+  --we-focus-outer: #ffffff; /* FocusStrokeColorOuter: #FFFFFF */
+  --we-focus-inner: rgba(0, 0, 0, 0.702); /* FocusStrokeColorInner: #B3000000 */
 
-  /* 阴影与滚动条 */
+  /* 7. 阴影层级 */
+  --we-shadow-tooltip: 0 4px 8px rgba(0, 0, 0, 0.26), 0 0 2px rgba(0, 0, 0, 0.24);
+  --we-shadow-card: 0 2px 4px rgba(0, 0, 0, 0.13), 0 0 2px rgba(0, 0, 0, 0.14);
   --we-shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.26), 0 0 2px rgba(0, 0, 0, 0.24);
   --we-shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.37), 0 2px 21px rgba(0, 0, 0, 0.37);
-  --we-scrollbar-thumb: rgba(255, 255, 255, 0.28);
-  --we-scrollbar-thumb-hover: rgba(255, 255, 255, 0.45);
 
   --destructive-foreground: #000000;
 }
@@ -198,7 +274,23 @@
   box-sizing: border-box;
 }
 
-/* Win11 极细圆角滚动条（默认安静，悬浮清晰，避免原生粗滚动条破坏桌面感） */
+/* Win11 标志性微立体控件边框（浅色底边略深，深色顶边略亮） */
+.we-root .we-control-elevation {
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--we-border-control);
+  border-top-color: var(--we-border-elevation-top);
+  border-bottom-color: var(--we-border-elevation-bottom);
+}
+
+/* Win11 官方双层高对比键盘焦点环（外环 FocusStrokeOuter + 内环 FocusStrokeInner） */
+.we-root .we-focus-ring:focus-visible {
+  outline: 2px solid var(--we-focus-outer);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--we-focus-inner);
+}
+
+/* Win11 极细圆角滚动条（默认安静，悬浮清晰） */
 .we-root .we-scroll {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
@@ -233,7 +325,69 @@
   border-width: 2px;
 }
 
+/* ===========================================================================
+ * Tailwind v4 @theme inline 语义类注册：
+ * 既包含 shadcn v4 令牌，也直出 we-* 语义类（如 we:bg-we-content / we:text-we-secondary）
+ * =========================================================================== */
 @theme inline {
+  /* Win11 专属语义色 */
+  --color-we-canvas: var(--we-bg-canvas);
+  --color-we-canvas-secondary: var(--we-bg-canvas-secondary);
+  --color-we-layer: var(--we-bg-layer);
+  --color-we-layer-alt: var(--we-bg-layer-alt);
+  --color-we-card: var(--we-bg-card);
+  --color-we-content: var(--we-bg-content);
+  --color-we-elevated: var(--we-bg-elevated);
+  --color-we-flyout: var(--we-bg-flyout);
+  --color-we-smoke: var(--we-bg-smoke);
+
+  --color-we-primary: var(--we-text-primary);
+  --color-we-secondary: var(--we-text-secondary);
+  --color-we-tertiary: var(--we-text-tertiary);
+  --color-we-disabled: var(--we-text-disabled);
+  --color-we-on-accent: var(--we-text-on-accent);
+
+  --color-we-subtle-hover: var(--we-subtle-hover);
+  --color-we-subtle-active: var(--we-subtle-active);
+  --color-we-control: var(--we-control-bg);
+  --color-we-control-hover: var(--we-control-hover);
+  --color-we-control-active: var(--we-control-active);
+  --color-we-control-strong: var(--we-control-strong);
+
+  --color-we-accent: var(--we-accent);
+  --color-we-accent-hover: var(--we-accent-hover);
+  --color-we-accent-text: var(--we-accent-text);
+  --color-we-success: var(--we-status-success);
+  --color-we-success-bg: var(--we-status-success-bg);
+  --color-we-caution: var(--we-status-caution);
+  --color-we-caution-bg: var(--we-status-caution-bg);
+  --color-we-critical: var(--we-status-critical);
+  --color-we-critical-bg: var(--we-status-critical-bg);
+  --color-we-neutral: var(--we-status-neutral);
+  --color-we-neutral-bg: var(--we-status-neutral-bg);
+
+  --color-we-item-selected: var(--we-item-selected);
+  --color-we-item-selected-hover: var(--we-item-selected-hover);
+  --color-we-item-selected-border: var(--we-item-selected-border);
+  --color-we-marquee-bg: var(--we-marquee-bg);
+  --color-we-marquee-border: var(--we-marquee-border);
+
+  --color-we-border-control: var(--we-border-control);
+  --color-we-border-control-strong: var(--we-border-control-strong);
+  --color-we-border-strong: var(--we-border-strong);
+  --color-we-border-card: var(--we-border-card);
+  --color-we-border-divider: var(--we-border-divider);
+  --color-we-border-flyout: var(--we-border-flyout);
+
+  /* Win11 几何圆角与阴影 */
+  --radius-we-control: var(--we-radius-control);
+  --radius-we-overlay: var(--we-radius-overlay);
+  --shadow-we-tooltip: var(--we-shadow-tooltip);
+  --shadow-we-card: var(--we-shadow-card);
+  --shadow-we-flyout: var(--we-shadow-flyout);
+  --shadow-we-dialog: var(--we-shadow-dialog);
+
+  /* shadcn/ui v4 标准语义映射 */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

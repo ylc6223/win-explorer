@@ -14,12 +14,12 @@ export function StatusBar() {
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
 
   return (
-    <footer className="we:flex we:h-[28px] we:shrink-0 we:items-center we:justify-between we:border-t we:border-[var(--we-border-divider)] we:bg-[var(--we-bg-layer-alt)] we:px-3 we:text-[12px] we:text-[var(--we-text-secondary)]">
+    <footer className="we:flex we:h-[28px] we:shrink-0 we:items-center we:justify-between we:border-t we:border-we-border-divider we:bg-we-layer-alt we:px-3 we:text-[12px] we:text-we-secondary">
       <div className="we:flex we:items-center we:gap-3">
         <span>{isLoading ? "正在加载..." : `${items.length} 个项目`}</span>
         {selectedCount > 0 && (
           <>
-            <span className="we:h-3 we:w-px we:bg-[var(--we-border-divider)]" />
+            <span className="we:h-3 we:w-px we:bg-we-border-divider" />
             <span>已选择 {selectedCount} 个项目</span>
           </>
         )}
@@ -54,10 +54,10 @@ function StatusViewButton({
       aria-label={title}
       aria-pressed={active}
       className={cn(
-        "we:flex we:h-[22px] we:w-[24px] we:cursor-pointer we:items-center we:justify-center we:rounded-[var(--we-radius-control)] we:border-0 we:transition-colors we:duration-[var(--we-duration-fast)]",
+        "we-focus-ring we:flex we:h-[22px] we:w-[24px] we:cursor-pointer we:items-center we:justify-center we:rounded-we-control we:border-0 we:transition-colors we:duration-150",
         active
-          ? "we:bg-[var(--we-item-selected)] we:text-[var(--we-accent)]"
-          : "we:bg-transparent we:text-[var(--we-text-secondary)] hover:we:bg-[var(--we-subtle-hover)]"
+          ? "we:bg-we-item-selected we:text-we-accent"
+          : "we:bg-transparent we:text-we-secondary hover:we:bg-we-subtle-hover"
       )}
     >
       {children}
