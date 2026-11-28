@@ -54,9 +54,9 @@
 
 ### 阶段 P0：骨架、资源与最小可浏览版
 - [x] **P0-1 Monorepo 工程初始化**：在 `/Users/jerry/Documents/ChatGPT/win-explorer` 搭好 `pnpm workspace` + `Turborepo` + `tsup` + `Vite` + `Tailwind v4` + `Biome` 骨架，并落位 `docs/` 文档。
-- [ ] **P0-2 现成图标与字体资源接入**：`Win11React`（~1.3MB）与 `daedalOS`（~2.9MB）两套图标均已整理至 `packages/ui/assets/icons/`（见 `docs/ASSETS-INVENTORY.md`），待在 `packages/ui` 中封装统一的 `IconResolver` 映射表。
+- [x] **P0-2 矢量图标与 IconResolver 接入**：已在 `packages/ui/src/icons/` 落地纯本地离线矢量文件/目录图标体系（本地化微软官方 Fluent 纯矢量 `.svg` + 少量缺失类型本地 `.svg` 补充，共 25 个独立 `.svg`，统一由 `<FileIcon />` 渲染并支持 `resolver` 扩展）；界面操作图标直接使用 `@fluentui/react-icons` 原生组件。
 - [x] **P0-3 数据模型与适配器实现**：已在 `packages/core` 落地纯 TS + Zustand 核心引擎（`FileItem`、`FileSystemAdapter`、`FinderError`、`createFinderStore`、`MemoryAdapter`、`createWin11DemoAdapter`、`finderActions`、`matchShortcut`），并跑通 14 个测试文件 / 135 条 Vitest 单测。
-- [ ] **P0-4 主题变量与基础布局**：完善 Win11 浅色/深色 CSS 变量令牌（预留多预设扩展位），搭出“顶部 + 左侧栏 + 主视图 + 底部状态栏”基础框架。
+- [ ] **P0-4 主题变量与基础布局**：对照微软官方 Figma [Windows UI Kit](https://www.figma.com/design/itw4YnzjhS6SOM1CWnFQfS/Windows-UI-kit-(Community))、[Microsoft Fluent System Iconography](https://www.figma.com/design/ukUHQXMq162CM20figOvV9/Microsoft-Fluent-system-iconography-(Community)) 与 Fluent 2 官方 Design Tokens，精确校准 Win11 浅色/深色 CSS 变量令牌（色阶、圆角、阴影、材质、间距），并搭出“顶部 + 左侧栏 + 主视图 + 底部状态栏”四分区基础框架。
 - [ ] **P0-5 基础目录浏览**：主区域支持**图标视图**和**详情视图（基于 `@tanstack/react-table`）**渲染 Mock 目录，双击进入文件夹，点击普通文件触发 `onOpenFile` 回调。
 
 ### 阶段 P1：Windows 核心交互（对照 daedalOS / vite-file-explorer）

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="drive-body" x1="6" y1="14" x2="42" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+  <path d="M10.2 15.6C10.66 14.06 12.08 13 13.68 13H34.32C35.92 13 37.34 14.06 37.8 15.6L41.8 29H6.2L10.2 15.6Z" fill="url(#drive-body)"/>
+  <rect x="6" y="27" width="36" height="10" rx="3" fill="#64748B"/>
+  <rect x="11" y="31" width="14" height="2.4" rx="1.2" fill="#38BDF8"/>
+  <circle cx="35.5" cy="32.2" r="1.6" fill="#4ADE80"/>
+</svg>

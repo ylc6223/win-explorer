@@ -1,21 +1,24 @@
 # 图标与字体资源清单（ASSETS-INVENTORY）
 
-本文档记录新仓库已整理存放的静态视觉资源及使用方式，供开发按需取用。
+本文档记录仓库当前使用的静态视觉资源与设计基准，供开发按需取用。
 
-## 一、图标资源
+## 一、矢量图标体系（位于 `packages/ui/src/icons/`）
 
-存放路径：`packages/ui/assets/icons/`
+| 模块 / 来源 | 协议 / 说明 | 用途 |
+| :--- | :--- | :--- |
+| `@fluentui/react-icons` | MIT | 界面操作图标直接使用原生组件（如 `<CopyRegular className="we:size-4" />`，零二次封装、最佳 Tree-shaking） |
+| `packages/ui/src/icons/svg/*.svg` | 内部自用（本地化微软官方 Fluent 矢量 SVG + 补充本地 SVG） | 统一存放 26 个独立 `.svg` 文件（`folder`、`folder-open`、`desktopfolder`、`documentsfolder`、`picturesfolder`、`folder-downloads`、`folder-music`、`folder-videos`、`drive`、`pdf`、`docx`、`xlsx`、`pptx`、`csv`、`markdown`、`photo`、`video`、`audio`、`zip`、`code`、`html`、`xml`、`txt`、`font`、`exe`、`genericfile`），完全离线可用、由 `<FileIcon />` 统一渲染 |
 
-| 预设目录 | 来源 | 体积 | 包含内容 | 说明 |
-| :--- | :--- | :--- | :--- | :--- |
-| `win11/` | `Win11React`（`blueedgetechno/win11React`） | ~1.3 MB | `ui/`（命令栏/右键菜单操作图标）、`win/`（Win11 文件夹/磁盘/系统图标）、根目录（应用与常见文件图标） | **V1 默认 Win11 预设主力图标集**，包含新建、剪切、复制、粘贴、重命名、删除、排序、视图切换等 Win11 专属图标 |
-| `daedalos/` | `daedalOS` / `vite-file-explorer` | ~2.9 MB | `16x16`、`32x32`、`48x48`、`96x96`、`144x144`、`Favicons` | 含 `.webp` 与 `.png` 双格式多尺寸图标，覆盖文件夹、磁盘、压缩包、音视频、图片、PDF、可执行文件等，适合多预设或高清大图标补充 |
+## 二、下一阶段官方设计基准（P0-4 及后续高保真校准计划）
 
-### 推荐使用方式（将在 P0-2 / P0-4 封装）
-- 优先使用 `.webp` 版本（体积更小，现代浏览器全支持），大图标视图用 `48x48` / `96x96`，列表/详情/树视图用 `16x16` / `32x32`。
-- 通过 `packages/ui` 暴露统一的 `IconResolver`（按 `entry.kind` + `entry.extension` 映射图标路径），后续切 `daedalos` 或 `win11` 预设只需改主题配置，业务代码零改动。
+- **微软官方 Figma Windows UI Kit**：[Windows UI Kit (Community)](https://www.figma.com/design/itw4YnzjhS6SOM1CWnFQfS/Windows-UI-kit-(Community)) —— 用于 P0-4 及 P1/P2 阶段 1:1 对齐真实 Windows 11 的表面色阶、圆角、阴影、控件尺寸与交互态。
+- **微软官方 Figma Fluent 图标库**：[Microsoft Fluent System Iconography (Community)](https://www.figma.com/design/ukUHQXMq162CM20figOvV9/Microsoft-Fluent-system-iconography-(Community)) —— 用于核对和补充高保真官方矢量图标。
 
-## 二、字体策略
+## 三、保留的历史参考位图资源（暂未在运行时引用）
+
+存放路径：`packages/ui/assets/icons/`（保留 `win11/` ~1.3 MB 与 `daedalos/` ~2.9 MB 备用参考）。
+
+## 四、字体策略
 
 参考 `daedalOS` 的 `styles/defaultTheme/formats.ts`（采用纯系统字体栈，未打包字体文件），本项目在 `packages/ui/src/styles/theme.css` 的 `.we-root` 上配置：
 

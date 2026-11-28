@@ -3,15 +3,19 @@
  * 1. 所有工具类强制加 we: 前缀，避免与宿主项目冲突
  * 2. 省略全局 preflight，仅在 .we-root 作用域内做局部基础重置
  * 3. 通过根节点 data-theme 属性切换主题预设（浅色/深色/多预设扩展）
+ * 4. 所有 shadcn v4 语义令牌收敛在 .we-root 内，不污染宿主 :root
  */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(we);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(we);
 
+@custom-variant dark (&:is(.dark *, [data-theme="win11-dark"], [data-theme="win11-dark"] *));
+
 @source "../";
 @source "../../../file-explorer/src";
 
 .we-root {
+  /* Win11 专属语义令牌（P0-4 将进一步细化） */
   --we-bg-canvas: #f3f3f3;
   --we-bg-surface: #ffffff;
   --we-text-primary: #1a1a1a;
@@ -20,6 +24,41 @@
   --we-accent: #0067c0;
   --we-radius-sm: 4px;
   --we-radius-md: 8px;
+
+  /* shadcn v4 标准语义令牌（浅色默认，局部作用域隔离） */
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #0067c0;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f3f3;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f3f3f3;
+  --muted-foreground: #5c5c5c;
+  --accent: #f0f0f0;
+  --accent-foreground: #1a1a1a;
+  --destructive: #c42b1c;
+  --destructive-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.14);
+  --ring: #0067c0;
+  --chart-1: #0067c0;
+  --chart-2: #0f7b0f;
+  --chart-3: #9d5d00;
+  --chart-4: #8764b8;
+  --chart-5: #c42b1c;
+  --sidebar: #f3f3f3;
+  --sidebar-foreground: #1a1a1a;
+  --sidebar-primary: #0067c0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(0, 0, 0, 0.04);
+  --sidebar-accent-foreground: #1a1a1a;
+  --sidebar-border: rgba(0, 0, 0, 0.08);
+  --sidebar-ring: #0067c0;
 
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--we-text-primary);
@@ -34,10 +73,77 @@
   --we-text-secondary: #a6a6a6;
   --we-border-subtle: rgba(255, 255, 255, 0.08);
   --we-accent: #4cc2ff;
+
+  --background: #202020;
+  --foreground: #ffffff;
+  --card: #272727;
+  --card-foreground: #ffffff;
+  --popover: #2c2c2c;
+  --popover-foreground: #ffffff;
+  --primary: #4cc2ff;
+  --primary-foreground: #000000;
+  --secondary: #2d2d2d;
+  --secondary-foreground: #ffffff;
+  --muted: #2d2d2d;
+  --muted-foreground: #a6a6a6;
+  --accent: rgba(255, 255, 255, 0.06);
+  --accent-foreground: #ffffff;
+  --destructive: #ff99a4;
+  --destructive-foreground: #000000;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #4cc2ff;
+  --sidebar: #191919;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #4cc2ff;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #4cc2ff;
 }
 
 .we-root *,
 .we-root *::before,
 .we-root *::after {
   box-sizing: border-box;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="md-paper" x1="10" y1="6" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E6ECF5"/>
+    </linearGradient>
+    <linearGradient id="md-badge" x1="6" y1="22" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A5568"/>
+      <stop offset="100%" stop-color="#1A202C"/>
+    </linearGradient>
+  </defs>
+  <path d="M11 8.5C11 6.567 12.567 5 14.5 5H28.8C29.73 5 30.62 5.37 31.28 6.03L38.97 13.72C39.63 14.38 40 15.27 40 16.2V39.5C40 41.433 38.433 43 36.5 43H14.5C12.567 43 11 41.433 11 39.5V8.5Z" fill="url(#md-paper)" stroke="#C5D0E0" stroke-width="1.2"/>
+  <path d="M29 5.5V13C29 14.657 30.343 16 32 16H39.5L29 5.5Z" fill="#D0DBEB"/>
+  <rect x="16" y="18" width="16" height="2.2" rx="1.1" fill="#B8C5D6"/>
+  <rect x="16" y="23" width="19" height="2.2" rx="1.1" fill="#C9D4E3"/>
+  <rect x="6" y="25" width="28" height="13" rx="3.2" fill="url(#md-badge)"/>
+  <text x="20" y="34.2" text-anchor="middle" fill="#FFFFFF" font-size="8.8" font-weight="700" font-family="system-ui, -apple-system, sans-serif">MD</text>
+</svg>
