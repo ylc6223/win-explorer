@@ -69,6 +69,9 @@ importers:
 
   packages/file-explorer:
     dependencies:
+      '@fluentui/react-icons':
+        specifier: ^2.0.347
+        version: 2.0.347(react@19.3.1)
       '@win-explorer/core':
         specifier: workspace:*
         version: link:../core

@@ -1,31 +1,51 @@
-import { CORE_VERSION } from "@win-explorer/core";
-import { type ThemePreset, cn } from "@win-explorer/ui";
+import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
+import { type MaterialPreset, type ThemePreset, cn } from "@win-explorer/ui";
+import { ExplorerLayout } from "./components/ExplorerLayout";
+import { FinderProvider } from "./context/FinderContext";
+
+export {
+  FinderProvider,
+  type FinderProviderProps,
+  useFinderOpenFile,
+  useFinderStore,
+  useFinderStoreApi,
+} from "./context/FinderContext";
 
 export interface FileExplorerProps {
-  /** 主题预设 */
+  /** 文件系统适配器；未传入时自动使用内置 Win11 Demo 内存适配器 */
+  adapter?: FileSystemAdapter;
+  /** 初始打开路径，默认为 "/" */
+  initialPath?: string;
+  /** 主题预设（默认 win11-light） */
   theme?: ThemePreset;
+  /** 顶部与左侧栏材质（默认 mica 柔和渐变模拟，可切换 solid 纯色） */
+  material?: MaterialPreset;
+  /** 双击或打开普通文件时触发 */
+  onOpenFile?: (item: FileItem) => void;
   /** 自定义外层类名 */
   className?: string;
 }
 
 /**
- * 文件管理器占位入口组件（阶段 A 骨架校验用，具体功能将在阶段 B/C 逐步实现）
+ * Windows 11 风格 Web 文件管理器组件（支持多实例隔离与主题切换）
  */
-export function FileExplorer({ theme = "win11-light", className }: FileExplorerProps) {
+export function FileExplorer({
+  adapter,
+  initialPath = "/",
+  theme = "win11-light",
+  material = "mica",
+  onOpenFile,
+  className,
+}: FileExplorerProps) {
   return (
     <div
       data-theme={theme}
-      className={cn(
-        "we-root we:flex we:h-full we:w-full we:items-center we:justify-center",
-        className
-      )}
+      data-material={material}
+      className={cn("we-root we:h-full we:w-full we:overflow-hidden", className)}
     >
-      <div className="we:rounded-lg we:p-6">
-        <strong>Win Explorer 骨架已就绪</strong>
-        <div>
-          核心版本：{CORE_VERSION} / 当前主题：{theme}
-        </div>
-      </div>
+      <FinderProvider adapter={adapter} initialPath={initialPath} onOpenFile={onOpenFile}>
+        <ExplorerLayout />
+      </FinderProvider>
     </div>
   );
 }

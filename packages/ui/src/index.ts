@@ -3,6 +3,7 @@ export * from "./icons";
 export { cn } from "./lib/utils";
 
 export type ThemePreset = "win11-light" | "win11-dark";
+export type MaterialPreset = "mica" | "solid";
 
 // shadcn/ui v4 组件统一导出
 export * from "./components/ui/accordion";
