@@ -10,8 +10,7 @@ import {
   RenameRegular,
   TextBulletListLtrRegular,
 } from "@fluentui/react-icons";
-import { cn } from "@win-explorer/ui";
-import type { ReactNode } from "react";
+import { WinButton, WinDivider } from "@win-explorer/ui";
 
 /**
  * 顶部命令栏（44px）：
@@ -21,60 +20,48 @@ import type { ReactNode } from "react";
 export function CommandBar() {
   return (
     <div className="we:flex we:h-[44px] we:items-center we:gap-1 we:border-t we:border-we-border-divider we:bg-we-layer-alt we:px-2.5">
-      <CommandButton icon={<AddCircleRegular className="we:size-4" />} label="新建" hasDropdown />
-      <CommandDivider />
-      <CommandButton icon={<CutRegular className="we:size-4" />} title="剪切" disabled />
-      <CommandButton icon={<CopyRegular className="we:size-4" />} title="复制" disabled />
-      <CommandButton icon={<ClipboardPasteRegular className="we:size-4" />} title="粘贴" disabled />
-      <CommandButton icon={<RenameRegular className="we:size-4" />} title="重命名" disabled />
-      <CommandButton icon={<DeleteRegular className="we:size-4" />} title="删除" disabled />
-      <CommandDivider />
-      <CommandButton icon={<ArrowSortRegular className="we:size-4" />} label="排序" hasDropdown />
-      <CommandButton
-        icon={<TextBulletListLtrRegular className="we:size-4" />}
-        label="查看"
-        hasDropdown
-      />
-      <CommandDivider />
-      <CommandButton icon={<MoreHorizontalRegular className="we:size-4" />} title="查看更多" />
+      <WinButton size="md" title="新建">
+        <AddCircleRegular className="we:size-4" />
+        <span>新建</span>
+        <ChevronDownRegular className="we:size-3 we:text-we-secondary" />
+      </WinButton>
+
+      <WinDivider orientation="vertical" />
+
+      <WinButton size="icon" title="剪切" aria-label="剪切" disabled>
+        <CutRegular className="we:size-4" />
+      </WinButton>
+      <WinButton size="icon" title="复制" aria-label="复制" disabled>
+        <CopyRegular className="we:size-4" />
+      </WinButton>
+      <WinButton size="icon" title="粘贴" aria-label="粘贴" disabled>
+        <ClipboardPasteRegular className="we:size-4" />
+      </WinButton>
+      <WinButton size="icon" title="重命名" aria-label="重命名" disabled>
+        <RenameRegular className="we:size-4" />
+      </WinButton>
+      <WinButton size="icon" title="删除" aria-label="删除" disabled>
+        <DeleteRegular className="we:size-4" />
+      </WinButton>
+
+      <WinDivider orientation="vertical" />
+
+      <WinButton size="md" title="排序">
+        <ArrowSortRegular className="we:size-4" />
+        <span>排序</span>
+        <ChevronDownRegular className="we:size-3 we:text-we-secondary" />
+      </WinButton>
+      <WinButton size="md" title="查看">
+        <TextBulletListLtrRegular className="we:size-4" />
+        <span>查看</span>
+        <ChevronDownRegular className="we:size-3 we:text-we-secondary" />
+      </WinButton>
+
+      <WinDivider orientation="vertical" />
+
+      <WinButton size="icon" title="查看更多" aria-label="查看更多">
+        <MoreHorizontalRegular className="we:size-4" />
+      </WinButton>
     </div>
   );
-}
-
-function CommandButton({
-  icon,
-  label,
-  title,
-  hasDropdown,
-  disabled,
-}: {
-  icon: ReactNode;
-  label?: string;
-  title?: string;
-  hasDropdown?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      title={title ?? label}
-      aria-label={title ?? label}
-      disabled={disabled}
-      className={cn(
-        "we-focus-ring we:flex we:h-[32px] we:items-center we:gap-1.5 we:rounded-we-control we:border-0 we:bg-transparent we:text-[12.5px] we:transition-colors we:duration-150",
-        label ? "we:px-2.5" : "we:w-[32px] we:justify-center",
-        disabled
-          ? "we:cursor-default we:text-we-disabled"
-          : "we:cursor-pointer we:text-we-primary hover:we:bg-we-subtle-hover active:we:bg-we-subtle-active"
-      )}
-    >
-      {icon}
-      {label && <span>{label}</span>}
-      {hasDropdown && <ChevronDownRegular className="we:size-3 we:text-we-secondary" />}
-    </button>
-  );
-}
-
-function CommandDivider() {
-  return <div className="we:mx-1 we:h-5 we:w-px we:bg-we-border-divider" />;
 }

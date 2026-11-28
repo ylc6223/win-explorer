@@ -1,0 +1,83 @@
+# Win Explorer 开发与协作规范（AGENTS.md）
+
+本文件为本仓库的持久化工程与架构指南。所有参与本仓库开发的 AI Agent 与协作者在设计、编码、重构与评审时均须严格遵循以下规范。
+
+---
+
+## 一、项目概览与仓库结构
+
+高保真 **Windows 11 风格（23H2/24H2）Web 文件管理器组件库** 与 **通用桌面级 UI Kit**（React 18/19 + TypeScript Monorepo）。
+
+```text
+win-explorer/
+├── packages/
+│   ├── core/            # @win-explorer/core：纯 TS + Zustand 文件管理引擎（零 UI/React 依赖）
+│   ├── ui/              # @win-explorer/ui：Win11 UI Kit + Tailwind v4 隔离样式 + 本地矢量图标
+│   └── file-explorer/   # @win-explorer/file-explorer：组合 core 与 ui 的 <FileExplorer /> 组件
+├── apps/
+│   └── playground/      # Vite 演示与验收环境（支持局域网访问与 Hash 路由导航）
+├── docs/
+│   ├── ROADMAP.md             # 需求清单、技术选型定稿与分阶段进度（主追踪文档）
+│   ├── ADAPTER-SPEC.md        # FileItem / FileSystemAdapter 与 REST API 协议规范
+│   ├── ASSETS-INVENTORY.md    # 图标与字体资源清单
+│   └── ARCHITECTURE-REVIEW.md # 前期架构评审与远端存储设计笔记
+└── reference/           # 只读参考仓库（win11React、daedalOS、react-finder），严禁修改
+```
+
+---
+
+## 二、核心架构与三层组件铁律
+
+### 1. 包依赖边界（单向依赖，严禁越界）
+- `packages/core`：纯 TypeScript + `zustand/vanilla`，严禁引入 React 或任何 DOM/UI 依赖；必须可在纯 Node 环境通过 Vitest 跑通。
+- `packages/ui`：通用桌面级 UI Kit，**不知道“文件管理器业务”是什么**；对外通过根容器 `.we-root`、`data-theme`、`data-material` 实现主题与宿主隔离。
+- `packages/file-explorer`：业务应用层，组合 `core` 与 `ui`；多实例必须通过 `FinderProvider` 按实例隔离 `createFinderStore`，严禁使用全局单例状态。
+
+### 2. 三层 UI 组件分层（强制执行）
+1. **第 1 层：shadcn/ui v4 原语层（`packages/ui/src/components/ui/`）—— 绝对只读，严禁直接修改**
+   - 原语文件仅承担基础结构、Radix ARIA 无障碍与焦点管理职责，保持与官方 CLI 同步，避免升级冲突。
+2. **第 2 层：Win11 UI Kit 封装层（`packages/ui/src/components/win11/`）—— 组合原语，沉淀高频控件**
+   - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 原语**实现，统一从 `@win-explorer/ui` 导出。
+   - 按实际业务需要渐进封装，不提前堆砌未使用的空壳组件。
+3. **第 3 层：FileExplorer 业务应用层（`packages/file-explorer/src/components/`）—— 按功能目录拆分，只消费封装层**
+   - 按区域组织目录：`navigation/`、`command-bar/`、`sidebar/`、`content/`、`status-bar/`（单文件保持职责单一，避免巨石组件）。
+   - 优先消费 `@win-explorer/ui` 的 `win11/` 组件，严禁在业务层裸写重复的原生 `<button>` / `<input>` 和长串重复样式。
+
+---
+
+## 三、样式、主题令牌与图标规范
+
+### 1. Tailwind CSS v4 隔离与书写规范
+- 所有工具类强制使用 `we:` 前缀（`@import "tailwindcss/utilities.css" prefix(we)`），且关闭全局 Preflight，仅在 `.we-root` 内局部重置，严禁污染宿主 `:root`。
+- **变体顺序**：严格遵循 Tailwind v4 规范，将 `we:` 置于最前（如 `we:hover:bg-we-subtle-hover`、`we:active:bg-we-subtle-active`、`we:placeholder:text-we-tertiary`）。
+- 优先使用 `packages/ui/src/styles/theme.css` 中 `@theme inline` 注册的语义类（如 `we:bg-we-content`、`we:text-we-secondary`、`we:border-we-border-divider`、`we:rounded-we-control`），减少方括号任意值；Win11 微立体边框与双层键盘焦点环统一复用 `.we-control-elevation` 与 `.we-focus-ring`。
+
+### 2. 官方 Design Tokens 溯源要求
+- Win11 浅色/深色语义色值以微软官方 WinUI 3 运行时源码 `microsoft/microsoft-ui-xaml` 的 `controls/dev/CommonStyles/Common_themeresources_any.xaml` 为权威基准；非 XAML 直出的 Web 端适配项（如 Mica 渐变模拟、内容区底板、框选矩形）必须在 `theme.css` 注释中明确标明。
+- 圆角遵循微软两级几何规范：`ControlCornerRadius = 4px`（`--we-radius-control`）、`OverlayCornerRadius = 8px`（`--we-radius-overlay`）。
+
+### 3. 图标与字体规范
+- 文件与目录图标：统一使用 `packages/ui/src/icons/` 下的 26 个本地离线矢量 `.svg`，由 `<FileIcon />` 渲染。
+- 界面操作图标：直接使用 `@fluentui/react-icons` 原生组件（零二次封装）。
+- 字体：使用系统字体栈 `"Segoe UI Variable", "Segoe UI", system-ui, ...`，不随包分发微软受版权保护的字体文件。
+
+---
+
+## 四、Playground 与日常开发命令
+
+- **Playground 路由约定**：`apps/playground` 为多示例聚合导航站（Hash 路由）。新增示例页面时，在 `apps/playground/src/pages/` 新增组件并登记到 `apps/playground/src/routes.ts` 的 `DEMO_ROUTES` 即可自动出现在首页导航。
+- **局域网调试**：`apps/playground/vite.config.ts` 已开启 `host: true`，`pnpm dev` 默认监听 `0.0.0.0:5178`。
+- **常用校验命令**（修改代码后提交前务必通过）：
+  ```sh
+  pnpm build                                # Turborepo 全量构建（含 Tailwind v4 隔离 CSS）
+  pnpm typecheck                            # 全局 TypeScript 严格类型检查
+  pnpm test                                 # 运行 Vitest 单元测试
+  pnpm exec biome check packages apps       # 代码规范与格式校验（跳过本地 .agents/ 目录）
+  ```
+
+---
+
+## 五、协作与语言规范
+
+- 文档、代码注释、Commit Message 及沟通说明一律使用**简体中文**（代码标识符遵循 TypeScript/React 常规英文命名）。
+- 每完成 `docs/ROADMAP.md` 中的一个阶段节点，同步勾选进度；提交时注意不要将本地未跟踪的 `.agents/` 目录纳入版本控制。

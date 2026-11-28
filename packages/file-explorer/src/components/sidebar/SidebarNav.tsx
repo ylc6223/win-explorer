@@ -1,4 +1,4 @@
-import { FileIcon, type IconEntry, cn } from "@win-explorer/ui";
+import { FileIcon, type IconEntry, WinDivider, cn } from "@win-explorer/ui";
 import { useFinderStore } from "../../context/FinderContext";
 
 interface SidebarPlaceholderItem {
@@ -34,7 +34,7 @@ export function SidebarNav() {
         entry={{ kind: "directory", path: "/" }}
         active={currentPath === "/"}
       />
-      <div className="we:my-1.5 we:h-px we:bg-we-border-divider" />
+      <WinDivider />
       {SIDEBAR_QUICK_ACCESS.map((item) => (
         <SidebarNavRow
           key={item.path}
@@ -62,7 +62,7 @@ function SidebarNavRow({
         "we:relative we:flex we:h-[32px] we:cursor-pointer we:items-center we:gap-2 we:rounded-we-control we:px-2.5 we:text-[13px] we:transition-colors we:duration-150",
         active
           ? "we:bg-we-subtle-hover we:font-medium we:text-we-primary"
-          : "we:text-we-primary hover:we:bg-we-subtle-hover"
+          : "we:text-we-primary we:hover:bg-we-subtle-hover"
       )}
     >
       {/* Win11 标志性左侧 3px 强调色竖条指示器 */}
