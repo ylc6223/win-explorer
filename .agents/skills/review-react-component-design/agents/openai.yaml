@@ -1,0 +1,4 @@
+interface:
+  display_name: 'React 组件设计评审'
+  short_description: '设计、重构并评审职责清晰且可组合的 React 组件'
+  default_prompt: '使用 $review-react-component-design 评审并改进这组 React 组件的职责、组合方式与状态边界。'

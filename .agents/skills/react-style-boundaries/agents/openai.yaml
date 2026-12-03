@@ -1,0 +1,4 @@
+interface:
+  display_name: 'React 样式复用与边界'
+  short_description: '先复用公共组件与 Token，明确页面差异，再决定局部样式的必要性与归属'
+  default_prompt: '使用 $react-style-boundaries 检查当前 React 任务的组件复用与样式边界，实施范围内必要的改动。'

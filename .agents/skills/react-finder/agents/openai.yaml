@@ -1,0 +1,4 @@
+interface:
+  display_name: 'React Finder 接入助手'
+  short_description: '接入 react-finder，定制文件浏览器并实现后端数据适配器'
+  default_prompt: '请使用 $react-finder，在我的 React 项目中接入文件浏览器，并沿用项目现有样式。'

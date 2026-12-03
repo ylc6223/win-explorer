@@ -1,0 +1,4 @@
+interface:
+  display_name: React Component Architect
+  short_description: Clarify, design, implement, and evolve React components
+  default_prompt: Help me clarify this component requirement, design its responsibilities, state flow and public API, then implement and document the agreed solution.

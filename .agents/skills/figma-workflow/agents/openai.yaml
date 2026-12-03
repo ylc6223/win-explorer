@@ -1,0 +1,3 @@
+interface:
+  display_name: 'Figma Workflow'
+  short_description: '在 Codex 中编排 Figma 分析、React 实现与可编辑设计'
