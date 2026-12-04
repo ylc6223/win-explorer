@@ -1,0 +1,2665 @@
+{
+  "url": "http://127.0.0.1:5194/#/measure",
+  "platform": "win32 10.0.26300",
+  "browserChannel": "chrome",
+  "browserVersion": "158.0.8127.108",
+  "playwright": "1.65.2",
+  "pixelmatch": "8.0.0",
+  "deviceScaleFactor": 1,
+  "viewport": {
+    "width": 1680,
+    "height": 1120
+  },
+  "options": {
+    "threshold": 0.1,
+    "includeAA": true
+  },
+  "cases": [
+    {
+      "filename": "01-details.png",
+      "originalSha256": "7d800ccdf3d4e4f7f884c17211c355509d03b6d5cd046b61063ce7113eeb870f",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 61012,
+        "webTextPixels": 23743,
+        "maskedPixels": 83401,
+        "comparedPixels": 940599,
+        "differingPixels": 60656,
+        "differencePercent": 6.448656653898207
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1145,
+          "differencePercent": 2.029638033112348
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33722,
+          "webTextPixels": 20371,
+          "maskedPixels": 44585,
+          "comparedPixels": 667581,
+          "differingPixels": 12485,
+          "differencePercent": 1.8701850412159722
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1200,
+          "webTextPixels": 279,
+          "maskedPixels": 1200,
+          "comparedPixels": 32028,
+          "differingPixels": 364,
+          "differencePercent": 1.1365055576370675
+        }
+      }
+    },
+    {
+      "filename": "02-details-select-hover.png",
+      "originalSha256": "be97d96c64c42b5fbadcc9ff06c487037d468691ce7dd0e5f7d8bae70e75cfd6",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 63792,
+        "webTextPixels": 23783,
+        "maskedPixels": 86221,
+        "comparedPixels": 937779,
+        "differingPixels": 69700,
+        "differencePercent": 7.432454768127672
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1256,
+          "differencePercent": 2.226397702697912
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33842,
+          "webTextPixels": 20371,
+          "maskedPixels": 44705,
+          "comparedPixels": 667461,
+          "differingPixels": 21684,
+          "differencePercent": 3.2487291392306066
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 3860,
+          "webTextPixels": 319,
+          "maskedPixels": 3900,
+          "comparedPixels": 29328,
+          "differingPixels": 332,
+          "differencePercent": 1.1320240043644298
+        }
+      }
+    },
+    {
+      "filename": "03-details-inactive.png",
+      "originalSha256": "427b5c103d8449672da5676a70b305d60c96421d1130d2edc29b233210dc12fe",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 64217,
+        "webTextPixels": 23783,
+        "maskedPixels": 86646,
+        "comparedPixels": 937354,
+        "differingPixels": 55928,
+        "differencePercent": 5.966582529119202
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 1645,
+          "differencePercent": 3.0649128036965267
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1256,
+          "differencePercent": 2.226397702697912
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33947,
+          "webTextPixels": 20371,
+          "maskedPixels": 44810,
+          "comparedPixels": 667356,
+          "differingPixels": 42869,
+          "differencePercent": 6.423707886045829
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 4180,
+          "webTextPixels": 319,
+          "maskedPixels": 4220,
+          "comparedPixels": 29008,
+          "differingPixels": 332,
+          "differencePercent": 1.1445118587975731
+        }
+      }
+    },
+    {
+      "filename": "04-large-icons.png",
+      "originalSha256": "b27ef88b736b608a55d51dfb2463c2bed190711a0705cbc7fd95607e5f114010",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 34808,
+        "webTextPixels": 10793,
+        "maskedPixels": 44181,
+        "comparedPixels": 979819,
+        "differingPixels": 109673,
+        "differencePercent": 11.193189762599012
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1250,
+          "differencePercent": 2.215762044882476
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 4918,
+          "webTextPixels": 7381,
+          "maskedPixels": 10102,
+          "comparedPixels": 702064,
+          "differingPixels": 44029,
+          "differencePercent": 6.271365573508968
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 3800,
+          "webTextPixels": 319,
+          "maskedPixels": 3840,
+          "comparedPixels": 29388,
+          "differingPixels": 309,
+          "differencePercent": 1.051449571253573
+        }
+      }
+    },
+    {
+      "filename": "05-navpane-deep.png",
+      "originalSha256": "4830a7a956f78b8ac75d5970a3e836bc0d6f8dd11c12ca3beefc13e85870cade",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 28153,
+        "webTextPixels": 4846,
+        "maskedPixels": 32500,
+        "comparedPixels": 991500,
+        "differingPixels": 50694,
+        "differencePercent": 5.11285930408472
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8702,
+          "webTextPixels": 1993,
+          "maskedPixels": 9483,
+          "comparedPixels": 53237,
+          "differingPixels": 2899,
+          "differencePercent": 5.445460863685031
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1145,
+          "differencePercent": 2.029638033112348
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 13968,
+          "webTextPixels": 1467,
+          "maskedPixels": 15367,
+          "comparedPixels": 82731,
+          "differingPixels": 5662,
+          "differencePercent": 6.843867474102814
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 1985,
+          "webTextPixels": 506,
+          "maskedPixels": 2491,
+          "comparedPixels": 709675,
+          "differingPixels": 233,
+          "differencePercent": 0.032831930108852644
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1060,
+          "webTextPixels": 256,
+          "maskedPixels": 1060,
+          "comparedPixels": 32168,
+          "differingPixels": 361,
+          "differencePercent": 1.1222332753046504
+        }
+      }
+    },
+    {
+      "filename": "06-address-edit.png",
+      "originalSha256": "d111a7391264278cf4622a469a3f1d3552df762e7c28c155ce597a92db651611",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 56636,
+        "webTextPixels": 23783,
+        "maskedPixels": 79123,
+        "comparedPixels": 944877,
+        "differingPixels": 60841,
+        "differencePercent": 6.4390391553609625
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 4618,
+          "webTextPixels": 1002,
+          "maskedPixels": 4701,
+          "comparedPixels": 58019,
+          "differingPixels": 3395,
+          "differencePercent": 5.851531394887881
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1145,
+          "differencePercent": 2.029638033112348
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33677,
+          "webTextPixels": 20371,
+          "maskedPixels": 44540,
+          "comparedPixels": 667626,
+          "differingPixels": 11270,
+          "differencePercent": 1.6880708660237917
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1200,
+          "webTextPixels": 319,
+          "maskedPixels": 1240,
+          "comparedPixels": 31988,
+          "differingPixels": 332,
+          "differencePercent": 1.03788920845317
+        }
+      }
+    },
+    {
+      "filename": "07-breadcrumb-dropdown.png",
+      "originalSha256": "ff48c58df7be6565ff5da6a878ea26424207449c840d64db7dcda07e51098507",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        100,
+        100
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 29128,
+        "webTextPixels": 4886,
+        "maskedPixels": 32865,
+        "comparedPixels": 991135,
+        "differingPixels": 49633,
+        "differencePercent": 5.00769320021995
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8702,
+          "webTextPixels": 1993,
+          "maskedPixels": 9483,
+          "comparedPixels": 53237,
+          "differingPixels": 2789,
+          "differencePercent": 5.238837650506227
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2573,
+          "webTextPixels": 624,
+          "maskedPixels": 2991,
+          "comparedPixels": 55889,
+          "differingPixels": 1229,
+          "differencePercent": 2.199001592442162
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 1985,
+          "webTextPixels": 506,
+          "maskedPixels": 2491,
+          "comparedPixels": 709675,
+          "differingPixels": 233,
+          "differencePercent": 0.032831930108852644
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1060,
+          "webTextPixels": 296,
+          "maskedPixels": 1100,
+          "comparedPixels": 32128,
+          "differingPixels": 332,
+          "differencePercent": 1.0333665338645417
+        }
+      }
+    },
+    {
+      "filename": "08-new-menu.png",
+      "originalSha256": "fa8f6d3263b6aa2461591e3e980e29f9b180f5246bbd1c1e0ce53fff326593c5",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        100,
+        100
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 60172,
+        "webTextPixels": 23783,
+        "maskedPixels": 82943,
+        "comparedPixels": 941057,
+        "differingPixels": 60128,
+        "differencePercent": 6.389411055865904
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1144,
+          "differencePercent": 2.027865423476442
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 13319,
+          "webTextPixels": 1467,
+          "maskedPixels": 14751,
+          "comparedPixels": 83347,
+          "differingPixels": 5492,
+          "differencePercent": 6.589319351626333
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33905,
+          "webTextPixels": 20371,
+          "maskedPixels": 44768,
+          "comparedPixels": 667398,
+          "differingPixels": 11383,
+          "differencePercent": 1.7055789798590946
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1200,
+          "webTextPixels": 319,
+          "maskedPixels": 1240,
+          "comparedPixels": 31988,
+          "differingPixels": 332,
+          "differencePercent": 1.03788920845317
+        }
+      }
+    },
+    {
+      "filename": "09-context-menu.png",
+      "originalSha256": "b4eeba5a31f3d072b9e2a90431a32fcc796c18bf211abb7381e1d20906541fcf",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        100,
+        100
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 68263,
+        "webTextPixels": 23783,
+        "maskedPixels": 90315,
+        "comparedPixels": 933685,
+        "differingPixels": 70577,
+        "differencePercent": 7.558973315411515
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1256,
+          "differencePercent": 2.226397702697912
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 38313,
+          "webTextPixels": 20371,
+          "maskedPixels": 51260,
+          "comparedPixels": 660906,
+          "differingPixels": 21626,
+          "differencePercent": 3.2721748629911063
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 3860,
+          "webTextPixels": 319,
+          "maskedPixels": 3900,
+          "comparedPixels": 29328,
+          "differingPixels": 332,
+          "differencePercent": 1.1320240043644298
+        }
+      }
+    },
+    {
+      "filename": "10-rename.png",
+      "originalSha256": "5d6dc80d8aa63ce14a41edd8ebbcbcd3d4f70ee4f04c6cf15038018e6a7a53f3",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 63261,
+        "webTextPixels": 23783,
+        "maskedPixels": 85690,
+        "comparedPixels": 938310,
+        "differingPixels": 70029,
+        "differencePercent": 7.463311698692329
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1256,
+          "differencePercent": 2.226397702697912
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33311,
+          "webTextPixels": 20371,
+          "maskedPixels": 44367,
+          "comparedPixels": 667799,
+          "differingPixels": 21326,
+          "differencePercent": 3.193475881215755
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 3860,
+          "webTextPixels": 319,
+          "maskedPixels": 3900,
+          "comparedPixels": 29328,
+          "differingPixels": 332,
+          "differencePercent": 1.1320240043644298
+        }
+      }
+    },
+    {
+      "filename": "11-marquee.png",
+      "originalSha256": "bf728c9c6e4ac5fa8f4ea23d31909a714599d57bf3898ab1272711a747599530",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 64526,
+        "webTextPixels": 23783,
+        "maskedPixels": 86955,
+        "comparedPixels": 937045,
+        "differingPixels": 190905,
+        "differencePercent": 20.37308773858246
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1256,
+          "differencePercent": 2.226397702697912
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 34256,
+          "webTextPixels": 20371,
+          "maskedPixels": 45121,
+          "comparedPixels": 667045,
+          "differingPixels": 144795,
+          "differencePercent": 21.7069313164779
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 4180,
+          "webTextPixels": 319,
+          "maskedPixels": 4220,
+          "comparedPixels": 29008,
+          "differingPixels": 332,
+          "differencePercent": 1.1445118587975731
+        }
+      }
+    },
+    {
+      "filename": "12-tabs.png",
+      "originalSha256": "28f8e9f63f05cf7aa2c000ee249b419697b0aee434876f3fcdc6d4ccba568e3a",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 26183,
+        "webTextPixels": 4008,
+        "maskedPixels": 29216,
+        "comparedPixels": 994784,
+        "differingPixels": 48183,
+        "differencePercent": 4.843564029980377
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 5092,
+          "webTextPixels": 1115,
+          "maskedPixels": 5191,
+          "comparedPixels": 57529,
+          "differingPixels": 2839,
+          "differencePercent": 4.934902397051922
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1145,
+          "differencePercent": 2.029638033112348
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 7500,
+          "differencePercent": 9.08793485768294
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 1985,
+          "webTextPixels": 506,
+          "maskedPixels": 2491,
+          "comparedPixels": 709675,
+          "differingPixels": 233,
+          "differencePercent": 0.032831930108852644
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1200,
+          "webTextPixels": 296,
+          "maskedPixels": 1240,
+          "comparedPixels": 31988,
+          "differingPixels": 332,
+          "differencePercent": 1.03788920845317
+        }
+      }
+    },
+    {
+      "filename": "13-narrow.png",
+      "originalSha256": "7576200ede6ec591e0ebc6b6797d04c7b6a48004301343460663555255bcaaea",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 700,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 700,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 51373,
+        "webTextPixels": 20975,
+        "maskedPixels": 70966,
+        "comparedPixels": 489034,
+        "differingPixels": 38903,
+        "differencePercent": 7.955070608587541
+      },
+      "regions": {
+        "navigation": {
+          "width": 700,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 4142,
+          "webTextPixels": 531,
+          "maskedPixels": 4366,
+          "comparedPixels": 29934,
+          "differingPixels": 1710,
+          "differencePercent": 5.71256764882742
+        },
+        "command": {
+          "width": 700,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 1632,
+          "webTextPixels": 624,
+          "maskedPixels": 2050,
+          "comparedPixels": 30150,
+          "differingPixels": 1073,
+          "differencePercent": 3.5588723051409614
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 538,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 29096,
+          "webTextPixels": 18006,
+          "maskedPixels": 38452,
+          "comparedPixels": 304254,
+          "differingPixels": 12102,
+          "differencePercent": 3.9775976651087577
+        },
+        "status": {
+          "width": 698,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1200,
+          "webTextPixels": 279,
+          "maskedPixels": 1200,
+          "comparedPixels": 16948,
+          "differingPixels": 228,
+          "differencePercent": 1.345291479820628
+        }
+      }
+    },
+    {
+      "filename": "14-details-pane.png",
+      "originalSha256": "e9561a1f70cc9b3db8d550354974902af40068863d22881dbc13dc2e9317186f",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 76843,
+        "webTextPixels": 23783,
+        "maskedPixels": 99272,
+        "comparedPixels": 924728,
+        "differingPixels": 74029,
+        "differencePercent": 8.005489181683695
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 4640,
+          "webTextPixels": 624,
+          "maskedPixels": 5058,
+          "comparedPixels": 53822,
+          "differingPixels": 1538,
+          "differencePercent": 2.8575675374382223
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 816,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33767,
+          "webTextPixels": 20371,
+          "maskedPixels": 44630,
+          "comparedPixels": 475162,
+          "differingPixels": 21965,
+          "differencePercent": 4.622633964837256
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 3940,
+          "webTextPixels": 319,
+          "maskedPixels": 3980,
+          "comparedPixels": 29248,
+          "differingPixels": 332,
+          "differencePercent": 1.1351203501094091
+        }
+      }
+    },
+    {
+      "filename": "15-empty.png",
+      "originalSha256": "0352e282e0a51a60b1454ff342128153462cfb4f25011fecaffc89777aa52d0e",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 29590,
+        "webTextPixels": 4244,
+        "maskedPixels": 32708,
+        "comparedPixels": 991292,
+        "differingPixels": 50193,
+        "differencePercent": 5.063392017690045
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 9329,
+          "webTextPixels": 1351,
+          "maskedPixels": 9599,
+          "comparedPixels": 53121,
+          "differingPixels": 2912,
+          "differencePercent": 5.481824513845749
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1145,
+          "differencePercent": 2.029638033112348
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 4787,
+          "differencePercent": 5.8005258884970985
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 1985,
+          "webTextPixels": 506,
+          "maskedPixels": 2491,
+          "comparedPixels": 709675,
+          "differingPixels": 233,
+          "differencePercent": 0.032831930108852644
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1060,
+          "webTextPixels": 296,
+          "maskedPixels": 1100,
+          "comparedPixels": 32128,
+          "differingPixels": 332,
+          "differencePercent": 1.0333665338645417
+        }
+      }
+    },
+    {
+      "filename": "compact-01-details.png",
+      "originalSha256": "9963e1d9b5f8157bff080541cc8970dcb418bb32f5df10edef67b7cce1a46f32",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 61135,
+        "webTextPixels": 23783,
+        "maskedPixels": 76287,
+        "comparedPixels": 947713,
+        "differingPixels": 60891,
+        "differencePercent": 6.425046401178417
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 2921,
+          "differencePercent": 5.442316291548666
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1145,
+          "differencePercent": 2.029638033112348
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14706,
+          "webTextPixels": 1467,
+          "maskedPixels": 15240,
+          "comparedPixels": 82858,
+          "differingPixels": 4308,
+          "differencePercent": 5.199256559414903
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33557,
+          "webTextPixels": 20371,
+          "maskedPixels": 47115,
+          "comparedPixels": 665051,
+          "differingPixels": 9045,
+          "differencePercent": 1.3600460716546552
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1200,
+          "webTextPixels": 319,
+          "maskedPixels": 1240,
+          "comparedPixels": 31988,
+          "differingPixels": 332,
+          "differencePercent": 1.03788920845317
+        }
+      }
+    },
+    {
+      "filename": "compact-05-navpane-deep.png",
+      "originalSha256": "a3e123b43ff1a019244d2c4b0bcede98918188d8b37af777b7b173392dca933d",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 33795,
+        "webTextPixels": 4886,
+        "maskedPixels": 37921,
+        "comparedPixels": 986079,
+        "differingPixels": 51909,
+        "differencePercent": 5.264182687188349
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8702,
+          "webTextPixels": 1993,
+          "maskedPixels": 9483,
+          "comparedPixels": 53237,
+          "differingPixels": 2899,
+          "differencePercent": 5.445460863685031
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1145,
+          "differencePercent": 2.029638033112348
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 19740,
+          "webTextPixels": 1467,
+          "maskedPixels": 21006,
+          "comparedPixels": 77092,
+          "differingPixels": 6764,
+          "differencePercent": 8.773932444352203
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 1855,
+          "webTextPixels": 506,
+          "maskedPixels": 2361,
+          "comparedPixels": 709805,
+          "differingPixels": 293,
+          "differencePercent": 0.04127894280823606
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1060,
+          "webTextPixels": 296,
+          "maskedPixels": 1100,
+          "comparedPixels": 32128,
+          "differingPixels": 332,
+          "differencePercent": 1.0333665338645417
+        }
+      }
+    },
+    {
+      "filename": "dark-01-details.png",
+      "originalSha256": "79390f274eb67ef2abb7e44c7c7fa3a7dff5ebaffce757517244ca756e97ca2a",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 61012,
+        "webTextPixels": 23743,
+        "maskedPixels": 83401,
+        "comparedPixels": 940599,
+        "differingPixels": 66185,
+        "differencePercent": 7.03647356631253
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 544,
+          "differencePercent": 1.013563869429125
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1185,
+          "differencePercent": 2.1005424185485873
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 5007,
+          "differencePercent": 6.067105310989131
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 33722,
+          "webTextPixels": 20371,
+          "maskedPixels": 44585,
+          "comparedPixels": 667581,
+          "differingPixels": 14258,
+          "differencePercent": 2.1357707903610197
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1200,
+          "webTextPixels": 279,
+          "maskedPixels": 1200,
+          "comparedPixels": 32028,
+          "differingPixels": 1943,
+          "differencePercent": 6.0665667540901715
+        }
+      }
+    },
+    {
+      "filename": "dark-05-navpane-deep.png",
+      "originalSha256": "3f99e058e2330abe1d4e8ab9d4bef57a3bd6d946f7938161b2c7f24aa4895716",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 28153,
+        "webTextPixels": 4870,
+        "maskedPixels": 32524,
+        "comparedPixels": 991476,
+        "differingPixels": 62072,
+        "differencePercent": 6.260565056541964
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8702,
+          "webTextPixels": 1993,
+          "maskedPixels": 9483,
+          "comparedPixels": 53237,
+          "differingPixels": 527,
+          "differencePercent": 0.9899130304111803
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1185,
+          "differencePercent": 2.1005424185485873
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 13968,
+          "webTextPixels": 1467,
+          "maskedPixels": 15367,
+          "comparedPixels": 82731,
+          "differingPixels": 13627,
+          "differencePercent": 16.47145568166709
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 1985,
+          "webTextPixels": 506,
+          "maskedPixels": 2491,
+          "comparedPixels": 709675,
+          "differingPixels": 479,
+          "differencePercent": 0.06749568464437947
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1060,
+          "webTextPixels": 280,
+          "maskedPixels": 1084,
+          "comparedPixels": 32144,
+          "differingPixels": 1923,
+          "differencePercent": 5.982453957192633
+        }
+      }
+    },
+    {
+      "filename": "dark-09-context-menu.png",
+      "originalSha256": "40447cd58b3b87cba39382c6d39b3c5ed0441d54c155fcc0d8b93f20d263df2a",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        100,
+        100
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 67874,
+        "webTextPixels": 23767,
+        "maskedPixels": 89910,
+        "comparedPixels": 934090,
+        "differingPixels": 84278,
+        "differencePercent": 9.022471068098364
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 8949,
+          "webTextPixels": 1002,
+          "maskedPixels": 9048,
+          "comparedPixels": 53672,
+          "differingPixels": 544,
+          "differencePercent": 1.013563869429125
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1306,
+          "differencePercent": 2.315028184493211
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 5007,
+          "differencePercent": 6.067105310989131
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 37924,
+          "webTextPixels": 20371,
+          "maskedPixels": 50917,
+          "comparedPixels": 661249,
+          "differingPixels": 31329,
+          "differencePercent": 4.737852155542012
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 3860,
+          "webTextPixels": 303,
+          "maskedPixels": 3884,
+          "comparedPixels": 29344,
+          "differingPixels": 1611,
+          "differencePercent": 5.49004907306434
+        }
+      }
+    },
+    {
+      "filename": "dark-12-tabs.png",
+      "originalSha256": "b3763f573390252afb3c63f47da2ae4cb1100a0ac1ed8a2901014e77b8e0a29b",
+      "nativeWindow": {
+        "x": 100,
+        "y": 100,
+        "width": 1280,
+        "height": 800
+      },
+      "nativeImageOffset": [
+        0,
+        0
+      ],
+      "nativeDisplayVersion": "26H2",
+      "nativeBuild": "26300.9974",
+      "overall": {
+        "width": 1280,
+        "height": 800,
+        "nativeOrigin": [
+          0,
+          0
+        ],
+        "webOrigin": [
+          0,
+          0
+        ],
+        "nativeTextPixels": 26183,
+        "webTextPixels": 3992,
+        "maskedPixels": 29200,
+        "comparedPixels": 994800,
+        "differingPixels": 52927,
+        "differencePercent": 5.320365902694009
+      },
+      "regions": {
+        "navigation": {
+          "width": 1280,
+          "height": 49,
+          "nativeOrigin": [
+            0,
+            40
+          ],
+          "webOrigin": [
+            0,
+            0
+          ],
+          "nativeTextPixels": 5092,
+          "webTextPixels": 1115,
+          "maskedPixels": 5191,
+          "comparedPixels": 57529,
+          "differingPixels": 473,
+          "differencePercent": 0.8221940238836066
+        },
+        "command": {
+          "width": 1280,
+          "height": 46,
+          "nativeOrigin": [
+            0,
+            89
+          ],
+          "webOrigin": [
+            0,
+            49
+          ],
+          "nativeTextPixels": 2048,
+          "webTextPixels": 624,
+          "maskedPixels": 2466,
+          "comparedPixels": 56414,
+          "differingPixels": 1185,
+          "differencePercent": 2.1005424185485873
+        },
+        "sidebar": {
+          "width": 154,
+          "height": 637,
+          "nativeOrigin": [
+            3,
+            136
+          ],
+          "webOrigin": [
+            0,
+            96
+          ],
+          "nativeTextPixels": 14418,
+          "webTextPixels": 1467,
+          "maskedPixels": 15571,
+          "comparedPixels": 82527,
+          "differingPixels": 5005,
+          "differencePercent": 6.064681861693749
+        },
+        "content": {
+          "width": 1118,
+          "height": 637,
+          "nativeOrigin": [
+            161,
+            136
+          ],
+          "webOrigin": [
+            154,
+            96
+          ],
+          "nativeTextPixels": 1985,
+          "webTextPixels": 506,
+          "maskedPixels": 2491,
+          "comparedPixels": 709675,
+          "differingPixels": 479,
+          "differencePercent": 0.06749568464437947
+        },
+        "status": {
+          "width": 1278,
+          "height": 26,
+          "nativeOrigin": [
+            1,
+            773
+          ],
+          "webOrigin": [
+            0,
+            774
+          ],
+          "nativeTextPixels": 1200,
+          "webTextPixels": 280,
+          "maskedPixels": 1224,
+          "comparedPixels": 32004,
+          "differingPixels": 1923,
+          "differencePercent": 6.008623922009749
+        }
+      }
+    }
+  ]
+}

@@ -80,7 +80,7 @@ export function App() {
 
       <main style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
         {ActiveComponent ? (
-          <ActiveComponent theme={theme} material={material} />
+          <ActiveComponent theme={theme} material={material} onThemeChange={setTheme} />
         ) : (
           <HomePage theme={theme} material={material} />
         )}

@@ -1,0 +1,2462 @@
+﻿{
+    "Build":  "26300.9974",
+    "DisplayVersion":  "26H2",
+    "Dpi":  96,
+    "RegistryAppliedDpi":  144,
+    "Window":  {
+                   "X":  100,
+                   "Y":  100,
+                   "Width":  1280,
+                   "Height":  800
+               },
+    "Image":  {
+                  "X":  0,
+                  "Y":  0,
+                  "Width":  2560,
+                  "Height":  1600,
+                  "FullScreen":  true
+              },
+    "Elements":  [
+                     {
+                         "Depth":  0,
+                         "ControlType":  "ControlType.Window",
+                         "Name":  "终版 - 文件资源管理器",
+                         "AutomationId":  "",
+                         "ClassName":  "CabinetWClass",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  -7,
+                                                   "Y":  0,
+                                                   "Width":  1294,
+                                                   "Height":  807
+                                               }
+                     },
+                     {
+                         "Depth":  1,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "主机弹出窗口",
+                         "AutomationId":  "",
+                         "ClassName":  "Microsoft.UI.Content.PopupWindowSiteBridge",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  748,
+                                                   "Y":  78,
+                                                   "Width":  118,
+                                                   "Height":  58
+                                               }
+                     },
+                     {
+                         "Depth":  2,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "InputSiteWindowClass",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  2,
+                                                   "Width":  1278,
+                                                   "Height":  134
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  "ControlType.Window",
+                         "Name":  "弹出窗口",
+                         "AutomationId":  "",
+                         "ClassName":  "Popup",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Menu",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "MenuFlyout",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  758,
+                                                   "Y":  80,
+                                                   "Width":  98,
+                                                   "Height":  38
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.MenuItem",
+                         "Name":  "设计稿",
+                         "AutomationId":  "",
+                         "ClassName":  "MenuFlyoutItem",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  763,
+                                                   "Y":  85,
+                                                   "Width":  88,
+                                                   "Height":  28
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "设计稿",
+                         "AutomationId":  "TextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  774,
+                                                   "Y":  89,
+                                                   "Width":  66,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  1,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TITLE_BAR_SCAFFOLDING_WINDOW_CLASS",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  288,
+                                                   "Y":  0,
+                                                   "Width":  991,
+                                                   "Height":  35
+                                               }
+                     },
+                     {
+                         "Depth":  1,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "终版",
+                         "AutomationId":  "",
+                         "ClassName":  "ShellTabWindowClass",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  136,
+                                                   "Width":  1278,
+                                                   "Height":  663
+                                               }
+                     },
+                     {
+                         "Depth":  2,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "DUIViewWndClassName",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  136,
+                                                   "Width":  1278,
+                                                   "Height":  663
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "浏览器窗格",
+                         "AutomationId":  "main",
+                         "ClassName":  "HWNDView",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  136,
+                                                   "Width":  1278,
+                                                   "Height":  663
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "CtrlNotifySink",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  3,
+                                                   "Y":  136,
+                                                   "Width":  154,
+                                                   "Height":  637
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "CtrlNotifySink",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  161,
+                                                   "Y":  136,
+                                                   "Width":  1118,
+                                                   "Height":  637
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "文件夹布局窗格",
+                         "AutomationId":  "FolderLayoutContainer",
+                         "ClassName":  "Element",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  136,
+                                                   "Width":  1278,
+                                                   "Height":  663
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.StatusBar",
+                         "Name":  "状态栏",
+                         "AutomationId":  "StatusBarModuleInner",
+                         "ClassName":  "StatusBarModuleInner",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  773,
+                                                   "Width":  1278,
+                                                   "Height":  26
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "属性字段",
+                         "AutomationId":  "System.StatusBarViewItemCount",
+                         "ClassName":  "Element",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  8,
+                                                   "Y":  773,
+                                                   "Width":  61,
+                                                   "Height":  26
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "0 个项目",
+                         "AutomationId":  "PropertyValue",
+                         "ClassName":  "MetadataLabel",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  13,
+                                                   "Y":  773,
+                                                   "Width":  51,
+                                                   "Height":  26
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "查看模式",
+                         "AutomationId":  "ViewButtonsGroup",
+                         "ClassName":  "SelectorNoDefault",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1223,
+                                                   "Y":  773,
+                                                   "Width":  52,
+                                                   "Height":  26
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.RadioButton",
+                         "Name":  "详细信息",
+                         "AutomationId":  "ViewMode_Details",
+                         "ClassName":  "SelectorButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1223,
+                                                   "Y":  773,
+                                                   "Width":  26,
+                                                   "Height":  26
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.RadioButton",
+                         "Name":  "大图标",
+                         "AutomationId":  "ViewMode_LargeIcons",
+                         "ClassName":  "SelectorButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1249,
+                                                   "Y":  773,
+                                                   "Width":  26,
+                                                   "Height":  26
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "控制项宿主",
+                         "AutomationId":  "ProperTreeHost",
+                         "ClassName":  "ProperTreeHost",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  3,
+                                                   "Y":  136,
+                                                   "Width":  154,
+                                                   "Height":  637
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "导航窗格",
+                         "AutomationId":  "100",
+                         "ClassName":  "SysTreeView32",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  3,
+                                                   "Y":  136,
+                                                   "Width":  154,
+                                                   "Height":  637
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "Shell 文件夹视图",
+                         "AutomationId":  "listview",
+                         "ClassName":  "DUIListView",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  161,
+                                                   "Y":  136,
+                                                   "Width":  1118,
+                                                   "Height":  637
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.List",
+                         "Name":  "项目视图",
+                         "AutomationId":  "",
+                         "ClassName":  "UIItemsView",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  161,
+                                                   "Y":  136,
+                                                   "Width":  1118,
+                                                   "Height":  637
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Header",
+                         "Name":  "标题",
+                         "AutomationId":  "",
+                         "ClassName":  "UIViewHeader",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  161,
+                                                   "Y":  136,
+                                                   "Width":  1118,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "名称",
+                         "AutomationId":  "System.ItemNameDisplay",
+                         "ClassName":  "UIColumnHeader",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  161,
+                                                   "Y":  136,
+                                                   "Width":  272,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  9,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "筛选器下拉列表",
+                         "AutomationId":  "DropDown",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  417,
+                                                   "Y":  136,
+                                                   "Width":  15,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "修改日期",
+                         "AutomationId":  "System.DateModified",
+                         "ClassName":  "UIColumnHeader",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  433,
+                                                   "Y":  136,
+                                                   "Width":  144,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  9,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "筛选器下拉列表",
+                         "AutomationId":  "DropDown",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  561,
+                                                   "Y":  136,
+                                                   "Width":  15,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "类型",
+                         "AutomationId":  "System.ItemTypeText",
+                         "ClassName":  "UIColumnHeader",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  577,
+                                                   "Y":  136,
+                                                   "Width":  120,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  9,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "筛选器下拉列表",
+                         "AutomationId":  "DropDown",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  681,
+                                                   "Y":  136,
+                                                   "Width":  15,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "大小",
+                         "AutomationId":  "System.Size",
+                         "ClassName":  "UIColumnHeader",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  697,
+                                                   "Y":  136,
+                                                   "Width":  80,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  9,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "筛选器下拉列表",
+                         "AutomationId":  "DropDown",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  761,
+                                                   "Y":  136,
+                                                   "Width":  15,
+                                                   "Height":  27
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "此文件夹为空。",
+                         "AutomationId":  "EmptyTextFocusable",
+                         "ClassName":  "Element",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  161,
+                                                   "Y":  169,
+                                                   "Width":  1118,
+                                                   "Height":  35
+                                               }
+                     },
+                     {
+                         "Depth":  1,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Microsoft.UI.Content.DesktopChildSiteBridge",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  2,
+                                                   "Width":  1278,
+                                                   "Height":  134
+                                               }
+                     },
+                     {
+                         "Depth":  2,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "InputSiteWindowClass",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  2,
+                                                   "Width":  1278,
+                                                   "Height":  134
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  "ControlType.Tab",
+                         "Name":  "",
+                         "AutomationId":  "TabView",
+                         "ClassName":  "Microsoft.UI.Xaml.Controls.TabView",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  2,
+                                                   "Width":  1278,
+                                                   "Height":  38
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.List",
+                         "Name":  "",
+                         "AutomationId":  "TabListView",
+                         "ClassName":  "ListView",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  3,
+                                                   "Y":  2,
+                                                   "Width":  250,
+                                                   "Height":  38
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.TabItem",
+                         "Name":  "终版",
+                         "AutomationId":  "",
+                         "ClassName":  "ListViewItem",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  5,
+                                                   "Y":  8,
+                                                   "Width":  248,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  17,
+                                                   "Y":  16,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "终版",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  43,
+                                                   "Y":  16,
+                                                   "Width":  24,
+                                                   "Height":  15
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "关闭标签页",
+                         "AutomationId":  "CloseButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  213,
+                                                   "Y":  12,
+                                                   "Width":  32,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  223,
+                                                   "Y":  18,
+                                                   "Width":  12,
+                                                   "Height":  12
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "添加新标签页",
+                         "AutomationId":  "AddButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  256,
+                                                   "Y":  13,
+                                                   "Width":  32,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  266,
+                                                   "Y":  19,
+                                                   "Width":  12,
+                                                   "Height":  12
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  null,
+                         "Name":  "",
+                         "AutomationId":  "NavigationCommands",
+                         "ClassName":  "ApplicationBar",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  4,
+                                                   "Y":  40,
+                                                   "Width":  198,
+                                                   "Height":  48
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "后退",
+                         "AutomationId":  "backButton",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  12,
+                                                   "Y":  48,
+                                                   "Width":  32,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  22,
+                                                   "Y":  58,
+                                                   "Width":  12,
+                                                   "Height":  12
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "前进",
+                         "AutomationId":  "forwardButton",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  60,
+                                                   "Y":  48,
+                                                   "Width":  32,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  70,
+                                                   "Y":  58,
+                                                   "Width":  12,
+                                                   "Height":  12
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "上移到“设计稿”(Alt + 向上键)",
+                         "AutomationId":  "upButton",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  108,
+                                                   "Y":  48,
+                                                   "Width":  32,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  118,
+                                                   "Y":  58,
+                                                   "Width":  12,
+                                                   "Height":  12
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "刷新“终版”(F5)",
+                         "AutomationId":  "refreshButton",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  156,
+                                                   "Y":  48,
+                                                   "Width":  32,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  166,
+                                                   "Y":  58,
+                                                   "Width":  12,
+                                                   "Height":  12
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "",
+                         "AutomationId":  "PART_AutoSuggestBox",
+                         "ClassName":  "AutoSuggestBox",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  202,
+                                                   "Y":  48,
+                                                   "Width":  752,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Edit",
+                         "Name":  "地址栏",
+                         "AutomationId":  "TextBox",
+                         "ClassName":  "TextBox",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  202,
+                                                   "Y":  48,
+                                                   "Width":  752,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Edit",
+                         "Name":  "地址栏",
+                         "AutomationId":  "",
+                         "ClassName":  "",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  202,
+                                                   "Y":  48,
+                                                   "Width":  752,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "ContentElement",
+                         "ClassName":  "ScrollViewer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  203,
+                                                   "Y":  49,
+                                                   "Width":  746,
+                                                   "Height":  30
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "开始备份",
+                         "AutomationId":  "FirstCrumbStackPanel",
+                         "ClassName":  "FileExplorerExtensions.FirstCrumbStackPanelControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  205,
+                                                   "Y":  52,
+                                                   "Width":  123,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "开始备份",
+                         "AutomationId":  "PART_FirstCrumb",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  205,
+                                                   "Y":  52,
+                                                   "Width":  96,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "开始备份",
+                         "AutomationId":  "CloudProviderText",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  237,
+                                                   "Y":  54,
+                                                   "Width":  56,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_RootChevronButton",
+                         "ClassName":  "ToggleButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  302,
+                                                   "Y":  52,
+                                                   "Width":  26,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_RootChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  307,
+                                                   "Y":  53,
+                                                   "Width":  16,
+                                                   "Height":  22
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "",
+                         "AutomationId":  "PART_BreadcrumbBar",
+                         "ClassName":  "LandmarkTarget",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  328,
+                                                   "Y":  52,
+                                                   "Width":  598,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "",
+                         "AutomationId":  "PART_ItemsRepeater",
+                         "ClassName":  "",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  328,
+                                                   "Y":  52,
+                                                   "Width":  583,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "更多",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  328,
+                                                   "Y":  52,
+                                                   "Width":  31,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  328,
+                                                   "Y":  52,
+                                                   "Width":  31,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  337,
+                                                   "Y":  56,
+                                                   "Width":  14,
+                                                   "Height":  14
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "BreadcrumbBarEllipsisTextBlock",
+                         "AutomationId":  "PART_EllipsisTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  337,
+                                                   "Y":  56,
+                                                   "Width":  14,
+                                                   "Height":  14
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "此电脑",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "此电脑",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "本地磁盘 (C:)",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "本地磁盘 (C:)",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "用户",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "用户",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  true,
+                         "BoundingRectangle":  null
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "jeffrey。",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  359,
+                                                   "Y":  52,
+                                                   "Width":  94,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  359,
+                                                   "Y":  52,
+                                                   "Width":  70,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  368,
+                                                   "Y":  54,
+                                                   "Width":  53,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "jeffrey。",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  368,
+                                                   "Y":  54,
+                                                   "Width":  53,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  429,
+                                                   "Y":  52,
+                                                   "Width":  24,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  433,
+                                                   "Y":  53,
+                                                   "Width":  16,
+                                                   "Height":  22
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "桌面",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  453,
+                                                   "Y":  52,
+                                                   "Width":  69,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  453,
+                                                   "Y":  52,
+                                                   "Width":  45,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  462,
+                                                   "Y":  54,
+                                                   "Width":  28,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "桌面",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  462,
+                                                   "Y":  54,
+                                                   "Width":  28,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  498,
+                                                   "Y":  52,
+                                                   "Width":  24,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  502,
+                                                   "Y":  53,
+                                                   "Width":  16,
+                                                   "Height":  22
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "WE-Test",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  522,
+                                                   "Y":  52,
+                                                   "Width":  91,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  522,
+                                                   "Y":  52,
+                                                   "Width":  67,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  531,
+                                                   "Y":  54,
+                                                   "Width":  50,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "WE-Test",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  531,
+                                                   "Y":  54,
+                                                   "Width":  50,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  589,
+                                                   "Y":  52,
+                                                   "Width":  24,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  593,
+                                                   "Y":  53,
+                                                   "Width":  16,
+                                                   "Height":  22
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "项目资料",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  613,
+                                                   "Y":  52,
+                                                   "Width":  97,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  613,
+                                                   "Y":  52,
+                                                   "Width":  73,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  622,
+                                                   "Y":  54,
+                                                   "Width":  56,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "项目资料",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  622,
+                                                   "Y":  54,
+                                                   "Width":  56,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  686,
+                                                   "Y":  52,
+                                                   "Width":  24,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  690,
+                                                   "Y":  53,
+                                                   "Width":  16,
+                                                   "Height":  22
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "2026",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  710,
+                                                   "Y":  52,
+                                                   "Width":  72,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  710,
+                                                   "Y":  52,
+                                                   "Width":  48,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  719,
+                                                   "Y":  54,
+                                                   "Width":  31,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "2026",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  719,
+                                                   "Y":  54,
+                                                   "Width":  31,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  758,
+                                                   "Y":  52,
+                                                   "Width":  24,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  759,
+                                                   "Y":  56,
+                                                   "Width":  22,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "设计稿",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  782,
+                                                   "Y":  52,
+                                                   "Width":  83,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "BreadcrumbBarItemButton",
+                         "AutomationId":  "PART_ItemButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  782,
+                                                   "Y":  52,
+                                                   "Width":  59,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "BreadcrumbBarItemGrid",
+                         "AutomationId":  "",
+                         "ClassName":  "NamedContainerAutomationPeer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  791,
+                                                   "Y":  54,
+                                                   "Width":  42,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  8,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "设计稿",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  791,
+                                                   "Y":  54,
+                                                   "Width":  42,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_ChevronButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  841,
+                                                   "Y":  52,
+                                                   "Width":  24,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "ChevronTextBlock",
+                         "AutomationId":  "PART_ChevronTextBlock",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  845,
+                                                   "Y":  53,
+                                                   "Width":  16,
+                                                   "Height":  22
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.SplitButton",
+                         "Name":  "终版",
+                         "AutomationId":  "",
+                         "ClassName":  "FileExplorerExtensions.BreadcrumbBarItemControl",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  865,
+                                                   "Y":  52,
+                                                   "Width":  46,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "",
+                         "AutomationId":  "PART_LastItemContentPresenter",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  865,
+                                                   "Y":  52,
+                                                   "Width":  46,
+                                                   "Height":  24
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "终版",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  874,
+                                                   "Y":  54,
+                                                   "Width":  28,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  "ControlType.Group",
+                         "Name":  "",
+                         "AutomationId":  "FileExplorerSearchBox",
+                         "ClassName":  "AutoSuggestBox",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  962,
+                                                   "Y":  48,
+                                                   "Width":  306,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Edit",
+                         "Name":  " 在 终版 中搜索",
+                         "AutomationId":  "TextBox",
+                         "ClassName":  "TextBox",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  962,
+                                                   "Y":  48,
+                                                   "Width":  306,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Edit",
+                         "Name":  " 在 终版 中搜索",
+                         "AutomationId":  "",
+                         "ClassName":  "",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  962,
+                                                   "Y":  48,
+                                                   "Width":  306,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Pane",
+                         "Name":  "",
+                         "AutomationId":  "ContentElement",
+                         "ClassName":  "ScrollViewer",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  963,
+                                                   "Y":  49,
+                                                   "Width":  266,
+                                                   "Height":  30
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  " 在 终版 中搜索",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  973,
+                                                   "Y":  54,
+                                                   "Width":  96,
+                                                   "Height":  19
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "搜索",
+                         "AutomationId":  "QueryButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1233,
+                                                   "Y":  53,
+                                                   "Width":  30,
+                                                   "Height":  22
+                                               }
+                     },
+                     {
+                         "Depth":  6,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1243,
+                                                   "Y":  58,
+                                                   "Width":  12,
+                                                   "Height":  12
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  null,
+                         "Name":  "",
+                         "AutomationId":  "FileExplorerCommandBar",
+                         "ClassName":  "ApplicationBar",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1,
+                                                   "Y":  89,
+                                                   "Width":  622,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "新建",
+                         "AutomationId":  "",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  7,
+                                                   "Y":  89,
+                                                   "Width":  85,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  19,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "新建",
+                         "AutomationId":  "TextLabel",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  43,
+                                                   "Y":  105,
+                                                   "Width":  24,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  72,
+                                                   "Y":  109,
+                                                   "Width":  8,
+                                                   "Height":  8
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "剪切​​",
+                         "AutomationId":  "",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  103,
+                                                   "Y":  89,
+                                                   "Width":  40,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  115,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "复制​​",
+                         "AutomationId":  "",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  151,
+                                                   "Y":  89,
+                                                   "Width":  40,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  163,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "粘贴​​",
+                         "AutomationId":  "",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  199,
+                                                   "Y":  89,
+                                                   "Width":  40,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  211,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "重命名​​",
+                         "AutomationId":  "",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  247,
+                                                   "Y":  89,
+                                                   "Width":  40,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  259,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "共享",
+                         "AutomationId":  "",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  295,
+                                                   "Y":  89,
+                                                   "Width":  40,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  307,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "删除​​",
+                         "AutomationId":  "",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  343,
+                                                   "Y":  89,
+                                                   "Width":  40,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  355,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "排序",
+                         "AutomationId":  "SortAndGroupButton",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  394,
+                                                   "Y":  89,
+                                                   "Width":  85,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  406,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "排序",
+                         "AutomationId":  "TextLabel",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  430,
+                                                   "Y":  105,
+                                                   "Width":  24,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  459,
+                                                   "Y":  109,
+                                                   "Width":  8,
+                                                   "Height":  8
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "查看",
+                         "AutomationId":  "",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  483,
+                                                   "Y":  89,
+                                                   "Width":  85,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  495,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "查看",
+                         "AutomationId":  "TextLabel",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  519,
+                                                   "Y":  105,
+                                                   "Width":  24,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  548,
+                                                   "Y":  109,
+                                                   "Width":  8,
+                                                   "Height":  8
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "更多选项",
+                         "AutomationId":  "MoreButton",
+                         "ClassName":  "Button",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  575,
+                                                   "Y":  89,
+                                                   "Width":  48,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  587,
+                                                   "Y":  112,
+                                                   "Width":  20,
+                                                   "Height":  3
+                                               }
+                     },
+                     {
+                         "Depth":  3,
+                         "ControlType":  null,
+                         "Name":  "",
+                         "AutomationId":  "FileExplorerSecondaryCommandBar",
+                         "ClassName":  "ApplicationBar",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1165,
+                                                   "Y":  89,
+                                                   "Width":  114,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  4,
+                         "ControlType":  "ControlType.Button",
+                         "Name":  "详细信息",
+                         "AutomationId":  "DetailsPaneToggleButton",
+                         "ClassName":  "AppBarButton",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1173,
+                                                   "Y":  89,
+                                                   "Width":  96,
+                                                   "Height":  46
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Image",
+                         "Name":  "",
+                         "AutomationId":  "",
+                         "ClassName":  "Image",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1185,
+                                                   "Y":  105,
+                                                   "Width":  16,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  5,
+                         "ControlType":  "ControlType.Text",
+                         "Name":  "详细信息",
+                         "AutomationId":  "TextLabel",
+                         "ClassName":  "TextBlock",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  1209,
+                                                   "Y":  105,
+                                                   "Width":  48,
+                                                   "Height":  16
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "主文件夹",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  142,
+                                                   "Width":  52,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "图库",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  174,
+                                                   "Width":  28,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "OneDrive",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  206,
+                                                   "Width":  58,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "快速访问开始 - 桌面 (已固定)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  270,
+                                                   "Width":  28,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "下载 (已固定)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  302,
+                                                   "Width":  28,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "文档 (已固定)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  334,
+                                                   "Width":  28,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "图片 (已固定)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  366,
+                                                   "Width":  28,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "音乐 (已固定)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  398,
+                                                   "Width":  28,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "快速访问结束 - 视频 (已固定)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  430,
+                                                   "Width":  28,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "此电脑",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  494,
+                                                   "Width":  40,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "本地磁盘 (C:)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  62,
+                                                   "Y":  526,
+                                                   "Width":  75,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "DVD 驱动器 (D:) PCHA_X64FREO_ZH-CN_DV9",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  62,
+                                                   "Y":  558,
+                                                   "Width":  261,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "新加卷 (E:)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  62,
+                                                   "Y":  590,
+                                                   "Width":  62,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "DVD 驱动器 (D:) PCHA_X64FREO_ZH-CN_DV9",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  622,
+                                                   "Width":  261,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "新加卷 (E:)",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  654,
+                                                   "Width":  62,
+                                                   "Height":  32
+                                               }
+                     },
+                     {
+                         "Depth":  7,
+                         "ControlType":  "ControlType.TreeItem",
+                         "Name":  "网络",
+                         "AutomationId":  "",
+                         "ClassName":  "SysTreeView32",
+                         "Source":  "MSAA",
+                         "IsOffscreen":  false,
+                         "BoundingRectangle":  {
+                                                   "X":  54,
+                                                   "Y":  686,
+                                                   "Width":  28,
+                                                   "Height":  32
+                                               }
+                     }
+                 ]
+}

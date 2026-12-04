@@ -102,6 +102,16 @@
   --we-radius-overlay: 8px; /* OverlayCornerRadius: 8px */
   --we-radius-sm: var(--we-radius-control);
   --we-radius-md: var(--we-radius-overlay);
+
+  /* 通用控件几何。Explorer 实测基准为 Windows 11 26H2，Build 10.0.26300.9974，缩放 100%。 */
+  --we-button-height: 32px; /* 01-details.png · navigation.buttons.value[0].height */
+  --we-input-height: 32px; /* 01-details.png · navigation.searchSize.value.height */
+  --we-input-focus-line-width: 2px; /* 06-address-edit.png · navigation.editState.value.underlineHeight */
+  --we-menu-item-height: 28px; /* 08-new-menu.png、09-context-menu.png · overlays.dropdown.newItemHeight.value 与 overlays.context.submenuItemHeight.value */
+  --we-menu-item-pitch: 32px; /* 08-new-menu.png · overlays.dropdown.newItemPitch.value */
+  --we-menu-padding: 5px; /* 07-breadcrumb-dropdown.png、08-new-menu.png · overlays.dropdown.breadcrumbPadding.value.left 与 overlays.dropdown.newPadding.value.left */
+  --we-menu-separator-height: 1px; /* 09-context-menu.png · overlays.context.separator.value.height */
+
   --we-shadow-tooltip: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
   --we-shadow-card: 0 2px 4px rgba(0, 0, 0, 0.04), 0 0 2px rgba(0, 0, 0, 0.06);
   --we-shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);

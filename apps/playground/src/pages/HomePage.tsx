@@ -1,6 +1,6 @@
 import { DEMO_ROUTES, type DemoPageProps, navigateTo } from "../routes";
 
-export function HomePage({ theme, material }: DemoPageProps) {
+export function HomePage({ theme, material }: Pick<DemoPageProps, "theme" | "material">) {
   return (
     <div
       data-theme={theme}

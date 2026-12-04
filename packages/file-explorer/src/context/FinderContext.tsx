@@ -12,6 +12,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useSyncExternalStore,
 } from "react";
 
@@ -47,9 +48,15 @@ export function FinderProvider({
     });
   }, [adapter, initialPath]);
 
+  const activeStore = useRef<FinderStoreApi | null>(null);
   useEffect(() => {
+    activeStore.current = store;
     return () => {
-      store.destroy();
+      activeStore.current = null;
+      // StrictMode 会立即重新挂载同一 Effect，等这一轮结束再释放真正退出的实例。
+      queueMicrotask(() => {
+        if (activeStore.current !== store) store.destroy();
+      });
     };
   }, [store]);
 

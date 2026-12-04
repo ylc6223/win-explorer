@@ -11,11 +11,7 @@ export interface ExplorerLayoutProps {
 }
 
 /**
- * 现代 Win11 23H2/24H2 风格四分区基础壳层：
- * 1. 顶部区：NavigationBar（44px）+ CommandBar（44px）
- * 2. 左侧导航栏：SidebarNav（220px）
- * 3. 主文件视图区：children 或默认占位视图
- * 4. 底部状态栏：StatusBar（28px）
+ * 资源管理器的四分区壳层，接收主文件视图插槽。
  */
 export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   return (

@@ -1,5 +1,6 @@
 import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
 import { type MaterialPreset, type ThemePreset, cn } from "@win-explorer/ui";
+import type { ReactNode } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
 import { FinderProvider } from "./context/FinderContext";
 
@@ -20,10 +21,14 @@ export interface FileExplorerProps {
   theme?: ThemePreset;
   /** 顶部与左侧栏材质（默认 mica 柔和渐变模拟，可切换 solid 纯色） */
   material?: MaterialPreset;
+  /** 每个资源管理器实例的布局密度，默认常规。 */
+  density?: "normal" | "compact";
   /** 双击或打开普通文件时触发 */
   onOpenFile?: (item: FileItem) => void;
   /** 自定义外层类名 */
   className?: string;
+  /** 可选主内容，渲染在当前实例的 FinderProvider 内。 */
+  children?: ReactNode;
 }
 
 /**
@@ -34,17 +39,20 @@ export function FileExplorer({
   initialPath = "/",
   theme = "win11-light",
   material = "mica",
+  density = "normal",
   onOpenFile,
   className,
+  children,
 }: FileExplorerProps) {
   return (
     <div
       data-theme={theme}
       data-material={material}
-      className={cn("we-root we:h-full we:w-full we:overflow-hidden", className)}
+      data-density={density}
+      className={cn("we-root we-explorer we:h-full we:w-full we:overflow-hidden", className)}
     >
       <FinderProvider adapter={adapter} initialPath={initialPath} onOpenFile={onOpenFile}>
-        <ExplorerLayout />
+        <ExplorerLayout>{children}</ExplorerLayout>
       </FinderProvider>
     </div>
   );

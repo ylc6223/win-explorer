@@ -1,0 +1,115 @@
+/*
+ * Explorer 专属布局令牌。基准为 Windows 11 26H2，Build 10.0.26300.9974，缩放 100%。
+ * 每个声明后的路径指向 docs/measurements/explorer-24h2/metrics.json。
+ */
+.we-root.we-explorer {
+  container-type: inline-size;
+
+  --we-explorer-tab-bar-height: 38px; /* 01-details.png · windowTabs.tabBarHeight.value */
+  --we-explorer-tab-height: 32px; /* 12-tabs.png · windowTabs.tabSize.value[0].height */
+  --we-explorer-tab-width: 240px; /* 12-tabs.png · windowTabs.tabSize.value[0].width */
+  --we-explorer-active-tab-width: 248px; /* 12-tabs.png · windowTabs.tabSize.value[2].width */
+  --we-explorer-tab-icon-text-gap: 10px; /* 01-details.png · windowTabs.iconTextGap.value */
+  --we-explorer-tab-close-width: 32px; /* 12-tabs.png · windowTabs.closeButton.value.width */
+  --we-explorer-tab-close-height: 24px; /* 12-tabs.png · windowTabs.closeButton.value.height */
+  --we-explorer-tab-add-width: 32px; /* 12-tabs.png · windowTabs.addButton.value.width */
+  --we-explorer-tab-add-height: 24px; /* 12-tabs.png · windowTabs.addButton.value.height */
+
+  --we-explorer-navigation-height: 49px; /* 01-details.png · navigation.rowHeight.value */
+  --we-explorer-navigation-inset: 12px; /* 01-details.png · navigation.buttons.value[0].x */
+  --we-explorer-navigation-button-gap: 16px; /* 01-details.png · navigation.buttonGap.value[0] */
+  --we-explorer-address-leading-gap: 14px; /* 01-details.png · sharedDensity.geometry.normal.address.x 减刷新按钮右缘 */
+  --we-explorer-address-search-gap: 8px; /* 01-details.png · sharedDensity.geometry.normal.search.x 减地址栏右缘 */
+  --we-explorer-address-reference-width: 752px; /* 01-details.png · navigation.addressSize.value.width */
+  --we-explorer-search-width: 306px; /* 01-details.png · navigation.searchSize.value.width */
+  --we-explorer-search-width-narrow: 132px; /* 13-narrow.png · navigation.narrowSearchSize.value.width */
+  --we-explorer-narrow-reference-width: 700px; /* 13-narrow.png · uia/13-narrow.json Window.Width */
+  --we-explorer-breadcrumb-padding-start: 9px; /* 01-details.png · navigation.breadcrumbPadding.value.left */
+  --we-explorer-breadcrumb-padding-end: 8px; /* 01-details.png · navigation.breadcrumbPadding.value.right */
+  --we-explorer-breadcrumb-chevron-size: 24px; /* 01-details.png · navigation.breadcrumbChevron.value.control.width/height */
+
+  --we-explorer-command-height: 46px; /* 01-details.png · commandBar.height.value */
+  --we-explorer-command-inset: 7px; /* 01-details.png · commandBar.buttons.value[0].x */
+  --we-explorer-command-label-width: 85px; /* 01-details.png · commandBar.buttons.value[0].width */
+  --we-explorer-command-icon-width: 40px; /* 01-details.png · commandBar.buttons.value[1].width */
+  --we-explorer-command-button-gap: 8px; /* 01-details.png · commandBar.buttonGap.value.cutToCopy */
+  --we-explorer-command-divider-height: 32px; /* 01-details.png · commandBar.separators.value.height */
+  --we-explorer-command-divider-width: 1px; /* 01-details.png · commandBar.separators.value.width */
+  --we-explorer-command-overflow-width: 48px; /* 13-narrow.png · commandBar.overflow.value.width */
+
+  --we-explorer-nav-pane-width: 154px; /* 01-details.png · navPane.width.normal */
+  --we-explorer-nav-pane-row-height: 32px; /* 05-navpane-deep.png · navPane.rowHeight.normal */
+  --we-explorer-nav-pane-level-indent: 8px; /* 05-navpane-deep.png · navPane.levelIndent.normal[0] */
+  --we-explorer-nav-pane-icon-inset: 32px; /* 01-details.png · navPane.iconLeftInset.normal */
+  --we-explorer-nav-pane-icon-text-gap: 6px; /* 05-navpane-deep.png · navPane.iconTextGap.normal */
+  --we-explorer-nav-pane-divider-width: 138px; /* 01-details.png · navPane.groupDivider.normal.width */
+  --we-explorer-nav-pane-divider-height: 1px; /* 01-details.png · navPane.groupDivider.normal.height */
+
+  --we-explorer-details-header-height: 27px; /* 01-details.png · details.headerHeight.normal */
+  --we-explorer-details-column-divider-width: 1px; /* 01-details.png · details.columnDivider.normal.width */
+  --we-explorer-details-column-divider-height: 27px; /* 01-details.png · details.columnDivider.normal.height */
+  --we-explorer-details-name-column-width: 272px; /* 01-details.png · details.columnWidths.normal[0] */
+  --we-explorer-details-date-column-width: 144px; /* 01-details.png · details.columnWidths.normal[1] */
+  --we-explorer-details-type-column-width: 120px; /* 01-details.png · details.columnWidths.normal[2] */
+  --we-explorer-details-size-column-width: 80px; /* 01-details.png · details.columnWidths.normal[3] */
+  --we-explorer-details-row-height: 28px; /* 01-details.png · details.rowHeight.normal，按行距计算 */
+  --we-explorer-details-row-bounds-height: 24px; /* 01-details.png · details.rowBoundsHeight.normal，UIA 边界 */
+  --we-explorer-details-icon-text-gap: 5px; /* 01-details.png · details.iconTextGap.normal */
+  --we-explorer-details-inactive-selection: #d9d9d9; /* 03-details-inactive.png · details.inactiveSelectedBackground.value */
+  --we-explorer-details-inactive-focus-border: #949494; /* 03-details-inactive.png · details.inactiveSelectedBorder.value */
+
+  --we-explorer-large-cell-width: 105px; /* 04-large-icons.png · largeIcons.cellSize.value.width */
+  --we-explorer-large-cell-height: 118px; /* 04-large-icons.png · largeIcons.cellSize.value.height */
+  --we-explorer-large-column-pitch: 110px; /* 04-large-icons.png · largeIcons.cellPitch.value.horizontal */
+  --we-explorer-large-row-pitch: 119px; /* 04-large-icons.png · largeIcons.cellPitch.value.vertical */
+  --we-explorer-large-icon-text-gap: 20px; /* 04-large-icons.png · largeIcons.iconTextGap.value */
+  --we-explorer-large-selection-border-width: 1px; /* 04-large-icons.png · largeIcons.selectionBox.value.borderWidth */
+
+  --we-explorer-status-height: 26px; /* 01-details.png · statusBar.height.value */
+  --we-explorer-status-text-inset: 12px; /* 01-details.png · statusBar.textLeftInset.value */
+  --we-explorer-status-segment-gap: 7px; /* 02-details-select-hover.png · statusBar.segmentGap.value.groups */
+  --we-explorer-status-view-button-size: 26px; /* 01-details.png · statusBar.viewButtons.value.details.width/height */
+  --we-explorer-status-view-button-inset: 4px; /* 01-details.png · sharedDensity.geometry.normal.statusBar 右缘减最后一个切换按钮右缘 */
+
+  --we-explorer-context-item-height: 32px; /* 09-context-menu.png · overlays.context.itemHeight.value */
+  --we-explorer-context-item-pitch: 32px; /* 09-context-menu.png · overlays.context.itemPitch.value */
+  --we-explorer-context-padding-inline: 6px; /* 09-context-menu.png · overlays.context.padding.value.horizontal */
+  --we-explorer-context-icon-column: 37px; /* 09-context-menu.png · overlays.context.iconColumn.value */
+  --we-explorer-context-quick-bar-height: 60px; /* 09-context-menu.png · overlays.context.quickButtons.value.bar.height */
+  --we-explorer-context-quick-inset-top: 6px; /* 09-context-menu.png · overlays.context.padding.value.quickTop */
+  --we-explorer-context-quick-button-width: 56px; /* 09-context-menu.png · overlays.context.quickButtons.value.buttons[0].width */
+  --we-explorer-context-quick-button-height: 48px; /* 09-context-menu.png · overlays.context.quickButtons.value.buttons[0].height */
+  --we-explorer-context-quick-button-gap: 9px; /* 09-context-menu.png · overlays.context.quickButtons.value.horizontalGap */
+  --we-explorer-new-menu-text-inset: 39px; /* 08-new-menu.png · overlays.dropdown.newIconColumn.value */
+  --we-explorer-rename-height: 21px; /* 10-rename.png · overlays.rename.value.height */
+  --we-explorer-marquee-border-width: 1px; /* 11-marquee.png · overlays.marquee.value.borderWidth */
+}
+
+.we-root.we-explorer[data-theme="win11-dark"] {
+  /* 暂以深色现有选中色回退，实际 Build 缺同条件的深色失焦多选样本。 */
+  --we-explorer-details-inactive-selection: var(--we-item-selected);
+  --we-explorer-details-inactive-focus-border: var(--we-item-selected-border);
+}
+
+.we-root.we-explorer[data-density="compact"] {
+  --we-explorer-nav-pane-row-height: 24px; /* compact-05-navpane-deep.png · navPane.rowHeight.compact */
+  --we-explorer-nav-pane-icon-inset: 24px; /* compact-01-details.png · navPane.iconLeftInset.compact */
+  --we-explorer-details-row-height: 21px; /* compact-01-details.png · details.rowHeight.compact */
+  --we-explorer-details-row-bounds-height: 22px; /* compact-01-details.png · details.rowBoundsHeight.compact */
+}
+
+.we-root.we-explorer .we-explorer-search {
+  /*
+   * 在 13-narrow.png 的 700px 和 01-details.png 的 1280px 两个窗口宽度之间插值。
+   * 0.3 来自 (306 - 132) / (1280 - 700)，容器更窄时可随剩余空间收缩。
+   */
+  inline-size: clamp(
+    var(--we-explorer-search-width-narrow),
+    calc(
+      var(--we-explorer-search-width-narrow) +
+      (100cqi - var(--we-explorer-narrow-reference-width)) *
+      0.3
+    ),
+    var(--we-explorer-search-width)
+  );
+}

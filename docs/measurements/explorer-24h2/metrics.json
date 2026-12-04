@@ -1,0 +1,1432 @@
+{
+  "meta": {
+    "build": "10.0.26300.9974",
+    "displayVersion": "26H2",
+    "scale": 100,
+    "units": "几何为物理 px，颜色为截图中的 sRGB 十六进制",
+    "source": "01-details.png / uia/01-details.json 的 Build、DisplayVersion、Dpi；完整 Windows 版本前缀见 README.md"
+  },
+  "windowTabs": {
+    "windowCornerRadius": {
+      "value": null,
+      "source": "08-new-menu.png，窗口左上角以 (100,100) 为原点检查抗锯齿",
+      "note": "圆角、墙纸与 DWM 阴影已合成，无法可靠反推窗口半径。"
+    },
+    "windowCornerInset": {
+      "value": [
+        8,
+        5,
+        3,
+        3
+      ],
+      "source": "08-new-menu.png，窗口相对 y=1–4 从 x=0 横扫，取覆盖 x=16 的连续色段起点"
+    },
+    "tabBarHeight": {
+      "value": 38,
+      "source": "01-details.png / uia/01-details.json，TabView 高度"
+    },
+    "tabSize": {
+      "value": [
+        {
+          "name": "WE-Test",
+          "width": 240,
+          "height": 32
+        },
+        {
+          "name": "文档",
+          "width": 240,
+          "height": 32
+        },
+        {
+          "name": "图片",
+          "width": 248,
+          "height": 32
+        }
+      ],
+      "source": "12-tabs.png / uia/12-tabs.json，三枚可见 TabItem 的边界"
+    },
+    "tabCornerRadius": {
+      "value": null,
+      "source": "12-tabs.png，活动标签的左上角 (488–500, 8–15) 横向扫描",
+      "note": "抗锯齿与 Mica 阴影叠加，保留轮廓实测，未反推名义半径。"
+    },
+    "tabTopLeftContour": {
+      "value": [
+        12,
+        11,
+        8,
+        7,
+        6,
+        5,
+        5,
+        5
+      ],
+      "source": "12-tabs.png，活动标签自 x=485 起按 y=8–15 逐行扫描，取覆盖 x=500 的连续色段起点相对于 x=485 的距离"
+    },
+    "iconTextGap": {
+      "value": 10,
+      "source": "01-details.png，WE-Test 标签可见图标 x=17–32，文字首个深色像素 x=43；两者之间的空列",
+      "note": "按画出来的字形测量。"
+    },
+    "closeButton": {
+      "value": {
+        "width": 32,
+        "height": 24
+      },
+      "source": "12-tabs.png / uia/12-tabs.json，可见 CloseButton"
+    },
+    "addButton": {
+      "value": {
+        "width": 32,
+        "height": 24
+      },
+      "source": "12-tabs.png / uia/12-tabs.json，AddButton"
+    },
+    "captionButtonSize": {
+      "value": null,
+      "source": "01-details.png 与同名 UIA 树，检查标题栏右端",
+      "note": "控件树未返回系统标题按钮，静止截图只能定位字形。"
+    },
+    "captionGlyphs": {
+      "value": {
+        "minimize": [
+          10,
+          1
+        ],
+        "maximize": [
+          10,
+          10
+        ],
+        "close": [
+          10,
+          10
+        ],
+        "centerSpacing": [
+          45,
+          46
+        ]
+      },
+      "source": "01-details.png，标题栏 x=1146–1273、y=8–25 内逐行扫描深色符号，宽×高及中心 x 差"
+    },
+    "selectedBackground": {
+      "value": "#f3f4f8",
+      "source": "12-tabs.png，采样窗口相对坐标 (600, 23)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "hoverBackground": {
+      "value": null,
+      "source": "12-tabs.png，第二标签内部 (365,23) 与上方 (365,5) 同列采样",
+      "note": "两点均为 #d7d9e7，且浅色悬停状态自检存疑。"
+    }
+  },
+  "navigation": {
+    "rowHeight": {
+      "value": 49,
+      "source": "01-details.png / uia/01-details.json，TabView 底边 y=40 至命令栏起点 y=89；末行是分隔线"
+    },
+    "buttons": {
+      "value": [
+        {
+          "id": "backButton",
+          "x": 12,
+          "y": 48,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "id": "forwardButton",
+          "x": 60,
+          "y": 48,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "id": "upButton",
+          "x": 108,
+          "y": 48,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "id": "refreshButton",
+          "x": 156,
+          "y": 48,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "source": "01-details.png / uia/01-details.json，后退、前进、上一级、刷新 AutomationId"
+    },
+    "buttonGap": {
+      "value": [
+        16,
+        16,
+        16
+      ],
+      "source": "01-details.png / uia/01-details.json，相邻按钮控件边缘差"
+    },
+    "addressSize": {
+      "value": {
+        "width": 752,
+        "height": 32
+      },
+      "source": "01-details.png / uia/01-details.json，地址栏 Edit"
+    },
+    "addressRadius": {
+      "value": null,
+      "source": "01-details.png，地址栏角点 (202–213,48–56) 横向扫描",
+      "note": "浅色透底渐变无法稳定识别名义圆角。"
+    },
+    "addressCornerInset": {
+      "value": [
+        4,
+        2,
+        1,
+        1,
+        0
+      ],
+      "source": "01-details.png，地址栏自 x=202 起按 y=48–52 横扫，取覆盖 x=216 的连续色段起点相对于 x=202 的距离"
+    },
+    "addressBackground": {
+      "value": "#fbfcfd",
+      "source": "01-details.png，采样窗口相对坐标 (900, 64)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "addressBorder": {
+      "value": null,
+      "source": "01-details.png，x=900、y=45–83 扫描，普通地址栏上下边",
+      "note": "该截面只见底板与外部材质的颜色切换，未发现可单独量取的描边。"
+    },
+    "breadcrumbPadding": {
+      "value": {
+        "left": 9,
+        "right": 8
+      },
+      "source": "01-details.png / uia/01-details.json，桌面面包屑的 PART_ItemButton 与其 TextBlock 的左右边界差"
+    },
+    "breadcrumbGlyphGap": {
+      "value": {
+        "left": 9,
+        "right": 8
+      },
+      "source": "01-details.png，桌面段边界 x=695–739 到墨迹区 x=704–731 的空列"
+    },
+    "breadcrumbChevron": {
+      "value": {
+        "control": {
+          "width": 24,
+          "height": 24
+        },
+        "glyph": {
+          "width": 4,
+          "height": 8
+        }
+      },
+      "source": "01-details.png / uia/01-details.json，箭头按钮边界；桌面箭头 x=750–753、y=60–67 的深色字形截面"
+    },
+    "searchSize": {
+      "value": {
+        "width": 306,
+        "height": 32
+      },
+      "source": "01-details.png / uia/01-details.json，AutoSuggestBox 的边界；仅适用 1280 px 窗口"
+    },
+    "narrowSearchSize": {
+      "value": {
+        "width": 132,
+        "height": 32
+      },
+      "source": "13-narrow.png / uia/13-narrow.json，700 px 窗口的 AutoSuggestBox"
+    },
+    "editState": {
+      "value": {
+        "x": 202,
+        "y": 48,
+        "width": 752,
+        "height": 32,
+        "background": "#ffffff",
+        "topEdge": "#ecedee",
+        "focusUnderline": "#0067c0",
+        "underlineHeight": 2
+      },
+      "source": "06-address-edit.png / uia/06-address-edit.json，Edit 边界及 x=900、209 的垂直像素扫描，核对底色、顶边及焦点底线"
+    }
+  },
+  "commandBar": {
+    "height": {
+      "value": 46,
+      "source": "01-details.png / uia/01-details.json，主命令栏 ApplicationBar"
+    },
+    "buttons": {
+      "value": [
+        {
+          "name": "新建",
+          "x": 7,
+          "y": 89,
+          "width": 85,
+          "height": 46
+        },
+        {
+          "name": "剪切",
+          "x": 103,
+          "y": 89,
+          "width": 40,
+          "height": 46
+        },
+        {
+          "name": "复制",
+          "x": 151,
+          "y": 89,
+          "width": 40,
+          "height": 46
+        },
+        {
+          "name": "粘贴",
+          "x": 199,
+          "y": 89,
+          "width": 40,
+          "height": 46
+        },
+        {
+          "name": "重命名",
+          "x": 247,
+          "y": 89,
+          "width": 40,
+          "height": 46
+        },
+        {
+          "name": "共享",
+          "x": 295,
+          "y": 89,
+          "width": 40,
+          "height": 46
+        },
+        {
+          "name": "删除",
+          "x": 343,
+          "y": 89,
+          "width": 40,
+          "height": 46
+        },
+        {
+          "name": "排序",
+          "x": 394,
+          "y": 89,
+          "width": 85,
+          "height": 46
+        },
+        {
+          "name": "查看",
+          "x": 483,
+          "y": 89,
+          "width": 85,
+          "height": 46
+        },
+        {
+          "name": "更多选项",
+          "x": 575,
+          "y": 89,
+          "width": 48,
+          "height": 46
+        },
+        {
+          "name": "详细信息",
+          "x": 1173,
+          "y": 89,
+          "width": 96,
+          "height": 46
+        }
+      ],
+      "source": "01-details.png / uia/01-details.json，命令栏 ApplicationBar 同高的 Button 边界"
+    },
+    "buttonIcons": {
+      "value": [
+        {
+          "button": "create",
+          "x": 19,
+          "y": 105,
+          "width": 15,
+          "height": 15
+        },
+        {
+          "button": "cut",
+          "x": 116,
+          "y": 105,
+          "width": 14,
+          "height": 16
+        },
+        {
+          "button": "copy",
+          "x": 164,
+          "y": 106,
+          "width": 14,
+          "height": 14
+        },
+        {
+          "button": "paste",
+          "x": 212,
+          "y": 105,
+          "width": 14,
+          "height": 16
+        },
+        {
+          "button": "rename",
+          "x": 259,
+          "y": 105,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "button": "share",
+          "x": 308,
+          "y": 106,
+          "width": 15,
+          "height": 14
+        },
+        {
+          "button": "delete",
+          "x": 355,
+          "y": 105,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "button": "sort",
+          "x": 406,
+          "y": 107,
+          "width": 16,
+          "height": 12
+        },
+        {
+          "button": "view",
+          "x": 495,
+          "y": 108,
+          "width": 16,
+          "height": 10
+        },
+        {
+          "button": "overflow",
+          "x": 589,
+          "y": 112,
+          "width": 16,
+          "height": 3
+        },
+        {
+          "button": "details",
+          "x": 1185,
+          "y": 107,
+          "width": 16,
+          "height": 12
+        }
+      ],
+      "source": "01-details.png，以各图标中心为起点，在 x±10、y=100–124 内扫描可见字形像素边界"
+    },
+    "buttonGap": {
+      "value": {
+        "cutToCopy": 8,
+        "copyToPaste": 8,
+        "deleteToSort": 11
+      },
+      "source": "01-details.png / uia/01-details.json，相邻按钮控件的空列；前两项不跨分组"
+    },
+    "separators": {
+      "value": {
+        "x": [
+          389,
+          572
+        ],
+        "height": 32,
+        "width": 1,
+        "centerColor": "#f0f0f0"
+      },
+      "source": "01-details.png，x=389 和 x=572 垂直扫描；y=97–128 含两个较浅端点"
+    },
+    "overflow": {
+      "value": {
+        "x": 481,
+        "y": 89,
+        "width": 48,
+        "height": 46
+      },
+      "source": "13-narrow.png / uia/13-narrow.json，700 px 窗口的 MoreButton"
+    }
+  },
+  "navPane": {
+    "width": {
+      "normal": 154,
+      "compact": 154,
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，SysTreeView32 的边界宽度"
+    },
+    "regionToContent": {
+      "value": 158,
+      "source": "01-details.png / uia/01-details.json，导航控件左缘至内容区左缘，包含分隔区域"
+    },
+    "rowHeight": {
+      "normal": 32,
+      "compact": 24,
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，项目资料与 2026 的行顶差"
+    },
+    "levelIndent": {
+      "normal": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "compact": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，WE-Test → 项目资料 → 2026 → 设计稿 → 终版的 MSAA 文字框 X 差"
+    },
+    "disclosure": {
+      "normal": {
+        "x": 61,
+        "y": 597,
+        "width": 9,
+        "height": 6,
+        "rowTopOffset": 13
+      },
+      "compact": {
+        "x": 57,
+        "y": 649,
+        "width": 9,
+        "height": 6,
+        "rowTopOffset": 9
+      },
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，项目资料展开箭头水平及垂直像素包围盒，X 为窗口坐标"
+    },
+    "iconLeftInset": {
+      "normal": 32,
+      "compact": 24,
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，主文件夹图标中心行扫描，常规 y=158、紧凑 y=152；扣除导航窗格起点 x=3"
+    },
+    "iconTextGap": {
+      "normal": 6,
+      "compact": 6,
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，项目资料中心行像素，常规 y=600，紧凑 y=652；文件夹图标末端到文字首像素之间的空列"
+    },
+    "rootLabelInset": {
+      "normal": 51,
+      "compact": 43,
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，MSAA 主文件夹文字框距导航控件左缘"
+    },
+    "selectedBackground": {
+      "normal": "#cce8ff",
+      "compact": "#cce8ff",
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，终版选中行无文字处取样 (65,691) / (65,723)"
+    },
+    "selectedBorder": {
+      "normal": "#000000",
+      "compact": "#000000",
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，终版选中行顶部取样 (65,680) / (65,712)"
+    },
+    "selectedRadius": {
+      "value": null,
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，终版左上角 x=3–7 与行顶部相邻像素",
+      "note": "边缘存在极小的抗锯齿过渡，无法确定名义半径。"
+    },
+    "selectedCornerAntialias": {
+      "normal": 1,
+      "compact": 1,
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，终版顶部 y=680/712，x=3 为过渡色、从 x=4 起为完整描边"
+    },
+    "selectionIndicator": {
+      "value": null,
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，终版行左缘 x=2–12 逐行扫描",
+      "note": "当前采集状态只有包围整行的描边，未观察到独立的左侧指示条。"
+    },
+    "hoverBackground": {
+      "normal": "#e5f3ff",
+      "compact": "#e5f3ff",
+      "source": "05-navpane-deep.png 与 compact-05-navpane-deep.png 的同名 UIA/MSAA 树或原始像素，设计稿悬停行无文字处 (70,662) / (70,698)"
+    },
+    "groupDivider": {
+      "normal": {
+        "x": 11,
+        "y": [
+          254,
+          478
+        ],
+        "width": 138,
+        "height": 1,
+        "color": "#d6d6d6"
+      },
+      "compact": {
+        "x": 11,
+        "y": [
+          224,
+          392
+        ],
+        "width": 138,
+        "height": 1,
+        "color": "#d6d6d6"
+      },
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，x=20 附近找水平分组线，再从 x=11 横扫其完整色段"
+    }
+  },
+  "details": {
+    "background": {
+      "value": "#ffffff",
+      "source": "01-details.png，采样窗口相对坐标 (900, 250)"
+    },
+    "contentRadius": {
+      "value": null,
+      "source": "01-details.png，项目视图左上角 (158–168,135–143) 的像素截面",
+      "note": "同色邻接，无法分离内容底板角形。"
+    },
+    "headerHeight": {
+      "normal": 27,
+      "compact": 27,
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，UIViewHeader 边界"
+    },
+    "columnDivider": {
+      "normal": {
+        "width": 1,
+        "height": 27,
+        "color": "#e5e5e5"
+      },
+      "compact": {
+        "width": 1,
+        "height": 27,
+        "color": "#e5e5e5"
+      },
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，名称列右缘 x=432，扫描 y=136 起的连续色段"
+    },
+    "columnWidths": {
+      "normal": [
+        272,
+        144,
+        120,
+        80
+      ],
+      "compact": [
+        272,
+        144,
+        120,
+        80
+      ],
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，名称、修改日期、类型、大小四个可见表头的边界"
+    },
+    "rowHeight": {
+      "normal": 28,
+      "compact": 21,
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，空文件夹与图片区的 ListItem 上沿差",
+      "note": "为行距。紧凑布局中 UIA 边界重叠 1 px。"
+    },
+    "rowBoundsHeight": {
+      "normal": 24,
+      "compact": 22,
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，空文件夹 ListItem 自身的控件边界高度"
+    },
+    "iconTextGap": {
+      "normal": 5,
+      "compact": 5,
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，空文件夹图标最右非背景 x=209，文字最左深色像素 x=215；常规 y=170–191，紧凑 y=169–189"
+    },
+    "selectedBackground": {
+      "value": "#cce8ff",
+      "source": "02-details-select-hover.png，采样窗口相对坐标 (300, 489)"
+    },
+    "selectedBorder": {
+      "value": "#000000",
+      "source": "02-details-select-hover.png，采样窗口相对坐标 (300, 477)",
+      "note": "此采样包含焦点行黑色描边。"
+    },
+    "hoverBackground": {
+      "value": "#e5f3ff",
+      "source": "02-details-select-hover.png，采样窗口相对坐标 (300, 321)"
+    },
+    "hoverBorder": {
+      "value": null,
+      "source": "02-details-select-hover.png，汇报行 x=300、y=309–332 纵扫",
+      "note": "上下边和内部同色，未见独立描边。"
+    },
+    "inactiveSelectedBackground": {
+      "value": "#d9d9d9",
+      "source": "03-details-inactive.png，采样窗口相对坐标 (300, 321)"
+    },
+    "inactiveSelectedBorder": {
+      "value": "#949494",
+      "source": "03-details-inactive.png，采样窗口相对坐标 (300, 309)",
+      "note": "这是三项失焦多选中带焦点轮廓的汇报行。"
+    }
+  },
+  "largeIcons": {
+    "cellSize": {
+      "value": {
+        "width": 105,
+        "height": 118
+      },
+      "source": "04-large-icons.png / uia/04-large-icons.json，空文件夹普通图标项 ListItem 的控件边界"
+    },
+    "cellPitch": {
+      "value": {
+        "horizontal": 110,
+        "vertical": 119
+      },
+      "source": "04-large-icons.png / uia/04-large-icons.json，相邻列与相邻行的控件起点差"
+    },
+    "iconSize": {
+      "value": {
+        "width": 84,
+        "height": 67
+      },
+      "source": "04-large-icons.png，对空文件夹单元格图标区 [175–279,142–239] 搜索与白底差值至少 12 的像素包围盒",
+      "note": "是文件夹图标的有色像素范围。图像资产可能自带透明留白。"
+    },
+    "iconTextGap": {
+      "value": 20,
+      "source": "04-large-icons.png，空文件夹图标末行 y=222，显示文字首行 y=243，差值扣除图标末行"
+    },
+    "wrappedLines": {
+      "value": 4,
+      "source": "04-large-icons.png，长 PDF 文件名区域 x=514–602 对较深像素按 Y 分段，362–372、379–389、396–406、413–423"
+    },
+    "selectionBox": {
+      "value": {
+        "x": 505,
+        "y": 261,
+        "width": 105,
+        "height": 169,
+        "fill": "#cce8ff",
+        "border": "#000000",
+        "borderWidth": 1
+      },
+      "source": "04-large-icons.png / uia/04-large-icons.json，长 PDF 项 ListItem 及 y=300 横扫其左缘，核对边框与局部填充"
+    }
+  },
+  "statusBar": {
+    "height": {
+      "value": 26,
+      "source": "01-details.png / uia/01-details.json，StatusBarModuleInner 边界"
+    },
+    "textLeftInset": {
+      "value": 12,
+      "source": "01-details.png / uia/01-details.json，首个 PropertyValue 边界距状态栏起点",
+      "note": "PNG 上首个文字深色像素 x=16，距状态栏起点 15 px。"
+    },
+    "segmentGap": {
+      "value": {
+        "groups": 7,
+        "textControls": 17
+      },
+      "source": "02-details-select-hover.png / uia/02-details-select-hover.json，已选一项时首段和下一段的组边界及文字控件边界"
+    },
+    "viewButtons": {
+      "value": {
+        "details": {
+          "width": 26,
+          "height": 26
+        },
+        "largeIcons": {
+          "width": 26,
+          "height": 26
+        }
+      },
+      "source": "01-details.png / uia/01-details.json，右侧两个 RadioButton 边界"
+    }
+  },
+  "overlays": {
+    "context": {
+      "radius": {
+        "value": null,
+        "source": "09-context-menu.png，(218,405) 起左上圆角逐行扫描",
+        "note": "阴影、半透明背景和字体覆盖导致名义圆角无法独立确认。"
+      },
+      "cornerInset": {
+        "value": [
+          8,
+          8,
+          7,
+          7,
+          7
+        ],
+        "source": "09-context-menu.png，右键菜单自 (218,405) 按行横扫，覆盖 x=231 的连续色段起点相对于 x=218 的距离"
+      },
+      "padding": {
+        "value": {
+          "horizontal": 6,
+          "quickTop": 6
+        },
+        "source": "09-context-menu.png / uia/09-context-menu.json，快捷栏外框与首个普通菜单项左缘、快捷按钮顶边的间距"
+      },
+      "itemHeight": {
+        "value": 32,
+        "source": "09-context-menu.png / uia/09-context-menu.json，打开菜单项高度"
+      },
+      "itemPitch": {
+        "value": 32,
+        "source": "09-context-menu.png / uia/09-context-menu.json，打开与打开方式相邻项顶边差"
+      },
+      "iconColumn": {
+        "value": 37,
+        "source": "09-context-menu.png / uia/09-context-menu.json，首个普通项起点到 OverflowTextLabel 起点",
+        "note": "此值包含图标前后空隙。"
+      },
+      "separator": {
+        "value": {
+          "height": 1,
+          "width": 318,
+          "color": "#ededed"
+        },
+        "source": "09-context-menu.png，属性与询问 Copilot 之间，按 y=664 的连续色段测量"
+      },
+      "quickButtons": {
+        "value": {
+          "bar": {
+            "width": 328,
+            "height": 60
+          },
+          "buttons": [
+            {
+              "width": 56,
+              "height": 48
+            },
+            {
+              "width": 56,
+              "height": 48
+            },
+            {
+              "width": 56,
+              "height": 48
+            },
+            {
+              "width": 56,
+              "height": 48
+            },
+            {
+              "width": 56,
+              "height": 48
+            }
+          ],
+          "horizontalGap": 9
+        },
+        "source": "09-context-menu.png / uia/09-context-menu.json，快捷栏及五个快捷菜单项的边界"
+      },
+      "background": {
+        "value": "#fcfcfc",
+        "source": "09-context-menu.png，采样窗口相对坐标 (520, 580)",
+        "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+      },
+      "hoverBackground": {
+        "value": "#f2f2f2",
+        "source": "09-context-menu.png，采样窗口相对坐标 (520, 510)",
+        "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+      },
+      "submenuPadding": {
+        "value": {
+          "left": 5,
+          "top": 5,
+          "right": 5,
+          "bottom": 5
+        },
+        "source": "09-context-menu.png / uia/09-context-menu.json，MenuFlyout 边界减去首末项边界"
+      },
+      "submenuItemHeight": {
+        "value": 28,
+        "source": "09-context-menu.png / uia/09-context-menu.json，打开方式子菜单的记事本项"
+      },
+      "submenuBackground": {
+        "value": "#fcfcfc",
+        "source": "09-context-menu.png，采样窗口相对坐标 (700, 561)",
+        "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+      }
+    },
+    "dropdown": {
+      "radius": {
+        "value": null,
+        "source": "07-breadcrumb-dropdown.png 与 08-new-menu.png，MenuFlyout 左上角横向扫描",
+        "note": "有效像素轮廓受合成和阴影影响，无法确认绝对半径。"
+      },
+      "cornerInsets": {
+        "value": {
+          "new": [
+            9,
+            8,
+            7,
+            7,
+            8
+          ],
+          "breadcrumb": [
+            9,
+            8,
+            5,
+            4,
+            3
+          ]
+        },
+        "source": "08-new-menu.png 与 07-breadcrumb-dropdown.png，从 UIA 面板左上角逐行扫描，记录穿过参考列 x=20/772 的连续色段起点"
+      },
+      "newPadding": {
+        "value": {
+          "left": 5,
+          "top": 5,
+          "right": 5,
+          "bottom": 5
+        },
+        "source": "08-new-menu.png / uia/08-new-menu.json，MenuFlyout 边界减去首末项边界"
+      },
+      "newItemHeight": {
+        "value": 28,
+        "source": "08-new-menu.png / uia/08-new-menu.json，新建菜单文件夹项"
+      },
+      "newItemPitch": {
+        "value": 32,
+        "source": "08-new-menu.png / uia/08-new-menu.json，文件夹与快捷方式项顶边差"
+      },
+      "newIconColumn": {
+        "value": 39,
+        "source": "08-new-menu.png / uia/08-new-menu.json，文件夹项 x=12；首个文字深色像素 x=51；包含图标两侧空隙"
+      },
+      "newBackground": {
+        "value": "#fcfcfc",
+        "source": "08-new-menu.png，采样窗口相对坐标 (165, 210)",
+        "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+      },
+      "newBorder": {
+        "value": "#eeeeee",
+        "source": "08-new-menu.png，采样窗口相对坐标 (165, 141)",
+        "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+      },
+      "breadcrumbPadding": {
+        "value": {
+          "left": 5,
+          "top": 5,
+          "right": 5,
+          "bottom": 5
+        },
+        "source": "07-breadcrumb-dropdown.png / uia/07-breadcrumb-dropdown.json，MenuFlyout 边界减去首末项边界"
+      },
+      "breadcrumbItemHeight": {
+        "value": 28,
+        "source": "07-breadcrumb-dropdown.png / uia/07-breadcrumb-dropdown.json，面包屑下拉的设计稿项"
+      },
+      "breadcrumbBackground": {
+        "value": "#fbfcfc",
+        "source": "07-breadcrumb-dropdown.png，采样窗口相对坐标 (830, 95)",
+        "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+      },
+      "divider": {
+        "value": null,
+        "source": "07-breadcrumb-dropdown.png 与 08-new-menu.png，逐项检查菜单项间的像素",
+        "note": "两个下拉样本的菜单项之间均未出现独立分隔线。"
+      }
+    },
+    "rename": {
+      "value": {
+        "x": 212,
+        "y": 425,
+        "width": 68,
+        "height": 21,
+        "border": "#000000",
+        "background": "#ffffff",
+        "selection": "#0078d7"
+      },
+      "source": "10-rename.png / uia/10-rename.json，UIRenameTextElement 边界，加上 y=435 水平扫描编辑框描边、背景与文字选择色"
+    },
+    "marquee": {
+      "value": {
+        "border": "#0078d7",
+        "borderWidth": 1,
+        "fill": "#aaccee"
+      },
+      "source": "11-marquee.png，x=900 无文件行遮挡；外描边 y=376、内部 y=377–524",
+      "note": "填充为白色内容背景上的合成像素。"
+    }
+  },
+  "typography": {
+    "fontSize": {
+      "value": null,
+      "source": "01-details.png、04-large-icons.png、07-breadcrumb-dropdown.png、09-context-menu.png 和 06-address-edit.png 的字形截面",
+      "note": "UIA 树未提供字号、行框或字体属性，单张位图的像素高度不足以反解字体字号和基线。"
+    },
+    "glyphHeights": {
+      "value": {
+        "tabLatin": 9,
+        "navigationCjk": 12,
+        "navigationTreeCjk": 11,
+        "commandCjk": 12,
+        "headerCjk": 11,
+        "detailsCjk": 11,
+        "largeIconsCjk": 11,
+        "statusMixed": 11,
+        "contextMenuCjk": 12,
+        "addressEditPath": 13
+      },
+      "source": "01-details.png（标签 y=20–28、面包屑 58–69、导航树 152–162、命令 107–118、表头 144–154、首行 176–186、状态栏 780–790），04-large-icons.png（243–253），09-context-menu.png（478–489），06-address-edit.png（59–71）；逐行扫描文字墨迹，含两端"
+    }
+  },
+  "sharedDensity": {
+    "geometry": {
+      "normal": {
+        "tabBar": {
+          "x": 1,
+          "y": 2,
+          "width": 1278,
+          "height": 38
+        },
+        "tab": {
+          "x": 5,
+          "y": 8,
+          "width": 248,
+          "height": 32
+        },
+        "closeTab": {
+          "x": 213,
+          "y": 12,
+          "width": 32,
+          "height": 24
+        },
+        "addTab": {
+          "x": 256,
+          "y": 13,
+          "width": 32,
+          "height": 24
+        },
+        "navigation": [
+          {
+            "x": 12,
+            "y": 48,
+            "width": 32,
+            "height": 32
+          },
+          {
+            "x": 60,
+            "y": 48,
+            "width": 32,
+            "height": 32
+          },
+          {
+            "x": 108,
+            "y": 48,
+            "width": 32,
+            "height": 32
+          },
+          {
+            "x": 156,
+            "y": 48,
+            "width": 32,
+            "height": 32
+          }
+        ],
+        "address": {
+          "x": 202,
+          "y": 48,
+          "width": 752,
+          "height": 32
+        },
+        "search": {
+          "x": 962,
+          "y": 48,
+          "width": 306,
+          "height": 32
+        },
+        "commandBar": {
+          "x": 1,
+          "y": 89,
+          "width": 622,
+          "height": 46
+        },
+        "commandButtons": [
+          {
+            "name": "新建",
+            "x": 7,
+            "y": 89,
+            "width": 85,
+            "height": 46
+          },
+          {
+            "name": "剪切",
+            "x": 103,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "复制",
+            "x": 151,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "粘贴",
+            "x": 199,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "重命名",
+            "x": 247,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "共享",
+            "x": 295,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "删除",
+            "x": 343,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "排序",
+            "x": 394,
+            "y": 89,
+            "width": 85,
+            "height": 46
+          },
+          {
+            "name": "查看",
+            "x": 483,
+            "y": 89,
+            "width": 85,
+            "height": 46
+          },
+          {
+            "name": "更多选项",
+            "x": 575,
+            "y": 89,
+            "width": 48,
+            "height": 46
+          },
+          {
+            "name": "详细信息",
+            "x": 1173,
+            "y": 89,
+            "width": 96,
+            "height": 46
+          }
+        ],
+        "statusBar": {
+          "x": 1,
+          "y": 773,
+          "width": 1278,
+          "height": 26
+        },
+        "statusViewButtons": [
+          {
+            "x": 1223,
+            "y": 773,
+            "width": 26,
+            "height": 26
+          },
+          {
+            "x": 1249,
+            "y": 773,
+            "width": 26,
+            "height": 26
+          }
+        ]
+      },
+      "compact": {
+        "tabBar": {
+          "x": 1,
+          "y": 2,
+          "width": 1278,
+          "height": 38
+        },
+        "tab": {
+          "x": 5,
+          "y": 8,
+          "width": 248,
+          "height": 32
+        },
+        "closeTab": {
+          "x": 213,
+          "y": 12,
+          "width": 32,
+          "height": 24
+        },
+        "addTab": {
+          "x": 256,
+          "y": 13,
+          "width": 32,
+          "height": 24
+        },
+        "navigation": [
+          {
+            "x": 12,
+            "y": 48,
+            "width": 32,
+            "height": 32
+          },
+          {
+            "x": 60,
+            "y": 48,
+            "width": 32,
+            "height": 32
+          },
+          {
+            "x": 108,
+            "y": 48,
+            "width": 32,
+            "height": 32
+          },
+          {
+            "x": 156,
+            "y": 48,
+            "width": 32,
+            "height": 32
+          }
+        ],
+        "address": {
+          "x": 202,
+          "y": 48,
+          "width": 752,
+          "height": 32
+        },
+        "search": {
+          "x": 962,
+          "y": 48,
+          "width": 306,
+          "height": 32
+        },
+        "commandBar": {
+          "x": 1,
+          "y": 89,
+          "width": 622,
+          "height": 46
+        },
+        "commandButtons": [
+          {
+            "name": "新建",
+            "x": 7,
+            "y": 89,
+            "width": 85,
+            "height": 46
+          },
+          {
+            "name": "剪切",
+            "x": 103,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "复制",
+            "x": 151,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "粘贴",
+            "x": 199,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "重命名",
+            "x": 247,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "共享",
+            "x": 295,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "删除",
+            "x": 343,
+            "y": 89,
+            "width": 40,
+            "height": 46
+          },
+          {
+            "name": "排序",
+            "x": 394,
+            "y": 89,
+            "width": 85,
+            "height": 46
+          },
+          {
+            "name": "查看",
+            "x": 483,
+            "y": 89,
+            "width": 85,
+            "height": 46
+          },
+          {
+            "name": "更多选项",
+            "x": 575,
+            "y": 89,
+            "width": 48,
+            "height": 46
+          },
+          {
+            "name": "详细信息",
+            "x": 1173,
+            "y": 89,
+            "width": 96,
+            "height": 46
+          }
+        ],
+        "statusBar": {
+          "x": 1,
+          "y": 773,
+          "width": 1278,
+          "height": 26
+        },
+        "statusViewButtons": [
+          {
+            "x": 1223,
+            "y": 773,
+            "width": 26,
+            "height": 26
+          },
+          {
+            "x": 1249,
+            "y": 773,
+            "width": 26,
+            "height": 26
+          }
+        ]
+      },
+      "source": "01-details.png 与 compact-01-details.png 的同名 UIA 树，标签、导航行、命令栏和状态栏中两个密度都可见的控件边界"
+    },
+    "colors": {
+      "normal": {
+        "activeTab": "#f3f4f8",
+        "address": "#fbfcfd",
+        "search": "#fbfcfc",
+        "commandBar": "#ffffff",
+        "detailsView": "#ffffff",
+        "statusBar": "#ffffff"
+      },
+      "compact": {
+        "activeTab": "#f3f4f8",
+        "address": "#fbfcfd",
+        "search": "#fbfcfc",
+        "commandBar": "#ffffff",
+        "detailsView": "#ffffff",
+        "statusBar": "#ffffff"
+      },
+      "source": "01-details.png 与 compact-01-details.png，活动标签、地址、搜索、命令栏、详情区和状态栏分别采样 (160,24)、(900,64)、(970,70)、(900,110)、(900,250)、(900,780)"
+    }
+  },
+  "dark": {
+    "tabSelected": {
+      "value": "#1c1f2d",
+      "source": "dark-12-tabs.png，采样窗口相对坐标 (600, 23)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "tabHover": {
+      "value": "#131731",
+      "source": "dark-12-tabs.png，采样窗口相对坐标 (365, 23)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "tabBarBackground": {
+      "value": "#040924",
+      "source": "dark-12-tabs.png，采样窗口相对坐标 (365, 5)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "addressBackground": {
+      "value": "#292c37",
+      "source": "dark-01-details.png，采样窗口相对坐标 (900, 64)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "searchBackground": {
+      "value": "#2b2b35",
+      "source": "dark-01-details.png，采样窗口相对坐标 (970, 70)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "navigationDivider": {
+      "value": "#3a3a3a",
+      "source": "dark-01-details.png，采样窗口相对坐标 (950, 88)"
+    },
+    "commandBarBackground": {
+      "value": "#191919",
+      "source": "dark-01-details.png，采样窗口相对坐标 (900, 110)"
+    },
+    "commandBottomDivider": {
+      "value": "#3a3a3a",
+      "source": "dark-01-details.png，采样窗口相对坐标 (950, 135)"
+    },
+    "navBackground": {
+      "value": "#191919",
+      "source": "dark-01-details.png，采样窗口相对坐标 (100, 740)"
+    },
+    "navSelection": {
+      "value": "#505050",
+      "source": "dark-05-navpane-deep.png，采样窗口相对坐标 (65, 691)"
+    },
+    "navSelectionBorder": {
+      "value": "#c3c3c3",
+      "source": "dark-05-navpane-deep.png，采样窗口相对坐标 (65, 680)"
+    },
+    "navHover": {
+      "value": "#4d4d4d",
+      "source": "dark-05-navpane-deep.png，采样窗口相对坐标 (70, 662)"
+    },
+    "navDivider": {
+      "value": "#383838",
+      "source": "dark-01-details.png，采样窗口相对坐标 (11, 254)"
+    },
+    "contentBackground": {
+      "value": "#191919",
+      "source": "dark-01-details.png，采样窗口相对坐标 (900, 250)"
+    },
+    "columnDivider": {
+      "value": "#636363",
+      "source": "dark-01-details.png，采样窗口相对坐标 (432, 158)"
+    },
+    "statusBackground": {
+      "value": "#1c1c1c",
+      "source": "dark-01-details.png，采样窗口相对坐标 (900, 780)"
+    },
+    "contextBackground": {
+      "value": "#2b2b2b",
+      "source": "dark-09-context-menu.png，采样窗口相对坐标 (520, 580)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "contextHover": {
+      "value": "#383838",
+      "source": "dark-09-context-menu.png，采样窗口相对坐标 (520, 510)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "contextDivider": {
+      "value": "#3c3c3c",
+      "source": "dark-09-context-menu.png，采样窗口相对坐标 (520, 664)"
+    },
+    "submenuBackground": {
+      "value": "#2b2b2b",
+      "source": "dark-09-context-menu.png，采样窗口相对坐标 (700, 561)",
+      "note": "原始 PNG 上的屏幕合成色，随材质、背景与采样点变化。"
+    },
+    "detailsSelectionStates": {
+      "value": null,
+      "source": "dark-01-details.png 与 dark-09-context-menu.png",
+      "note": "无与 02/03 同条件的深色列表选中、悬停和失焦多选。右键菜单图受菜单焦点影响。"
+    },
+    "uncapturedStates": {
+      "value": null,
+      "source": "阶段 0 深色截图清单：dark-01-details.png、dark-05-navpane-deep.png、dark-09-context-menu.png、dark-12-tabs.png",
+      "note": "本批次深色没有地址编辑、新建菜单、重命名、框选和大图标视图。"
+    },
+    "geometryCheck": {
+      "value": {
+        "headerHeight": 27,
+        "rowPitch": 28,
+        "navRowHeight": 32
+      },
+      "source": "dark-01-details.png / uia/dark-01-details.json，表头边界与详细信息相邻行间距；dark-05-navpane-deep.png 的 MSAA 项目资料和 2026 行顶差"
+    }
+  }
+}

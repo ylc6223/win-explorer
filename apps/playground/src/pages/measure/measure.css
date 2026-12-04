@@ -1,0 +1,295 @@
+.measure-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  padding: 18px 22px;
+  overflow: auto;
+  background: var(--we-bg-canvas);
+}
+
+.measure-heading h1 {
+  margin: 0;
+  font-size: var(--we-font-title);
+  line-height: var(--we-leading-title);
+  font-weight: 600;
+}
+
+.measure-heading p {
+  margin: 4px 0 0;
+  color: var(--we-text-secondary);
+  font-size: var(--we-font-caption);
+}
+
+.measure-workspace {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 244px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-height: 0;
+}
+
+.measure-controls,
+.measure-comparison {
+  margin: 0;
+  border: 1px solid var(--we-border-card);
+  border-radius: var(--we-radius-overlay);
+  background: var(--we-bg-elevated);
+}
+
+.measure-controls {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+.measure-field {
+  display: grid;
+  gap: 6px;
+}
+
+.measure-field > label,
+.measure-field legend,
+.measure-field > .measure-control-line > label {
+  font-weight: 500;
+}
+
+fieldset.measure-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.measure-field legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.measure-reference [data-slot="native-select-wrapper"] {
+  width: 100%;
+}
+
+.measure-control-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.measure-control-line output {
+  color: var(--we-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.measure-switches {
+  gap: 10px;
+}
+
+.measure-range-shell input {
+  accent-color: var(--we-accent);
+}
+
+.measure-button-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.measure-comparison {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.measure-canvas-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--we-border-divider);
+  color: var(--we-text-secondary);
+  font-size: var(--we-font-caption);
+}
+
+.measure-canvas-legend > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-right: auto;
+}
+
+.measure-canvas-legend strong {
+  color: var(--we-text-primary);
+}
+
+.measure-filename {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.measure-viewport {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  background: var(--we-bg-layer-alt);
+}
+
+.measure-viewport:focus-visible {
+  outline: 2px solid var(--we-focus-outer);
+  outline-offset: -2px;
+}
+
+.measure-canvas {
+  isolation: isolate;
+  position: relative;
+  width: 1280px;
+  height: 800px;
+  overflow: hidden;
+  outline: 1px solid var(--we-border-divider);
+}
+
+.measure-overlay,
+.measure-overlay img,
+.measure-pixel-grid {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+.measure-overlay {
+  z-index: 1;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+}
+
+.measure-overlay img {
+  display: block;
+  max-width: none;
+}
+
+.measure-pixel-grid {
+  z-index: 2;
+  inset: 0;
+  background-image: linear-gradient(to right, var(--we-border-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--we-border-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--we-border-divider) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--we-border-divider) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 8px 8px, 8px 8px;
+}
+
+.measure-image-error {
+  position: absolute;
+  z-index: 3;
+  inset: 12px auto auto 12px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--we-radius-control);
+  background: var(--we-status-critical-bg);
+  color: var(--we-status-critical);
+}
+
+.measure-fixture-message {
+  display: block;
+  margin: 24px;
+  color: var(--we-text-secondary);
+  text-align: center;
+}
+
+.measure-fixture-table {
+  width: calc(
+    var(--we-explorer-details-name-column-width) +
+    var(--we-explorer-details-date-column-width) +
+    var(--we-explorer-details-type-column-width) +
+    var(--we-explorer-details-size-column-width)
+  );
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--we-font-body-compact);
+}
+
+.measure-fixture-table .measure-file-name {
+  width: var(--we-explorer-details-name-column-width);
+}
+
+.measure-fixture-table .measure-file-date {
+  width: var(--we-explorer-details-date-column-width);
+}
+
+.measure-fixture-table .measure-file-type {
+  width: var(--we-explorer-details-type-column-width);
+}
+
+.measure-fixture-table .measure-file-size {
+  width: var(--we-explorer-details-size-column-width);
+}
+
+.measure-fixture-table th {
+  height: var(--we-explorer-details-header-height);
+  border-inline-end: var(--we-explorer-details-column-divider-width) solid var(--we-border-divider);
+}
+
+.measure-fixture-table th,
+.measure-fixture-table td {
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.measure-fixture-table td {
+  height: var(--we-explorer-details-row-height);
+}
+
+.measure-fixture-name {
+  display: flex;
+  align-items: center;
+  gap: var(--we-explorer-details-icon-text-gap);
+}
+
+.measure-fixture-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.measure-fixture-icons {
+  display: grid;
+  margin: 0;
+  padding: 12px;
+  grid-template-columns: repeat(auto-fill, var(--we-explorer-large-cell-width));
+  gap: calc(var(--we-explorer-large-row-pitch) - var(--we-explorer-large-cell-height))
+    calc(var(--we-explorer-large-column-pitch) - var(--we-explorer-large-cell-width));
+  list-style: none;
+}
+
+.measure-fixture-icons > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--we-explorer-large-icon-text-gap);
+  min-height: var(--we-explorer-large-cell-height);
+  padding: 4px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .measure-page {
+    padding: 14px;
+  }
+
+  .measure-workspace {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .measure-viewport {
+    max-height: 70vh;
+  }
+}

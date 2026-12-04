@@ -93,7 +93,16 @@ public class W { [DllImport("user32.dll")] public static extern IntPtr FindWindo
 2. 在下面填写环境信息：
 
 ```text
-Build 号：
-截图日期：
-是否为虚拟机（Parallels / VMware / 实体机）：
+Build 号：Windows 11 26H2，10.0.26300.9974（经确认允许本轮使用）
+截图日期：2026-12-03
+是否为虚拟机（Parallels / VMware / 实体机）：VMware
+显示环境：2560×1600，简体中文，采集时资源管理器窗口有效 DPI 为 96（100%）
 ```
+
+实时调整缩放后，`WindowMetrics\AppliedDPI` 仍返回会话原值 144。PNG 尺寸和窗口 DPI 均按当前显示设置取得，JSON 同时记录 `Dpi` 和 `RegistryAppliedDpi`。
+
+在满足上表条件的交互式 PowerShell 窗口中，从仓库根目录运行 `./scripts/capture/capture-explorer.ps1`。可用 `-Only` 指定一组待重拍的文件名（省略扩展名）。按已确认的版本例外复拍本轮时，传入 `-AllowDifferentWindowsVersion`。
+
+截图与同名 `uia/*.json` 一一对应。控件的 `BoundingRectangle` 以窗口可见边界左上角为原点。全屏 PNG 的坐标可用 JSON 中的 `Window` 和 `Image` 原点换算。原生导航树通过 MSAA 暴露的项目用 `Source: MSAA` 标记。
+
+自检备注：浅色 12-tabs.png 已确认光标位于第二个标签页内，但截图中的悬停底色难以与标题栏背景区分。深色对应截图的悬停底色可辨。深层导航图保留原生窗格宽度，部分名称被截断，完整名称可查同名 JSON。

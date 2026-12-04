@@ -17,7 +17,7 @@ const SIDEBAR_QUICK_ACCESS: SidebarPlaceholderItem[] = [
 ];
 
 /**
- * 左侧导航窗格（220px）：
+ * 左侧导航窗格：
  * P0-4 阶段呈现快捷入口与 Win11 左侧选中指示条骨架，真实多级懒加载 TreeView 将在 P1-2 实现。
  */
 export function SidebarNav() {
@@ -26,7 +26,7 @@ export function SidebarNav() {
   return (
     <aside
       aria-label="导航窗格"
-      className="we-scroll we:flex we:w-[220px] we:shrink-0 we:flex-col we:gap-0.5 we:overflow-y-auto we:border-r we:border-we-border-divider we:px-1.5 we:py-2"
+      className="we-scroll we:flex we:w-(--we-explorer-nav-pane-width) we:shrink-0 we:flex-col we:overflow-y-auto we:border-r we:border-we-border-divider we:py-2"
       style={{ background: "var(--we-bg-chrome)" }}
     >
       <SidebarNavRow
@@ -34,7 +34,7 @@ export function SidebarNav() {
         entry={{ kind: "directory", path: "/" }}
         active={currentPath === "/"}
       />
-      <WinDivider />
+      <WinDivider className="we:mx-auto we:data-[orientation=horizontal]:h-(--we-explorer-nav-pane-divider-height) we:data-[orientation=horizontal]:w-(--we-explorer-nav-pane-divider-width)" />
       {SIDEBAR_QUICK_ACCESS.map((item) => (
         <SidebarNavRow
           key={item.path}
@@ -59,7 +59,7 @@ function SidebarNavRow({
   return (
     <div
       className={cn(
-        "we:relative we:flex we:h-[32px] we:cursor-pointer we:items-center we:gap-2 we:rounded-we-control we:px-2.5 we:text-[13px] we:transition-colors we:duration-150",
+        "we:relative we:flex we:h-(--we-explorer-nav-pane-row-height) we:shrink-0 we:cursor-pointer we:items-center we:gap-(--we-explorer-nav-pane-icon-text-gap) we:rounded-we-control we:ps-(--we-explorer-nav-pane-icon-inset) we:pe-2.5 we:text-[13px] we:transition-colors we:duration-150",
         active
           ? "we:bg-we-subtle-hover we:font-medium we:text-we-primary"
           : "we:text-we-primary we:hover:bg-we-subtle-hover"

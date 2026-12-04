@@ -23,11 +23,11 @@ const winButtonVariants = cva(
       },
       size: {
         /** 命令栏/常规按钮（32px） */
-        md: "we:h-[32px] we:gap-1.5 we:px-2.5 we:py-0 we:text-[12.5px] we:has-[>svg]:px-2.5",
+        md: "we:h-(--we-button-height) we:gap-1.5 we:px-2.5 we:py-0 we:text-[12.5px] we:has-[>svg]:px-2.5",
         /** 紧凑按钮（28px） */
         sm: "we:h-[28px] we:gap-1 we:px-2 we:py-0 we:text-[12px] we:has-[>svg]:px-2",
         /** 命令栏纯图标按钮（32×32） */
-        icon: "we:h-[32px] we:w-[32px] we:p-0 we:has-[>svg]:px-0",
+        icon: "we:size-(--we-button-height) we:p-0 we:has-[>svg]:px-0",
         /** 导航栏图标按钮（30×30） */
         "icon-md": "we:h-[30px] we:w-[30px] we:p-0 we:has-[>svg]:px-0",
         /** 状态栏小图标按钮（24×22） */

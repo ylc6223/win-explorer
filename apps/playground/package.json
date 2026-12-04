@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@win-explorer/core": "workspace:*",
     "@win-explorer/file-explorer": "workspace:*",
     "@win-explorer/ui": "workspace:*",
     "react": "^19.1.0",

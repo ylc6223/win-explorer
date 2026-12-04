@@ -2,11 +2,13 @@ import type { MaterialPreset, ThemePreset } from "@win-explorer/ui";
 import type { ComponentType } from "react";
 import { ExplorerPage } from "./pages/ExplorerPage";
 import { IconsPage } from "./pages/IconsPage";
+import { MeasurePage } from "./pages/MeasurePage";
 import { TokensPage } from "./pages/TokensPage";
 
 export interface DemoPageProps {
   theme: ThemePreset;
   material: MaterialPreset;
+  onThemeChange: (theme: ThemePreset) => void;
 }
 
 export interface DemoRoute {
@@ -50,6 +52,13 @@ export const DEMO_ROUTES: DemoRoute[] = [
     description:
       "26 个本地离线 Fluent 彩色矢量 SVG 图标与 IconResolver 分类映射核对（48px / 20px）。",
     component: IconsPage,
+  },
+  {
+    path: "/measure",
+    title: "资源管理器叠图对比",
+    stage: "阶段 3",
+    description: "用 WE-Test 数据按原始像素对照基准截图，支持差异混合、密度切换与像素网格。",
+    component: MeasurePage,
   },
 ];
 
