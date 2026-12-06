@@ -1,7 +1,7 @@
 # Win11 风格 Web 文件管理器 & UI Kit：需求清单与技术选型定稿
 
-> **新项目路径**：`/Users/jerry/Documents/ChatGPT/win-explorer`  
-> **参考来源**：`daedalOS`（`/Users/jerry/Documents/ChatGPT/daedalOS`）、`vite-file-explorer`（`/Users/jerry/Documents/ChatGPT/vite-file-explorer`）、`Win11React`（视觉与现成图标/字体资源）。
+> **仓库**：`win-explorer`（pnpm Monorepo，见根目录 `AGENTS.md`）  
+> **参考来源**：`daedalOS`、`vite-file-explorer`（交互对照）、`Win11React`（视觉参考），只读副本位于 `reference/`；视觉基准为真实 Windows 11 实测数据（`docs/measurements/explorer-24h2/`）。
 
 ---
 
@@ -53,35 +53,134 @@
 ## 三、V1 可追踪需求清单（分批实现，不必一次做完）
 
 ### 阶段 P0：骨架、资源与最小可浏览版
-- [x] **P0-1 Monorepo 工程初始化**：在 `/Users/jerry/Documents/ChatGPT/win-explorer` 搭好 `pnpm workspace` + `Turborepo` + `tsup` + `Vite` + `Tailwind v4` + `Biome` 骨架，并落位 `docs/` 文档。
+- [x] **P0-1 Monorepo 工程初始化**：搭好 `pnpm workspace` + `Turborepo` + `tsup` + `Vite` + `Tailwind v4` + `Biome` 骨架，并落位 `docs/` 文档。
 - [x] **P0-2 矢量图标与 IconResolver 接入**：已在 `packages/ui/src/icons/` 落地纯本地离线矢量文件/目录图标体系（本地化微软官方 Fluent 纯矢量 `.svg` + 少量缺失类型本地 `.svg` 补充，共 26 个独立 `.svg`，统一由 `<FileIcon />` 渲染并支持 `resolver` 扩展）；界面操作图标直接使用 `@fluentui/react-icons` 原生组件。
 - [x] **P0-3 数据模型与适配器实现**：已在 `packages/core` 落地纯 TS + Zustand 核心引擎（`FileItem`、`FileSystemAdapter`、`FinderError`、`createFinderStore`、`MemoryAdapter`、`createWin11DemoAdapter`、`finderActions`、`matchShortcut`），并跑通 14 个测试文件 / 135 条 Vitest 单测。
 - [x] **P0-4 主题变量与基础布局**：已对照微软官方 WinUI 3 源码 `Common_themeresources_any.xaml` 与 Fluent 2 规范在 `packages/ui/src/styles/theme.css` 落地 Win11 浅/深色完整 CSS 变量令牌、Mica/纯色切换与极细滚动条，并在 `packages/file-explorer` 完成按实例隔离的 `FinderProvider` 与现代 Win11 23H2/24H2 四分区基础壳层（顶部导航地址栏与命令栏 + 左侧导航栏 + 主视图区 + 底部状态栏）。
-- [ ] **P0-5 基础目录浏览**：主区域支持**图标视图**和**详情视图（基于 `@tanstack/react-table`）**渲染 Mock 目录，双击进入文件夹，点击普通文件触发 `onOpenFile` 回调。
+- [ ] **P0-5 基础目录浏览**：主区域支持**图标视图**和**详情视图（基于 `@tanstack/react-table`）**渲染 Mock 目录，双击进入文件夹，点击普通文件触发 `onOpenFile` 回调。`→ M1`
 
 ### 阶段 P1：Windows 核心交互（对照 daedalOS / vite-file-explorer）
-- [ ] **P1-1 导航栏与面包屑**：后退、前进、上一级、刷新、可点击的分段面包屑路径（点空白处切换输入框）。
-- [ ] **P1-2 左侧目录树（TreeView）**：多级缩进、展开/折叠箭头、悬浮态、Win11 左侧选中指示条、懒加载子目录。
-- [ ] **P1-3 顶部命令栏（CommandBar）**：新建下拉、剪切、复制、粘贴、重命名、删除、排序下拉、视图切换下拉、分割线与禁用态。
-- [ ] **P1-4 Win11 右键菜单（ContextMenu）**：顶部快捷图标区（剪切/复制/重命名/删除）、分组分割线、快捷键提示、二级子菜单、视口防溢出。
-- [ ] **P1-5 选择模型（Selection）**：单击单选、`Ctrl/Cmd` 加选、`Shift` 区间连选、`Ctrl+A` 全选、空白处鼠标拖拽框选。
-- [ ] **P1-6 原地重命名与基础增删改**：`F2` 或慢速二次单击进入原地编辑（默认选中文件名主干不含扩展名）、新建文件夹、删除确认弹窗与轻提示（Toast）。
+- [ ] **P1-1 导航栏与面包屑**：后退、前进、上一级、刷新、可点击的分段面包屑路径（点空白处切换输入框）。`→ M1（按钮与面包屑点击）/ M4（地址栏编辑与面包屑下拉）`
+- [ ] **P1-2 左侧目录树（TreeView）**：多级缩进、展开/折叠箭头、悬浮态、Win11 左侧选中指示条、懒加载子目录。`→ M4`
+- [ ] **P1-3 顶部命令栏（CommandBar）**：新建下拉、剪切、复制、粘贴、重命名、删除、排序下拉、视图切换下拉、分割线与禁用态。`→ M3`
+- [ ] **P1-4 Win11 右键菜单（ContextMenu）**：顶部快捷图标区（剪切/复制/重命名/删除）、分组分割线、快捷键提示、二级子菜单、视口防溢出。`→ M3`
+- [ ] **P1-5 选择模型（Selection）**：单击单选、`Ctrl/Cmd` 加选、`Shift` 区间连选、`Ctrl+A` 全选、空白处鼠标拖拽框选。`→ M2`
+- [ ] **P1-6 原地重命名与基础增删改**：`F2` 或慢速二次单击进入原地编辑（默认选中文件名主干不含扩展名）、新建文件夹、删除确认弹窗与轻提示（Toast）。`→ M3`
 
 ### 阶段 P2：高保真细节打磨与业务集成
-- [ ] **P2-1 剪贴板操作**：`Ctrl+C` 复制、`Ctrl+X` 剪切（原文件半透明视觉反馈）、`Ctrl+V` 粘贴。
-- [ ] **P2-2 完整键盘导航**：方向键移动焦点、`Enter` 打开、`Backspace`/`Alt+↑` 上一级、`Alt+←/→` 前进后退、`Delete` 删除、`Esc` 取消。
-- [ ] **P2-3 拖拽交互与列宽调整**：基于 `@dnd-kit/core` 实现内部文件拖入文件夹移动（高亮反馈）、详情视图表头排序与列宽拖拽、预留外部文件拖入上传回调。
-- [ ] **P2-4 状态栏与业务嵌入封装**：显示项目总数、选中数与大小、视图快捷切换；完善 `<FileExplorer adapter={...} initialPath="/" theme="win11-light" onOpenFile={...} />` 多实例隔离并接入业务项目验证。
+- [ ] **P2-1 剪贴板操作**：`Ctrl+C` 复制、`Ctrl+X` 剪切（原文件半透明视觉反馈）、`Ctrl+V` 粘贴。`→ M3`
+- [ ] **P2-2 完整键盘导航**：方向键移动焦点、`Enter` 打开、`Backspace`/`Alt+↑` 上一级、`Alt+←/→` 前进后退、`Delete` 删除、`Esc` 取消。`→ M2`
+- [ ] **P2-3 拖拽交互与列宽调整**：基于 `@dnd-kit/core` 实现内部文件拖入文件夹移动（高亮反馈）、详情视图表头排序与列宽拖拽、预留外部文件拖入上传回调。`→ M6`
+- [ ] **P2-4 状态栏与业务嵌入封装**：显示项目总数、选中数与大小、视图快捷切换；完善 `<FileExplorer adapter={...} initialPath="/" theme="win11-light" onOpenFile={...} />` 多实例隔离并接入业务项目验证。`→ M1（状态栏基础）/ M5（嵌入封装）`
 
 ---
 
-## 四、分阶段滚动推进节奏与续接指南
+## 四、里程碑计划（M1 ~ M6）
 
-- **阶段 A（已完成）**：初始化空 Monorepo 骨架 + 备份所有前期文档到 `docs/`。
-- **阶段 B（文档已就绪，随时开始写 P0 代码）**：
-  1. 先按 `docs/ADAPTER-SPEC.md` 实现 **P0-3**（`packages/core` 的 `FileEntry`、`FileSystemAdapter`、`MemoryMockAdapter` 与单测）。
-  2. 再实现 **P0-2**（`packages/ui` 图标映射 `IconResolver`）和 **P0-4**（Win11 浅色/深色主题令牌与四分区基础布局）。
-  3. 最后实现 **P0-5**（图标视图 + `@tanstack/react-table` 详情视图，接入 `apps/playground` 跑通浏览）。
-- **阶段 C（后续）**：按上方 `P1-1 ~ P2-4` 清单逐项小步推进（每项做完在 Playground 肉眼验收 → 勾选打勾）。
+上方 P0 ~ P2 清单保持不变，每条末尾的 `→ Mx` 表示它归入哪个里程碑。里程碑按“做完就能实际操作”划分，标注「补充」的是原清单之外新增的任务。
 
-> **下次在新窗口继续开发时**：直接打开 `/Users/jerry/Documents/ChatGPT/win-explorer`，对 AI 说 **“阅读 `docs/ROADMAP.md` 和 `docs/ADAPTER-SPEC.md`，开始实现 P0-3（或指定任务编号）”** 即可无缝续接。
+### 已完成的前置工作
+
+- P0-1 ~ P0-4：工程骨架、图标、`core` 引擎、主题令牌与四分区壳层。
+- Windows 11 实测基准（`docs/measurements/explorer-24h2/`）：21 张基准截图与控件树、`metrics.json` 测量数据、Explorer 布局令牌、Playground 叠图页 `#/measure`、Playwright 像素回归脚本。
+
+### 总览
+
+| 里程碑 | 一句话目标 | 对应原任务 |
+| :--- | :--- | :--- |
+| M1 能浏览 | 能像在 Windows 里一样逛文件夹 | P0-5、P1-1（部分）、P2-4（部分） |
+| M2 能选中 | 鼠标点选、框选、键盘移动的手感和 Windows 一样 | P1-5、P2-2 |
+| M3 能操作 | 右键菜单、命令栏、改名、新建、删除、复制粘贴都能用 | P1-3、P1-4、P1-6、P2-1 |
+| M4 导航完整 | 目录树、地址栏输入、面包屑下拉、搜索、窄屏都到位 | P1-1、P1-2 |
+| M5 可嵌入业务 | 业务方能定制和接管，不写死任何业务 | P2-4 + 补充 |
+| M6 进阶功能 | 拖拽、上传、大目录、列宽调整等 | P2-3 + 补充 |
+
+### M1 能浏览
+
+**做完后能做什么**：在 Playground 的 WE-Test 目录里双击进入文件夹，用返回、前进和上一级按钮来回跳转，点击面包屑跳到上级目录，在详细信息和大图标视图之间切换。
+
+- [ ] 详细信息视图：名称、修改日期、类型、大小四列，点击表头排序
+- [ ] 大图标视图：长文件名换行与截断规则与 Windows 一致
+- [ ] 双击文件夹进入，双击文件触发 `onOpenFile`
+- [ ] 返回、前进、上一级、刷新按钮可用，面包屑可点击
+- [ ] 状态栏显示项目数，右下角按钮切换视图
+- [ ] 「补充」加载中、出错（可重试）、空文件夹三种状态
+- [ ] 「补充」列表结构按虚拟滚动设计，避免以后重写
+- [ ] 「补充」确定对外 API 草案（M5 统一补全）
+
+**完成标准**：叠图页 `01-details`、`04-large-icons`、`15-empty` 内容区基本对齐；上述操作在真 Windows 与 Web 上行为一致。
+
+### M2 能选中
+
+**做完后能做什么**：单击选中、Ctrl 加选、Shift 连选、空白处框选、方向键移动、Enter 打开、Backspace 返回上一级。
+
+- [ ] 单击、Ctrl 加选、Shift 连选、Ctrl+A 全选、点击空白处取消选择
+- [ ] 空白处拖拽框选，框选时自动滚动
+- [ ] 方向键、Home/End、Enter、Backspace、Alt+←/→/↑、Esc
+- [ ] 悬停、选中、选中后悬停、窗口失焦后的选中四种样式
+- [ ] 状态栏显示“已选择 N 个项目，共 X MB”
+- [ ] 「补充」快捷键只在组件获得焦点时生效，不抢宿主页面快捷键
+- [ ] 「补充」编写交互对照清单，并用 Playwright 写成自动化测试
+
+**完成标准**：交互对照清单“选择和键盘”部分全部通过；叠图页 `02-details-select-hover`、`03-details-inactive`、`11-marquee` 对齐。
+
+### M3 能操作
+
+**做完后能做什么**：右键弹出 Win11 风格菜单，命令栏新建文件夹，F2 改名，删除弹出确认，剪切后文件半透明，粘贴遇到同名文件可选择处理方式。
+
+- [ ] 右键菜单：顶部快捷图标条、分组、快捷键提示、二级菜单、视口防溢出；空白处右键显示另一套菜单
+- [ ] 命令栏按钮可用：新建下拉、剪切、复制、粘贴、重命名、删除、排序、查看，含禁用状态
+- [ ] F2 或慢速第二次单击改名，默认不选中扩展名，Esc 取消、Enter 确认、非法名称提示
+- [ ] 新建文件夹后自动进入改名状态
+- [ ] 删除确认弹窗和轻提示
+- [ ] Ctrl+C / X / V，剪切的文件半透明
+- [ ] 「补充」同名冲突处理：替换、跳过或保留两者
+- [ ] 「补充」按权限和适配器能力自动禁用菜单项与按钮
+
+**完成标准**：交互对照清单“编辑操作”部分全部通过；叠图页 `08-new-menu`、`09-context-menu`、`dark-09-context-menu`、`10-rename` 对齐。
+
+### M4 导航完整
+
+**做完后能做什么**：左侧目录树逐级展开，地址栏直接输入路径，面包屑 `>` 弹出子目录，搜索框可用，窗口变窄时命令栏收进“...”。
+
+- [ ] 左侧目录树：多级缩进、展开箭头、懒加载、选中样式，随当前目录自动展开定位
+- [ ] 地址栏编辑状态：输入路径、Enter 跳转、Esc 退出
+- [ ] 面包屑 `>` 下拉子目录
+- [ ] 「补充」搜索框
+- [ ] 「补充」窄屏适配：命令栏溢出到“...”、搜索框变窄、侧栏可拖动调宽
+
+**完成标准**：叠图页 `05-navpane-deep`、`06-address-edit`、`07-breadcrumb-dropdown`、`13-narrow` 及两张 compact 截图对齐。
+
+### M5 可嵌入业务
+
+**做完后能做什么**：Playground 新增“业务嵌入示例”页，同页两个互不干扰的实例，一个只读、一个带自定义右键菜单和自定义列，外部按钮可控制跳转和刷新。
+
+- [ ] 事件回调：`onNavigate`、`onSelectionChange`、`onError`、操作完成通知
+- [ ] 受控模式：外部控制当前路径和选中项
+- [ ] ref 方法：`refresh()`、`navigate()`、`select()` 等
+- [ ] 右键菜单和命令栏可增加、隐藏、替换项目
+- [ ] 详细信息视图支持自定义列（读取 `FileItem.meta`）
+- [ ] 左侧栏入口由业务方传入，去掉写死的入口
+- [ ] 弹出层挂在组件内部或可指定容器，保持主题
+- [ ] 多语言：文案抽成语言包，默认简体中文
+- [ ] 完成 P2-4 多实例验证
+
+**完成标准**：示例页每个定制点无需改组件源码即可使用；两个实例的选中、快捷键与主题互不影响。
+
+### M6 进阶功能
+
+- [ ] 拖拽文件到文件夹移动，目标高亮，多选显示数量角标
+- [ ] 从系统拖入文件，通过回调交给业务方上传
+- [ ] 列宽拖拽调整、列显示和隐藏
+- [ ] 「补充」万级文件目录流畅滚动并分页加载
+- [ ] 「补充」详细信息窗格（对应截图 `14-details-pane`）
+- [ ] 「可选」多标签页（对应截图 `12-tabs`）
+
+### 每个里程碑的固定收尾
+
+1. 在叠图页对照相关截图校准外观，重新运行像素回归（`pnpm test:visual:explorer`）。
+2. 对照交互对照清单，在真 Windows 与 Web 上各操作一遍。
+3. 通过 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`。
+4. 在本文勾选进度。
+
+> **续接开发时**：对 AI 说“阅读 `AGENTS.md` 和 `docs/ROADMAP.md`，开始做 M1（或指定里程碑）”即可。
