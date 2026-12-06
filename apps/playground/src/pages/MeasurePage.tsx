@@ -81,7 +81,7 @@ export function MeasurePage({ theme, material, onThemeChange }: DemoPageProps) {
   if (!reference) {
     return (
       <div className="we-root measure-page" data-theme={theme}>
-        <p role="alert">没有可用的基准截图。请检查阶段 0 的 PNG 和同名控件树。</p>
+        <p role="alert">没有可用的基准截图。请检查 docs/measurements 中的截图和同名控件树。</p>
       </div>
     );
   }

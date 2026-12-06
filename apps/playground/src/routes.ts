@@ -16,8 +16,6 @@ export interface DemoRoute {
   path: string;
   /** 示例标题 */
   title: string;
-  /** 所属阶段标签 */
-  stage: string;
   /** 简短描述 */
   description: string;
   /** 对应的示例页面组件 */
@@ -31,33 +29,26 @@ export interface DemoRoute {
 export const DEMO_ROUTES: DemoRoute[] = [
   {
     path: "/explorer",
-    title: "FileExplorer 四分区壳层",
-    stage: "P0-4",
-    description:
-      "现代 Win11 23H2/24H2 四分区框架（导航地址栏、命令栏、左侧栏、主内容区、状态栏），已接入 Core 引擎。",
+    title: "FileExplorer",
+    description: "使用内置演示数据的文件管理器。",
     component: ExplorerPage,
   },
   {
     path: "/tokens",
-    title: "Win11 主题 Design Tokens",
-    stage: "P0-4",
-    description:
-      "对照微软 WinUI 3 官方 XAML 源码的浅色/深色表面、文字、交互填充、描边与圆角令牌展板。",
+    title: "主题令牌",
+    description: "浅色/深色主题的颜色、描边与圆角令牌。",
     component: TokensPage,
   },
   {
     path: "/icons",
-    title: "本地矢量文件图标体系",
-    stage: "P0-2",
-    description:
-      "26 个本地离线 Fluent 彩色矢量 SVG 图标与 IconResolver 分类映射核对（48px / 20px）。",
+    title: "文件图标",
+    description: "全部文件与文件夹图标及其类型映射。",
     component: IconsPage,
   },
   {
     path: "/measure",
-    title: "资源管理器叠图对比",
-    stage: "阶段 3",
-    description: "用 WE-Test 数据按原始像素对照基准截图，支持差异混合、密度切换与像素网格。",
+    title: "叠图对比",
+    description: "将 Web 渲染结果叠在 Windows 11 基准截图上对照。",
     component: MeasurePage,
   },
 ];
