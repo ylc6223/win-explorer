@@ -24,12 +24,12 @@
 ### M1-1 详细信息视图（基于 `@tanstack/react-table`）
 - **目标**：以 Windows 11 24H2 详细信息视图样式渲染当前目录文件，支持表头排序，且列表容器按虚拟滚动结构组织（为后续万级目录留好接入点，不返工重写）。
 - **验收项**：
-  - [ ] 展示四列：**名称**、**修改日期**、**类型**、**大小**，列顺序与默认列宽消费 `explorer.css` 令牌（`272 / 144 / 120 / 80 px`）。
-  - [ ] 名称列包含 `16px` 本地矢量 `<FileIcon />` + 文件名，超长文件名单行省略（`text-overflow: ellipsis`）且鼠标悬浮可看到完整名称（`title`）。
-  - [ ] 修改日期、类型、大小格式与 Windows 中文习惯一致（目录大小留空，文件大小带单位）。
-  - [ ] 默认按“文件夹在前 + 名称升序”排列；点击任意列头可切换升序/降序并显示排序箭头指示，再次点击同一列反转方向。
-  - [ ] 表头在垂直滚动时固定吸顶（sticky）；常规/紧凑密度切换时行高正确响应（`28px` / `21px`）。
-  - [ ] 内容区与表头渲染逻辑独立于 `MeasurePage` 的 `FixtureContent`，由 `<FileExplorer />` 默认内置渲染。
+  - [x] 展示四列：**名称**、**修改日期**、**类型**、**大小**，列顺序与默认列宽消费 `explorer.css` 令牌（`272 / 144 / 120 / 80 px`）。
+  - [x] 名称列包含 `16px` 本地矢量 `<FileIcon />` + 文件名，超长文件名单行省略（`text-overflow: ellipsis`）且鼠标悬浮可看到完整名称（`title`）。
+  - [x] 修改日期、类型、大小格式与 Windows 中文习惯一致（目录大小留空，文件大小带单位）。
+  - [x] 默认按“文件夹在前 + 名称升序”排列；点击任意列头可切换升序/降序并显示排序箭头指示，再次点击同一列反转方向。
+  - [x] 表头在垂直滚动时固定吸顶（sticky）；常规/紧凑密度切换时行高正确响应（`28px` / `21px`）。
+  - [x] 内容区与表头渲染逻辑独立于 `MeasurePage` 的 `FixtureContent`，由 `<FileExplorer />` 默认内置渲染。
 
 ### M1-2 大图标视图
 - **目标**：支持切换为 Windows 11 大图标网格视图，图标居中、长文件名换行与截断规则贴近原生。
@@ -74,8 +74,8 @@
 ### M1-7 对外 API 草案确定（为 M5 铺路）
 - **目标**：在不阻塞 M1 开发的前提下，提前约定 `<FileExplorer />` 后续对外暴露的 Props、事件回调、受控属性、Ref 方法和扩展点命名，避免 M1~M4 写死内部结构导致 M5 返工。
 - **验收项**：
-  - [ ] 输出一份简明 API 草案（可沉淀到 `docs/API-DRAFT.md` 或对应文档），明确：受控/非受控路径、视图模式（`viewMode` / `defaultViewMode` / `onViewModeChange`）、核心回调（`onNavigate` / `onOpenFile` / `onSelectionChange` / `onError`）及 Ref 方法规划。
-  - [ ] M1 新增的视图模式状态命名与草案保持一致。
+  - [x] 输出一份简明 API 草案（可沉淀到 `docs/API-DRAFT.md` 或对应文档），明确：受控/非受控路径、视图模式（`viewMode` / `defaultViewMode` / `onViewModeChange`）、核心回调（`onNavigate` / `onOpenFile` / `onSelectionChange` / `onError`）及 Ref 方法规划。
+  - [x] M1 新增的视图模式状态命名与草案保持一致。
 
 ---
 

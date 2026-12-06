@@ -1,0 +1,51 @@
+# M1 实施拆解计划：能浏览（基础浏览、导航与视图切换）
+
+> **关联验收文档**：[docs/acceptance/M1-browsing.md](../acceptance/M1-browsing.md)  
+> **关联路线图**：[docs/ROADMAP.md](../ROADMAP.md)  
+> **执行方式**：分 4 批推进，每批开工前对齐关键细节，每批完成后跑全量校验并同步勾选本清单与验收文档。
+
+---
+
+## 第一批：对外 API 草案 + 详细信息视图（M1-7 + M1-1）
+
+- [x] **1.1 输出对外 API 草案**：新建 `docs/API-DRAFT.md`，明确 `<FileExplorer />` 后续对外暴露的参数、受控/非受控约定、回调、Ref 方法与扩展点命名。
+- [x] **1.2 补充实例级视图模式状态**：在 `FinderContext.tsx` 和 `FileExplorer` 中增加按实例隔离的 `viewMode` / `defaultViewMode` / `onViewModeChange`（默认 `"details"`）。
+- [x] **1.3 安装表格依赖**：为 `packages/file-explorer` 安装 `@tanstack/react-table`（`^9.3.1`，并按 v9 内置 Skill 使用 `useTable` + `tableFeatures`）。
+- [x] **1.4 编写中文格式化工具**：新建 `packages/file-explorer/src/components/content/formatters.ts`，统一处理修改日期、中文类型名、文件大小（目录留空）。
+- [x] **1.5 实现详细信息视图**：新建 `packages/file-explorer/src/components/content/DetailsView.tsx`，基于 `@tanstack/react-table` v9 + 面向虚拟滚动的原生语义 `<table>` + CSS Grid 结构：
+  - 展示名称、修改日期、类型、大小四列，列宽消费 `explorer.css` 令牌（`272 / 144 / 120 / 80 px`）
+  - 名称列渲染 `16px` `<FileIcon />` + 文件名，超长单行省略并保留 `title` 完整提示
+  - 表头垂直滚动时吸顶（sticky）；常规/紧凑密度切换时行高响应 `28px / 21px`
+  - 点击列头切换升序/降序并显示排序箭头，桥接 `core` 的 `sort` / `setSort`
+- [x] **1.6 接入默认内容区**：新建 `packages/file-explorer/src/components/content/ExplorerContent.tsx`，使 `ExplorerLayout` 在未传入 `children` 时默认渲染内置视图。
+- [x] **1.7 批次校验与进度同步**：补充单元测试，跑通 `build / typecheck / test / biome`，勾选 `M1-browsing.md` 中 M1-7 与 M1-1。
+
+---
+
+## 第二批：大图标视图 + 双击交互 + 状态栏切换（M1-2 + M1-3 + M1-5）
+
+- [ ] **2.1 实现大图标视图**：新建 `packages/file-explorer/src/components/content/LargeIconsView.tsx`，消费 `--we-explorer-large-*` 令牌，居中展示 `64px` 图标与自动换行的长文件名，复用同一份排序结果，适配浅/深色悬停态。
+- [ ] **2.2 接通双击交互**：在详细信息视图和大图标视图统一绑定双击事件——文件夹调用 `navigate(item.path)` 进入，普通文件调用 `onOpenFile(item)`。
+- [ ] **2.3 接通状态栏视图切换**：修改 `StatusBar.tsx`，将右下角“详细信息 / 大图标”按钮绑定到当前实例的 `viewMode` 与 `setViewMode`，正确切换 `variant="selected"` 与 `aria-pressed`。
+- [ ] **2.4 批次校验与进度同步**：补充双实例隔离与视图切换测试，跑通全量校验，勾选 M1-2、M1-3、M1-5。
+
+---
+
+## 第三批：顶部导航栏 + 边界状态（M1-4 + M1-6）
+
+- [ ] **3.1 接通导航按钮**：修改 `NavigationBar.tsx`，接通后退、前进、上一级、刷新按钮的点击事件与禁用态（`selectCanGoBack` / `selectCanGoForward` / `selectCanGoUp`）。
+- [ ] **3.2 接通面包屑点击**：将面包屑分段改为可交互按钮，点击上级目录直接跳转并写入历史；确保深路径下不会撑破布局或挤压搜索框。
+- [ ] **3.3 补齐列表边界状态**：完善 `ExplorerContent.tsx`：
+  - 空目录：居中显示“此文件夹为空。”（位置与字色对齐 `15-empty.png`）
+  - 加载中：显示加载提示，确认快速连续切目录时旧请求被取消不串数据
+  - 出错重试：展示可读错误提示与“重试”按钮（触发 `refresh()`）
+- [ ] **3.4 批次校验与进度同步**：补充导航与边界状态测试，跑通全量校验，勾选 M1-4、M1-6。
+
+---
+
+## 第四批：Playground 联调 + 删假列表 + 视觉对齐回归
+
+- [ ] **4.1 完善 Playground 演示页**：修改 `apps/playground/src/pages/ExplorerPage.tsx`，接入 `onOpenFile` 回显提示，便于手动验证双击文件与目录浏览。
+- [ ] **4.2 MeasurePage 切换为真实视图**：修改 `apps/playground/src/pages/MeasurePage.tsx`，移除临时 `FixtureContent.tsx`，直接通过 `<FileExplorer viewMode={...} />` 渲染内置视图。
+- [ ] **4.3 叠图校准与像素回归**：对照 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 校准视觉对齐，跑通 `pnpm test:visual:explorer`。
+- [ ] **4.4 里程碑最终收尾**：跑完所有工程校验，更新 `docs/acceptance/M1-browsing.md` 验收结论与 `docs/ROADMAP.md` 进度。
