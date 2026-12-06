@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { CommandBar } from "./command-bar/CommandBar";
-import { ContentPlaceholder } from "./content/ContentPlaceholder";
 import { NavigationBar } from "./navigation/NavigationBar";
 import { SidebarNav } from "./sidebar/SidebarNav";
 import { StatusBar } from "./status-bar/StatusBar";
 
 export interface ExplorerLayoutProps {
-  /** 主视图内容区插槽（P0-5 将在此接入图标视图与详情视图） */
+  /** 主视图内容区插槽 */
   children?: ReactNode;
 }
 
@@ -27,7 +26,7 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
       <div className="we:flex we:min-h-0 we:flex-1 we:overflow-hidden">
         <SidebarNav />
         <main className="we-scroll we:flex we:min-w-0 we:flex-1 we:flex-col we:overflow-auto we:bg-we-content">
-          {children ?? <ContentPlaceholder />}
+          {children}
         </main>
       </div>
 

@@ -12,8 +12,7 @@ import { useFinderStore } from "../../context/FinderContext";
 
 /**
  * 顶部导航与地址栏：
- * 左侧导航按钮组（后退/前进/上一级/刷新）+ 胶囊圆角面包屑地址栏 + 搜索框 UI。
- * 注：P0-4 阶段仅呈现高保真 UI 壳层，真实导航与分段输入交互将在 P1-1 接入。
+ * 导航按钮组（后退/前进/上一级/刷新）+ 面包屑地址栏 + 搜索框。
  */
 export function NavigationBar() {
   const currentPath = useFinderStore((s) => s.currentPath);

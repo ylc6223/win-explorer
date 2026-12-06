@@ -5,7 +5,7 @@ import { useFinderStore } from "../../context/FinderContext";
 
 /**
  * 底部状态栏：
- * 左侧显示当前目录项目总数与选中计数，右侧预留详情/大图标视图快捷切换按钮。
+ * 左侧显示当前目录项目总数与选中计数，右侧为详细信息/大图标视图切换按钮。
  */
 export function StatusBar() {
   const items = useFinderStore((s) => selectChildren(s, s.currentPath));
@@ -24,7 +24,6 @@ export function StatusBar() {
         )}
       </div>
 
-      {/* 右侧视图快捷切换占位（P0-5 接入真实切换状态） */}
       <div className="we:flex we:items-center">
         <WinButton
           variant="selected"

@@ -21,7 +21,7 @@ export interface FinderProviderProps {
   adapter?: FileSystemAdapter;
   /** 初始打开路径，默认为根目录 "/" */
   initialPath?: string;
-  /** 打开普通文件回调（预留给 P0-5 及后续交互消费） */
+  /** 打开普通文件回调 */
   onOpenFile?: (item: FileItem) => void;
   children: ReactNode;
 }

@@ -20,7 +20,6 @@ const commandDivider =
 /**
  * 顶部命令栏：
  * 新建 | 剪切/复制/粘贴/重命名/删除 | 排序/查看 | 更多。
- * 注：P0-4 阶段仅呈现高保真 UI 壳层，具体下拉与命令派发将在 P1-3 接入。
  */
 export function CommandBar() {
   return (
