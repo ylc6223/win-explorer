@@ -97,6 +97,8 @@
 
 ### M1 能浏览
 
+> **验收文档**：[docs/acceptance/M1-browsing.md](acceptance/M1-browsing.md)（开工前先对齐目标，完成后逐项勾选签收）
+
 **做完后能做什么**：在 Playground 的 WE-Test 目录里双击进入文件夹，用返回、前进和上一级按钮来回跳转，点击面包屑跳到上级目录，在详细信息和大图标视图之间切换。
 
 - [ ] 详细信息视图：名称、修改日期、类型、大小四列，点击表头排序
@@ -178,9 +180,10 @@
 
 ### 每个里程碑的固定收尾
 
-1. 在叠图页对照相关截图校准外观，重新运行像素回归（`pnpm test:visual:explorer`）。
-2. 对照交互对照清单，在真 Windows 与 Web 上各操作一遍。
-3. 通过 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`。
-4. 在本文勾选进度。
+1. 开工前在 `docs/acceptance/` 建立该里程碑的验收文档（如 `M1-browsing.md`），写明每个功能点的目标与验收项；完成后逐条勾选签收。
+2. 在叠图页对照相关截图校准外观，重新运行像素回归（`pnpm test:visual:explorer`）。
+3. 对照交互对照清单，在真 Windows 与 Web 上各操作一遍。
+4. 通过 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`。
+5. 在本文勾选进度。
 
 > **续接开发时**：对 AI 说“阅读 `AGENTS.md` 和 `docs/ROADMAP.md`，开始做 M1（或指定里程碑）”即可。
