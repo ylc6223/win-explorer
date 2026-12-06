@@ -56,6 +56,19 @@ describe("compareItems / sortItems", () => {
       compareItems(dir("/d"), file("/f"), { column: "kind", direction: "ascending" }, false)
     ).toBeLessThan(0);
   });
+
+  it("sorts files of the same kind by meta.typeLabel before mimeType", () => {
+    const typedFiles = [
+      file("/note.txt", { mimeType: "a/first", meta: { typeLabel: "Gamma Text" } }),
+      file("/report.pdf", { mimeType: "m/middle", meta: { typeLabel: "Beta PDF" } }),
+      file("/photo.jpg", { mimeType: "z/last", meta: { typeLabel: "Alpha Image" } }),
+    ];
+    expect(names(sortItems(typedFiles, { column: "kind", direction: "ascending" }, true))).toEqual([
+      "photo.jpg",
+      "report.pdf",
+      "note.txt",
+    ]);
+  });
 });
 
 describe("selectBreadcrumbs", () => {

@@ -158,7 +158,19 @@ export function compareItems(
     }
     case "kind": {
       const byKind = collator.compare(a.kind, b.kind);
-      result = byKind === 0 ? collator.compare(a.mimeType ?? "", b.mimeType ?? "") : byKind;
+      if (byKind !== 0) {
+        result = byKind;
+        break;
+      }
+      const labelA =
+        typeof a.meta?.typeLabel === "string"
+          ? a.meta.typeLabel
+          : (a.extension ?? a.mimeType ?? "");
+      const labelB =
+        typeof b.meta?.typeLabel === "string"
+          ? b.meta.typeLabel
+          : (b.extension ?? b.mimeType ?? "");
+      result = collator.compare(labelA, labelB);
       break;
     }
     default: {
