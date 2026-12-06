@@ -9,18 +9,29 @@ import {
 import {
   type ReactNode,
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
+
+/** 资源管理器视图模式（与 Windows 11 命名保持一致） */
+export type ExplorerViewMode = "details" | "large-icons";
 
 export interface FinderProviderProps {
   /** 文件系统适配器；未传入时自动使用内置 Win11 Demo 内存适配器 */
   adapter?: FileSystemAdapter;
   /** 初始打开路径，默认为根目录 "/" */
   initialPath?: string;
+  /** 受控视图模式 */
+  viewMode?: ExplorerViewMode;
+  /** 非受控初始视图模式，默认为 "details" */
+  defaultViewMode?: ExplorerViewMode;
+  /** 视图模式切换回调 */
+  onViewModeChange?: (mode: ExplorerViewMode) => void;
   /** 打开普通文件回调 */
   onOpenFile?: (item: FileItem) => void;
   children: ReactNode;
@@ -28,6 +39,8 @@ export interface FinderProviderProps {
 
 interface FinderContextValue {
   store: FinderStoreApi;
+  viewMode: ExplorerViewMode;
+  setViewMode: (mode: ExplorerViewMode) => void;
   onOpenFile?: (item: FileItem) => void;
 }
 
@@ -36,9 +49,26 @@ const FinderContext = createContext<FinderContextValue | null>(null);
 export function FinderProvider({
   adapter,
   initialPath = "/",
+  viewMode: controlledViewMode,
+  defaultViewMode = "details",
+  onViewModeChange,
   onOpenFile,
   children,
 }: FinderProviderProps) {
+  const [uncontrolledViewMode, setUncontrolledViewMode] =
+    useState<ExplorerViewMode>(defaultViewMode);
+  const viewMode = controlledViewMode ?? uncontrolledViewMode;
+
+  const setViewMode = useCallback(
+    (nextMode: ExplorerViewMode) => {
+      if (controlledViewMode === undefined) {
+        setUncontrolledViewMode(nextMode);
+      }
+      onViewModeChange?.(nextMode);
+    },
+    [controlledViewMode, onViewModeChange]
+  );
+
   const store = useMemo(() => {
     const resolvedAdapter = adapter ?? createWin11DemoAdapter();
     return createFinderStore({
@@ -61,8 +91,8 @@ export function FinderProvider({
   }, [store]);
 
   const contextValue = useMemo<FinderContextValue>(
-    () => ({ store, onOpenFile }),
-    [store, onOpenFile]
+    () => ({ store, viewMode, setViewMode, onOpenFile }),
+    [store, viewMode, setViewMode, onOpenFile]
   );
 
   return <FinderContext.Provider value={contextValue}>{children}</FinderContext.Provider>;
@@ -84,6 +114,15 @@ export function useFinderOpenFile(): ((item: FileItem) => void) | undefined {
     throw new Error("useFinderOpenFile 必须在 <FinderProvider> 内使用");
   }
   return ctx.onOpenFile;
+}
+
+/** 获取并切换当前实例的视图模式（支持受控与非受控） */
+export function useFinderViewMode(): [ExplorerViewMode, (mode: ExplorerViewMode) => void] {
+  const ctx = useContext(FinderContext);
+  if (!ctx) {
+    throw new Error("useFinderViewMode 必须在 <FinderProvider> 内使用");
+  }
+  return [ctx.viewMode, ctx.setViewMode];
 }
 
 /**

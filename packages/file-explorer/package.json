@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@fluentui/react-icons": "^2.0.347",
+    "@tanstack/react-table": "^9.3.1",
     "@win-explorer/core": "workspace:*",
     "@win-explorer/ui": "workspace:*"
   }
