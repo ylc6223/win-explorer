@@ -35,14 +35,12 @@ export type ExplorerDensity = "normal" | "compact";
 | | `material` | `MaterialPreset` | `"mica"` | 已落地 | 顶栏与侧栏材质（`mica` / `solid`） |
 | | `density` | `ExplorerDensity` | `"normal"` | 已落地 | 布局密度（`normal` / `compact`） |
 | | `className` | `string` | `undefined` | 已落地 | 外层 `.we-root` 容器自定义类名 |
-| **路径导航** | `initialPath` | `string` | `"/"` | 已落地 | 非受控模式初始打开路径 |
-| | `path` | `string` | `undefined` | M5 | 受控当前路径（传入后由外部主导路径变更） |
-| | `onNavigate` | `(path: string) => void` | `undefined` | M5 | 路径变更时通知外部（非受控通知 / 受控回调） |
+| **路径导航** | `initialPath` | `string` | `"/"` | 已落地 | 首次挂载时的初始打开路径（仅初始化生效；如需重置实例，通过 `key` 控制） |
+| | `onNavigate` | `(path: string) => void` | `undefined` | M5 | 路径变更时通知外部（不提供受控 `path`，外部主动跳转使用 `ref.navigate()`） |
 | **视图模式** | `defaultViewMode` | `ExplorerViewMode` | `"details"` | **M1** | 非受控模式初始视图 |
 | | `viewMode` | `ExplorerViewMode` | `undefined` | **M1** | 受控当前视图模式 |
 | | `onViewModeChange` | `(mode: ExplorerViewMode) => void` | `undefined` | **M1** | 视图切换时触发 |
-| **选中状态** | `selectedPaths` | `readonly string[]` | `undefined` | M5 | 受控选中路径列表 |
-| | `onSelectionChange` | `(items: FileItem[]) => void` | `undefined` | M2 / M5 | 选中集合变化时触发 |
+| **选中状态** | `onSelectionChange` | `(items: FileItem[]) => void` | `undefined` | M2 / M5 | 选中集合变化时触发（不提供受控 `selectedPaths`，外部主动修改选中项使用 `ref.select()` / `ref.clearSelection()`） |
 | **核心事件** | `onOpenFile` | `(item: FileItem) => void` | `undefined` | **M1** | 双击或回车打开普通文件时触发 |
 | | `onError` | `(error: FinderError) => void` | `undefined` | M5 | 目录加载或文件操作失败时通知外部 |
 | **高级插槽** | `children` | `ReactNode` | `undefined` | 已落地 | 可选自定义内容区；未传入时渲染内置文件视图（不推荐常规业务覆盖） |

@@ -158,8 +158,7 @@
 **做完后能做什么**：Playground 新增“业务嵌入示例”页，同页两个互不干扰的实例，一个只读、一个带自定义右键菜单和自定义列，外部按钮可控制跳转和刷新。
 
 - [ ] 事件回调：`onNavigate`、`onSelectionChange`、`onError`、操作完成通知
-- [ ] 受控模式：外部控制当前路径和选中项
-- [ ] ref 方法：`refresh()`、`navigate()`、`select()` 等
+- [ ] ref 方法：`refresh()`、`navigate()`、`select()`、`clearSelection()` 等（路径与选中项由组件内部单源管理，外部通过回调与 ref 协同，不做双头受控）
 - [ ] 右键菜单和命令栏可增加、隐藏、替换项目
 - [ ] 详细信息视图支持自定义列（读取 `FileItem.meta`）
 - [ ] 左侧栏入口由业务方传入，去掉写死的入口
