@@ -1,4 +1,4 @@
-# M1 实施拆解计划：能浏览（基础浏览、导航与视图切换）
+# M1 实施计划：能浏览（基础浏览、导航与视图切换）
 
 > **关联验收文档**：[docs/acceptance/M1-browsing.md](../acceptance/M1-browsing.md)  
 > **关联路线图**：[docs/ROADMAP.md](../ROADMAP.md)  
@@ -8,7 +8,7 @@
 
 ## 第一批：对外 API 草案 + 详细信息视图（M1-7 + M1-1）
 
-- [x] **1.1 输出对外 API 草案**：新建 `docs/API-DRAFT.md`，明确 `<FileExplorer />` 后续对外暴露的参数、受控/非受控约定、回调、Ref 方法与扩展点命名。
+- [x] **1.1 输出对外 API 草案**：新建 `docs/specs/API-DRAFT.md`，明确 `<FileExplorer />` 后续对外暴露的参数、视图模式受控/非受控约定、路径与选中回调 + Ref 契约及扩展点命名。
 - [x] **1.2 补充实例级视图模式状态**：在 `FinderContext.tsx` 和 `FileExplorer` 中增加按实例隔离的 `viewMode` / `defaultViewMode` / `onViewModeChange`（默认 `"details"`）。
 - [x] **1.3 安装表格依赖**：为 `packages/file-explorer` 安装 `@tanstack/react-table`（`^9.3.1`，并按 v9 内置 Skill 使用 `useTable` + `tableFeatures`）。
 - [x] **1.4 编写中文格式化工具**：新建 `packages/file-explorer/src/components/content/formatters.ts`，统一处理修改日期、中文类型名、文件大小（目录留空）。

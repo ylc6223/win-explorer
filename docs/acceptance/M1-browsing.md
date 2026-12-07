@@ -1,6 +1,7 @@
 # M1 验收文档：能浏览（基础浏览、导航与视图切换）
 
 > **所属里程碑**：M1（对应 `docs/ROADMAP.md` 中 P0-5、P1-1 部分、P2-4 部分及补充项）  
+> **关联实施计划**：[docs/plans/M1-browsing.md](../plans/M1-browsing.md)  
 > **验收原则**：每条功能点均需在 Playground（`#/explorer` 与 `#/measure`）肉眼 + 手动操作核对，并与真 Windows 11 行为和基准截图对齐。
 
 ---
@@ -14,7 +15,7 @@
 - 单选 / Ctrl 加选 / Shift 连选 / 框选 / 键盘方向键导航（→ M2）
 - 右键菜单、命令栏按钮交互、原地重命名、新建/删除、剪贴板（→ M3）
 - 左侧真实目录树展开、地址栏文本输入、面包屑 `>` 下拉、搜索框（→ M4）
-- 受控模式、自定义列/菜单扩展、多语言包（→ M5，本阶段仅产出 API 草案）
+- 完整业务回调（`onNavigate` / `onError`）、`ref` 命令句柄、自定义列/菜单扩展、多语言包（→ M5，本阶段仅产出 API 草案）
 - 拖拽、列宽拖动调整、大目录实测与详情窗格（→ M6）
 
 ---
@@ -72,9 +73,9 @@
   - [ ] **出错重试**：`adapter.list` 抛出错误时显示可读的错误提示并提供“重试”按钮，点击“重试”可重新拉取当前目录。
 
 ### M1-7 对外 API 草案确定（为 M5 铺路）
-- **目标**：在不阻塞 M1 开发的前提下，提前约定 `<FileExplorer />` 后续对外暴露的 Props、事件回调、受控属性、Ref 方法和扩展点命名，避免 M1~M4 写死内部结构导致 M5 返工。
+- **目标**：在不阻塞 M1 开发的前提下，提前约定 `<FileExplorer />` 后续对外暴露的 Props、视图模式受控/非受控约定、事件回调、Ref 方法和扩展点命名，避免 M1~M4 写死内部结构导致 M5 返工。
 - **验收项**：
-  - [x] 输出一份简明 API 草案（可沉淀到 `docs/API-DRAFT.md` 或对应文档），明确：受控/非受控路径、视图模式（`viewMode` / `defaultViewMode` / `onViewModeChange`）、核心回调（`onNavigate` / `onOpenFile` / `onSelectionChange` / `onError`）及 Ref 方法规划。
+  - [x] 输出一份简明 API 草案（沉淀到 `docs/specs/API-DRAFT.md`），明确：初始路径与回调/Ref 分层契约（路径与选中不做受控）、视图模式（`viewMode` / `defaultViewMode` / `onViewModeChange`）、核心回调（`onNavigate` / `onOpenFile` / `onSelectionChange` / `onError`）及 Ref 方法规划。
   - [x] M1 新增的视图模式状态命名与草案保持一致。
 
 ---
