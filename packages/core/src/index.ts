@@ -35,7 +35,6 @@ export {
   VirtualFS,
   type VirtualFSOptions,
 } from "./adapters/memory/virtualFs.js";
-export { createWin11DemoAdapter, WIN11_DEMO_SEED } from "./adapters/memory/win11DemoSeed.js";
 export { readOnlyAdapter } from "./adapters/readOnly.js";
 
 // ---- Core 协议与工具 ------------------------------------------------------

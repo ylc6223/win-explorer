@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   CORE_VERSION,
   FinderError,
+  MemoryAdapter,
   createFinderStore,
-  createWin11DemoAdapter,
   selectChildren,
 } from "./index.js";
 
@@ -12,23 +12,33 @@ describe("@win-explorer/core 集成校验", () => {
     expect(CORE_VERSION).toBe("0.1.0");
   });
 
-  it("createWin11DemoAdapter 应预置中文演示目录并可驱动 Zustand Store", async () => {
-    const adapter = createWin11DemoAdapter();
+  it("MemoryAdapter 接收自定义 seed 后应正确驱动 Zustand Store", async () => {
+    const adapter = new MemoryAdapter({
+      seed: {
+        文档: {
+          "产品规划.pdf": "%PDF-1.4",
+          "评审纪要.docx": "纪要内容",
+        },
+        图片: {
+          "壁纸.png": "PNG",
+        },
+      },
+    });
     const store = createFinderStore({ adapter });
 
     await store.getState().navigate("/");
     const rootItems = selectChildren(store.getState(), "/");
     const rootNames = rootItems.map((item) => item.name).sort();
-    expect(rootNames).toEqual(["下载", "图片", "文档", "项目资料"]);
+    expect(rootNames).toEqual(["图片", "文档"]);
 
     await store.getState().navigate("/文档");
     const docNames = selectChildren(store.getState(), "/文档").map((item) => item.name);
-    expect(docNames).toContain("2026年度产品规划.pdf");
-    expect(docNames).toContain("架构评审纪要.docx");
+    expect(docNames).toContain("产品规划.pdf");
+    expect(docNames).toContain("评审纪要.docx");
   });
 
   it("MemoryAdapter 的 failRate=1 时应抛出模拟错误", async () => {
-    const adapter = createWin11DemoAdapter({ failRate: 1 });
+    const adapter = new MemoryAdapter({ seed: { "a.txt": "hello" }, failRate: 1 });
     await expect(adapter.list("/")).rejects.toBeInstanceOf(FinderError);
   });
 });

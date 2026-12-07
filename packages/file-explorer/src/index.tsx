@@ -17,8 +17,8 @@ export {
 export type ExplorerDensity = "normal" | "compact";
 
 export interface FileExplorerProps {
-  /** 文件系统适配器；未传入时自动使用内置 Win11 Demo 内存适配器 */
-  adapter?: FileSystemAdapter;
+  /** 文件系统适配器（必填，由消费方显式传入） */
+  adapter: FileSystemAdapter;
   /** 初始打开路径，默认为 "/" */
   initialPath?: string;
   /** 受控视图模式（"details" | "large-icons"） */

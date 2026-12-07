@@ -1,8 +1,7 @@
-import { MemoryAdapter, type MemoryAdapterOptions } from "./memoryAdapter.js";
-import type { SeedTree } from "./virtualFs.js";
+import { MemoryAdapter, type MemoryAdapterOptions, type SeedTree } from "@win-explorer/core";
 
 /**
- * Win11 风格中文演示目录树，覆盖文档、图片、下载、项目资料及常见扩展名。
+ * Playground 专用的 Win11 风格中文演示目录树，覆盖文档、图片、下载、项目资料及常见扩展名。
  */
 export const WIN11_DEMO_SEED: SeedTree = {
   文档: {
@@ -40,7 +39,7 @@ export const WIN11_DEMO_SEED: SeedTree = {
 };
 
 /**
- * 快速创建预置了 Win11 中文演示数据的 MemoryAdapter 实例。
+ * 创建预置了中文演示数据的 MemoryAdapter 实例，供 Playground 页面显式注入。
  */
 export function createWin11DemoAdapter(
   options: Omit<MemoryAdapterOptions, "seed"> & { seed?: SeedTree } = {}

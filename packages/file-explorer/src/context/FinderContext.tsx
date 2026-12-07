@@ -4,7 +4,6 @@ import {
   type FinderStore,
   type FinderStoreApi,
   createFinderStore,
-  createWin11DemoAdapter,
 } from "@win-explorer/core";
 import {
   type ReactNode,
@@ -22,8 +21,8 @@ import {
 export type ExplorerViewMode = "details" | "large-icons";
 
 export interface FinderProviderProps {
-  /** 文件系统适配器；未传入时自动使用内置 Win11 Demo 内存适配器 */
-  adapter?: FileSystemAdapter;
+  /** 文件系统适配器（由消费方显式传入，不内置假数据兜底） */
+  adapter: FileSystemAdapter;
   /** 初始打开路径，默认为根目录 "/" */
   initialPath?: string;
   /** 受控视图模式 */
@@ -69,14 +68,15 @@ export function FinderProvider({
     [controlledViewMode, onViewModeChange]
   );
 
-  const store = useMemo(() => {
-    const resolvedAdapter = adapter ?? createWin11DemoAdapter();
-    return createFinderStore({
-      adapter: resolvedAdapter,
-      initialPath,
-      autoLoad: true,
-    });
-  }, [adapter, initialPath]);
+  const store = useMemo(
+    () =>
+      createFinderStore({
+        adapter,
+        initialPath,
+        autoLoad: true,
+      }),
+    [adapter, initialPath]
+  );
 
   const activeStore = useRef<FinderStoreApi | null>(null);
   useEffect(() => {
