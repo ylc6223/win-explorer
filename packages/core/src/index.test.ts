@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
-import {
-  CORE_VERSION,
-  FinderError,
-  MemoryAdapter,
-  createFinderStore,
-  selectChildren,
-} from "./index.js";
+import * as coreMain from "./index.js";
+import { CORE_VERSION, FinderError, createFinderStore, selectChildren } from "./index.js";
+import { MemoryAdapter } from "./memory.js";
 
 describe("@win-explorer/core 集成校验", () => {
-  it("应正确导出核心版本号", () => {
+  it("应正确导出核心版本号且主入口不包含内存适配器", () => {
     expect(CORE_VERSION).toBe("0.1.0");
+    expect("MemoryAdapter" in coreMain).toBe(false);
+    expect("VirtualFS" in coreMain).toBe(false);
   });
 
   it("MemoryAdapter 接收自定义 seed 后应正确驱动 Zustand Store", async () => {

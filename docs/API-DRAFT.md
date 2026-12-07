@@ -30,7 +30,7 @@ export type ExplorerDensity = "normal" | "compact";
 
 | 分组 | Prop 名称 | 类型 | 默认值 | 落地里程碑 | 说明 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **数据源** | `adapter` | `FileSystemAdapter` | **必填** | 已落地 | 文件系统适配器（由消费方显式传入，无内置假数据兜底；演示或离线场景可使用 `@win-explorer/core` 的 `MemoryAdapter`） |
+| **数据源** | `adapter` | `FileSystemAdapter` | **必填** | 已落地 | 文件系统适配器（由消费方显式传入，无内置假数据兜底；演示或离线场景可使用 `@win-explorer/core/memory` 的 `MemoryAdapter`） |
 | **主题外观** | `theme` | `ThemePreset` | `"win11-light"` | 已落地 | 主题预设（浅色 / 深色） |
 | | `material` | `MaterialPreset` | `"mica"` | 已落地 | 顶栏与侧栏材质（`mica` / `solid`） |
 | | `density` | `ExplorerDensity` | `"normal"` | 已落地 | 布局密度（`normal` / `compact`） |

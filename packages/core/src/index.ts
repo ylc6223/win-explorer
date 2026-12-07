@@ -1,7 +1,8 @@
 /**
  * @win-explorer/core
  * 纯 TypeScript 文件管理核心引擎（基于 Zustand 统一管理状态与目录缓存，无任何 UI 框架耦合）。
- * 核心状态机与内存文件系统参考并精简自 @marimo-team/react-finder（Apache-2.0）。
+ * 核心状态机参考并精简自 @marimo-team/react-finder（Apache-2.0）。
+ * 内存适配器请从 `@win-explorer/core/memory` 子路径按需导入。
  */
 
 export const CORE_VERSION = "0.1.0";
@@ -16,25 +17,7 @@ export {
 } from "./actions/actions.js";
 export { DEFAULT_SHORTCUTS, matchShortcut, type ShortcutMap } from "./keyboard/shortcuts.js";
 
-// ---- Adapters -------------------------------------------------------------
-export {
-  MemoryAdapter,
-  type MemoryAdapterOptions,
-  type MemoryPersistence,
-} from "./adapters/memory/memoryAdapter.js";
-export {
-  createLocalStorageAdapter,
-  createSessionStorageAdapter,
-  createStorageAdapter,
-  type StorageAdapterOptions,
-  storagePersist,
-} from "./adapters/memory/persist.js";
-export {
-  type SeedTree,
-  type VfsSnapshot,
-  VirtualFS,
-  type VirtualFSOptions,
-} from "./adapters/memory/virtualFs.js";
+// ---- Adapter 包装器 -------------------------------------------------------
 export { readOnlyAdapter } from "./adapters/readOnly.js";
 
 // ---- Core 协议与工具 ------------------------------------------------------

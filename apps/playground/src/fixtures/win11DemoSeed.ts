@@ -1,4 +1,4 @@
-import { MemoryAdapter, type MemoryAdapterOptions, type SeedTree } from "@win-explorer/core";
+import { MemoryAdapter, type MemoryAdapterOptions, type SeedTree } from "@win-explorer/core/memory";
 
 /**
  * Playground 专用的 Win11 风格中文演示目录树，覆盖文档、图片、下载、项目资料及常见扩展名。

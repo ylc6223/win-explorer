@@ -135,5 +135,5 @@ const restAdapter: FileSystemAdapter = {
 ## 五、V1 内置适配器
 
 `@win-explorer/core` 已内置并经过完整单测验证：
-- `VirtualFS` / `MemoryAdapter`：完整实现所有可选方法，支持 `seed`（由消费方按需传入初始化目录树）、`latency`（模拟延迟）、`failRate`（模拟随机报错）、`pageSize`（游标分页）、`persist`（`localStorage` / `sessionStorage` 持久化）。
-- `readOnlyAdapter(adapter)`：将任意适配器包装为只读版本。
+- `VirtualFS` / `MemoryAdapter`（从 `@win-explorer/core/memory` 子路径按需导入）：完整实现所有可选方法，支持 `seed`（由消费方按需传入初始化目录树）、`latency`（模拟延迟）、`failRate`（模拟随机报错）、`pageSize`（游标分页）、`persist`（`localStorage` / `sessionStorage` 持久化）。
+- `readOnlyAdapter(adapter)`（从 `@win-explorer/core` 主入口导出）：将任意适配器包装为只读版本。
