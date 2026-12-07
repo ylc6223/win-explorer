@@ -68,14 +68,15 @@ export function FinderProvider({
     [controlledViewMode, onViewModeChange]
   );
 
+  const initialPathRef = useRef(initialPath);
   const store = useMemo(
     () =>
       createFinderStore({
         adapter,
-        initialPath,
+        initialPath: initialPathRef.current,
         autoLoad: true,
       }),
-    [adapter, initialPath]
+    [adapter]
   );
 
   const activeStore = useRef<FinderStoreApi | null>(null);

@@ -222,6 +222,7 @@ export function MeasurePage({ theme, material, onThemeChange }: DemoPageProps) {
           <section className="measure-viewport" tabIndex={0} aria-label="可滚动的原尺寸对比画布">
             <div className="measure-canvas">
               <FileExplorer
+                key={reference.path}
                 initialPath={reference.path}
                 adapter={weTestAdapter}
                 theme={theme}
