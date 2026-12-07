@@ -87,6 +87,27 @@ describe("selectBreadcrumbs", () => {
     expect(selectBreadcrumbs(store.getState())).toBe(crumbs);
     expect(selectCanGoUp(store.getState())).toBe(true);
   });
+
+  it("keeps stable identity when multiple stores read different paths alternately", () => {
+    const storeA = createFinderStore({
+      adapter: new MemoryAdapter(),
+      initialPath: "/docs/2026",
+      autoLoad: false,
+    });
+    const storeB = createFinderStore({
+      adapter: new MemoryAdapter(),
+      initialPath: "/pictures/wallpapers",
+      autoLoad: false,
+    });
+
+    const crumbsA1 = selectBreadcrumbs(storeA.getState());
+    const crumbsB1 = selectBreadcrumbs(storeB.getState());
+    const crumbsA2 = selectBreadcrumbs(storeA.getState());
+    const crumbsB2 = selectBreadcrumbs(storeB.getState());
+
+    expect(crumbsA2).toBe(crumbsA1);
+    expect(crumbsB2).toBe(crumbsB1);
+  });
 });
 
 describe("cache-backed selectors", () => {

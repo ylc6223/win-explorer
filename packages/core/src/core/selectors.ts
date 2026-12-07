@@ -99,13 +99,15 @@ export interface Breadcrumb {
   isCurrent: boolean;
 }
 
-let breadcrumbCache: { path: string; crumbs: Breadcrumb[] } | undefined;
+const MAX_BREADCRUMB_CACHE = 256;
+const breadcrumbCache = new Map<string, Breadcrumb[]>();
 
 export const selectBreadcrumbs = (
   state: FinderState,
   path: string = state.currentPath
 ): Breadcrumb[] => {
-  if (breadcrumbCache?.path === path) return breadcrumbCache.crumbs;
+  const cached = breadcrumbCache.get(path);
+  if (cached) return cached;
   const crumbs: Breadcrumb[] = [
     { id: "/", path: "/", name: "", isRoot: true, isCurrent: path === "/" },
   ];
@@ -122,7 +124,13 @@ export const selectBreadcrumbs = (
       });
     }
   }
-  breadcrumbCache = { path, crumbs };
+  if (breadcrumbCache.size >= MAX_BREADCRUMB_CACHE) {
+    const oldestKey = breadcrumbCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      breadcrumbCache.delete(oldestKey);
+    }
+  }
+  breadcrumbCache.set(path, crumbs);
   return crumbs;
 };
 
