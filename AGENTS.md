@@ -17,10 +17,12 @@ win-explorer/
 ├── apps/
 │   └── playground/      # Vite 演示与验收环境（支持局域网访问与 Hash 路由导航）
 ├── docs/
-│   ├── ROADMAP.md             # 需求清单、技术选型定稿与分阶段进度（主追踪文档）
-│   ├── ADAPTER-SPEC.md        # FileItem / FileSystemAdapter 与 REST API 协议规范
-│   ├── ASSETS-INVENTORY.md    # 图标与字体资源清单
-│   └── ARCHITECTURE-REVIEW.md # 前期架构评审与远端存储设计笔记
+│   ├── ROADMAP.md             # 全局路线图与里程碑总表（仅在开启/完成里程碑时更新）
+│   ├── plans/                 # 里程碑实施计划（M<n>-<slug>.md，日常开发唯一进度勾选处）
+│   ├── acceptance/            # 里程碑验收清单（与 plans/ 同名配对，仅在验收与签收时勾选）
+│   ├── specs/                 # 长期契约与规范（ADAPTER-SPEC / API-DRAFT / ASSETS-INVENTORY）
+│   ├── research/              # 前期一次性调研与评审归档（ARCHITECTURE-REVIEW / REFERENCE-ANALYSIS）
+│   └── measurements/          # Windows 11 实测基准截图、控件树与像素测量数据
 └── reference/           # 只读参考仓库（win11React、daedalOS、react-finder），严禁修改
 ```
 
@@ -80,4 +82,15 @@ win-explorer/
 ## 五、协作与语言规范
 
 - 文档、代码注释、Commit Message 及沟通说明一律使用**简体中文**（代码标识符遵循 TypeScript/React 常规英文命名）。
-- 每完成 `docs/ROADMAP.md` 中的一个阶段节点，同步勾选进度；提交时注意不要将本地未跟踪的 `.agents/` 目录纳入版本控制。
+- **文档归类与单一事实来源（禁止重复打钩）**：
+  - `docs/ROADMAP.md`：只管全局范围、技术选型与里程碑（M1~M6）总表状态；**不重复维护**正在进行中里程碑的每日细项勾选，只在里程碑启动、范围变更或最终关账时更新。
+  - `docs/plans/M<n>-<slug>.md`：**日常开发唯一频繁打钩的进度表**；只写分批技术拆解、涉及文件与开发进度，里程碑结束后冻结归档。
+  - `docs/acceptance/M<n>-<slug>.md`：与 `plans/` 同名配对；只写用户视角的交互/视觉/工程验收标准与签收结论，不写代码实现细节，仅在分批交付或里程碑收尾验收时勾选。
+  - `docs/specs/`：存放长期演进的接口协议与资产规范；凡对外契约或架构决策发生变更，须同步更新对应 `specs/` 文档与当前里程碑验收标准中的口径。
+  - `docs/research/`：存放前期一次性调研与评审笔记，默认只读归档。
+- **里程碑标准开发 SOP（开工 → 分批推进 → 验收签收 → 关账）**：
+  1. **开工建档**：启动新里程碑前，先在 `docs/acceptance/` 与 `docs/plans/` 建立同名配对文档，并在 `docs/ROADMAP.md` 挂上链接与「进行中」状态。
+  2. **分批推进**：每批开始前对齐关键设计细节；完成后通过全量校验命令，并更新 `docs/plans/` 进度与涉及的 `docs/specs/` 契约。
+  3. **验收签收**：对照 `docs/acceptance/` 逐项核对交互、叠图视觉与工程质量（含必要时的 `pnpm test:visual:explorer`），填写验收结论表。
+  4. **里程碑关账**：全部签收通过后，更新 `docs/ROADMAP.md` 里程碑状态与对应 P0~P2 需求项，冻结该里程碑计划文档。
+- 提交时注意不要将本地未跟踪的 `.agents/` 目录纳入版本控制。

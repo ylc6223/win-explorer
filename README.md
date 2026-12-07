@@ -13,11 +13,12 @@ win-explorer/
 ├── apps/
 │   └── playground/      # Vite 演示与调试环境
 └── docs/
-    ├── ROADMAP.md             # 需求清单、最终技术选型与分阶段路线（主追踪文档）
-    ├── ADAPTER-SPEC.md        # FileEntry、FileSystemAdapter 与标准 REST API 协议规范
-    ├── ASSETS-INVENTORY.md    # 已整理的图标与字体资源清单
-    ├── ARCHITECTURE-REVIEW.md # 前期架构评审、daedalOS 耦合分析与远端存储设计笔记
-    └── REFERENCE-ANALYSIS.md  # daedalOS 与 vite-file-explorer 源码调研备份
+    ├── ROADMAP.md             # 全局路线图与里程碑总表
+    ├── plans/                 # 里程碑实施计划（M<n>-<slug>.md，日常开发进度）
+    ├── acceptance/            # 里程碑验收清单（与 plans/ 同名配对）
+    ├── specs/                 # 长期协议与规范（ADAPTER-SPEC / API-DRAFT / ASSETS-INVENTORY）
+    ├── research/              # 前期调研与评审归档（ARCHITECTURE-REVIEW / REFERENCE-ANALYSIS）
+    └── measurements/          # Windows 11 24H2 实测基准截图、控件树与像素测量数据
 ```
 
 ## 常用命令
