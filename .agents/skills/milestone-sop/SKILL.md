@@ -2,20 +2,20 @@
 name: milestone-sop
 description: >-
   Win Explorer 项目的文档归类规范与里程碑标准开发 SOP。在开启新里程碑、拆解或推进里程碑批次、
-  核对项目进度、组织或迁移 docs/ 文档、以及执行里程碑验收与关账收尾时使用。
+  核对项目进度、组织或迁移 docs/ 文档、以及执行里程碑验收与收尾归档时使用。
 ---
 
 # Win Explorer 里程碑开发与文档归类 SOP
 
-本 Skill 定义 `win-explorer` 仓库从里程碑开工到关账的标准化作业流程，确保文档按类归档、进度单一事实来源且无重复维护成本。
+本 Skill 定义 `win-explorer` 仓库从里程碑开工到收尾归档的标准化作业流程，确保文档按类归档、进度只有一处维护，避免重复打钩。
 
-## 一、文档目录归类与单一事实来源
+## 一、文档目录归类与唯一维护原则
 
 | 路径 | 分类职责 | 更新时机 | 禁止事项 |
 | :--- | :--- | :--- | :--- |
-| `docs/ROADMAP.md` | 全局定位、技术选型、M1~M6 里程碑状态总表与入口导航 | 里程碑开启、重大范围调整、里程碑关账 | 禁止与 `plans/` 重复维护日常细项勾选框 |
-| `docs/plans/M<n>-<slug>.md` | 里程碑分批开发拆解、涉及文件与**日常开发进度** | 每完成一个开发子项/批次立即更新 | 不写产品口吻的验收结论；里程碑关账后冻结 |
-| `docs/acceptance/M<n>-<slug>.md` | 用户视角功能验收、叠图视觉验收、工程质量验收与签收表 | 开工前定稿，批次交付或收尾验收时勾选签收 | 不写装包、建文件、分批等代码实现细节 |
+| `docs/ROADMAP.md` | 全局定位、技术选型、M1~M6 里程碑状态总表与入口导航 | 里程碑开启、重大范围调整、里程碑结束归档 | 禁止与 `plans/` 重复维护日常细项勾选框 |
+| `docs/plans/M<n>-<slug>.md` | 里程碑分批开发拆解、涉及文件与**日常开发进度** | 每完成一个开发子项/批次立即更新 | 不写用户视角的验收结论；里程碑结束后冻结归档 |
+| `docs/acceptance/M<n>-<slug>.md` | 用户视角功能验收、视觉对比验收、工程质量验收与结论记录 | 开工前定稿，批次交付或收尾验收时勾选确认 | 不写装包、建文件、分批等代码实现细节 |
 | `docs/specs/` | 长期协议与资产规范（如 `ADAPTER-SPEC.md`、`API-DRAFT.md`、`ASSETS-INVENTORY.md`） | 对外 Props/接口/图标资产变更时同步更新 | 不放一次性调研或临时进度 |
 | `docs/research/` | 前期架构评审、参考库调研等一次性文档 | 仅新增归档，不随日常迭代修改 | 不作为当前有效契约引用 |
 | `docs/measurements/` | 真机基准截图、控件树与像素测量数据 | 仅在补充真机测量基准时更新 | 路径被 `scripts/` 引用，禁止随意移动 |
@@ -46,20 +46,20 @@ description: >-
    ```
 4. **单点同步文档**：
    - 勾选 `docs/plans/M<n>-<slug>.md` 中本批次的完成项；
-   - 若本批次修改了对外 API、适配器协议或资源清单，同步更新 `docs/specs/` 对应文档，并核对 `docs/acceptance/M<n>-<slug>.md` 是否存在口径冲突（避免滞后）；
+   - 若本批次修改了对外 API、适配器协议或资源清单，同步更新 `docs/specs/` 对应文档，并核对 `docs/acceptance/M<n>-<slug>.md` 是否存在说明不一致（避免滞后）；
    - 本阶段**不需要**改动 `docs/ROADMAP.md`。
 
 ### 阶段 3：里程碑验收（Verify）
 所有开发批次完成后进入验收：
 1. **交互验收**：按 `docs/acceptance/M<n>-<slug>.md` 逐项验证 Playground 功能表现（含边界状态与多实例隔离）。
-2. **视觉回归**：在 `#/measure` 叠图页对照该里程碑涉及的真机基准截图校准样式，运行：
+2. **视觉回归**：按 `visual-alignment-sop` 运行 `pnpm visual:audit --scope m<n>` 基于真组件对比页 `#/compare` 生成三联对比图并完成自检修复（旧版 `#/measure` 仅作备份；只修结构/布局、明显缺陷与核心交互色，不强刷 0% 差异）：
    ```sh
-   pnpm test:visual:explorer
+   pnpm visual:audit --scope m<n>
    ```
 3. **工程终检**：再次完整通过 `build` / `typecheck` / `test` / `biome`。
-4. **签收记录**：在 `docs/acceptance/M<n>-<slug>.md` 中逐项勾选并更新「验收结论记录」表格为「通过」。
+4. **填写结论**：在 `docs/acceptance/M<n>-<slug>.md` 中逐项勾选并更新「验收结论记录」表格为「通过」。
 
-### 阶段 4：里程碑关账（Close）
+### 阶段 4：里程碑收尾归档（Close）
 1. 在 `docs/ROADMAP.md` 中：
    - 将里程碑总表中本里程碑状态更新为「已完成」；
    - 勾选对应归属的 P0 ~ P2 原始需求条目（若已全部满足）。
@@ -98,12 +98,12 @@ description: >-
 - **验收项**：
   - [ ] <用户可感知行为或可验证结果>
 
-## 三、视觉对齐验收（`#/measure` 与像素回归）
+## 三、视觉对齐验收（`#/compare` 与自动化视觉检查）
 - [ ] `<基准截图名>.png`：<核对要点>
 
 ## 四、工程与自动化验收
 - [ ] `pnpm build` / `pnpm typecheck` / `pnpm test` / `pnpm exec biome check packages apps`
-- [ ] `pnpm test:visual:explorer`（涉及视觉改动时）
+- [ ] `pnpm visual:audit --scope m<n>`（涉及视觉改动时）
 
 ## 五、验收结论记录
 | 检查维度 | 结果（待验收 / 通过 / 需修改） | 备注 |
@@ -117,4 +117,4 @@ description: >-
 当用户询问“项目进展到哪里了”或准备续接开发时：
 1. 先读 `docs/ROADMAP.md` 总表定位当前处于哪个里程碑；
 2. 再读当前里程碑对应的 `docs/plans/M<n>-<slug>.md` 查看最新批次勾选情况，并以实际代码与 `git log` 交叉核验；
-3. 若发现 `specs/` 变更导致 `acceptance/` 口径滞后，先指出差异并在获得同意后同步。
+3. 若发现 `specs/` 变更导致 `acceptance/` 说明未同步，先指出差异并在获得同意后更新。
