@@ -30,6 +30,7 @@ export {
 } from "./core/config.js";
 export { mapWithConcurrency } from "./core/concurrency.js";
 export { FinderError, type FinderErrorCode, throwIfAborted, toFinderError } from "./core/errors.js";
+export { formatItemType } from "./core/fileType.js";
 export { formatDate, formatFileSize } from "./core/format.js";
 export { isHiddenName, splitExtension, uniqueName, validateName } from "./core/naming.js";
 export {

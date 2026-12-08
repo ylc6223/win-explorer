@@ -1,4 +1,5 @@
 import type { FinderError } from "./errors.js";
+import { formatItemType } from "./fileType.js";
 import { basename, isRoot } from "./path.js";
 import { cacheFor } from "./store/context.js";
 import type { DirectoryState, FinderState } from "./store/state.js";
@@ -165,20 +166,8 @@ export function compareItems(
       break;
     }
     case "kind": {
-      const byKind = collator.compare(a.kind, b.kind);
-      if (byKind !== 0) {
-        result = byKind;
-        break;
-      }
-      const labelA =
-        typeof a.meta?.typeLabel === "string"
-          ? a.meta.typeLabel
-          : (a.extension ?? a.mimeType ?? "");
-      const labelB =
-        typeof b.meta?.typeLabel === "string"
-          ? b.meta.typeLabel
-          : (b.extension ?? b.mimeType ?? "");
-      result = collator.compare(labelA, labelB);
+      result =
+        collator.compare(a.kind, b.kind) || collator.compare(formatItemType(a), formatItemType(b));
       break;
     }
     default: {

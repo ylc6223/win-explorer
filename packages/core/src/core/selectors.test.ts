@@ -57,16 +57,12 @@ describe("compareItems / sortItems", () => {
     ).toBeLessThan(0);
   });
 
-  it("sorts files of the same kind by meta.typeLabel before mimeType", () => {
-    const typedFiles = [
-      file("/note.txt", { mimeType: "a/first", meta: { typeLabel: "Gamma Text" } }),
-      file("/report.pdf", { mimeType: "m/middle", meta: { typeLabel: "Beta PDF" } }),
-      file("/photo.jpg", { mimeType: "z/last", meta: { typeLabel: "Alpha Image" } }),
-    ];
-    expect(names(sortItems(typedFiles, { column: "kind", direction: "ascending" }, true))).toEqual([
-      "photo.jpg",
-      "report.pdf",
-      "note.txt",
+  it("同一显示类型按名称排序，兼容大小写和同义后缀", () => {
+    const images = [file("/z.jpeg"), file("/a.JPG"), file("/m.png")];
+    expect(names(sortItems(images, { column: "kind", direction: "ascending" }, true))).toEqual([
+      "a.JPG",
+      "z.jpeg",
+      "m.png",
     ]);
   });
 });
