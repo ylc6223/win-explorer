@@ -37,7 +37,9 @@ export type FinderActions = NavigationActions &
 export type FinderStore = FinderState & FinderActions;
 
 export interface FinderStoreApi extends StoreApi<FinderStore> {
-  /** Abort in-flight work, unsubscribe watchers, dispose the adapter. */
+  /** 启动适配器监听并确保当前目录开始加载（幂等，可与 UI 副作用对称配合） */
+  start(): void;
+  /** 中止在途请求、取消监听，并按 disposeAdapter 配置决定是否释放适配器 */
   destroy(): void;
 }
 
@@ -57,6 +59,10 @@ export interface FinderStoreOptions extends StoreCallbacks {
   searchDebounceMs?: number;
   /** Load the initial directory immediately. Default true. */
   autoLoad?: boolean;
+  /** 是否在创建时立即订阅 adapter.watch，默认 true；设为 false 时由 start() 启动监听 */
+  autoWatch?: boolean;
+  /** 调用 destroy() 时是否一并调用 adapter.dispose()，默认 true；由外部管理适配器生命周期时可设为 false */
+  disposeAdapter?: boolean;
   finderId?: string;
 }
 
@@ -102,7 +108,14 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
         ?.adapter as FileSystemAdapter
     ),
   });
-  subscribeWatch(store.getState, ctx, store.getState());
+  const start = () => {
+    subscribeWatch(store.getState, ctx, store.getState());
+    void store.getState().loadDirectory(store.getState().currentPath);
+  };
+
+  if (options.autoWatch !== false) {
+    subscribeWatch(store.getState, ctx, store.getState());
+  }
 
   if (options.autoLoad !== false) {
     void store.getState().loadDirectory(initial.currentPath);
@@ -115,10 +128,12 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
     ctx.search.controller?.abort();
     ctx.watchUnsub?.();
     ctx.watchUnsub = undefined;
-    for (const location of store.getState().locations) {
-      location.adapter.dispose?.();
+    if (options.disposeAdapter !== false) {
+      for (const location of store.getState().locations) {
+        location.adapter.dispose?.();
+      }
     }
   };
 
-  return Object.assign(store, { destroy });
+  return Object.assign(store, { start, destroy });
 }

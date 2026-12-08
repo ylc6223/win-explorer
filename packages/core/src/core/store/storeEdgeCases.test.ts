@@ -187,4 +187,60 @@ describe("store edge cases", () => {
     await refresh;
     expect(store.getState().editingPath).toBeNull();
   });
+
+  it("autoLoad=false 且 autoWatch=false 时构造零副作用，start() 后才开始监听与加载", async () => {
+    const listSpy = vi.fn().mockResolvedValue(listing(file("/a.txt")));
+    const watchUnsub = vi.fn();
+    const watchSpy = vi.fn().mockReturnValue(watchUnsub);
+    const store = createFinderStore({
+      adapter: { list: listSpy, watch: watchSpy },
+      autoLoad: false,
+      autoWatch: false,
+      disposeAdapter: false,
+    });
+
+    expect(listSpy).not.toHaveBeenCalled();
+    expect(watchSpy).not.toHaveBeenCalled();
+
+    store.start();
+    await flush();
+    expect(listSpy).toHaveBeenCalledTimes(1);
+    expect(watchSpy).toHaveBeenCalledTimes(1);
+    expect(selectChildren(store.getState(), "/").map((i) => i.name)).toEqual(["a.txt"]);
+
+    store.destroy();
+    expect(watchUnsub).toHaveBeenCalledTimes(1);
+  });
+
+  it("disposeAdapter=false 时 destroy() 不会销毁外部适配器，且支持 start -> destroy -> start 重启", async () => {
+    const dispose = vi.fn();
+    const base = new MemoryAdapter({ seed: { "a.txt": "" } });
+    const listSpy = vi.spyOn(base, "list");
+    const adapter = Object.assign(base, { dispose });
+
+    const store = createFinderStore({
+      adapter,
+      autoLoad: false,
+      autoWatch: false,
+      disposeAdapter: false,
+    });
+
+    // 模拟 StrictMode：首次挂载 -> 立刻卸载中止 -> 二次挂载恢复
+    store.start();
+    store.destroy();
+    expect(dispose).not.toHaveBeenCalled();
+
+    store.start();
+    await flush();
+    expect(listSpy).toHaveBeenCalled();
+    expect(selectChildren(store.getState(), "/").map((i) => i.name)).toEqual(["a.txt"]);
+
+    // 重启后 watch 监听依然正常工作
+    await adapter.createFile("/b.txt");
+    await flush();
+    expect(selectChildren(store.getState(), "/").map((i) => i.name)).toEqual(["a.txt", "b.txt"]);
+
+    store.destroy();
+    expect(dispose).not.toHaveBeenCalled();
+  });
 });
