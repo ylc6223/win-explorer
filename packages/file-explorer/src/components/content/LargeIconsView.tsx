@@ -34,10 +34,12 @@ export function LargeIconsView({ items, onActivateItem }: LargeIconsViewProps) {
             data-path={item.path}
             title={item.name}
             onDoubleClick={onActivateItem ? () => onActivateItem(item) : undefined}
-            className="we:flex we:min-h-(--we-explorer-large-cell-height) we:w-(--we-explorer-large-cell-width) we:flex-col we:items-center we:self-start we:gap-(--we-explorer-large-icon-text-gap) we:rounded-we-control we:px-1 we:pt-3 we:pb-1.5 we:text-center we:select-none we:transition-colors we:duration-100 we:hover:bg-we-subtle-hover"
+            className="we:flex we:min-h-(--we-explorer-large-cell-height) we:w-(--we-explorer-large-cell-width) we:flex-col we:items-center we:self-start we:gap-1 we:rounded-we-control we:px-1 we:pt-1 we:pb-1.5 we:text-center we:select-none we:transition-colors we:duration-100 we:hover:bg-we-subtle-hover"
           >
-            <FileIcon entry={item} size={64} className="we:shrink-0" />
-            <span className="we:w-full we:break-words we:[overflow-wrap:anywhere] we:text-(length:--we-font-body-compact) we:leading-[1.35] we:text-we-primary">
+            <span className="we:flex we:h-[88px] we:w-full we:shrink-0 we:items-end we:justify-center">
+              <FileIcon entry={item} size={88} className="we:shrink-0" />
+            </span>
+            <span className="we:w-full we:break-words we:[overflow-wrap:anywhere] we:text-(length:--we-font-caption) we:leading-[1.35] we:text-we-primary">
               {item.name}
             </span>
           </li>

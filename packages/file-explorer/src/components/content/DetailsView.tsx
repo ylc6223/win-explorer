@@ -138,8 +138,8 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
         aria-rowcount={rows.length + 1}
         className="we:grid we:w-full we:min-w-max we:border-collapse"
       >
-        {/* 吸顶表头 */}
-        <thead className="we:sticky we:top-0 we:z-10 we:grid we:border-b we:border-we-border-divider we:bg-we-content">
+        {/* 吸顶表头：无底横线，仅保留列间竖线，对齐真 Windows 11 细节 */}
+        <thead className="we:sticky we:top-0 we:z-10 we:grid we:bg-we-content">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr
               key={headerGroup.id}
@@ -150,6 +150,7 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
               {headerGroup.headers.map((header) => {
                 const colId = header.column.id;
                 const isActive = sort.column === colId;
+                const isNameColumn = colId === "name";
                 const isSizeColumn = colId === "size";
                 const ariaSort = isActive ? sort.direction : "none";
 
@@ -164,25 +165,26 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
                       type="button"
                       onClick={() => handleSortClick(colId)}
                       className={cn(
-                        "we-focus-ring we:flex we:h-full we:w-full we:min-w-0 we:items-center we:gap-1 we:px-2 we:text-we-secondary we:transition-colors we:duration-100 we:hover:bg-we-subtle-hover we:active:bg-we-subtle-active",
-                        isSizeColumn ? "we:justify-end" : "we:justify-between"
+                        "we-focus-ring we:relative we:flex we:h-full we:w-full we:min-w-0 we:appearance-none we:items-center we:border-0 we:bg-transparent we:text-(length:--we-font-caption) we:font-normal we:text-we-secondary we:transition-colors we:duration-100 we:hover:bg-we-subtle-hover we:active:bg-we-subtle-active",
+                        isNameColumn ? "we:ps-8 we:pe-2" : "we:px-2",
+                        isSizeColumn ? "we:justify-end" : "we:justify-start"
                       )}
                     >
-                      <span className="we:truncate">
-                        {header.isPlaceholder ? null : <table.FlexRender header={header} />}
-                      </span>
                       {isActive &&
                         (sort.direction === "ascending" ? (
                           <ChevronUpRegular
-                            className="we:size-3 we:shrink-0 we:text-we-tertiary"
+                            className="we:pointer-events-none we:absolute we:top-0 we:left-1/2 we:size-2.5 we:-translate-x-1/2 we:text-we-tertiary"
                             aria-hidden="true"
                           />
                         ) : (
                           <ChevronDownRegular
-                            className="we:size-3 we:shrink-0 we:text-we-tertiary"
+                            className="we:pointer-events-none we:absolute we:top-0 we:left-1/2 we:size-2.5 we:-translate-x-1/2 we:text-we-tertiary"
                             aria-hidden="true"
                           />
                         ))}
+                      <span className="we:truncate">
+                        {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                      </span>
                     </button>
                   </th>
                 );
@@ -192,7 +194,7 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
         </thead>
 
         {/* 独立行容器（后续 M6 接入 @tanstack/react-virtual 时仅替换此层定位方式） */}
-        <tbody className="we:relative we:grid">
+        <tbody className="we:relative we:grid we:pt-1">
           {rows.map((row, index) => {
             const item = row.original;
             return (
@@ -206,6 +208,7 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
               >
                 {row.getAllCells().map((cell) => {
                   const colId = cell.column.id;
+                  const isNameColumn = colId === "name";
                   const cellTitle =
                     colId === "name"
                       ? item.name
@@ -217,7 +220,10 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
                     <td
                       key={cell.id}
                       title={cellTitle}
-                      className="we:flex we:h-full we:min-w-0 we:items-center we:overflow-hidden we:px-2"
+                      className={cn(
+                        "we:flex we:h-full we:min-w-0 we:items-center we:overflow-hidden",
+                        isNameColumn ? "we:ps-8 we:pe-2" : "we:px-2"
+                      )}
                     >
                       <table.FlexRender cell={cell} />
                     </td>

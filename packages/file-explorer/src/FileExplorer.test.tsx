@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import type { FileItem, FileSystemAdapter, ListResult } from "@win-explorer/core";
 import { FinderError } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
+import { WinBreadcrumb, type WinBreadcrumbItem } from "@win-explorer/ui";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ExplorerViewMode, FileExplorer } from "./index";
 
@@ -391,10 +392,13 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
       expect(within(container).getByText("一级目录")).toBeTruthy();
     });
 
-    // 深路径下搜索框保持 shrink-0 且地址栏具备截断约束
+    // 深路径下搜索框保持 shrink-0 且地址栏基于 Breadcrumb 原语具备截断约束
     const searchInput = within(container).getByRole("textbox", { name: "搜索" });
     expect(searchInput.closest(".we-explorer-search")?.className).toContain("we:shrink-0");
+    expect(addressNav.getAttribute("data-slot")).toBe("breadcrumb");
     expect(addressNav.className).toContain("we:overflow-hidden");
+    expect(addressNav.querySelector('[data-slot="breadcrumb-list"]')).toBeTruthy();
+    expect(addressNav.querySelectorAll('[data-slot="breadcrumb-separator"]').length).toBe(0);
   });
 
   it("空目录在详细信息视图保留四列表头并居中提示，大图标视图同样提示且无表头", async () => {
@@ -525,5 +529,68 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
     });
     expect(within(container).queryByRole("alert")).toBeNull();
     expect(listMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("WinBreadcrumb 封装层行为", () => {
+  const sampleItems: WinBreadcrumbItem[] = [
+    { id: "/", label: "此电脑" },
+    { id: "/docs", label: "文档" },
+    { id: "/docs/2026", label: "2026" },
+    { id: "/docs/2026/final", label: "终版" },
+  ];
+
+  it("基于 shadcn Breadcrumb 原语渲染结构，点击上级触发回调，点击当前项不触发", () => {
+    const onItemClick = vi.fn();
+    const { container } = render(<WinBreadcrumb items={sampleItems} onItemClick={onItemClick} />);
+
+    const nav = within(container).getByRole("navigation", { name: "面包屑导航" });
+    expect(nav.getAttribute("data-slot")).toBe("breadcrumb");
+    expect(nav.querySelector('[data-slot="breadcrumb-list"]')).toBeTruthy();
+    expect(nav.querySelectorAll('[data-slot="breadcrumb-item"]')).toHaveLength(4);
+    expect(nav.querySelectorAll('[data-slot="breadcrumb-separator"]')).toHaveLength(3);
+
+    // 点击当前最后一项不触发回调
+    const currentBtn = within(nav).getByRole("button", { name: "终版" });
+    expect(currentBtn.getAttribute("aria-current")).toBe("page");
+    fireEvent.click(currentBtn);
+    expect(onItemClick).not.toHaveBeenCalled();
+
+    // 点击上级项触发回调并传回原条目和索引
+    fireEvent.click(within(nav).getByRole("button", { name: "文档" }));
+    expect(onItemClick).toHaveBeenCalledTimes(1);
+    expect(onItemClick).toHaveBeenCalledWith(sampleItems[1], 1);
+  });
+
+  it("超出最大可见段数时将前置祖先收进省略号按钮，并支持分隔箭头点击扩展", () => {
+    const onOverflowClick = vi.fn();
+    const onSeparatorClick = vi.fn();
+    const { container } = render(
+      <WinBreadcrumb
+        items={sampleItems}
+        maxVisibleItems={2}
+        onOverflowClick={onOverflowClick}
+        onSeparatorClick={onSeparatorClick}
+      />
+    );
+
+    const nav = within(container).getByRole("navigation", { name: "面包屑导航" });
+    // 前两项被折叠进省略号按钮，末尾两项可见
+    expect(within(nav).queryByRole("button", { name: "此电脑" })).toBeNull();
+    expect(within(nav).queryByRole("button", { name: "文档" })).toBeNull();
+    expect(within(nav).getByRole("button", { name: "2026" })).toBeTruthy();
+    expect(within(nav).getByRole("button", { name: "终版" })).toBeTruthy();
+
+    const overflowBtn = within(nav).getByRole("button", { name: "更多路径" });
+    expect(overflowBtn.querySelector('[data-slot="breadcrumb-ellipsis"]')).toBeTruthy();
+    fireEvent.click(overflowBtn);
+    expect(onOverflowClick).toHaveBeenCalledTimes(1);
+    expect(onOverflowClick).toHaveBeenCalledWith(sampleItems.slice(0, 2));
+
+    // 分隔箭头按钮可交互并传回对应项和原始索引
+    const chevronBtn = within(nav).getByRole("button", { name: "展开 2026" });
+    fireEvent.click(chevronBtn);
+    expect(onSeparatorClick).toHaveBeenCalledTimes(1);
+    expect(onSeparatorClick).toHaveBeenCalledWith(sampleItems[2], 2);
   });
 });

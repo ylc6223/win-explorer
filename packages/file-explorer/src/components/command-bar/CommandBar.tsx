@@ -12,8 +12,8 @@ import {
 } from "@fluentui/react-icons";
 import { WinButton, WinDivider } from "@win-explorer/ui";
 
-const labelButton = "we:h-full we:w-(--we-explorer-command-label-width)";
-const iconButton = "we:h-full we:w-(--we-explorer-command-icon-width)";
+const labelButton = "we:h-8 we:w-(--we-explorer-command-label-width)";
+const iconButton = "we:h-8 we:w-(--we-explorer-command-icon-width)";
 const commandDivider =
   "we:mx-0 we:data-[orientation=vertical]:h-(--we-explorer-command-divider-height) we:data-[orientation=vertical]:w-(--we-explorer-command-divider-width)";
 
@@ -23,9 +23,9 @@ const commandDivider =
  */
 export function CommandBar() {
   return (
-    <div className="we:flex we:h-(--we-explorer-command-height) we:items-center we:gap-(--we-explorer-command-button-gap) we:bg-we-layer-alt we:px-(--we-explorer-command-inset)">
+    <div className="we:flex we:h-(--we-explorer-command-height) we:items-center we:gap-(--we-explorer-command-button-gap) we:bg-(--we-explorer-command-bg) we:px-(--we-explorer-command-inset)">
       <WinButton size="md" title="新建" className={labelButton}>
-        <AddCircleRegular className="we:size-4" />
+        <AddCircleRegular className="we:size-4 we:text-we-accent" />
         <span>新建</span>
         <ChevronDownRegular className="we:size-3 we:text-we-secondary" />
       </WinButton>
@@ -65,7 +65,7 @@ export function CommandBar() {
         size="icon"
         title="查看更多"
         aria-label="查看更多"
-        className="we:h-full we:w-(--we-explorer-command-overflow-width)"
+        className="we:h-8 we:w-(--we-explorer-command-overflow-width)"
       >
         <MoreHorizontalRegular className="we:size-4" />
       </WinButton>

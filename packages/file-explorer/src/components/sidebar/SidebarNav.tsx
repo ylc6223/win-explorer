@@ -25,8 +25,7 @@ export function SidebarNav() {
   return (
     <aside
       aria-label="导航窗格"
-      className="we-scroll we:flex we:w-(--we-explorer-nav-pane-width) we:shrink-0 we:flex-col we:overflow-y-auto we:border-r we:border-we-border-divider we:py-2"
-      style={{ background: "var(--we-bg-chrome)" }}
+      className="we-scroll we:flex we:w-(--we-explorer-nav-pane-width) we:shrink-0 we:flex-col we:overflow-y-auto we:border-r we:border-we-border-divider we:bg-(--we-explorer-sidebar-bg) we:py-2"
     >
       <SidebarNavRow
         label="此电脑"
@@ -64,7 +63,7 @@ function SidebarNavRow({
           : "we:text-we-primary we:hover:bg-we-subtle-hover"
       )}
     >
-      <FileIcon entry={entry} size={18} className="we:shrink-0" />
+      <FileIcon entry={entry} size={16} className="we:shrink-0" />
       <span className="we:truncate">{label}</span>
     </div>
   );

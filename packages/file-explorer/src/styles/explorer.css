@@ -24,9 +24,9 @@
   --we-explorer-search-width: 306px; /* 01-details.png · navigation.searchSize.value.width */
   --we-explorer-search-width-narrow: 132px; /* 13-narrow.png · navigation.narrowSearchSize.value.width */
   --we-explorer-narrow-reference-width: 700px; /* 13-narrow.png · uia/13-narrow.json Window.Width */
-  --we-explorer-breadcrumb-padding-start: 9px; /* 01-details.png · navigation.breadcrumbPadding.value.left */
-  --we-explorer-breadcrumb-padding-end: 8px; /* 01-details.png · navigation.breadcrumbPadding.value.right */
-  --we-explorer-breadcrumb-chevron-size: 24px; /* 01-details.png · navigation.breadcrumbChevron.value.control.width/height */
+  --we-explorer-breadcrumb-padding-start: var(--we-breadcrumb-item-padding-start); /* 复用 theme.css 实测通用面包屑令牌 */
+  --we-explorer-breadcrumb-padding-end: var(--we-breadcrumb-item-padding-end); /* 复用 theme.css 实测通用面包屑令牌 */
+  --we-explorer-breadcrumb-chevron-size: var(--we-breadcrumb-chevron-size); /* 复用 theme.css 实测通用面包屑令牌 */
 
   --we-explorer-command-height: 46px; /* 01-details.png · commandBar.height.value */
   --we-explorer-command-inset: 7px; /* 01-details.png · commandBar.buttons.value[0].x */
@@ -65,6 +65,10 @@
   --we-explorer-large-icon-text-gap: 20px; /* 04-large-icons.png · largeIcons.iconTextGap.value */
   --we-explorer-large-selection-border-width: 1px; /* 04-large-icons.png · largeIcons.selectionBox.value.borderWidth */
 
+  --we-explorer-command-bg: #ffffff; /* 01-details.png · 命令栏实测底色 */
+  --we-explorer-sidebar-bg: #ffffff; /* 01-details.png · 导航窗格实测底色 */
+  --we-explorer-status-bg: #ffffff; /* 01-details.png · 状态栏实测底色 */
+
   --we-explorer-status-height: 26px; /* 01-details.png · statusBar.height.value */
   --we-explorer-status-text-inset: 12px; /* 01-details.png · statusBar.textLeftInset.value */
   --we-explorer-status-segment-gap: 7px; /* 02-details-select-hover.png · statusBar.segmentGap.value.groups */
@@ -86,6 +90,9 @@
 }
 
 .we-root.we-explorer[data-theme="win11-dark"] {
+  --we-explorer-command-bg: #191919; /* dark-01-details.png · 深色命令栏实测底色 */
+  --we-explorer-sidebar-bg: #191919; /* dark-01-details.png · 深色导航窗格实测底色 */
+  --we-explorer-status-bg: #1c1c1c; /* dark-01-details.png · 深色状态栏实测底色 */
   /* 暂以深色现有选中色回退，实际 Build 缺同条件的深色失焦多选样本。 */
   --we-explorer-details-inactive-selection: var(--we-item-selected);
   --we-explorer-details-inactive-focus-border: var(--we-item-selected-border);

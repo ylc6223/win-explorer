@@ -16,7 +16,7 @@ export function StatusBar() {
   const isLargeIcons = viewMode === "large-icons";
 
   return (
-    <footer className="we:flex we:h-(--we-explorer-status-height) we:shrink-0 we:items-center we:justify-between we:border-t we:border-we-border-divider we:bg-we-layer-alt we:ps-(--we-explorer-status-text-inset) we:pe-(--we-explorer-status-view-button-inset) we:text-[12px] we:text-we-secondary">
+    <footer className="we:flex we:h-(--we-explorer-status-height) we:shrink-0 we:items-center we:justify-between we:border-t we:border-we-border-divider we:bg-(--we-explorer-status-bg) we:ps-(--we-explorer-status-text-inset) we:pe-(--we-explorer-status-view-button-inset) we:text-[12px] we:text-we-secondary">
       <div className="we:flex we:items-center we:gap-(--we-explorer-status-segment-gap)">
         <span>{isLoading ? "正在加载..." : `${items.length} 个项目`}</span>
         {selectedCount > 0 && (
@@ -31,7 +31,11 @@ export function StatusBar() {
         <WinButton
           variant={isDetails ? "selected" : "subtle"}
           size="icon-xs"
-          className="we:size-(--we-explorer-status-view-button-size)"
+          className={
+            isDetails
+              ? "we:size-(--we-explorer-status-view-button-size) we:border we:border-we-item-selected-border"
+              : "we:size-(--we-explorer-status-view-button-size)"
+          }
           title="详细信息"
           aria-label="详细信息"
           aria-pressed={isDetails}
@@ -42,7 +46,11 @@ export function StatusBar() {
         <WinButton
           variant={isLargeIcons ? "selected" : "subtle"}
           size="icon-xs"
-          className="we:size-(--we-explorer-status-view-button-size)"
+          className={
+            isLargeIcons
+              ? "we:size-(--we-explorer-status-view-button-size) we:border we:border-we-item-selected-border"
+              : "we:size-(--we-explorer-status-view-button-size)"
+          }
           title="大图标"
           aria-label="大图标"
           aria-pressed={isLargeIcons}
