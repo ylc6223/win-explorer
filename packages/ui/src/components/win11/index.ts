@@ -10,4 +10,4 @@ export {
   WinWindowFrame,
   type WinWindowFrameProps,
   type WinWindowTabItem,
-} from "./WinWindowFrame";
+} from "./win-window-frame";
