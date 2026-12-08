@@ -202,7 +202,7 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
                 data-path={item.path}
                 onDoubleClick={onActivateItem ? () => onActivateItem(item) : undefined}
                 style={DETAILS_GRID_STYLE}
-                className="we:grid we:h-(--we-explorer-details-row-height) we:items-center we:rounded-we-control we:transition-colors we:duration-100 we:hover:bg-we-subtle-hover"
+                className="we:grid we:h-(--we-explorer-details-row-height) we:select-none we:items-center we:rounded-we-control we:transition-colors we:duration-100 we:hover:bg-we-subtle-hover"
               >
                 {row.getAllCells().map((cell) => {
                   const colId = cell.column.id;

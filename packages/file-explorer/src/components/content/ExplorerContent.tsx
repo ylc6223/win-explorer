@@ -1,7 +1,13 @@
-import { createVisibleItemsSelector, selectDirectory } from "@win-explorer/core";
-import { useMemo } from "react";
-import { useFinderStore, useFinderViewMode } from "../../context";
+import { type FileItem, createVisibleItemsSelector, selectDirectory } from "@win-explorer/core";
+import { useCallback, useMemo } from "react";
+import {
+  useFinderOpenFile,
+  useFinderStore,
+  useFinderStoreApi,
+  useFinderViewMode,
+} from "../../context";
 import { DetailsView } from "./DetailsView";
+import { LargeIconsView } from "./LargeIconsView";
 
 /**
  * 资源管理器默认的主内容区。
@@ -11,11 +17,25 @@ import { DetailsView } from "./DetailsView";
 export function ExplorerContent() {
   // 读取当前视图模式（只订阅视图上下文，不和其他状态混在一起）
   const [viewMode] = useFinderViewMode();
+  const storeApi = useFinderStoreApi();
+  const openFile = useFinderOpenFile();
   // 为当前组件实例创建带缓存的 selector，避免每次渲染都生成新的列表数组
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
   // 订阅当前目录的元信息（加载状态、错误等）以及排序和筛选后的文件列表
   const directory = useFinderStore(selectDirectory);
   const items = useFinderStore((state) => selectVisibleItems(state, state.currentPath));
+
+  // 双击目录直接进入，双击普通文件交由宿主 onOpenFile 处理
+  const handleActivateItem = useCallback(
+    (item: FileItem) => {
+      if (item.kind === "directory") {
+        void storeApi.getState().navigate(item.path);
+        return;
+      }
+      openFile(item);
+    },
+    [storeApi, openFile]
+  );
 
   // 加载出错时直接展示错误提示
   if (directory?.error) {
@@ -50,10 +70,9 @@ export function ExplorerContent() {
     );
   }
 
-  // 后续会在这里接入大图标视图（LargeIconsView），目前先用详细信息视图展示
   if (viewMode === "large-icons") {
-    return <DetailsView items={items} />;
+    return <LargeIconsView items={items} onActivateItem={handleActivateItem} />;
   }
 
-  return <DetailsView items={items} />;
+  return <DetailsView items={items} onActivateItem={handleActivateItem} />;
 }
