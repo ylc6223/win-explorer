@@ -2,6 +2,7 @@
   "name": "@win-explorer/file-explorer",
   "version": "0.0.1",
   "type": "module",
+  "sideEffects": ["*.css"],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -14,7 +15,7 @@
   },
   "files": ["dist"],
   "scripts": {
-    "build": "tsup && tailwindcss -i src/styles/explorer.css -o dist/explorer.css --minify",
+    "build": "tsup && tailwindcss -i src/styles/explorer.css -o dist/explorer.css --minify && node scripts/link-ui-styles.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

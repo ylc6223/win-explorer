@@ -12,6 +12,7 @@
     "test": "turbo run test",
     "test:visual:explorer": "node --experimental-strip-types scripts/measure/visual-regression.mts",
     "visual:audit": "node --experimental-strip-types scripts/measure/visual-audit.mts",
+    "check:treeshake": "node scripts/check-ui-treeshake.mjs",
     "check": "biome check .",
     "check:write": "biome check --write .",
     "format": "biome format --write ."
