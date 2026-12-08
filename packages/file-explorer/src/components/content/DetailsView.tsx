@@ -136,7 +136,7 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
       <table
         aria-label="文件列表"
         aria-rowcount={rows.length + 1}
-        className="we:grid we:min-w-max we:border-collapse"
+        className="we:grid we:w-full we:min-w-max we:border-collapse"
       >
         {/* 吸顶表头 */}
         <thead className="we:sticky we:top-0 we:z-10 we:grid we:border-b we:border-we-border-divider we:bg-we-content">
@@ -228,6 +228,15 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
           })}
         </tbody>
       </table>
+
+      {/* 空目录时保留顶部表头，按 Windows 11 实测基准在表头下方全宽居中展示提示 */}
+      {rows.length === 0 && (
+        <div className="we:sticky we:left-0 we:mt-[6px] we:flex we:h-[35px] we:w-full we:items-center we:justify-center">
+          <output className="we:text-(length:--we-font-body-compact) we:text-we-secondary">
+            此文件夹为空。
+          </output>
+        </div>
+      )}
     </div>
   );
 }

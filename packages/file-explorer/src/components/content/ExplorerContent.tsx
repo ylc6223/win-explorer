@@ -1,4 +1,5 @@
 import { type FileItem, createVisibleItemsSelector, selectDirectory } from "@win-explorer/core";
+import { WinButton } from "@win-explorer/ui";
 import { useCallback, useMemo } from "react";
 import {
   useFinderOpenFile,
@@ -37,13 +38,25 @@ export function ExplorerContent() {
     [storeApi, openFile]
   );
 
-  // 加载出错时直接展示错误提示
+  // 加载出错时点击“重试”强制重新拉取当前目录
+  const handleRetry = useCallback(() => {
+    void storeApi.getState().refresh();
+  }, [storeApi]);
+
+  // 加载出错时展示可读错误提示与重试按钮
   if (directory?.error) {
+    const errorMessage = directory.error.message.trim() || "无法加载当前目录";
     return (
-      <div className="we:flex we:flex-1 we:items-center we:justify-center we:p-6">
-        <p role="alert" className="we:text-(length:--we-font-body-compact) we:text-we-secondary">
-          目录加载失败：{directory.error.message}
+      <div className="we:flex we:flex-1 we:flex-col we:items-center we:justify-center we:gap-3 we:p-6 we:text-center">
+        <p
+          role="alert"
+          className="we:m-0 we:text-(length:--we-font-body-compact) we:text-we-secondary"
+        >
+          目录加载失败：{errorMessage}
         </p>
+        <WinButton variant="standard" size="sm" onClick={handleRetry}>
+          重试
+        </WinButton>
       </div>
     );
   }
@@ -59,20 +72,20 @@ export function ExplorerContent() {
     );
   }
 
-  // 当前目录加载完成但没有任何条目时，显示空文件夹提示
-  if (items.length === 0) {
-    return (
-      <div className="we:flex we:flex-1 we:justify-center we:pt-6">
-        <output className="we:text-(length:--we-font-body-compact) we:text-we-secondary">
-          此文件夹为空。
-        </output>
-      </div>
-    );
-  }
-
   if (viewMode === "large-icons") {
+    // 大图标视图无表头，空目录直接在内容区顶部居中提示
+    if (items.length === 0) {
+      return (
+        <div className="we:flex we:flex-1 we:justify-center we:pt-6">
+          <output className="we:text-(length:--we-font-body-compact) we:text-we-secondary">
+            此文件夹为空。
+          </output>
+        </div>
+      );
+    }
     return <LargeIconsView items={items} onActivateItem={handleActivateItem} />;
   }
 
+  // 详细信息视图在空目录时同样交由 DetailsView 渲染，以保留表头并对齐 Windows 11 实测基准
   return <DetailsView items={items} onActivateItem={handleActivateItem} />;
 }
