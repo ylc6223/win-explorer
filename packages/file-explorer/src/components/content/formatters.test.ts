@@ -1,28 +1,9 @@
 import type { FileItem } from "@win-explorer/core";
 import { describe, expect, it } from "vitest";
 import { getNextSortDescriptor } from "./DetailsView";
-import { formatItemModifiedAt, formatItemSize, formatItemType } from "./formatters";
+import { formatItemModifiedAt, formatItemSize } from "./formatters";
 
 describe("formatters", () => {
-  it("formats item types following Windows 11 Chinese conventions", () => {
-    expect(formatItemType({ path: "/docs", name: "docs", kind: "directory" })).toBe("文件夹");
-    expect(
-      formatItemType({
-        path: "/report.pdf",
-        name: "report.pdf",
-        kind: "file",
-        meta: { typeLabel: "自定义 PDF" },
-      })
-    ).toBe("自定义 PDF");
-    expect(formatItemType({ path: "/readme.txt", name: "readme.txt", kind: "file" })).toBe(
-      "文本文档"
-    );
-    expect(formatItemType({ path: "/data.parquet", name: "data.parquet", kind: "file" })).toBe(
-      "PARQUET 文件"
-    );
-    expect(formatItemType({ path: "/LICENSE", name: "LICENSE", kind: "file" })).toBe("文件");
-  });
-
   it("leaves folder size empty and formats file size with units", () => {
     const folder: FileItem = { path: "/docs", name: "docs", kind: "directory", size: 4096 };
     expect(formatItemSize(folder)).toBe("");

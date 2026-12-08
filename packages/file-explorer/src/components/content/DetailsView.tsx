@@ -6,11 +6,17 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import type { FileItem, SortColumn, SortDescriptor, SortDirection } from "@win-explorer/core";
+import {
+  type FileItem,
+  type SortColumn,
+  type SortDescriptor,
+  type SortDirection,
+  formatItemType,
+} from "@win-explorer/core";
 import { FileIcon, cn } from "@win-explorer/ui";
 import { type CSSProperties, useCallback, useMemo, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
-import { formatItemModifiedAt, formatItemSize, formatItemType } from "./formatters";
+import { formatItemModifiedAt, formatItemSize } from "./formatters";
 
 /** 内置列首次点击时的默认排序方向（遵循 Windows 11 资源管理器习惯） */
 const DEFAULT_SORT_DIRECTION: Record<SortColumn, SortDirection> = {

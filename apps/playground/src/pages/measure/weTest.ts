@@ -5,7 +5,6 @@ import {
   basename,
   dirname,
   joinPath,
-  splitExtension,
   throwIfAborted,
 } from "@win-explorer/core";
 
@@ -19,36 +18,20 @@ const mb = kb * kb;
 
 // 顺序沿用 01-details 的可见行，尺寸沿用 README.md 的二进制单位。
 const fixtureFiles = [
-  ["安装包.zip", 15 * mb, "application/zip", "压缩(zipped)文件夹"],
-  [
-    "汇报.pptx",
-    mb,
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    "PPTX 文件",
-  ],
-  ["会议录音.mp3", 4 * mb, "audio/mpeg", "MP3 文件"],
-  ["截图.png", 300 * kb, "image/png", "PNG 文件"],
-  ["说明.txt", 2 * kb, "text/plain", "文本文档"],
+  ["安装包.zip", 15 * mb, "application/zip"],
+  ["汇报.pptx", mb, "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+  ["会议录音.mp3", 4 * mb, "audio/mpeg"],
+  ["截图.png", 300 * kb, "image/png"],
+  ["说明.txt", 2 * kb, "text/plain"],
   [
     "需求说明.docx",
     20 * kb,
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "DOCX 文件",
   ],
-  ["演示视频.mp4", 30 * mb, "video/mp4", "MP4 文件"],
-  [
-    "预算表.xlsx",
-    48 * kb,
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    "XLSX 文件",
-  ],
-  ["照片.jpg", 2 * mb, "image/jpeg", "JPG 文件"],
-  [
-    "这是一个非常非常长的文件名用于测试换行与截断效果.pdf",
-    512 * kb,
-    "application/pdf",
-    "Chrome PDF Document",
-  ],
+  ["演示视频.mp4", 30 * mb, "video/mp4"],
+  ["预算表.xlsx", 48 * kb, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+  ["照片.jpg", 2 * mb, "image/jpeg"],
+  ["这是一个非常非常长的文件名用于测试换行与截断效果.pdf", 512 * kb, "application/pdf"],
 ] as const;
 
 const directoryPaths = [
@@ -74,14 +57,12 @@ const entries: FileItem[] = [
     })
   ),
   ...fixtureFiles.map(
-    ([name, size, mimeType, typeLabel]): FileItem => ({
+    ([name, size, mimeType]): FileItem => ({
       path: joinPath(TEST_ROOT, name),
       name,
       kind: "file",
-      extension: splitExtension(name).ext.slice(1),
       size,
       mimeType,
-      meta: { typeLabel },
       ...dates,
     })
   ),

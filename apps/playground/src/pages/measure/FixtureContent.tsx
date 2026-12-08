@@ -3,6 +3,7 @@ import {
   type FileSystemAdapter,
   formatDate,
   formatFileSize,
+  formatItemType,
 } from "@win-explorer/core";
 import {
   FileIcon,
@@ -24,12 +25,6 @@ const dateFormat: Intl.DateTimeFormatOptions = {
   minute: "2-digit",
   hourCycle: "h23",
 };
-
-function typeLabel(item: FileItem): string {
-  if (item.kind === "directory") return "文件夹";
-  const label = item.meta?.typeLabel;
-  return typeof label === "string" ? label : "文件";
-}
 
 interface FixtureDirectoryState {
   status: "loading" | "loaded" | "error";
@@ -128,7 +123,7 @@ export function FixtureContent({ path, adapter, icons }: FixtureContentProps) {
             <TableCell>
               {formatDate(item.modifiedAt, { locale: "zh-CN", format: dateFormat })}
             </TableCell>
-            <TableCell title={typeLabel(item)}>{typeLabel(item)}</TableCell>
+            <TableCell title={formatItemType(item)}>{formatItemType(item)}</TableCell>
             <TableCell>{formatFileSize(item.size, { decimals: 1, fallback: "" })}</TableCell>
           </TableRow>
         ))}

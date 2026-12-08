@@ -70,6 +70,43 @@ describe("FileExplorer 第二批：大图标视图、双击交互与状态栏切
     expect(within(container).getByRole("table", { name: "文件列表" })).toBeTruthy();
   });
 
+  it("点击类型列升序和降序时，同类文件相邻且按名称排列", async () => {
+    const names = ["a.txt", "b.pdf", "c.TXT", "d.jpg", "e.jpeg"];
+    const adapter: FileSystemAdapter = {
+      list: async () => ({
+        items: names.map((name) => ({ name, path: `/${name}`, kind: "file" })),
+      }),
+    };
+    const { container } = render(<FileExplorer adapter={adapter} />);
+    const table = within(await within(container).findByRole("table"));
+    const button = table.getByRole("button", { name: "类型" });
+    const rows = () =>
+      table
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) => {
+          const cells = within(row).getAllByRole("cell");
+          return [cells[0]?.textContent, cells[2]?.textContent];
+        });
+    fireEvent.click(button);
+    const ascending = rows();
+    for (const pair of [
+      [
+        ["a.txt", "文本文档"],
+        ["c.TXT", "文本文档"],
+      ],
+      [
+        ["d.jpg", "JPEG 图像"],
+        ["e.jpeg", "JPEG 图像"],
+      ],
+    ]) {
+      const index = ascending.findIndex(([name]) => name === pair[0]?.[0]);
+      expect(ascending.slice(index, index + 2)).toEqual(pair);
+    }
+    fireEvent.click(button);
+    expect(rows()).toEqual([...ascending].reverse());
+  });
+
   it("大图标视图与详细信息视图复用同一份排序结果（切换视图不丢失排序）", async () => {
     const adapter = createDemoAdapter();
     const { container } = render(<FileExplorer adapter={adapter} />);
