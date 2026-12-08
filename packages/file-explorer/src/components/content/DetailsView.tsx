@@ -9,7 +9,7 @@ import {
 import type { FileItem, SortColumn, SortDescriptor, SortDirection } from "@win-explorer/core";
 import { FileIcon, cn } from "@win-explorer/ui";
 import { type CSSProperties, useCallback, useMemo, useRef } from "react";
-import { useFinderStore, useFinderStoreApi } from "../../context/FinderContext";
+import { useFinderStore, useFinderStoreApi } from "../../context";
 import { formatItemModifiedAt, formatItemSize, formatItemType } from "./formatters";
 
 /** 内置列首次点击时的默认排序方向（遵循 Windows 11 资源管理器习惯） */

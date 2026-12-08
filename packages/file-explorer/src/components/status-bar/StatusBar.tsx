@@ -1,7 +1,7 @@
 import { GridRegular, TextBulletListLtrRegular } from "@fluentui/react-icons";
 import { selectChildren, selectIsLoading } from "@win-explorer/core";
 import { WinButton, WinDivider } from "@win-explorer/ui";
-import { useFinderStore } from "../../context/FinderContext";
+import { useFinderStore } from "../../context";
 
 /**
  * 底部状态栏：

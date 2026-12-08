@@ -1,5 +1,5 @@
 import { FileIcon, type IconEntry, WinDivider, cn } from "@win-explorer/ui";
-import { useFinderStore } from "../../context/FinderContext";
+import { useFinderStore } from "../../context";
 
 interface SidebarPlaceholderItem {
   label: string;

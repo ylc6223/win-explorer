@@ -2,7 +2,7 @@ import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
 import { type MaterialPreset, type ThemePreset, cn } from "@win-explorer/ui";
 import type { ReactNode } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
-import { type ExplorerViewMode, FinderProvider } from "./context/FinderContext";
+import { type ExplorerViewMode, FinderProvider } from "./context";
 
 export {
   type ExplorerViewMode,
@@ -12,7 +12,7 @@ export {
   useFinderStore,
   useFinderStoreApi,
   useFinderViewMode,
-} from "./context/FinderContext";
+} from "./context";
 
 export type ExplorerDensity = "normal" | "compact";
 

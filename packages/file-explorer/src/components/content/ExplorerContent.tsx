@@ -1,6 +1,6 @@
 import { createVisibleItemsSelector, selectDirectory } from "@win-explorer/core";
 import { useMemo } from "react";
-import { useFinderStore, useFinderViewMode } from "../../context/FinderContext";
+import { useFinderStore, useFinderViewMode } from "../../context";
 import { DetailsView } from "./DetailsView";
 
 /**

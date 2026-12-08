@@ -8,7 +8,7 @@ import {
 } from "@fluentui/react-icons";
 import { selectBreadcrumbs } from "@win-explorer/core";
 import { FileIcon, WinButton, WinInput } from "@win-explorer/ui";
-import { useFinderStore } from "../../context/FinderContext";
+import { useFinderStore } from "../../context";
 
 /**
  * 顶部导航与地址栏：
