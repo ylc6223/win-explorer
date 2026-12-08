@@ -46,7 +46,7 @@ export interface WinButtonProps
     VariantProps<typeof winButtonVariants> {}
 
 /**
- * Win11 风格按钮（基于只读 shadcn Button 原语组合封装）
+ * Win11 风格按钮（基于只读 shadcn Button 基础组件组合封装）
  */
 export function WinButton({
   className,

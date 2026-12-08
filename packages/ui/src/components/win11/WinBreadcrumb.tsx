@@ -25,7 +25,7 @@ export interface WinBreadcrumbProps
   extends Omit<React.ComponentPropsWithoutRef<"nav">, "children"> {
   /** 按层级顺序排列的面包屑数据 */
   items: readonly WinBreadcrumbItem[];
-  /** 左侧前置图标或内容插槽 */
+  /** 左侧前置图标或自定义内容 */
   leading?: React.ReactNode;
   /** 点击非当前面包屑项时触发 */
   onItemClick?: (item: WinBreadcrumbItem, index: number) => void;
@@ -49,9 +49,9 @@ function getSegmentCacheKey(item: Pick<WinBreadcrumbItem, "id" | "label">): stri
 }
 
 /**
- * Windows 11 风格面包屑地址栏（基于只读 shadcn Breadcrumb 原语与 WinButton 组合封装）。
+ * Windows 11 风格面包屑地址栏（基于只读 shadcn Breadcrumb 基础组件与 WinButton 组合封装）。
  *
- * - 尺寸、内边距、字号与分隔箭头严格对齐 Windows 11 24H2/26H2 实测几何
+ * - 尺寸、内边距、字号与分隔箭头严格对齐 Windows 11 24H2/26H2 实测布局尺寸
  * - 路径过长时自动将靠前的上级项折叠进 `...` 按钮，保证末尾当前目录可读且不撑破容器
  */
 export function WinBreadcrumb({

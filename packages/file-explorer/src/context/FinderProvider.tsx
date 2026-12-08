@@ -26,7 +26,7 @@ export interface FinderProviderProps {
  * 内部拆成三层相互独立的 Provider：
  * 1. FinderStoreProvider：提供稳定的 core store 引用并对称管理启动与清理；
  * 2. ExplorerViewProvider：管理会随交互变化的视图模式；
- * 3. ExplorerEventsProvider：透传引用永不变化的外部事件回调。
+ * 3. ExplorerEventsProvider：向下传递引用永不变化的外部事件回调。
  */
 export function FinderProvider({
   adapter,

@@ -5,7 +5,7 @@ export { cn } from "./lib/utils";
 export type ThemePreset = "win11-light" | "win11-dark";
 export type MaterialPreset = "mica" | "solid";
 
-// Win11 UI Kit 高频封装层（基于 ui/ 原语组合）
+// Win11 UI Kit 封装组件（基于 ui/ 基础组件组合）
 export * from "./components/win11";
 
 // shadcn/ui v4 组件统一导出

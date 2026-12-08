@@ -107,7 +107,7 @@ export function NavigationBar() {
         </WinButton>
       </div>
 
-      {/* Win11 面包屑地址栏（消费 @win-explorer/ui 的 WinBreadcrumb） */}
+      {/* Win11 面包屑地址栏（使用 @win-explorer/ui 的 WinBreadcrumb） */}
       <WinBreadcrumb
         aria-label="地址栏"
         items={breadcrumbItems}
@@ -116,7 +116,7 @@ export function NavigationBar() {
         className="we:me-(--we-explorer-address-search-gap)"
       />
 
-      {/* 搜索框（仅 UI 壳层，放大镜位于右侧并采用柔和描边以对齐 Windows 11） */}
+      {/* 搜索框（目前仅展示静态外观，放大镜位于右侧并采用柔和描边以对齐 Windows 11） */}
       <WinInput
         readOnly
         tabIndex={-1}

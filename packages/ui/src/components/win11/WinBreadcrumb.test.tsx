@@ -95,7 +95,7 @@ function setupLayoutMeasurementMock(options: {
 }
 
 describe("WinBreadcrumb 封装层行为", () => {
-  it("基于 shadcn Breadcrumb 原语渲染结构，点击上级触发回调，点击当前项不触发", () => {
+  it("基于 shadcn Breadcrumb 基础组件渲染结构，点击上级触发回调，点击当前项不触发", () => {
     const onItemClick = vi.fn();
     const { container } = render(<WinBreadcrumb items={sampleItems} onItemClick={onItemClick} />);
 

@@ -37,7 +37,7 @@ describe("WinButton 封装层行为", () => {
 });
 
 describe("WinInput 封装层行为", () => {
-  it("支持前置图标、尾部插槽与输入变更回调", () => {
+  it("支持前置图标、尾部内容与输入变更回调", () => {
     const onChange = vi.fn();
     const { container } = render(
       <WinInput

@@ -6,7 +6,7 @@
 
 ## 一、背景与目标
 
-本仓库要用 Web 技术还原近乎原生的 Windows 11（24H2）资源管理器 UI。颜色令牌已经以 `microsoft-ui-xaml` 为准写在 `packages/ui/src/styles/theme.css` 中，**缺的是 Explorer 专属的布局几何参数**（行高、缩进、内边距、表头、选中样式等），以及各状态下的实测颜色。
+本仓库要用 Web 技术还原近乎原生的 Windows 11（24H2）资源管理器 UI。颜色令牌已经以 `microsoft-ui-xaml` 为准写在 `packages/ui/src/styles/theme.css` 中，**缺的是 Explorer 专属的布局尺寸参数**（行高、缩进、内边距、表头、选中样式等），以及各状态下的实测颜色。
 
 开发者已准备好 Windows 11 虚拟机（显示缩放已设为 100%），**你运行在该虚拟机内部**，可以直接操作桌面。截图清单与拍摄条件见 `README.md`；截图保存到本目录的 `screenshots/`（100% 缩放，1 像素 = 1 CSS px）。
 
@@ -121,7 +121,7 @@
 
 ## 四、约束
 
-- 不得修改 `packages/ui/src/components/ui/`（shadcn 原语层，只读）和 `reference/`。
+- 不得修改 `packages/ui/src/components/ui/`（shadcn 基础组件层，只读）和 `reference/`。
 - 阶段 0 结束后，不得修改或重新压缩 `screenshots/` 中的原始截图。
 - 阶段 0 只允许修改上文列出的注册表项（主题、紧凑视图）并在结束时恢复；不得修改显示缩放、安装软件或改动其他系统设置。
 - 不得引入任务说明之外的新依赖；确实需要时先说明理由。

@@ -9,7 +9,7 @@ export type { ExplorerViewMode } from "./context";
 export type ExplorerDensity = "normal" | "compact";
 
 export interface FileExplorerProps {
-  /** 文件系统适配器（必填，由消费方显式传入） */
+  /** 文件系统适配器（必填，由外部应用显式传入） */
   adapter: FileSystemAdapter;
   /** 初始打开路径，默认为 "/" */
   initialPath?: string;
@@ -29,7 +29,7 @@ export interface FileExplorerProps {
   onOpenFile?: (item: FileItem) => void;
   /** 自定义外层类名 */
   className?: string;
-  /** 可选主内容，渲染在当前实例的 FinderProvider 内；未传入时渲染内置视图。 */
+  /** 可选的自定义主内容区；未传入时默认渲染内置文件视图 */
   children?: ReactNode;
 }
 

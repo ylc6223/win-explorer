@@ -5,7 +5,7 @@ import type * as React from "react";
 export type WinDividerProps = React.ComponentProps<typeof Separator>;
 
 /**
- * Win11 风格细分割线（基于只读 shadcn Separator 原语组合封装）
+ * Win11 风格细分割线（基于只读 shadcn Separator 基础组件组合封装）
  */
 export function WinDivider({ orientation = "horizontal", className, ...props }: WinDividerProps) {
   return (

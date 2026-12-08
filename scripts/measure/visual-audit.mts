@@ -418,7 +418,7 @@ function buildSummaryMarkdown(
 ): string {
   const prevByFile = new Map(previousReport?.cases?.map((c) => [c.filename, c]) ?? []);
   const lines: string[] = [
-    `# 视觉对齐体检报告（scope: \`${scopeLabel}\`）`,
+    `# 视觉对齐检查报告（scope: \`${scopeLabel}\`）`,
     "",
     "> 以下所有对比均基于真实 `<FileExplorer />`（`#/compare` 1:1 渲染），已按导航栏顶部对齐（排除真机系统标签栏 38px 错位），并遮罩跨平台字体差异。",
     "",
@@ -467,7 +467,7 @@ function buildSummaryMarkdown(
 
   lines.push(
     "",
-    "## 三、下一步（AI 视觉自检闭环）",
+    "## 三、下一步（AI 自动化视觉检查流程）",
     "",
     "1. 按上方高差异热区顺序打开对应 `<stem>/triptych.png`（左：真机｜中：Web｜右：红色差异图）；",
     "2. 将差异分为「A 类客观可自修（底色、边框、间距、尺寸、对齐）」与「B 类需用户拍板（字体、图标素材、架构取舍、后续里程碑占位）」；",
@@ -656,7 +656,7 @@ async function run() {
 
   const summaryPath = join(outputRoot, "SUMMARY.md");
   writeFileSync(summaryPath, buildSummaryMarkdown(label, reports, previousReport));
-  console.log(`\n体检报告已生成：${summaryPath}`);
+  console.log(`\n检查报告已生成：${summaryPath}`);
 }
 
 await run();

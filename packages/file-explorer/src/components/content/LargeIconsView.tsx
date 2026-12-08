@@ -17,7 +17,7 @@ export interface LargeIconsViewProps {
 
 /**
  * Windows 11 大图标网格视图。
- * 单元尺寸与列行距消费 explorer.css 的 --we-explorer-large-* 实测令牌，
+ * 单元格尺寸与列行距使用 explorer.css 中的 --we-explorer-large-* 尺寸变量，
  * 同一行内采用顶对齐（self-start），避免长文件名换行拉高同行其他图标或导致图标错位。
  */
 export function LargeIconsView({ items, onActivateItem }: LargeIconsViewProps) {

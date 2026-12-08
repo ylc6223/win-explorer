@@ -5,14 +5,14 @@ import type * as React from "react";
 export interface WinInputProps extends React.ComponentProps<typeof Input> {
   /** 输入框前置图标（如搜索放大镜） */
   leadingIcon?: React.ReactNode;
-  /** 输入框尾部插槽（如清除按钮） */
+  /** 输入框尾部自定义内容（如清除按钮、搜索图标） */
   trailingSlot?: React.ReactNode;
   /** 外层容器自定义类名 */
   wrapperClassName?: string;
 }
 
 /**
- * Win11 风格输入框（基于只读 shadcn Input 原语组合封装）：
+ * Win11 风格输入框（基于只读 shadcn Input 基础组件组合封装）：
  * 内置微立体边框、圆角填充与聚焦底部 2px 强调色下划线。
  */
 export function WinInput({

@@ -40,7 +40,7 @@ export interface FixtureContentProps {
   icons: boolean;
 }
 
-/** 只为旧版叠图备份页渲染测试目录，直接消费传入的 adapter，不依赖内部 store hook。 */
+/** 只为旧版叠图备份页渲染测试目录，直接使用传入的 adapter，不依赖内部 store hook。 */
 export function FixtureContent({ path, adapter, icons }: FixtureContentProps) {
   const [state, setState] = useState<FixtureDirectoryState>({
     status: "loading",

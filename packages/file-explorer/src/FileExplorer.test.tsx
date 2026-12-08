@@ -429,7 +429,7 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
       expect(within(container).getByText("一级目录")).toBeTruthy();
     });
 
-    // 深路径下搜索框保持 shrink-0 且地址栏基于 Breadcrumb 原语具备截断约束
+    // 深路径下搜索框保持 shrink-0，地址栏基于 Breadcrumb 基础组件限制溢出截断
     const searchInput = within(container).getByRole("textbox", { name: "搜索" });
     expect(searchInput.closest(".we-explorer-search")?.className).toContain("we:shrink-0");
     expect(addressNav.getAttribute("data-slot")).toBe("breadcrumb");

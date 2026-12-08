@@ -7,12 +7,13 @@ import { SidebarNav } from "./sidebar/SidebarNav";
 import { StatusBar } from "./status-bar/StatusBar";
 
 export interface ExplorerLayoutProps {
-  /** 主视图内容区插槽；未传入时默认渲染内置 ExplorerContent */
+  /** 自定义主内容区；未传入时默认渲染内置的 ExplorerContent */
   children?: ReactNode;
 }
 
 /**
- * 资源管理器的四分区壳层，未传自定义插槽时渲染内置主文件视图。
+ * 资源管理器的四区域布局框架（顶部导航与命令栏、左侧边栏、主内容区、底部状态栏），
+ * 未传入自定义内容时默认渲染内置文件视图。
  */
 export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const hasCustomChildren = children !== undefined;

@@ -6,7 +6,7 @@
 
 源码位置：`/Users/jerry/Documents/ChatGPT/daedalOS`
 
-- **外层应用壳**：`components/apps/FileExplorer/index.tsx`（导航栏、地址栏、搜索栏、窗口级快捷键转发）。
+- **外层容器组件**：`components/apps/FileExplorer/index.tsx`（导航栏、地址栏、搜索栏、窗口级快捷键转发）。
 - **核心列表引擎**：`components/system/Files/FileManager/index.tsx`（约 7100 行，覆盖图标/列表/详情三视图、框选、拖拽、右键菜单、原地重命名、状态栏、列宽调整）。
 
 ### 不直接搬代码而选择新建干净项目的原因
