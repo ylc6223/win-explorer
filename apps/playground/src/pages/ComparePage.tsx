@@ -77,6 +77,7 @@ export function ComparePage({ theme, material, onThemeChange }: DemoPageProps) {
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [difference, setDifference] = useState(false);
   const [grid, setGrid] = useState(false);
+  const [tabBarPlaceholder, setTabBarPlaceholder] = useState(true);
   const [density, setDensity] = useState<ReferenceScreenshot["density"]>("normal");
   const [viewMode, setViewMode] = useState<ExplorerViewMode>("details");
   const [viewportWidth, setViewportWidth] = useState(0);
@@ -252,6 +253,14 @@ export function ComparePage({ theme, material, onThemeChange }: DemoPageProps) {
 
           <div className="compare-field compare-switches">
             <div className="compare-control-line">
+              <label htmlFor="compare-tabbar-placeholder">标签栏占位</label>
+              <Switch
+                id="compare-tabbar-placeholder"
+                checked={tabBarPlaceholder}
+                onCheckedChange={setTabBarPlaceholder}
+              />
+            </div>
+            <div className="compare-control-line">
               <label htmlFor="compare-grid">像素网格</label>
               <Switch id="compare-grid" checked={grid} onCheckedChange={setGrid} />
             </div>
@@ -343,16 +352,23 @@ export function ComparePage({ theme, material, onThemeChange }: DemoPageProps) {
                         transform: `scale(${scale})`,
                       }}
                     >
-                      <FileExplorer
-                        key={reference.path}
-                        initialPath={reference.path}
-                        adapter={weTestAdapter}
-                        theme={theme}
-                        material={material}
-                        density={density}
-                        viewMode={viewMode}
-                        onViewModeChange={setViewMode}
-                      />
+                      {tabBarPlaceholder && (
+                        <div className="compare-tabbar-placeholder" aria-hidden="true">
+                          系统标签栏占位（40px · 仅用于对比对齐）
+                        </div>
+                      )}
+                      <div className="compare-explorer-host">
+                        <FileExplorer
+                          key={reference.path}
+                          initialPath={reference.path}
+                          adapter={weTestAdapter}
+                          theme={theme}
+                          material={material}
+                          density={density}
+                          viewMode={viewMode}
+                          onViewModeChange={setViewMode}
+                        />
+                      </div>
                       {grid && <div className="compare-pixel-grid" aria-hidden="true" />}
                     </div>
                   </div>
@@ -400,16 +416,23 @@ export function ComparePage({ theme, material, onThemeChange }: DemoPageProps) {
                     transform: `scale(${scale})`,
                   }}
                 >
-                  <FileExplorer
-                    key={reference.path}
-                    initialPath={reference.path}
-                    adapter={weTestAdapter}
-                    theme={theme}
-                    material={material}
-                    density={density}
-                    viewMode={viewMode}
-                    onViewModeChange={setViewMode}
-                  />
+                  {tabBarPlaceholder && (
+                    <div className="compare-tabbar-placeholder" aria-hidden="true">
+                      系统标签栏占位（40px · 仅用于对比对齐）
+                    </div>
+                  )}
+                  <div className="compare-explorer-host">
+                    <FileExplorer
+                      key={reference.path}
+                      initialPath={reference.path}
+                      adapter={weTestAdapter}
+                      theme={theme}
+                      material={material}
+                      density={density}
+                      viewMode={viewMode}
+                      onViewModeChange={setViewMode}
+                    />
+                  </div>
                   {overlayVisible && (
                     <ScreenshotLayer
                       key={reference.filename}
