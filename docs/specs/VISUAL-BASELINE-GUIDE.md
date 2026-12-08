@@ -32,18 +32,18 @@
 1. **看长相：`#/compare`（真组件对比页）**
    - 默认使用**左右分栏**模式，左边是真实 `<FileExplorer />`（顶部带可选的 40 px 系统标签栏占位条，只用于对齐、不影响组件本身），右边是 Windows 11 基准截图；需要逐像素核对位置时，可以切到**叠图对比**模式。
    - 依次切一遍当前里程碑对应的几张截图（例如 M1 看 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty`）。
-   - 过关标准很直白：**左右摆一起看，骨架对齐、浅/深色没有明显翻车、第一眼看着就是 Windows 11 的感觉**。
+   - 过关标准很直白：**左右摆一起看，布局对齐、浅/深色没有明显视觉错乱、第一眼看着就是 Windows 11 的感觉**。
 2. **验手感：`#/explorer`（主体验页）**
    - 按当前里程碑的验收文档逐条点一遍真实交互（双击、前进后退、面包屑、切换视图、空目录等）。
 
 > 旧版 `#/measure` 页面保留了早期的临时假列表（`FixtureContent`），仅作为历史对照备份，后续验收不再以它为准。
 
-### 2. 自动化体检：`pnpm visual:audit`
+### 2. 自动化视觉检查：`pnpm visual:audit`
 
-每次大改样式或里程碑收尾前，先运行 `pnpm -r build`，再跑自动化视觉体检脚本：
+每次大改样式或里程碑收尾前，先运行 `pnpm -r build`，再跑自动化视觉检查脚本：
 
 ```sh
-# 按当前里程碑范围体检（支持 m1 / m2 / m3 / m4 / all）
+# 按当前里程碑范围检查（支持 m1 / m2 / m3 / m4 / all）
 pnpm visual:audit --scope m1
 
 # 只复测指定的一两张图
@@ -86,7 +86,7 @@ pnpm visual:audit --only 01-details,dark-01-details
 
 ## 四、后续补充新截图的标准步骤
 
-以后补拍新的真机截图时，按下面 5 步接入即可自动进入 `#/compare` 页面和 `pnpm visual:audit` 体检：
+以后补拍新的真机截图时，按下面 5 步接入即可自动进入 `#/compare` 页面和 `pnpm visual:audit` 视觉检查：
 
 1. **保持一致的拍摄条件**：
    - Windows 11 虚拟机显示缩放保持 `100%`（`AppliedDPI = 96`），普通窗口固定 `1280 × 800`（窄屏 `700 × 800`）；
@@ -99,5 +99,5 @@ pnpm visual:audit --only 01-details,dark-01-details
    - 若新图包含新控件尺寸（例如弹窗圆角、下拉宽度），用 `scripts/measure/pixels.mts` 量取精确值，补充进 `docs/measurements/explorer-24h2/metrics.json` 并注明来源截图。
 4. **登记到 Playground 对比页**：
    - 在 `apps/playground/src/pages/measure/references.ts` 的 `VIEW_STATES` 中登记新图的中文标题、默认打开路径和视图模式，保存后 `#/compare` 下拉框就会自动出现它。
-5. **挂入自动化体检范围**：
+5. **加入自动化视觉检查范围**：
    - 在 `scripts/measure/visual-audit.mts` 的 `SCOPES` 中，把新截图文件名加进对应的里程碑分组（如 `m2` / `m3` / `m4`），随后就能用 `pnpm visual:audit --scope m<n>` 自动跑通。

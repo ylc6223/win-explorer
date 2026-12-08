@@ -24,11 +24,11 @@
 
 ## 二、正式定稿技术选型
 
-| 维度 | 最终选型 | 关键落地说明 |
+| 维度 | 最终选型 | 关键实现说明 |
 | :--- | :--- | :--- |
-| **样式与主题** | **Tailwind CSS v4 + 组件根节点 CSS 变量** | 工具类统一加 `we:` 前缀、**关闭全局 Preflight**（仅在 `.we-root` 内局部重置）、通过根节点 `data-theme` 切换皮肤；随包交付编译后的独立 `styles.css`，宿主项目无论是否使用 Tailwind 均零冲突 |
-| **UI 控件底层** | **shadcn/ui (v4) 源码模式 + Radix UI + Floating UI** | 常规浮层/菜单/弹窗/下拉基于 shadcn + Radix 原语改出 Win11 视觉（自带无障碍、二级菜单、焦点陷阱）；空白处右键菜单、自定义浮层等特殊定位用 Floating UI 补齐防溢出 |
-| **状态与数据缓存** | **Zustand 统一状态与目录缓存引擎** | 交互状态（选中、焦点、剪贴板、历史、树展开态）与目录缓存、防竞态 `AbortController` 请求取消、统一 CRUD 操作队列全部收敛在按实例隔离的 Zustand Store 中（精简移植自 `react-finder` 核心引擎，零 `react-aria` 耦合、零 Provider 侵入）；接入真实后端只需实现 `FileSystemAdapter` |
+| **样式与主题** | **Tailwind CSS v4 + 组件根节点 CSS 变量** | 工具类统一加 `we:` 前缀、**关闭全局 Preflight**（仅在 `.we-root` 内局部重置）、通过根节点 `data-theme` 切换皮肤；随包交付编译后的独立 `styles.css`，宿主项目无论是否使用 Tailwind 都互不影响 |
+| **UI 控件底层** | **shadcn/ui (v4) 源码模式 + Radix UI + Floating UI** | 常规浮层/菜单/弹窗/下拉基于 shadcn + Radix 基础组件改出 Win11 视觉（自带无障碍、二级菜单、焦点陷阱）；空白处右键菜单、自定义浮层等特殊定位用 Floating UI 补齐防溢出 |
+| **状态与数据缓存** | **Zustand 统一状态与目录缓存引擎** | 交互状态（选中、焦点、剪贴板、历史、树展开态）与目录缓存、防竞态 `AbortController` 请求取消、统一 CRUD 操作队列全部放在按实例隔离的 Zustand Store 中（精简移植自 `react-finder` 核心引擎，不依赖 `react-aria`，不侵入宿主 Provider）；接入真实后端只需实现 `FileSystemAdapter` |
 | **表格与虚拟滚动** | **TanStack 全家桶（`@tanstack/react-table` + `@tanstack/react-virtual`）** | 详情视图的表头排序、列宽拖拽调整、列显隐直接由 `@tanstack/react-table` 提供；大目录虚拟滚动由 `@tanstack/react-virtual` 提供，与 TanStack Query 无缝配合 |
 | **拖拽（Drag & Drop）** | **`@dnd-kit/core` + 原生外部文件 Drop** | `daedalOS` 原生拖拽强耦合桌面网格与 `html-to-image`；新项目内部文件拖入目录用 `@dnd-kit/core`（通过 `DragOverlay` 实现半透明预览、多选角标与目标高亮，比截图更稳更快），外部系统文件拖入上传用原生 HTML5 Drop |
 | **动画** | **原生 CSS Transitions / Keyframes + `motion/react`** | 基础悬浮/展开用纯 CSS 过渡，复杂菜单/列表/面板动效使用 `motion/react` |
@@ -38,14 +38,14 @@
 
 ### Monorepo 包分层与职责约定
 
-前期概念规划包含 5 个逻辑层（数据层 / 交互层 / 视觉层 / 应用层 / 窗口层）。为避免 V1 阶段过度拆包导致联调成本上升，实际仓库收敛为 **3 个核心包 + 1 个调试应用**，逻辑分层照旧、物理包按需演进：
+前期概念规划包含 5 个逻辑层（数据层 / 交互层 / 视觉层 / 应用层 / 窗口层）。为避免 V1 阶段过度拆包导致联调成本上升，实际仓库精简为 **3 个核心包 + 1 个调试应用**，逻辑分层不变，物理包按需拆分：
 
 | 物理包 | 对应逻辑层 | 核心职责与取舍说明 |
 | :--- | :--- | :--- |
-| `packages/core`（`@win-explorer/core`） | 数据层 + Headless 状态/命令层 | 纯 TS + Zustand（无 React/UI 依赖），涵括 `FileSystemAdapter` 协议、内存文件系统、目录缓存、历史栈、多选、剪贴板、重命名草稿、树展开态、动作与快捷键匹配 |
+| `packages/core`（`@win-explorer/core`） | 数据层 + 纯状态与命令层 | 纯 TS + Zustand（无 React/UI 依赖），包含 `FileSystemAdapter` 协议、内存文件系统、目录缓存、历史栈、多选、剪贴板、重命名草稿、树展开态、动作与快捷键匹配 |
 | `packages/ui`（`@win-explorer/ui`） | 视觉层（UI Kit） | 风格可切换的桌面级通用控件、CSS 变量主题与图标解析器；命名为 `ui` 而非 `win11-ui` 以预留多视觉预设扩展空间（V1 内置 Win11 浅/深色） |
 | `packages/file-explorer`（`@win-explorer/file-explorer`） | React 交互 Hook + 应用层 | 组合 `core` 与 `ui` 导出 `<FileExplorer />`；框选、慢速二次单击等纯 React 交互 Hook 先放在包内 `src/hooks/`，待有独立复用需求时再拆出 `packages/interactions` |
-| `apps/playground` | 本地调试壳 | Vite 驱动的本地预览与交互验收环境 |
+| `apps/playground` | 本地调试应用 | Vite 驱动的本地预览与交互验收环境 |
 | *(V3 预留)* `packages/window-manager` | 窗口层 | 浮动窗口管理器属于 V3 远期规划，待进入 V3 时按需新增 |
 
 ---
@@ -53,11 +53,11 @@
 ## 三、V1 可追踪需求清单（分批实现，不必一次做完）
 
 ### 阶段 P0：骨架、资源与最小可浏览版
-- [x] **P0-1 Monorepo 工程初始化**：搭好 `pnpm workspace` + `Turborepo` + `tsup` + `Vite` + `Tailwind v4` + `Biome` 骨架，并落位 `docs/` 文档。
-- [x] **P0-2 矢量图标与 IconResolver 接入**：已在 `packages/ui/src/icons/` 落地纯本地离线矢量文件/目录图标体系（本地化微软官方 Fluent 纯矢量 `.svg` + 少量缺失类型本地 `.svg` 补充，共 26 个独立 `.svg`，统一由 `<FileIcon />` 渲染并支持 `resolver` 扩展）；界面操作图标直接使用 `@fluentui/react-icons` 原生组件。
-- [x] **P0-3 数据模型与适配器实现**：已在 `packages/core` 落地纯 TS + Zustand 核心引擎（`FileItem`、`FileSystemAdapter`、`FinderError`、`createFinderStore`、`MemoryAdapter`、`finderActions`、`matchShortcut`），并跑通 14 个测试文件 / 135 条 Vitest 单测（演示目录树已收敛至 `apps/playground` 消费端提供）。
-- [x] **P0-4 主题变量与基础布局**：已对照微软官方 WinUI 3 源码 `Common_themeresources_any.xaml` 与 Fluent 2 规范在 `packages/ui/src/styles/theme.css` 落地 Win11 浅/深色完整 CSS 变量令牌、Mica/纯色切换与极细滚动条，并在 `packages/file-explorer` 完成按实例隔离的 `FinderProvider` 与现代 Win11 23H2/24H2 四分区基础壳层（顶部导航地址栏与命令栏 + 左侧导航栏 + 主视图区 + 底部状态栏）。
-- [ ] **P0-5 基础目录浏览**：主区域支持**图标视图**和**详情视图（基于 `@tanstack/react-table`）**渲染 Mock 目录，双击进入文件夹，点击普通文件触发 `onOpenFile` 回调。`→ M1`
+- [x] **P0-1 Monorepo 工程初始化**：搭好 `pnpm workspace` + `Turborepo` + `tsup` + `Vite` + `Tailwind v4` + `Biome` 骨架，并整理好 `docs/` 文档。
+- [x] **P0-2 矢量图标与 IconResolver 接入**：已在 `packages/ui/src/icons/` 完成纯本地离线矢量文件/目录图标方案（本地化微软官方 Fluent 纯矢量 `.svg` + 少量缺失类型本地 `.svg` 补充，共 26 个独立 `.svg`，统一由 `<FileIcon />` 渲染并支持 `resolver` 扩展）；界面操作图标直接使用 `@fluentui/react-icons` 原生组件。
+- [x] **P0-3 数据模型与适配器实现**：已在 `packages/core` 完成纯 TS + Zustand 核心引擎（`FileItem`、`FileSystemAdapter`、`FinderError`、`createFinderStore`、`MemoryAdapter`、`finderActions`、`matchShortcut`），并跑通 14 个测试文件 / 135 条 Vitest 单测（演示目录树由 `apps/playground` 消费端自行提供）。
+- [x] **P0-4 主题变量与基础布局**：已对照微软官方 WinUI 3 源码 `Common_themeresources_any.xaml` 与 Fluent 2 规范在 `packages/ui/src/styles/theme.css` 完成 Win11 浅/深色完整 CSS 变量、Mica/纯色切换与极细滚动条，并在 `packages/file-explorer` 完成按实例隔离的 `FinderProvider` 与现代 Win11 23H2/24H2 四区域基础布局框架（顶部导航地址栏与命令栏 + 左侧导航栏 + 主视图区 + 底部状态栏）。
+- [x] **P0-5 基础目录浏览**：主区域支持**图标视图**和**详情视图（基于 `@tanstack/react-table`）**渲染 Mock 目录，双击进入文件夹，点击普通文件触发 `onOpenFile` 回调。`→ M1（已完成）`
 
 ### 阶段 P1：Windows 核心交互（对照 daedalOS / vite-file-explorer）
 - [ ] **P1-1 导航栏与面包屑**：后退、前进、上一级、刷新、可点击的分段面包屑路径（点空白处切换输入框）。`→ M1（按钮与面包屑点击）/ M4（地址栏编辑与面包屑下拉）`
@@ -81,29 +81,29 @@
 
 ### 已完成的前置工作
 
-- P0-1 ~ P0-4：工程骨架、图标、`core` 引擎、主题令牌与四分区壳层。
-- Windows 11 实测基准（`docs/measurements/explorer-24h2/`）：21 张基准截图与控件树、`metrics.json` 测量数据、Explorer 布局令牌、Playground 真组件对比页 `#/compare`（旧版 `#/measure` 留作备份）、Playwright 自动化视觉体检脚本（`pnpm visual:audit`）与像素回归脚本。
+- P0-1 ~ P0-4：工程骨架、图标、`core` 引擎、主题变量与四区域基础布局框架。
+- Windows 11 实测基准（`docs/measurements/explorer-24h2/`）：21 张基准截图与控件树、`metrics.json` 测量数据、Explorer 布局变量、Playground 真组件对比页 `#/compare`（旧版 `#/measure` 留作备份）、Playwright 自动化视觉检查脚本（`pnpm visual:audit`）与像素回归脚本。
 
 ### 总览
 
 | 里程碑 | 状态 | 一句话目标 | 对应原任务 | 实施计划 | 验收文档 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| M1 能浏览 | 进行中 | 能像在 Windows 里一样逛文件夹 | P0-5、P1-1（部分）、P2-4（部分） | [M1-browsing.md](plans/M1-browsing.md) | [M1-browsing.md](acceptance/M1-browsing.md) |
+| M1 能浏览 | 已完成 | 能像在 Windows 里一样逛文件夹 | P0-5、P1-1（部分）、P2-4（部分） | [M1-browsing.md](plans/M1-browsing.md) | [M1-browsing.md](acceptance/M1-browsing.md) |
 | M2 能选中 | 未开始 | 鼠标点选、框选、键盘移动的手感和 Windows 一样 | P1-5、P2-2 | 待开工创建 | 待开工创建 |
 | M3 能操作 | 未开始 | 右键菜单、命令栏、改名、新建、删除、复制粘贴都能用 | P1-3、P1-4、P1-6、P2-1 | 待开工创建 | 待开工创建 |
 | M4 导航完整 | 未开始 | 目录树、地址栏输入、面包屑下拉、搜索、窄屏都到位 | P1-1、P1-2 | 待开工创建 | 待开工创建 |
 | M5 可嵌入业务 | 未开始 | 业务方能定制和接管，不写死任何业务 | P2-4 + 补充 | 待开工创建 | 待开工创建 |
 | M6 进阶功能 | 未开始 | 拖拽、上传、大目录、列宽调整等 | P2-3 + 补充 | 待开工创建 | 待开工创建 |
 
-### M1 能浏览（进行中）
+### M1 能浏览（已完成）
 
 > **实施计划（日常进度唯一勾选处）**：[docs/plans/M1-browsing.md](plans/M1-browsing.md)  
-> **验收文档（交付与签收标准）**：[docs/acceptance/M1-browsing.md](acceptance/M1-browsing.md)  
+> **验收文档（交付与验收标准）**：[docs/acceptance/M1-browsing.md](acceptance/M1-browsing.md)  
 > **相关规范**：[docs/specs/API-DRAFT.md](specs/API-DRAFT.md)
 
 **做完后能做什么**：在 Playground 的 WE-Test 目录里双击进入文件夹，用返回、前进和上一级按钮来回跳转，点击面包屑跳到上级目录，在详细信息和大图标视图之间切换，并妥善呈现加载中、空目录与出错重试状态；列表按虚拟滚动结构设计，并定稿对外 API 草案。
 
-**完成标准**：在真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m1` 核验 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 对齐；上述操作在真 Windows 与 Web 上行为一致，验收文档全部签收。
+**完成标准**：在真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m1` 核验 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 对齐；上述操作在真 Windows 与 Web 上行为一致，验收文档全部确认通过。
 
 ### M2 能选中
 
@@ -151,7 +151,7 @@
 **做完后能做什么**：Playground 新增“业务嵌入示例”页，同页两个互不干扰的实例，一个只读、一个带自定义右键菜单和自定义列，外部按钮可控制跳转和刷新。
 
 - [ ] 事件回调：`onNavigate`、`onSelectionChange`、`onError`、操作完成通知
-- [ ] ref 方法：`refresh()`、`navigate()`、`select()`、`clearSelection()` 等（路径与选中项由组件内部单源管理，外部通过回调与 ref 协同，不做双头受控）
+- [ ] ref 方法：`refresh()`、`navigate()`、`select()`、`clearSelection()` 等（路径与选中项由组件内部作为单一数据源管理，外部通过回调与 ref 协同，不做双向受控）
 - [ ] 右键菜单和命令栏可增加、隐藏、替换项目
 - [ ] 详细信息视图支持自定义列（读取 `FileItem.meta`）
 - [ ] 左侧栏入口由业务方传入，去掉写死的入口
@@ -170,19 +170,19 @@
 - [ ] 「补充」详细信息窗格（对应截图 `14-details-pane`）
 - [ ] 「可选」多标签页（对应截图 `12-tabs`）
 
-### 每个里程碑的标准闭环（SOP）
+### 每个里程碑的标准流程（SOP）
 
-> 遵循 `AGENTS.md` 中的单一事实来源约定：日常进度只在 `docs/plans/` 勾选，验收只在 `docs/acceptance/` 签收，本文仅在里程碑开工、重大口径调整与关账时更新。
+> 遵循 `AGENTS.md` 中的唯一维护原则：日常进度只在 `docs/plans/` 勾选，验收只在 `docs/acceptance/` 确认，本文仅在里程碑开工、重大范围调整与结束归档时更新。
 
 1. **开工建档**：在 `docs/acceptance/` 与 `docs/plans/` 建立同名配对文档（如 `M2-selection.md`），并在上方总表挂上链接与「进行中」状态。
 2. **分批推进**：每批完成后通过 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`，勾选 `docs/plans/` 进度并同步涉及的 `docs/specs/` 规范。
-3. **验收签收（含自动化视觉对齐边界）**：
+3. **验收确认（含自动化视觉对齐边界）**：
    - 对照 `docs/acceptance/` 在 Playground 核对交互与边界状态；
    - 运行 `pnpm visual:audit --scope m<n>` 基于真组件对比页 `#/compare` 自动生成三联对比图与区域差异报告（旧版 `#/measure` 仅保留作假列表备份），由 AI 自检修复客观偏差并复测；
    - **视觉对齐验收边界**（避免陷入死抠像素色差）：
-     - **必须修**：布局位置与尺寸间距错位、明显翻车缺陷（如深色模式漏底色、浏览器默认丑边框、图标位置放反）、组件核心语义交互色（选中蓝、焦点蓝、禁用灰）；
+     - **必须修**：布局位置与尺寸间距错位、明显视觉错乱（如深色模式漏底色、浏览器默认丑边框、图标位置放反）、组件核心语义交互色（选中蓝、焦点蓝、禁用灰）；
      - **明确放过**：真机 Mica 云母透出虚拟机壁纸带来的轻微冷暖色偏、跨平台字体渲染差异（如 macOS 苹方 vs Windows 微软雅黑）、本地扁平矢量 SVG 与真机 3D 壳图标的画风差异，不以强刷 `0%` 像素差异为目标；
      - **不污染组件本体**：真机顶部 40px 系统标签栏仅在对比页 `#/compare` 中通过可选占位条对齐，不在 `<FileExplorer />` 本体硬塞空白。
-4. **里程碑关账**：将上方总表状态更新为「已完成」、勾选对应 P0~P2 原始需求项，并冻结该里程碑计划文档。
+4. **收尾归档**：全部验收通过后，将上方总表状态更新为「已完成」、勾选对应 P0~P2 原始需求项，并冻结该里程碑计划文档。
 
 > **续接开发时**：对 AI 说“阅读 `AGENTS.md` 和 `docs/ROADMAP.md`，继续推进当前里程碑（或开启指定里程碑）”即可。

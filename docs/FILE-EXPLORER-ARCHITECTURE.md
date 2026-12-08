@@ -56,8 +56,9 @@ graph TD
     Main -->|默认渲染| Content[ExplorerContent]
     Main -->|传入自定义内容| Slot[children]
 
-    Content --> States[加载中 出错 空文件夹]
+    Content --> States[加载中 出错重试 空文件夹]
     Content --> Details[DetailsView 详细信息视图]
+    Content --> Large[LargeIconsView 大图标视图]
     Details --> Format[formatters 格式化日期 大小 类型]
 ```
 
@@ -214,17 +215,19 @@ graph TD
 
 | 文件 | 作用 | 目前已实现 | 后续计划 |
 | :--- | :--- | :--- | :--- |
-| [index.tsx](../packages/file-explorer/src/index.tsx) | 组件包入口 | 导出 `<FileExplorer />` 和常用 Hooks；渲染外层样式隔离容器，挂载主题、材质与密度属性 | M5：补充面向业务集成的扩展 props |
-| [FinderProvider.tsx](../packages/file-explorer/src/context/FinderProvider.tsx) | 上下文统一入口 | 组合 `FinderStoreProvider` 和 `ExplorerViewProvider`，对外提供单一 `<FinderProvider />` | M5：配合新增配置扩展参数 |
+| [index.tsx](../packages/file-explorer/src/index.tsx) | 组件包入口 | 只对外导出 `<FileExplorer />` 与相关类型；渲染外层样式隔离容器，挂载主题、材质与密度属性 | M5：补充面向业务集成的扩展 props 与 `ref` 句柄 |
+| [FinderProvider.tsx](../packages/file-explorer/src/context/FinderProvider.tsx) | 上下文统一入口 | 组合 `FinderStoreProvider`、`ExplorerViewProvider` 与 `ExplorerEventsProvider`，对外提供单一 `<FinderProvider />` | M5：配合新增配置扩展参数 |
 | [FinderStoreContext.tsx](../packages/file-explorer/src/context/FinderStoreContext.tsx) | 核心数据上下文 | 为每个实例创建独立的 store、严格模式下安全释放资源，提供 `useFinderStoreApi` 和 `useFinderStore` | 保持只放稳定的 store 引用，不混入界面状态 |
-| [ExplorerViewContext.tsx](../packages/file-explorer/src/context/ExplorerViewContext.tsx) | 界面状态与回调上下文 | 管理受控/非受控的 `viewMode`、稳定化外部回调，提供 `useFinderViewMode` 和 `useFinderOpenFile` | M5：按需扩展视图配置或拆分更多业务回调 |
-| [context/index.ts](../packages/file-explorer/src/context/index.ts) | 上下文目录出口 | 统一导出 Provider、类型定义和全部 Context Hooks，供内部组件和包入口引用 | 随新增 Context 同步补充 |
-| [ExplorerLayout.tsx](../packages/file-explorer/src/components/ExplorerLayout.tsx) | 页面四分区布局 | 组合顶部栏、左侧栏、主内容区（支持 `children` 替换）和底部状态栏 | M4：完善窄屏下的自适应布局 |
-| [NavigationBar.tsx](../packages/file-explorer/src/components/navigation/NavigationBar.tsx) | 顶部导航与地址栏 | 订阅当前路径和面包屑数据，动态更新搜索框提示文案 | M1：接通前进/后退/上一级按钮和面包屑点击；M4：支持地址栏输入和搜索 |
+| [ExplorerViewContext.tsx](../packages/file-explorer/src/context/ExplorerViewContext.tsx) | 视图模式上下文 | 管理受控/非受控的 `viewMode`，提供 `useFinderViewMode` | M5：按需扩展视图配置 |
+| [ExplorerEventsContext.tsx](../packages/file-explorer/src/context/ExplorerEventsContext.tsx) | 外部事件上下文 | 接收宿主传入的 `onOpenFile` 回调并保持引用稳定，提供 `useFinderOpenFile` | M5：补充 `onNavigate`、`onSelectionChange`、`onError` |
+| [context/index.ts](../packages/file-explorer/src/context/index.ts) | 上下文目录出口 | 统一导出包内业务组件使用的 `FinderProvider`、类型定义和 Context Hooks | 随新增 Context 同步补充 |
+| [ExplorerLayout.tsx](../packages/file-explorer/src/components/ExplorerLayout.tsx) | 页面四区域布局 | 组合顶部栏、左侧栏、主内容区（支持 `children` 替换）和底部状态栏 | M4：完善窄屏下的自适应布局 |
+| [NavigationBar.tsx](../packages/file-explorer/src/components/navigation/NavigationBar.tsx) | 顶部导航与地址栏 | 实现后退/前进/上一级/刷新按钮与禁用态、基于 `WinBreadcrumb` 的可点击面包屑，以及搜索框提示文案 | M4：支持地址栏输入、面包屑下拉菜单和搜索 |
 | [CommandBar.tsx](../packages/file-explorer/src/components/command-bar/CommandBar.tsx) | 顶部命令栏 | 渲染 Win11 风格的按钮分组、尺寸和分隔线 | M3：接入新建、剪切/复制/粘贴、重命名、删除、排序和查看菜单 |
-| [SidebarNav.tsx](../packages/file-explorer/src/components/sidebar/SidebarNav.tsx) | 左侧导航栏 | 展示快速访问列表，并根据当前路径高亮对应项 | M1/M4：支持点击跳转、多级目录树展开和懒加载 |
-| [ExplorerContent.tsx](../packages/file-explorer/src/components/content/ExplorerContent.tsx) | 主内容区分发组件 | 处理加载中、出错和空文件夹状态，按当前 `viewMode` 渲染具体视图 | M1：接入大图标视图 `LargeIconsView`（目前暂显示 `DetailsView`）、补充出错重试和双击回调 |
-| [DetailsView.tsx](../packages/file-explorer/src/components/content/DetailsView.tsx) | 详细信息表格视图 | 使用 TanStack Table v9 渲染四列表格，支持点击表头排序与 `aria-sort` 无障碍属性，预留虚拟滚动结构 | M1：双击打开；M2：选中、框选与键盘导航；M6：列宽拖拽和虚拟滚动 |
+| [SidebarNav.tsx](../packages/file-explorer/src/components/sidebar/SidebarNav.tsx) | 左侧导航栏 | 展示快速访问列表，并根据当前路径高亮对应项 | M4：支持点击跳转、多级目录树展开和懒加载；M5：支持业务自定义入口 |
+| [ExplorerContent.tsx](../packages/file-explorer/src/components/content/ExplorerContent.tsx) | 主内容区分发组件 | 处理加载中、出错重试和空文件夹状态，按当前 `viewMode` 渲染详细信息或大图标视图 | M2：补充框选和键盘导航容器 |
+| [DetailsView.tsx](../packages/file-explorer/src/components/content/DetailsView.tsx) | 详细信息表格视图 | 使用 TanStack Table v9 渲染四列表格，支持表头排序、双击进入/打开与空目录保留表头 | M2：选中、框选与键盘导航；M6：列宽拖拽和虚拟滚动 |
+| [LargeIconsView.tsx](../packages/file-explorer/src/components/content/LargeIconsView.tsx) | 大图标网格视图 | 渲染 `64px` 图标与自动换行文件名，共享同一份排序结果，支持双击进入/打开 | M2：选中、框选与键盘导航 |
 | [formatters.ts](../packages/file-explorer/src/components/content/formatters.ts) | 文本格式化工具 | 提供 Win11 中文风格的类型名称、24 小时制修改日期和文件大小格式化函数（含单元测试） | 按需补充更多文件扩展名映射 |
-| [StatusBar.tsx](../packages/file-explorer/src/components/status-bar/StatusBar.tsx) | 底部状态栏 | 实时显示当前目录的项目总数、加载状态和已选数量 | M1：右下角视图切换按钮接入 `useFinderViewMode()` |
-| [explorer.css](../packages/file-explorer/src/styles/explorer.css) | 布局尺寸与样式变量 | 定义基于 Win11 实测的尺寸变量、紧凑模式覆盖样式和搜索框 `100cqi` 宽度规则 | 随新视图和浮层组件持续补充 |
+| [StatusBar.tsx](../packages/file-explorer/src/components/status-bar/StatusBar.tsx) | 底部状态栏 | 显示当前目录的项目总数与加载状态，右下角按钮支持切换详细信息与大图标视图 | M2：显示已选择项目数与合计大小 |
+| [explorer.css](../packages/file-explorer/src/styles/explorer.css) | 布局尺寸与样式变量 | 定义基于 Win11 实测的尺寸变量、浅深色底色、紧凑模式样式和搜索框 `100cqi` 宽度规则 | 随新视图和浮层组件持续补充 |

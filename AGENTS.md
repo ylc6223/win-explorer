@@ -19,7 +19,7 @@ win-explorer/
 ├── docs/
 │   ├── ROADMAP.md             # 全局路线图与里程碑总表（仅在开启/完成里程碑时更新）
 │   ├── plans/                 # 里程碑实施计划（M<n>-<slug>.md，日常开发唯一进度勾选处）
-│   ├── acceptance/            # 里程碑验收清单（与 plans/ 同名配对，仅在验收与签收时勾选）
+│   ├── acceptance/            # 里程碑验收清单（与 plans/ 同名配对，仅在验收确认时勾选）
 │   ├── specs/                 # 长期契约与规范（ADAPTER-SPEC / API-DRAFT / ASSETS-INVENTORY）
 │   ├── research/              # 前期一次性调研与评审归档（ARCHITECTURE-REVIEW / REFERENCE-ANALYSIS）
 │   └── measurements/          # Windows 11 实测基准截图、控件树与像素测量数据
@@ -36,13 +36,13 @@ win-explorer/
 - `packages/file-explorer`：业务应用层，组合 `core` 与 `ui`；多实例必须通过 `FinderProvider` 按实例隔离 `createFinderStore`，严禁使用全局单例状态。
 
 ### 2. 三层 UI 组件分层（强制执行）
-1. **第 1 层：shadcn/ui v4 原语层（`packages/ui/src/components/ui/`）—— 绝对只读，严禁直接修改**
-   - 原语文件仅承担基础结构、Radix ARIA 无障碍与焦点管理职责，保持与官方 CLI 同步，避免升级冲突。
-2. **第 2 层：Win11 UI Kit 封装层（`packages/ui/src/components/win11/`）—— 组合原语，沉淀高频控件**
-   - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 原语**实现，统一从 `@win-explorer/ui` 导出。
+1. **第 1 层：shadcn/ui v4 基础组件层（`packages/ui/src/components/ui/`）—— 绝对只读，严禁直接修改**
+   - 这一层只负责基础结构、Radix ARIA 无障碍与焦点管理，保持与官方 CLI 同步，避免升级冲突。
+2. **第 2 层：Win11 UI Kit 封装层（`packages/ui/src/components/win11/`）—— 组合基础组件，整理高频控件**
+   - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 基础组件**实现，统一从 `@win-explorer/ui` 导出。
    - 按实际业务需要渐进封装，不提前堆砌未使用的空壳组件。
 3. **第 3 层：FileExplorer 业务应用层（`packages/file-explorer/src/components/`）—— 按功能目录拆分，只消费封装层**
-   - 按区域组织目录：`navigation/`、`command-bar/`、`sidebar/`、`content/`、`status-bar/`（单文件保持职责单一，避免巨石组件）。
+   - 按区域组织目录：`navigation/`、`command-bar/`、`sidebar/`、`content/`、`status-bar/`（单文件保持职责单一，避免过大的单文件组件）。
    - 优先消费 `@win-explorer/ui` 的 `win11/` 组件，严禁在业务层裸写重复的原生 `<button>` / `<input>` 和长串重复样式。
 
 ---
@@ -83,15 +83,15 @@ win-explorer/
 
 - 文档、代码注释、Commit Message 及沟通说明一律使用**简体中文**（代码标识符遵循 TypeScript/React 常规英文命名）。
 - **技术文档写作风格**：编写或修改架构文档、组件说明、使用指南与 API 文档时，采用平实自然的简体中文表达（参考 React 中文文档 `zh-hans.react.dev` 风格），讲清“为什么”和运转过程，避免工程黑话、汇报腔与生硬直译；具体步骤与用语对照表遵循 `zh-tech-docs-sop` Skill。
-- **文档归类与单一事实来源（禁止重复打钩）**：
-  - `docs/ROADMAP.md`：只管全局范围、技术选型与里程碑（M1~M6）总表状态；**不重复维护**正在进行中里程碑的每日细项勾选，只在里程碑启动、范围变更或最终关账时更新。
+- **文档归类与唯一维护原则（禁止重复打钩）**：
+  - `docs/ROADMAP.md`：只管全局范围、技术选型与里程碑（M1~M6）总表状态；**不重复维护**正在进行中里程碑的每日细项勾选，只在里程碑启动、范围变更或结束归档时更新。
   - `docs/plans/M<n>-<slug>.md`：**日常开发唯一频繁打钩的进度表**；只写分批技术拆解、涉及文件与开发进度，里程碑结束后冻结归档。
-  - `docs/acceptance/M<n>-<slug>.md`：与 `plans/` 同名配对；只写用户视角的交互/视觉/工程验收标准与签收结论，不写代码实现细节，仅在分批交付或里程碑收尾验收时勾选。
-  - `docs/specs/`：存放长期演进的接口协议与资产规范；凡对外契约或架构决策发生变更，须同步更新对应 `specs/` 文档与当前里程碑验收标准中的口径。
+  - `docs/acceptance/M<n>-<slug>.md`：与 `plans/` 同名配对；只写用户视角的交互/视觉/工程验收标准与结论记录，不写代码实现细节，仅在分批交付或里程碑收尾验收时勾选。
+  - `docs/specs/`：存放长期演进的接口协议与资产规范；凡对外接口或架构决策发生变更，须同步更新对应 `specs/` 文档与当前里程碑验收标准中的说明。
   - `docs/research/`：存放前期一次性调研与评审笔记，默认只读归档。
-- **里程碑标准开发 SOP（开工 → 分批推进 → 验收签收 → 关账）**：
+- **里程碑标准开发流程（开工 → 分批推进 → 验收确认 → 收尾归档）**：
   1. **开工建档**：启动新里程碑前，先在 `docs/acceptance/` 与 `docs/plans/` 建立同名配对文档，并在 `docs/ROADMAP.md` 挂上链接与「进行中」状态。
-  2. **分批推进**：每批开始前对齐关键设计细节；完成后通过全量校验命令，并更新 `docs/plans/` 进度与涉及的 `docs/specs/` 契约。
-  3. **验收签收**：对照 `docs/acceptance/` 逐项核对交互、叠图视觉与工程质量（含必要时的 `pnpm test:visual:explorer`），填写验收结论表。
-  4. **里程碑关账**：全部签收通过后，更新 `docs/ROADMAP.md` 里程碑状态与对应 P0~P2 需求项，冻结该里程碑计划文档。
+  2. **分批推进**：每批开始前对齐关键设计细节；完成后通过全量校验命令，并更新 `docs/plans/` 进度与涉及的 `docs/specs/` 协议文档。
+  3. **验收确认**：对照 `docs/acceptance/` 逐项核对交互、对比页视觉与工程质量（含必要时的 `pnpm visual:audit --scope m<n>`），填写验收结论表。
+  4. **收尾归档**：全部验收通过后，更新 `docs/ROADMAP.md` 里程碑状态与对应 P0~P2 需求项，冻结该里程碑计划文档。
 - 提交时注意不要将本地未跟踪的 `.agents/` 目录纳入版本控制。

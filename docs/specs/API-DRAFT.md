@@ -1,7 +1,7 @@
 # `<FileExplorer />` 对外 API 草案（M1-7）
 
-> **状态**：草案定稿（M1 起按本契约落位，M2 ~ M5 渐进补全实现）  
-> **目标**：提前约定 `<FileExplorer />` 的 Props、受控/非受控模式、事件回调、Ref 命令句柄与业务扩展点命名，确保 M1 ~ M4 内部实现不写死结构、M5 无返工接入。
+> **状态**：草案定稿（M1 起按本约定实现，M2 ~ M5 逐步补全）  
+> **目标**：提前约定 `<FileExplorer />` 的 Props、受控/非受控模式、事件回调、Ref 命令句柄与业务扩展点命名，确保 M1 ~ M4 内部实现不写死结构、M5 接入时不返工。
 
 ---
 
@@ -28,14 +28,14 @@ export type ExplorerDensity = "normal" | "compact";
 
 ## 二、`<FileExplorer />` Props 契约
 
-| 分组 | Prop 名称 | 类型 | 默认值 | 落地里程碑 | 说明 |
+| 分组 | Prop 名称 | 类型 | 默认值 | 实现阶段 | 说明 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **数据源** | `adapter` | `FileSystemAdapter` | **必填** | 已落地 | 文件系统适配器（由消费方显式传入，无内置假数据兜底；仅首次挂载生效，如需切换数据源或重置实例请修改组件 `key`；组件卸载时不会调用 `adapter.dispose()`，由宿主自行管理释放） |
-| **主题外观** | `theme` | `ThemePreset` | `"win11-light"` | 已落地 | 主题预设（浅色 / 深色） |
-| | `material` | `MaterialPreset` | `"mica"` | 已落地 | 顶栏与侧栏材质（`mica` / `solid`） |
-| | `density` | `ExplorerDensity` | `"normal"` | 已落地 | 布局密度（`normal` / `compact`） |
-| | `className` | `string` | `undefined` | 已落地 | 外层 `.we-root` 容器自定义类名 |
-| **路径导航** | `initialPath` | `string` | `"/"` | 已落地 | 首次挂载时的初始打开路径（仅初始化生效；如需重置实例，通过 `key` 控制） |
+| **数据源** | `adapter` | `FileSystemAdapter` | **必填** | 已完成 | 文件系统适配器（由消费方显式传入，无内置默认假数据；仅首次挂载生效，如需切换数据源或重置实例请修改组件 `key`；组件卸载时不会调用 `adapter.dispose()`，由宿主自行管理释放） |
+| **主题外观** | `theme` | `ThemePreset` | `"win11-light"` | 已完成 | 主题预设（浅色 / 深色） |
+| | `material` | `MaterialPreset` | `"mica"` | 已完成 | 顶栏与侧栏材质（`mica` / `solid`） |
+| | `density` | `ExplorerDensity` | `"normal"` | 已完成 | 布局密度（`normal` / `compact`） |
+| | `className` | `string` | `undefined` | 已完成 | 外层 `.we-root` 容器自定义类名 |
+| **路径导航** | `initialPath` | `string` | `"/"` | 已完成 | 首次挂载时的初始打开路径（仅初始化生效；如需重置实例，通过 `key` 控制） |
 | | `onNavigate` | `(path: string) => void` | `undefined` | M5 | 路径变更时通知外部（不提供受控 `path`，外部主动跳转使用 `ref.navigate()`） |
 | **视图模式** | `defaultViewMode` | `ExplorerViewMode` | `"details"` | **M1** | 非受控模式初始视图 |
 | | `viewMode` | `ExplorerViewMode` | `undefined` | **M1** | 受控当前视图模式 |
@@ -43,13 +43,13 @@ export type ExplorerDensity = "normal" | "compact";
 | **选中状态** | `onSelectionChange` | `(items: FileItem[]) => void` | `undefined` | M2 / M5 | 选中集合变化时触发（不提供受控 `selectedPaths`，外部主动修改选中项使用 `ref.select()` / `ref.clearSelection()`） |
 | **核心事件** | `onOpenFile` | `(item: FileItem) => void` | `undefined` | **M1** | 双击或回车打开普通文件时触发 |
 | | `onError` | `(error: FinderError) => void` | `undefined` | M5 | 目录加载或文件操作失败时通知外部 |
-| **高级插槽** | `children` | `ReactNode` | `undefined` | 已落地 | 可选自定义内容区；未传入时渲染内置文件视图（不推荐常规业务覆盖） |
+| **高级插槽** | `children` | `ReactNode` | `undefined` | 已完成 | 可选自定义内容区；未传入时渲染内置文件视图（不推荐常规业务覆盖） |
 
-> **对外导出边界**：`@win-explorer/file-explorer` 默认只对外暴露 `<FileExplorer />` 组件、相关 Prop 类型与（M5 的）`ref` 句柄，不将内部 `FinderProvider` 或 Store Hooks 作为公开 API；需要无头状态引擎的自定义场景请直接使用 `@win-explorer/core`。
+> **对外导出边界**：`@win-explorer/file-explorer` 默认只对外暴露 `<FileExplorer />` 组件、相关 Prop 类型与（M5 的）`ref` 句柄，不将内部 `FinderProvider` 或 Store Hooks 作为公开 API；需要纯状态引擎的自定义场景请直接使用 `@win-explorer/core`。
 
 ---
 
-## 三、Ref 命令句柄规划（M5 落地）
+## 三、Ref 命令句柄规划（M5 实现）
 
 通过 `ref`（React 19 直接作为 Prop，React 18 兼容 `forwardRef`）对外暴露实例级命令：
 
@@ -75,7 +75,7 @@ export interface FileExplorerHandle {
 
 ---
 
-## 四、业务扩展点规划（M5 落地，M1 预留结构）
+## 四、业务扩展点规划（M5 实现，M1 预留结构）
 
 ### 1. 详细信息视图自定义列（兼容 `@tanstack/react-table`）
 为满足业务方在详细信息视图追加“作者 / 审批状态 / 标签”等基于 `FileItem.meta` 的列，并允许自定义排序方向与比较规则，约定列定义结构如下：
