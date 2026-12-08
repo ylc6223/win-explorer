@@ -23,7 +23,7 @@ win-explorer/
 │   ├── specs/                 # 长期契约与规范（ADAPTER-SPEC / API-DRAFT / ASSETS-INVENTORY）
 │   ├── research/              # 前期一次性调研与评审归档（ARCHITECTURE-REVIEW / REFERENCE-ANALYSIS）
 │   └── measurements/          # Windows 11 实测基准截图、控件树与像素测量数据
-└── reference/           # 只读参考仓库（win11React、daedalOS、react-finder），严禁修改
+└── reference/           # 只读参考仓库（win11React、daedalOS、react-finder、data-table 等），严禁修改任何文件
 ```
 
 ---
@@ -44,6 +44,11 @@ win-explorer/
 3. **第 3 层：FileExplorer 业务应用层（`packages/file-explorer/src/components/`）—— 按功能目录拆分，只消费封装层**
    - 按区域组织目录：`navigation/`、`command-bar/`、`sidebar/`、`content/`、`status-bar/`（单文件保持职责单一，避免过大的单文件组件）。
    - 优先消费 `@win-explorer/ui` 的 `win11/` 组件，严禁在业务层裸写重复的原生 `<button>` / `<input>` 和长串重复样式。
+
+### 3. 只读参考目录约束（`reference/`）
+- `reference/` 下的所有参考项目（`win11React`、`daedalOS`、`react-finder`、`data-table` 等）仅用于调研、交互对照与视觉参考，**绝对只读，严禁修改其中的任何源码、配置、资源或依赖锁文件**（也不要对其进行格式化、重构或自动修复）。
+- 严禁在 `packages/`、`apps/` 或 `scripts/` 中直接导入、引用 `reference/` 内的代码与静态资源。
+- 如仅需在本地启动参考项目体验效果，应保持其工作区干净（安装依赖时优先使用 `npm ci` 等不改写锁文件的方式），且 `reference/` 已在根目录 `.gitignore` 中忽略，禁止将其纳入主仓库版本控制。
 
 ---
 
@@ -94,4 +99,4 @@ win-explorer/
   2. **分批推进**：每批开始前对齐关键设计细节；完成后通过全量校验命令，并更新 `docs/plans/` 进度与涉及的 `docs/specs/` 协议文档。
   3. **验收确认**：对照 `docs/acceptance/` 逐项核对交互、对比页视觉与工程质量（含必要时的 `pnpm visual:audit --scope m<n>`），填写验收结论表。
   4. **收尾归档**：全部验收通过后，更新 `docs/ROADMAP.md` 里程碑状态与对应 P0~P2 需求项，冻结该里程碑计划文档。
-- 提交时注意不要将本地未跟踪的 `.agents/` 目录纳入版本控制。
+- 提交时注意不要将本地未跟踪的 `.agents/` 或只读目录 `reference/` 纳入版本控制。
