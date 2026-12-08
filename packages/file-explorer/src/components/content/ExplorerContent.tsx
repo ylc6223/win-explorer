@@ -4,15 +4,20 @@ import { useFinderStore, useFinderViewMode } from "../../context";
 import { DetailsView } from "./DetailsView";
 
 /**
- * 资源管理器默认主视图内容区：
- * 订阅当前目录条目与加载状态，按实例 viewMode 分发渲染对应视图。
+ * 资源管理器默认的主内容区。
+ *
+ * 负责读取当前目录数据和视图模式，在加载中、出错、空文件夹和具体文件视图之间切换。
  */
 export function ExplorerContent() {
+  // 读取当前视图模式（只订阅视图上下文，不和其他状态混在一起）
   const [viewMode] = useFinderViewMode();
+  // 为当前组件实例创建带缓存的 selector，避免每次渲染都生成新的列表数组
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
+  // 订阅当前目录的元信息（加载状态、错误等）以及排序和筛选后的文件列表
   const directory = useFinderStore(selectDirectory);
   const items = useFinderStore((state) => selectVisibleItems(state, state.currentPath));
 
+  // 加载出错时直接展示错误提示
   if (directory?.error) {
     return (
       <div className="we:flex we:flex-1 we:items-center we:justify-center we:p-6">
@@ -23,6 +28,7 @@ export function ExplorerContent() {
     );
   }
 
+  // 目录尚未加载完成且暂无缓存数据时显示加载提示；已有旧数据时保留列表避免闪烁
   if (!directory || (directory.status === "loading" && items.length === 0)) {
     return (
       <div className="we:flex we:flex-1 we:items-center we:justify-center we:p-6">
@@ -33,6 +39,7 @@ export function ExplorerContent() {
     );
   }
 
+  // 当前目录加载完成但没有任何条目时，显示空文件夹提示
   if (items.length === 0) {
     return (
       <div className="we:flex we:flex-1 we:justify-center we:pt-6">
@@ -43,7 +50,7 @@ export function ExplorerContent() {
     );
   }
 
-  // M1 第二批将在此接入 LargeIconsView，目前统一回退到 DetailsView。
+  // 后续会在这里接入大图标视图（LargeIconsView），目前先用详细信息视图展示
   if (viewMode === "large-icons") {
     return <DetailsView items={items} />;
   }

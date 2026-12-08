@@ -4,15 +4,12 @@ import type { ReactNode } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
 import { type ExplorerViewMode, FinderProvider } from "./context";
 
-export {
-  type ExplorerViewMode,
-  FinderProvider,
-  type FinderProviderProps,
-  useFinderOpenFile,
-  useFinderStore,
-  useFinderStoreApi,
-  useFinderViewMode,
-} from "./context";
+export type { ExplorerViewMode } from "./context";
+/**
+ * @internal 仅供 Playground 测量页 FixtureContent 过渡读取当前目录使用，
+ * M1 第四批移除临时假列表后将从包入口收回。
+ */
+export { useFinderStore } from "./context";
 
 export type ExplorerDensity = "normal" | "compact";
 

@@ -9,57 +9,75 @@ import {
   createContext,
   useContext,
   useEffect,
-  useMemo,
   useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
 
 export interface FinderStoreProviderProps {
-  /** 文件系统适配器（由消费方显式传入，不内置假数据兜底） */
+  /** 文件系统适配器，仅在首次挂载时生效；如需切换数据源，请变更组件 key */
   adapter: FileSystemAdapter;
-  /** 初始打开路径，默认为根目录 "/" */
+  /** 首次挂载时的初始路径，默认为根目录 "/" */
   initialPath?: string;
   children: ReactNode;
 }
 
+// 默认值为 null，用来在自定义 Hook 中判断是否漏包了 FinderProvider
 const FinderStoreContext = createContext<FinderStoreApi | null>(null);
 
+function isDevEnvironment(): boolean {
+  if (typeof process !== "undefined" && process.env) {
+    return process.env.NODE_ENV !== "production";
+  }
+  return Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV);
+}
+
 /**
- * 为单个资源管理器实例创建并管理隔离的 FinderStore 生命周期。
- * Context 值直接指向稳定的 FinderStoreApi 引用，不随 UI 展示态或外部回调变化而触发订阅者重渲染。
+ * 为当前资源管理器实例创建独立的 store，并在挂载与卸载时对称管理其生命周期。
+ *
+ * - 构造阶段不触发网络请求或监听订阅（autoLoad / autoWatch 均为 false），确保渲染纯净；
+ * - 真正挂载后在 Effect 里调用 start()，卸载时调用 destroy()，安全兼容 React StrictMode；
+ * - 外部传入的 adapter 由宿主管理生命周期，这里设置 disposeAdapter: false，卸载时不替宿主销毁。
  */
 export function FinderStoreProvider({
   adapter,
   initialPath = "/",
   children,
 }: FinderStoreProviderProps) {
-  const initialPathRef = useRef(initialPath);
-  const store = useMemo(
-    () =>
-      createFinderStore({
-        adapter,
-        initialPath: initialPathRef.current,
-        autoLoad: true,
-      }),
-    [adapter]
+  const [initialAdapter] = useState(adapter);
+  const [store] = useState<FinderStoreApi>(() =>
+    createFinderStore({
+      adapter,
+      initialPath,
+      autoLoad: false,
+      autoWatch: false,
+      disposeAdapter: false,
+    })
   );
 
-  const activeStore = useRef<FinderStoreApi | null>(null);
+  // 开发环境下提示 adapter 引用变更不会重建实例，引导统一通过 key 重置
+  const warnedAdapterChangeRef = useRef(false);
   useEffect(() => {
-    activeStore.current = store;
+    if (isDevEnvironment() && !warnedAdapterChangeRef.current && adapter !== initialAdapter) {
+      warnedAdapterChangeRef.current = true;
+      console.warn(
+        "[FileExplorer] adapter 仅在首次挂载时生效；如需切换数据源或重置实例，请修改组件的 key。"
+      );
+    }
+  }, [adapter, initialAdapter]);
+
+  useEffect(() => {
+    store.start();
     return () => {
-      activeStore.current = null;
-      // StrictMode 会立即重新挂载同一 Effect，等这一轮结束再释放真正退出的实例。
-      queueMicrotask(() => {
-        if (activeStore.current !== store) store.destroy();
-      });
+      store.destroy();
     };
   }, [store]);
 
+  // 使用 .Provider 写法以同时兼容 React 18 和 React 19
   return <FinderStoreContext.Provider value={store}>{children}</FinderStoreContext.Provider>;
 }
 
-/** 获取当前实例隔离的 FinderStoreApi（用于命令派发与一次性读取） */
+/** 读取当前实例的 store 对象，常用于在事件回调中触发操作或一次性读取状态 */
 export function useFinderStoreApi(): FinderStoreApi {
   const store = useContext(FinderStoreContext);
   if (!store) {
@@ -69,8 +87,10 @@ export function useFinderStoreApi(): FinderStoreApi {
 }
 
 /**
- * 订阅当前实例的 FinderStore 状态片段（基于 React 原生 useSyncExternalStore）。
- * 注意：selector 应返回稳定引用（原始字段或基础类型），派生数组请配合 useMemo 使用。
+ * 按需订阅当前实例 store 中的部分数据（基于 React 原生 useSyncExternalStore）。
+ *
+ * 注意：selector 应尽量返回稳定的值（如原始字段或带缓存的 selector）；
+ * 如果需要返回派生数组或新对象，请配合缓存 selector 或 useMemo 使用。
  */
 export function useFinderStore<T>(selector: (state: FinderStore) => T): T {
   const store = useFinderStoreApi();

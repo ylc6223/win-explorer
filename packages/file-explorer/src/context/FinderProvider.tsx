@@ -1,27 +1,32 @@
 import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
 import type { ReactNode } from "react";
+import { ExplorerEventsProvider } from "./ExplorerEventsContext";
 import { type ExplorerViewMode, ExplorerViewProvider } from "./ExplorerViewContext";
 import { FinderStoreProvider } from "./FinderStoreContext";
 
 export interface FinderProviderProps {
-  /** 文件系统适配器（由消费方显式传入，不内置假数据兜底） */
+  /** 文件系统适配器，由外部应用传入；仅首次挂载生效，切换请变更 key */
   adapter: FileSystemAdapter;
-  /** 初始打开路径，默认为根目录 "/" */
+  /** 首次打开时的初始路径，默认为根目录 "/" */
   initialPath?: string;
-  /** 受控视图模式 */
+  /** 受控视图模式，传入后由外部控制当前视图 */
   viewMode?: ExplorerViewMode;
-  /** 非受控初始视图模式，默认为 "details" */
+  /** 非受控模式的初始视图，默认为 "details" */
   defaultViewMode?: ExplorerViewMode;
-  /** 视图模式切换回调 */
+  /** 视图模式变化时的回调 */
   onViewModeChange?: (mode: ExplorerViewMode) => void;
-  /** 打开普通文件回调 */
+  /** 用户打开普通文件时的回调 */
   onOpenFile?: (item: FileItem) => void;
   children: ReactNode;
 }
 
 /**
- * 组合单个资源管理器实例的核心引擎 Store 上下文与 UI 展示态上下文。
- * 对外保持单一入口，内部按变化频率隔离两层 Context。
+ * 单个资源管理器实例的统一上下文入口（包内部使用）。
+ *
+ * 内部拆成三层相互独立的 Provider：
+ * 1. FinderStoreProvider：提供稳定的 core store 引用并对称管理启动与清理；
+ * 2. ExplorerViewProvider：管理会随交互变化的视图模式；
+ * 3. ExplorerEventsProvider：透传引用永不变化的外部事件回调。
  */
 export function FinderProvider({
   adapter,
@@ -38,9 +43,8 @@ export function FinderProvider({
         viewMode={viewMode}
         defaultViewMode={defaultViewMode}
         onViewModeChange={onViewModeChange}
-        onOpenFile={onOpenFile}
       >
-        {children}
+        <ExplorerEventsProvider onOpenFile={onOpenFile}>{children}</ExplorerEventsProvider>
       </ExplorerViewProvider>
     </FinderStoreProvider>
   );
