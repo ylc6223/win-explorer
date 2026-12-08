@@ -10,11 +10,9 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(we);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(we);
-
-@custom-variant dark (&:is(.dark *, [data-theme="win11-dark"], [data-theme="win11-dark"] *));
+@import "./tokens-theme.css";
 
 @source "../";
-@source "../../../file-explorer/src";
 
 .we-root {
   /* =========================================================================
@@ -340,105 +338,4 @@
 .we-root .we-scroll::-webkit-scrollbar-thumb:hover {
   background-color: var(--we-scrollbar-thumb-hover);
   border-width: 2px;
-}
-
-/* ===========================================================================
- * Tailwind v4 @theme inline 语义类注册：
- * 既包含 shadcn v4 令牌，也直出 we-* 语义类（如 we:bg-we-content / we:text-we-secondary）
- * =========================================================================== */
-@theme inline {
-  /* Win11 专属语义色 */
-  --color-we-canvas: var(--we-bg-canvas);
-  --color-we-canvas-secondary: var(--we-bg-canvas-secondary);
-  --color-we-layer: var(--we-bg-layer);
-  --color-we-layer-alt: var(--we-bg-layer-alt);
-  --color-we-card: var(--we-bg-card);
-  --color-we-content: var(--we-bg-content);
-  --color-we-elevated: var(--we-bg-elevated);
-  --color-we-flyout: var(--we-bg-flyout);
-  --color-we-smoke: var(--we-bg-smoke);
-
-  --color-we-primary: var(--we-text-primary);
-  --color-we-secondary: var(--we-text-secondary);
-  --color-we-tertiary: var(--we-text-tertiary);
-  --color-we-disabled: var(--we-text-disabled);
-  --color-we-on-accent: var(--we-text-on-accent);
-
-  --color-we-subtle-hover: var(--we-subtle-hover);
-  --color-we-subtle-active: var(--we-subtle-active);
-  --color-we-control: var(--we-control-bg);
-  --color-we-control-hover: var(--we-control-hover);
-  --color-we-control-active: var(--we-control-active);
-  --color-we-control-strong: var(--we-control-strong);
-
-  --color-we-accent: var(--we-accent);
-  --color-we-accent-hover: var(--we-accent-hover);
-  --color-we-accent-text: var(--we-accent-text);
-  --color-we-success: var(--we-status-success);
-  --color-we-success-bg: var(--we-status-success-bg);
-  --color-we-caution: var(--we-status-caution);
-  --color-we-caution-bg: var(--we-status-caution-bg);
-  --color-we-critical: var(--we-status-critical);
-  --color-we-critical-bg: var(--we-status-critical-bg);
-  --color-we-neutral: var(--we-status-neutral);
-  --color-we-neutral-bg: var(--we-status-neutral-bg);
-
-  --color-we-item-selected: var(--we-item-selected);
-  --color-we-item-selected-hover: var(--we-item-selected-hover);
-  --color-we-item-selected-border: var(--we-item-selected-border);
-  --color-we-marquee-bg: var(--we-marquee-bg);
-  --color-we-marquee-border: var(--we-marquee-border);
-
-  --color-we-border-control: var(--we-border-control);
-  --color-we-border-control-strong: var(--we-border-control-strong);
-  --color-we-border-strong: var(--we-border-strong);
-  --color-we-border-card: var(--we-border-card);
-  --color-we-border-divider: var(--we-border-divider);
-  --color-we-border-flyout: var(--we-border-flyout);
-
-  /* Win11 几何圆角与阴影 */
-  --radius-we-control: var(--we-radius-control);
-  --radius-we-overlay: var(--we-radius-overlay);
-  --shadow-we-tooltip: var(--we-shadow-tooltip);
-  --shadow-we-card: var(--we-shadow-card);
-  --shadow-we-flyout: var(--we-shadow-flyout);
-  --shadow-we-dialog: var(--we-shadow-dialog);
-
-  /* shadcn/ui v4 标准语义映射 */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }

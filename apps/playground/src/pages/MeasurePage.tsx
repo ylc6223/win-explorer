@@ -229,7 +229,11 @@ export function MeasurePage({ theme, material, onThemeChange }: DemoPageProps) {
                 material={material}
                 density={density}
               >
-                <FixtureContent icons={reference.icons} />
+                <FixtureContent
+                  path={reference.path}
+                  adapter={weTestAdapter}
+                  icons={reference.icons}
+                />
               </FileExplorer>
               {overlayVisible && (
                 <ScreenshotOverlay

@@ -13,7 +13,8 @@
       ".turbo",
       "pnpm-lock.yaml",
       "reference",
-      "packages/ui/src/styles/theme.css"
+      "packages/ui/src/styles/theme.css",
+      "packages/file-explorer/src/styles/explorer.css"
     ]
   },
   "formatter": {

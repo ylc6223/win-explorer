@@ -1,11 +1,9 @@
 import {
   type FileItem,
+  type FileSystemAdapter,
   formatDate,
   formatFileSize,
-  selectChildren,
-  selectDirectory,
 } from "@win-explorer/core";
-import { useFinderStore } from "@win-explorer/file-explorer";
 import {
   FileIcon,
   Table,
@@ -15,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@win-explorer/ui";
+import { useEffect, useState } from "react";
 
 const dateFormat: Intl.DateTimeFormatOptions = {
   timeZone: "UTC",
@@ -32,22 +31,58 @@ function typeLabel(item: FileItem): string {
   return typeof label === "string" ? label : "文件";
 }
 
-/** 只为叠图示例渲染同一 Finder 实例内的测试目录。 */
-export function FixtureContent({ icons }: { icons: boolean }) {
-  const directory = useFinderStore(selectDirectory);
-  const items = useFinderStore((state) => selectChildren(state, state.currentPath));
+interface FixtureDirectoryState {
+  status: "loading" | "loaded" | "error";
+  items: FileItem[];
+}
 
-  if (directory?.error) {
+export interface FixtureContentProps {
+  /** 要展示的测试目录路径 */
+  path: string;
+  /** 测试目录数据源适配器 */
+  adapter: FileSystemAdapter;
+  /** 是否按大图标网格渲染 */
+  icons: boolean;
+}
+
+/** 只为旧版叠图备份页渲染测试目录，直接消费传入的 adapter，不依赖内部 store hook。 */
+export function FixtureContent({ path, adapter, icons }: FixtureContentProps) {
+  const [state, setState] = useState<FixtureDirectoryState>({
+    status: "loading",
+    items: [],
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: "loading", items: [] });
+
+    void adapter
+      .list(path, { signal: controller.signal })
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        setState({ status: "loaded", items: result.items });
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setState({ status: "error", items: [] });
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [adapter, path]);
+
+  if (state.status === "error") {
     return (
       <p className="measure-fixture-message" role="alert">
         测试目录加载失败。
       </p>
     );
   }
-  if (!directory || directory.status === "loading" || items.length === 0) {
+  if (state.status === "loading" || state.items.length === 0) {
     return (
       <output className="measure-fixture-message">
-        {directory?.status === "loaded" ? "此文件夹为空。" : "正在加载测试目录…"}
+        {state.status === "loaded" ? "此文件夹为空。" : "正在加载测试目录…"}
       </output>
     );
   }
@@ -55,7 +90,7 @@ export function FixtureContent({ icons }: { icons: boolean }) {
   if (icons) {
     return (
       <ul className="measure-fixture-icons" aria-label="WE-Test 大图标">
-        {items.map((item) => (
+        {state.items.map((item) => (
           <li key={item.path}>
             <FileIcon entry={item} size={64} />
             <span>{item.name}</span>
@@ -82,7 +117,7 @@ export function FixtureContent({ icons }: { icons: boolean }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {items.map((item) => (
+        {state.items.map((item) => (
           <TableRow key={item.path}>
             <TableCell title={item.name}>
               <span className="measure-fixture-name">

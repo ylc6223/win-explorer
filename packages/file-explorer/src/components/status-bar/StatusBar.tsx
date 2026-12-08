@@ -1,6 +1,7 @@
 import { GridRegular, TextBulletListLtrRegular } from "@fluentui/react-icons";
-import { selectChildren, selectIsLoading } from "@win-explorer/core";
+import { createVisibleItemsSelector, selectIsLoading } from "@win-explorer/core";
 import { WinButton, WinDivider } from "@win-explorer/ui";
+import { useMemo } from "react";
 import { useFinderStore, useFinderViewMode } from "../../context";
 
 /**
@@ -8,7 +9,8 @@ import { useFinderStore, useFinderViewMode } from "../../context";
  * 左侧显示当前目录项目总数与选中计数，右侧为详细信息/大图标视图切换按钮。
  */
 export function StatusBar() {
-  const items = useFinderStore((s) => selectChildren(s, s.currentPath));
+  const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
+  const items = useFinderStore((s) => selectVisibleItems(s, s.currentPath));
   const isLoading = useFinderStore((s) => selectIsLoading(s));
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const [viewMode, setViewMode] = useFinderViewMode();

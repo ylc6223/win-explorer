@@ -44,6 +44,10 @@ export interface WinBreadcrumbProps
 /** 实测 `...` 折叠按钮宽度（07-breadcrumb-dropdown.json · 31px） */
 const OVERFLOW_BUTTON_WIDTH = 31;
 
+function getSegmentCacheKey(item: Pick<WinBreadcrumbItem, "id" | "label">): string {
+  return `${item.id}\0${item.label}`;
+}
+
 /**
  * Windows 11 风格面包屑地址栏（基于只读 shadcn Breadcrumb 原语与 WinButton 组合封装）。
  *
@@ -68,10 +72,11 @@ export function WinBreadcrumb({
   const segmentWidthsRef = React.useRef<Map<string, number>>(new Map());
   const [autoHiddenCount, setAutoHiddenCount] = React.useState(0);
 
-  // items 变化时重置折叠数，待下一帧按最新内容重新测量
-  const itemsSignature = items.map((item) => `${item.id}:${item.label}`).join("\0");
+  // items 变化时清空旧宽度缓存并重置折叠数，确保改名或切路径后按最新文案完整重测
+  const itemsSignature = items.map((item) => getSegmentCacheKey(item)).join("\u0001");
   // biome-ignore lint/correctness/useExhaustiveDependencies: 依赖序列化签名即可在条目内容变化时准确复位。
   React.useLayoutEffect(() => {
+    segmentWidthsRef.current.clear();
     setAutoHiddenCount(0);
   }, [itemsSignature]);
 
@@ -87,22 +92,22 @@ export function WinBreadcrumb({
     }
 
     // 采集当前可见段的最新自然宽度（按钮项宽度 + 若紧跟分隔符则加上分隔符宽度）
-    const itemNodes = container.querySelectorAll<HTMLLIElement>("[data-we-crumb-id]");
+    const itemNodes = container.querySelectorAll<HTMLLIElement>("[data-we-crumb-key]");
     for (const node of itemNodes) {
-      const id = node.dataset.weCrumbId;
-      if (!id) continue;
+      const cacheKey = node.dataset.weCrumbKey;
+      if (!cacheKey) continue;
       let width = node.offsetWidth;
       const next = node.nextElementSibling;
       if (next instanceof HTMLElement && next.dataset.slot === "breadcrumb-separator") {
         width += next.offsetWidth;
       }
       if (width > 0) {
-        segmentWidthsRef.current.set(id, width);
+        segmentWidthsRef.current.set(cacheKey, width);
       }
     }
 
     // 若还有未测过宽度的项，暂保持完整渲染等待测量
-    const widths = items.map((item) => segmentWidthsRef.current.get(item.id));
+    const widths = items.map((item) => segmentWidthsRef.current.get(getSegmentCacheKey(item)));
     if (widths.some((w) => w === undefined)) return;
 
     const numericWidths = widths as number[];
@@ -130,8 +135,12 @@ export function WinBreadcrumb({
     setAutoHiddenCount(Math.max(0, items.length - visibleCount));
   }, [items, maxVisibleItems]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 折叠复位回 0 重新渲染全量段后需立刻补测自然宽度。
   React.useLayoutEffect(() => {
     computeAutoHidden();
+  }, [computeAutoHidden, autoHiddenCount]);
+
+  React.useLayoutEffect(() => {
     const container = listContainerRef.current;
     if (!container || maxVisibleItems !== undefined || typeof ResizeObserver === "undefined") {
       return;
@@ -198,6 +207,7 @@ export function WinBreadcrumb({
               <React.Fragment key={item.id}>
                 <BreadcrumbItem
                   data-we-crumb-id={item.id}
+                  data-we-crumb-key={getSegmentCacheKey(item)}
                   className={cn("we:min-w-0 we:gap-0", isLast ? "we:shrink-[0.25]" : "we:shrink")}
                 >
                   <WinButton

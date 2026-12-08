@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { WinButton } from "./WinButton";
+import { WinDivider } from "./WinDivider";
+import { WinInput } from "./WinInput";
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("WinButton 封装层行为", () => {
+  it("默认 type 为 button，正常响应点击并在 disabled 时阻止触发", () => {
+    const onClick = vi.fn();
+    const { container, rerender } = render(
+      <WinButton variant="accent" size="sm" onClick={onClick}>
+        确定
+      </WinButton>
+    );
+
+    const button = within(container).getByRole("button", { name: "确定" }) as HTMLButtonElement;
+    expect(button.type).toBe("button");
+    expect(button.className).toContain("we:bg-we-accent");
+
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <WinButton variant="accent" size="sm" disabled onClick={onClick}>
+        确定
+      </WinButton>
+    );
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("WinInput 封装层行为", () => {
+  it("支持前置图标、尾部插槽与输入变更回调", () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <WinInput
+        aria-label="搜索"
+        placeholder="输入关键词"
+        leadingIcon={<span data-testid="leading">L</span>}
+        trailingSlot={<span data-testid="trailing">R</span>}
+        onChange={onChange}
+      />
+    );
+
+    expect(within(container).getByTestId("leading").textContent).toBe("L");
+    expect(within(container).getByTestId("trailing").textContent).toBe("R");
+
+    const input = within(container).getByRole("textbox", { name: "搜索" }) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "方案" } });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(input.value).toBe("方案");
+  });
+
+  it("readOnly 模式下保持只读属性并禁用聚焦下划线样式", () => {
+    const { container } = render(<WinInput aria-label="只读框" readOnly value="固定内容" />);
+    const input = within(container).getByRole("textbox", { name: "只读框" }) as HTMLInputElement;
+    expect(input.readOnly).toBe(true);
+    expect(input.className).toContain("we:cursor-default");
+    expect(input.parentElement?.className).not.toContain("we:focus-within:bg-we-elevated");
+  });
+});
+
+describe("WinDivider 封装层行为", () => {
+  it("默认渲染水平分割线，并支持切换为垂直分割线", () => {
+    const { container, rerender } = render(<WinDivider />);
+    const divider = container.querySelector('[data-slot="separator"]');
+    expect(divider?.getAttribute("data-orientation")).toBe("horizontal");
+
+    rerender(<WinDivider orientation="vertical" />);
+    expect(divider?.getAttribute("data-orientation")).toBe("vertical");
+  });
+});

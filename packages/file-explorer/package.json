@@ -14,7 +14,7 @@
   },
   "files": ["dist"],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && tailwindcss -i src/styles/explorer.css -o dist/explorer.css --minify",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
@@ -29,7 +29,9 @@
     "@win-explorer/ui": "workspace:*"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.1.4",
     "@testing-library/react": "^16.3.3",
-    "jsdom": "^31.0.1"
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.1.4"
   }
 }

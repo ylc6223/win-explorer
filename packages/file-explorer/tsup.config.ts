@@ -5,7 +5,6 @@ export default defineConfig({
   format: ["esm"],
   dts: true,
   clean: true,
-  publicDir: "src/styles",
   sourcemap: true,
   external: ["react", "react-dom"],
 });

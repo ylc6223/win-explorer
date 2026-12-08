@@ -1,7 +1,18 @@
 /*
- * Explorer 专属布局令牌。基准为 Windows 11 26H2，Build 10.0.26300.9974，缩放 100%。
+ * Explorer 专属布局令牌与自身 Tailwind v4 工具类编译入口：
+ * 仅扫描 packages/file-explorer/src 自身源码，复用 @win-explorer/ui/tokens-theme.css 语义映射，
+ * 避免底层 UI 包反向依赖上层业务包。
+ *
+ * 基准为 Windows 11 26H2，Build 10.0.26300.9974，缩放 100%。
  * 每个声明后的路径指向 docs/measurements/explorer-24h2/metrics.json。
  */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(we);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(we);
+@import "@win-explorer/ui/tokens-theme.css";
+
+@source "../";
+
 .we-root.we-explorer {
   container-type: inline-size;
 
