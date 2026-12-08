@@ -1,5 +1,6 @@
 import type { MaterialPreset, ThemePreset } from "@win-explorer/ui";
 import type { ComponentType } from "react";
+import { ComparePage } from "./pages/ComparePage";
 import { ExplorerPage } from "./pages/ExplorerPage";
 import { IconsPage } from "./pages/IconsPage";
 import { MeasurePage } from "./pages/MeasurePage";
@@ -46,9 +47,15 @@ export const DEMO_ROUTES: DemoRoute[] = [
     component: IconsPage,
   },
   {
+    path: "/compare",
+    title: "真组件对比",
+    description: "用真实 FileExplorer 与 Windows 11 基准截图左右分栏或叠图对照。",
+    component: ComparePage,
+  },
+  {
     path: "/measure",
-    title: "叠图对比",
-    description: "将 Web 渲染结果叠在 Windows 11 基准截图上对照。",
+    title: "叠图对比（旧版备份）",
+    description: "保留假列表用于对照的旧版叠图页。",
     component: MeasurePage,
   },
 ];
