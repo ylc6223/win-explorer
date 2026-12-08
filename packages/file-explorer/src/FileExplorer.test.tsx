@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
-import type { FileItem } from "@win-explorer/core";
+import type { FileItem, FileSystemAdapter, ListResult } from "@win-explorer/core";
+import { FinderError } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ExplorerViewMode, FileExplorer } from "./index";
@@ -226,5 +227,303 @@ describe("FileExplorer 第二批：大图标视图、双击交互与状态栏切
     expect(
       within(instanceB).getByRole("button", { name: "详细信息" }).getAttribute("aria-pressed")
     ).toBe("true");
+  });
+});
+
+interface PendingListRequest {
+  path: string;
+  signal?: AbortSignal;
+  resolve: (result: ListResult) => void;
+  reject: (error: unknown) => void;
+}
+
+function createDeferredAdapter() {
+  const pending: PendingListRequest[] = [];
+  const adapter: FileSystemAdapter = {
+    list: vi.fn((path: string, opts?: { signal?: AbortSignal }) => {
+      return new Promise<ListResult>((resolve, reject) => {
+        pending.push({ path, signal: opts?.signal, resolve, reject });
+      });
+    }),
+  };
+  return { adapter, pending };
+}
+
+describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状态", () => {
+  it("导航按钮（后退 / 前进 / 上一级 / 刷新）状态与流转正确", async () => {
+    const adapter = new MemoryAdapter({
+      seed: {
+        文档: {
+          历史归档: {
+            "归档.md": "# 归档",
+          },
+          "方案.md": "# 方案",
+        },
+        空文件夹: {},
+      },
+    });
+    const listSpy = vi.spyOn(adapter, "list");
+    const { container } = render(<FileExplorer adapter={adapter} />);
+
+    await waitFor(() => {
+      expect(within(container).getByText("文档")).toBeTruthy();
+    });
+
+    const backBtn = within(container).getByRole("button", { name: "后退" }) as HTMLButtonElement;
+    const forwardBtn = within(container).getByRole("button", { name: "前进" }) as HTMLButtonElement;
+    const upBtn = within(container).getByRole("button", { name: "上一级" }) as HTMLButtonElement;
+    const refreshBtn = within(container).getByRole("button", { name: "刷新" }) as HTMLButtonElement;
+
+    // 初始在根目录：后退、前进、上一级均禁用，刷新可用
+    expect(backBtn.disabled).toBe(true);
+    expect(forwardBtn.disabled).toBe(true);
+    expect(upBtn.disabled).toBe(true);
+    expect(refreshBtn.disabled).toBe(false);
+
+    // 依次进入 /文档 -> /文档/历史归档
+    fireEvent.doubleClick(container.querySelector('tbody tr[data-path="/文档"]') as Element);
+    await waitFor(() => {
+      expect(within(container).getByText("历史归档")).toBeTruthy();
+    });
+    expect(backBtn.disabled).toBe(false);
+    expect(forwardBtn.disabled).toBe(true);
+    expect(upBtn.disabled).toBe(false);
+
+    fireEvent.doubleClick(
+      container.querySelector('tbody tr[data-path="/文档/历史归档"]') as Element
+    );
+    await waitFor(() => {
+      expect(within(container).getByText("归档.md")).toBeTruthy();
+    });
+
+    // 后退回到 /文档，此时前进可用
+    fireEvent.click(backBtn);
+    await waitFor(() => {
+      expect(within(container).getByText("方案.md")).toBeTruthy();
+    });
+    expect(forwardBtn.disabled).toBe(false);
+
+    // 前进回到 /文档/历史归档
+    fireEvent.click(forwardBtn);
+    await waitFor(() => {
+      expect(within(container).getByText("归档.md")).toBeTruthy();
+    });
+    expect(forwardBtn.disabled).toBe(true);
+
+    // 点击两次上一级返回根目录，根目录时上一级自动禁用
+    fireEvent.click(upBtn);
+    await waitFor(() => {
+      expect(within(container).getByText("方案.md")).toBeTruthy();
+    });
+    fireEvent.click(upBtn);
+    await waitFor(() => {
+      expect(within(container).getByText("空文件夹")).toBeTruthy();
+    });
+    expect(upBtn.disabled).toBe(true);
+
+    // 点击刷新会重新请求当前目录并看到外部新增的文件
+    const listCountBeforeRefresh = listSpy.mock.calls.length;
+    await adapter.createFile("/新增文件.txt");
+    fireEvent.click(refreshBtn);
+
+    await waitFor(() => {
+      expect(within(container).getByText("新增文件.txt")).toBeTruthy();
+    });
+    expect(listSpy.mock.calls.length).toBeGreaterThan(listCountBeforeRefresh);
+  });
+
+  it("点击面包屑上级目录可直接跳转并写入历史，深路径不挤压搜索框", async () => {
+    const adapter = new MemoryAdapter({
+      seed: {
+        一级目录: {
+          二级目录: {
+            三级目录: {
+              四级目录: {
+                五级目录: {
+                  六级目录: {
+                    "深层文件.txt": "deep",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    const { container } = render(
+      <FileExplorer
+        adapter={adapter}
+        initialPath="/一级目录/二级目录/三级目录/四级目录/五级目录/六级目录"
+      />
+    );
+
+    await waitFor(() => {
+      expect(within(container).getByText("深层文件.txt")).toBeTruthy();
+    });
+
+    const addressNav = within(container).getByRole("navigation", { name: "地址栏" });
+    const currentCrumbBtn = within(addressNav).getByRole("button", { name: "六级目录" });
+    const backBtn = within(container).getByRole("button", { name: "后退" }) as HTMLButtonElement;
+
+    expect(currentCrumbBtn.getAttribute("aria-current")).toBe("page");
+    expect(backBtn.disabled).toBe(true);
+
+    // 点击当前目录面包屑不重复写入历史
+    fireEvent.click(currentCrumbBtn);
+    expect(backBtn.disabled).toBe(true);
+
+    // 点击上级目录“二级目录”直接跳转并压入历史
+    fireEvent.click(within(addressNav).getByRole("button", { name: "二级目录" }));
+    await waitFor(() => {
+      expect(within(container).getByText("三级目录")).toBeTruthy();
+    });
+    expect(backBtn.disabled).toBe(false);
+
+    // 点后退可回到刚才的六级目录
+    fireEvent.click(backBtn);
+    await waitFor(() => {
+      expect(within(container).getByText("深层文件.txt")).toBeTruthy();
+    });
+
+    // 点击根目录“此电脑”直接跳回 /
+    fireEvent.click(within(addressNav).getByRole("button", { name: "此电脑" }));
+    await waitFor(() => {
+      expect(within(container).getByText("一级目录")).toBeTruthy();
+    });
+
+    // 深路径下搜索框保持 shrink-0 且地址栏具备截断约束
+    const searchInput = within(container).getByRole("textbox", { name: "搜索" });
+    expect(searchInput.closest(".we-explorer-search")?.className).toContain("we:shrink-0");
+    expect(addressNav.className).toContain("we:overflow-hidden");
+  });
+
+  it("空目录在详细信息视图保留四列表头并居中提示，大图标视图同样提示且无表头", async () => {
+    const adapter = new MemoryAdapter({
+      seed: {
+        空文件夹: {},
+      },
+    });
+    const { container } = render(<FileExplorer adapter={adapter} initialPath="/空文件夹" />);
+
+    await waitFor(() => {
+      expect(within(container).getByText("此文件夹为空。")).toBeTruthy();
+    });
+    expect(within(container).getByText("0 个项目")).toBeTruthy();
+
+    // 详细信息视图下应保留表头
+    const table = within(container).getByRole("table", { name: "文件列表" });
+    expect(within(table).getByRole("columnheader", { name: "名称" })).toBeTruthy();
+    expect(within(table).getByRole("columnheader", { name: "修改日期" })).toBeTruthy();
+    expect(within(table).getByRole("columnheader", { name: "类型" })).toBeTruthy();
+    expect(within(table).getByRole("columnheader", { name: "大小" })).toBeTruthy();
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(0);
+
+    // 切换至大图标视图：不渲染表格表头，仍展示空目录提示
+    fireEvent.click(within(container).getByRole("button", { name: "大图标" }));
+    expect(within(container).queryByRole("table", { name: "文件列表" })).toBeNull();
+    expect(within(container).getByText("此文件夹为空。")).toBeTruthy();
+  });
+
+  it("慢网络切目录显示加载提示、晚返回的旧目录不覆盖当前视图，连续刷新取消旧请求", async () => {
+    const { adapter, pending } = createDeferredAdapter();
+    const { container } = render(<FileExplorer adapter={adapter} />);
+
+    // 初始加载中
+    expect(within(container).getAllByText("正在加载...").length).toBeGreaterThanOrEqual(1);
+    expect(pending).toHaveLength(1);
+    expect(pending[0]?.path).toBe("/");
+
+    pending[0]?.resolve({
+      items: [
+        { path: "/慢目录", name: "慢目录", kind: "directory" },
+        { path: "/快目录", name: "快目录", kind: "directory" },
+      ],
+    });
+    await waitFor(() => {
+      expect(within(container).getByText("慢目录")).toBeTruthy();
+    });
+
+    // 先进入“慢目录”，未返回时内容区展示加载中
+    fireEvent.doubleClick(container.querySelector('tbody tr[data-path="/慢目录"]') as Element);
+    await waitFor(() => {
+      expect(within(container).getAllByText("正在加载...").length).toBeGreaterThanOrEqual(1);
+    });
+    const slowReq = pending[1];
+    expect(slowReq?.path).toBe("/慢目录");
+
+    // 不等“慢目录”返回，点击面包屑回根目录并立即进入“快目录”
+    const addressNav = within(container).getByRole("navigation", { name: "地址栏" });
+    fireEvent.click(within(addressNav).getByRole("button", { name: "此电脑" }));
+    await waitFor(() => {
+      expect(within(container).getByText("快目录")).toBeTruthy();
+    });
+    fireEvent.doubleClick(container.querySelector('tbody tr[data-path="/快目录"]') as Element);
+    const fastReq = pending[2];
+    expect(fastReq?.path).toBe("/快目录");
+
+    // 快目录先返回，慢目录后返回：当前视图始终保持为快目录内容
+    fastReq?.resolve({
+      items: [{ path: "/快目录/fast.txt", name: "fast.txt", kind: "file", size: 12 }],
+    });
+    await waitFor(() => {
+      expect(within(container).getByText("fast.txt")).toBeTruthy();
+    });
+
+    slowReq?.resolve({
+      items: [{ path: "/慢目录/slow.txt", name: "slow.txt", kind: "file", size: 24 }],
+    });
+    await waitFor(() => {
+      expect(within(container).getByText("fast.txt")).toBeTruthy();
+    });
+    expect(within(container).queryByText("slow.txt")).toBeNull();
+
+    // 连续点击两次刷新，前一次刷新请求的 AbortSignal 被中止
+    const refreshBtn = within(container).getByRole("button", { name: "刷新" });
+    fireEvent.click(refreshBtn);
+    const firstRefresh = pending[3];
+    expect(firstRefresh?.signal?.aborted).toBe(false);
+
+    fireEvent.click(refreshBtn);
+    const secondRefresh = pending[4];
+    expect(firstRefresh?.signal?.aborted).toBe(true);
+    expect(secondRefresh?.signal?.aborted).toBe(false);
+
+    secondRefresh?.resolve({
+      items: [{ path: "/快目录/refreshed.txt", name: "refreshed.txt", kind: "file", size: 36 }],
+    });
+    await waitFor(() => {
+      expect(within(container).getByText("refreshed.txt")).toBeTruthy();
+    });
+  });
+
+  it("目录加载失败时显示可读错误提示与重试按钮，点击重试可恢复列表", async () => {
+    let shouldFail = true;
+    const listMock = vi.fn(async (): Promise<ListResult> => {
+      if (shouldFail) {
+        throw new FinderError("unknown", "服务器暂不可用");
+      }
+      return {
+        items: [{ path: "/恢复文件.txt", name: "恢复文件.txt", kind: "file", size: 64 }],
+      };
+    });
+    const adapter: FileSystemAdapter = { list: listMock };
+    const { container } = render(<FileExplorer adapter={adapter} />);
+
+    // 首次报错展示可读错误信息与重试按钮
+    await waitFor(() => {
+      expect(within(container).getByRole("alert").textContent).toContain("服务器暂不可用");
+    });
+    const retryBtn = within(container).getByRole("button", { name: "重试" });
+    expect(retryBtn).toBeTruthy();
+
+    // 解除错误后点击重试恢复目录内容
+    shouldFail = false;
+    fireEvent.click(retryBtn);
+
+    await waitFor(() => {
+      expect(within(container).getByText("恢复文件.txt")).toBeTruthy();
+    });
+    expect(within(container).queryByRole("alert")).toBeNull();
+    expect(listMock).toHaveBeenCalledTimes(2);
   });
 });
