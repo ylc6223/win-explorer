@@ -191,8 +191,8 @@ sequenceDiagram
 
 为了防止组件样式和外部项目的 CSS 互相影响，`@win-explorer/file-explorer` 采用以下隔离方式：
 
-- 所有 Tailwind v4 工具类都带有 `we:` 前缀，且关闭了全局样式重置，只会在最外层 `.we-root` 容器内生效。
-- `theme`（浅色/深色）、`material`（Mica 渐变/纯色）和 `density`（常规/紧凑）直接以 `data-*` 属性写在根 `<div>` 上，通过 CSS 变量向内生效。切换主题或紧凑模式时，不需要通过 React Context 向下传递，也没有额外的渲染开销。
+- 所有 Tailwind v4 工具类都带有 `we:` 前缀，且关闭了全局样式重置，只会在最外层 `.we-root` 容器内生效；业务方只需引入一行 `@win-explorer/file-explorer/styles.css`，产物顶部会自动通过 `@import` 引入 `@win-explorer/ui/styles.css`。
+- `theme`（浅色/深色）、`material`（Mica 渐变/纯色）和 `density`（常规/紧凑）直接以 `data-*` 属性写在根 `<div>` 上，通过 CSS 变量向内生效（其中 `dark` 变体只响应 `data-theme="win11-dark"`，不受宿主页面 `.dark` 类影响）。切换主题或紧凑模式时，不需要通过 React Context 向下传递，也没有额外的渲染开销。
 - 搜索框等局部区域使用 CSS 容器查询（`100cqi`），会根据文件管理器自身宽度自动缩放，而不依赖整个浏览器窗口的宽度。
 
 ```mermaid
