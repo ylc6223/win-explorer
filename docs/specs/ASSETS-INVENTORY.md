@@ -23,9 +23,9 @@
 参考 `daedalOS` 的 `styles/defaultTheme/formats.ts`（采用纯系统字体栈，未打包字体文件），本项目在 `packages/ui/src/styles/theme.css` 的 `.we-root` 上配置：
 
 ```css
-font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
 ```
 
-- **Windows 11**：自动命中系统原生 `Segoe UI Variable`。
-- **Windows 10**：自动命中系统原生 `Segoe UI`。
+- **Windows 11**：英文与数字优先命中原生 `Segoe UI Variable`，简体中文命中系统原生界面字体 `Microsoft YaHei UI`（避免回退到较松散的标准 `Microsoft YaHei`）。
+- **Windows 10**：命中原生 `Segoe UI` 与 `Microsoft YaHei UI`。
 - **macOS / Linux**：平滑降级到 `system-ui` / `Roboto` / `Helvetica Neue`。

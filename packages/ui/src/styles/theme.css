@@ -30,6 +30,10 @@
   --we-bg-content: #ffffff; /* Web 端适配：Win11 资源管理器主内容区纯白底板 */
   --we-bg-mica: linear-gradient(180deg, #eff4f9 0%, #f3f3f3 100%); /* Web 端适配：柔和 Mica 云母渐变模拟 */
   --we-bg-chrome: var(--we-bg-mica); /* 顶部与侧栏实际背景（solid 模式切换为 canvas） */
+  --we-window-chrome-bg: linear-gradient(90deg, #dde4f0 0%, #e4e9f2 55%, #dbe2ee 100%); /* Web 端适配：Win11 窗口标题/标签栏冷灰蓝 Mica 层次 */
+  --we-window-tab-active-bg: #f1f5fa; /* 激活标签背景，与下方导航栏 Mica 顶色自然衔接 */
+  --we-window-tab-hover-bg: rgba(255, 255, 255, 0.48); /* 非激活标签悬停态 */
+  --we-window-border: rgba(0, 0, 0, 0.12); /* 桌面窗口外框细描边 */
   --we-bg-flyout: rgba(252, 252, 252, 0.88); /* AcrylicBackgroundFillColorDefault 近似 */
   --we-bg-smoke: rgba(0, 0, 0, 0.302); /* SmokeFillColorDefault: #4D000000（Modal 遮罩） */
 
@@ -183,7 +187,7 @@
   --sidebar-border: var(--we-border-divider);
   --sidebar-ring: var(--we-accent);
 
-  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
   font-size: var(--we-font-body-compact);
   line-height: var(--we-leading-body-compact);
   color: var(--we-text-primary);
@@ -207,6 +211,10 @@
   --we-bg-card-secondary: rgba(255, 255, 255, 0.031); /* CardBackgroundFillColorSecondary: #08FFFFFF */
   --we-bg-content: #191919; /* Web 端适配：Win11 深色资源管理器主内容区底板 */
   --we-bg-mica: linear-gradient(180deg, #1d2028 0%, #202020 100%);
+  --we-window-chrome-bg: linear-gradient(90deg, #0d1220 0%, #111626 55%, #0c101d 100%);
+  --we-window-tab-active-bg: #1d2028;
+  --we-window-tab-hover-bg: rgba(255, 255, 255, 0.08);
+  --we-window-border: rgba(255, 255, 255, 0.12);
   --we-bg-flyout: rgba(44, 44, 44, 0.88);
   --we-bg-smoke: rgba(0, 0, 0, 0.302); /* SmokeFillColorDefault: #4D000000 */
 
@@ -281,6 +289,8 @@
 /* 纯色降级模式（关闭 Mica 渐变模拟） */
 .we-root[data-material="solid"] {
   --we-bg-chrome: var(--we-bg-canvas);
+  --we-window-chrome-bg: var(--we-bg-canvas-secondary);
+  --we-window-tab-active-bg: var(--we-bg-canvas);
 }
 
 .we-root *,

@@ -63,6 +63,9 @@
   --color-we-border-card: var(--we-border-card);
   --color-we-border-divider: var(--we-border-divider);
   --color-we-border-flyout: var(--we-border-flyout);
+  --color-we-window-tab-active: var(--we-window-tab-active-bg);
+  --color-we-window-tab-hover: var(--we-window-tab-hover-bg);
+  --color-we-window-border: var(--we-window-border);
 
   /* Win11 几何圆角与阴影 */
   --radius-we-control: var(--we-radius-control);

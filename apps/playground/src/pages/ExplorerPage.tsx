@@ -1,6 +1,7 @@
 import type { FileItem } from "@win-explorer/core";
 import { FileExplorer } from "@win-explorer/file-explorer";
-import { useCallback, useMemo, useState } from "react";
+import { FileIcon, WinButton, WinWindowFrame, type WinWindowTabItem } from "@win-explorer/ui";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { createWin11DemoAdapter } from "../fixtures/win11DemoSeed";
 import type { DemoPageProps } from "../routes";
 
@@ -8,6 +9,22 @@ interface OpenedFileRecord {
   item: FileItem;
   openedAt: string;
 }
+
+interface ExplorerTabEntry {
+  id: string;
+  title: string;
+  initialPath: string;
+}
+
+const INITIAL_TABS: ExplorerTabEntry[] = [{ id: "tab-1", title: "此电脑", initialPath: "/" }];
+
+const NEW_TAB_PRESETS: ReadonlyArray<{ title: string; initialPath: string }> = [
+  { title: "文档", initialPath: "/文档" },
+  { title: "图片", initialPath: "/图片" },
+  { title: "项目资料", initialPath: "/项目资料" },
+  { title: "下载", initialPath: "/下载" },
+  { title: "此电脑", initialPath: "/" },
+];
 
 function formatBytes(size?: number): string {
   if (size == null) {
@@ -25,6 +42,10 @@ function formatBytes(size?: number): string {
 export function ExplorerPage({ theme, material }: DemoPageProps) {
   const adapter = useMemo(() => createWin11DemoAdapter(), []);
   const [lastOpened, setLastOpened] = useState<OpenedFileRecord | null>(null);
+  const [maximized, setMaximized] = useState(false);
+  const [tabs, setTabs] = useState<ExplorerTabEntry[]>(INITIAL_TABS);
+  const [activeTabId, setActiveTabId] = useState(INITIAL_TABS[0]?.id ?? "tab-1");
+  const nextTabSeqRef = useRef(2);
   const isDark = theme === "win11-dark";
 
   const handleOpenFile = useCallback((item: FileItem) => {
@@ -34,75 +55,183 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
     });
   }, []);
 
-  return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <output
-        aria-live="polite"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "12px",
-          minHeight: "34px",
-          padding: "4px 16px",
-          fontFamily: "system-ui, sans-serif",
-          fontSize: "12px",
-          background: isDark ? "#202020" : "#f8f9fa",
-          color: isDark ? "#e5e5e5" : "#333333",
-          borderBottom: isDark ? "1px solid #333333" : "1px solid #e5e5e5",
-        }}
-      >
-        {lastOpened ? (
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
-            <span style={{ color: isDark ? "#60cdff" : "#0067c0", fontWeight: 600 }}>
-              已触发 onOpenFile
-            </span>
-            <span
-              style={{
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-              title={lastOpened.item.path}
-            >
-              {lastOpened.item.name}（{lastOpened.item.path} · {formatBytes(lastOpened.item.size)} ·{" "}
-              {lastOpened.openedAt}）
-            </span>
-          </div>
-        ) : (
-          <span style={{ color: isDark ? "#a6a6a6" : "#666666" }}>
-            双击文件夹进入目录，双击普通文件可查看 onOpenFile 回调结果
-          </span>
-        )}
+  const handleAddTab = useCallback(() => {
+    const seq = nextTabSeqRef.current++;
+    const preset = NEW_TAB_PRESETS[(seq - 2) % NEW_TAB_PRESETS.length] ?? {
+      title: "此电脑",
+      initialPath: "/",
+    };
+    const nextTab: ExplorerTabEntry = {
+      id: `tab-${seq}`,
+      title: preset.title,
+      initialPath: preset.initialPath,
+    };
+    setTabs((prev) => [...prev, nextTab]);
+    setActiveTabId(nextTab.id);
+  }, []);
 
-        {lastOpened && (
-          <button
-            type="button"
-            onClick={() => setLastOpened(null)}
+  const handleCloseTab = useCallback((tabId: string) => {
+    setTabs((prev) => {
+      if (prev.length <= 1) return prev;
+      const index = prev.findIndex((tab) => tab.id === tabId);
+      const nextTabs = prev.filter((tab) => tab.id !== tabId);
+      setActiveTabId((current) => {
+        if (current !== tabId) return current;
+        const fallback = nextTabs[Math.min(index, nextTabs.length - 1)] ?? nextTabs[0];
+        return fallback?.id ?? "";
+      });
+      return nextTabs;
+    });
+  }, []);
+
+  const windowTabs = useMemo<WinWindowTabItem[]>(
+    () =>
+      tabs.map((tab) => ({
+        id: tab.id,
+        title: tab.title,
+        icon: <FileIcon entry={{ kind: "directory", path: tab.initialPath }} size={16} />,
+        closable: tabs.length > 1,
+      })),
+    [tabs]
+  );
+
+  const stageBackground = isDark
+    ? "radial-gradient(circle at 20% 20%, #1b2845 0%, #101624 52%, #0a0d16 100%)"
+    : "radial-gradient(circle at 18% 18%, #d7e8fb 0%, #e7eff9 48%, #f2f4f8 100%)";
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        height: "100%",
+        padding: maximized ? 0 : "20px 28px",
+        background: stageBackground,
+        boxSizing: "border-box",
+      }}
+    >
+      <WinWindowFrame
+        title="文件资源管理器"
+        theme={theme}
+        material={material}
+        tabs={windowTabs}
+        activeTabId={activeTabId}
+        onTabChange={setActiveTabId}
+        onTabAdd={handleAddTab}
+        onTabClose={handleCloseTab}
+        maximized={maximized}
+        onMaximizeToggle={() => setMaximized((prev) => !prev)}
+        style={
+          maximized
+            ? undefined
+            : {
+                width: "100%",
+                maxWidth: "1280px",
+                height: "100%",
+                maxHeight: "800px",
+              }
+        }
+      >
+        {tabs.map((tab) => (
+          <div
+            key={tab.id}
             style={{
-              flexShrink: 0,
-              padding: "2px 8px",
-              fontSize: "12px",
-              borderRadius: "4px",
-              border: isDark ? "1px solid #444444" : "1px solid #cccccc",
-              background: isDark ? "#2d2d2d" : "#ffffff",
-              color: "inherit",
-              cursor: "pointer",
+              display: tab.id === activeTabId ? "flex" : "none",
+              flex: 1,
+              minHeight: 0,
+              width: "100%",
             }}
           >
-            清除
-          </button>
-        )}
-      </output>
+            <FileExplorer
+              adapter={adapter}
+              initialPath={tab.initialPath}
+              theme={theme}
+              material={material}
+              onOpenFile={handleOpenFile}
+            />
+          </div>
+        ))}
+      </WinWindowFrame>
 
-      <div style={{ flex: 1, minHeight: 0 }}>
-        <FileExplorer
-          adapter={adapter}
-          theme={theme}
-          material={material}
-          onOpenFile={handleOpenFile}
-        />
-      </div>
+      {lastOpened && (
+        <output
+          aria-live="polite"
+          data-theme={theme}
+          data-material={material}
+          className="we-root"
+          style={{
+            position: "absolute",
+            top: "16px",
+            right: "16px",
+            zIndex: 20,
+            width: "260px",
+            padding: "10px 12px",
+            borderRadius: "var(--we-radius-overlay)",
+            border: "1px solid var(--we-border-flyout)",
+            background: "var(--we-bg-flyout)",
+            backdropFilter: "blur(16px)",
+            boxShadow: "var(--we-shadow-flyout)",
+            fontSize: "12px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              marginBottom: "6px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+              <FileIcon entry={lastOpened.item} size={16} />
+              <strong
+                style={{
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  fontWeight: 600,
+                }}
+                title={lastOpened.item.name}
+              >
+                {lastOpened.item.name}
+              </strong>
+            </div>
+            <WinButton
+              size="icon-xs"
+              variant="subtle"
+              aria-label="关闭"
+              title="关闭"
+              onClick={() => setLastOpened(null)}
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path
+                  d="M1 1L9 9M9 1L1 9"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </WinButton>
+          </div>
+          <div
+            style={{
+              color: "var(--we-text-secondary)",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+            title={lastOpened.item.path}
+          >
+            {lastOpened.item.path}
+          </div>
+          <div style={{ color: "var(--we-text-tertiary)", marginTop: "2px" }}>
+            {formatBytes(lastOpened.item.size)} · {lastOpened.openedAt}
+          </div>
+        </output>
+      )}
     </div>
   );
 }

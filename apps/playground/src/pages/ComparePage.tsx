@@ -1,5 +1,6 @@
 import { type ExplorerViewMode, FileExplorer } from "@win-explorer/file-explorer";
 import {
+  FileIcon,
   NativeSelect,
   NativeSelectOptGroup,
   NativeSelectOption,
@@ -7,6 +8,8 @@ import {
   WinButton,
   WinDivider,
   WinInput,
+  WinWindowFrame,
+  type WinWindowTabItem,
 } from "@win-explorer/ui";
 import { useEffect, useRef, useState } from "react";
 import { meta } from "../../../../docs/measurements/explorer-24h2/metrics.json";
@@ -120,6 +123,18 @@ export function ComparePage({ theme, material, onThemeChange }: DemoPageProps) {
 
   const canvasWidth = reference.window.Width;
   const canvasHeight = reference.window.Height;
+  const currentFolderName =
+    reference.path === "/"
+      ? "WE-Test"
+      : (reference.path.split("/").filter(Boolean).at(-1) ?? "WE-Test");
+  const compareWindowTabs: WinWindowTabItem[] = [
+    {
+      id: "active-tab",
+      title: currentFolderName,
+      icon: <FileIcon entry={{ kind: "directory", name: currentFolderName }} size={16} />,
+      closable: true,
+    },
+  ];
 
   // 视口左右内边距各 12px；左右分栏中间间距 16px，每张画布外框左右各 1px
   const innerWidth = Math.max(0, viewportWidth - 24);
@@ -253,7 +268,7 @@ export function ComparePage({ theme, material, onThemeChange }: DemoPageProps) {
 
           <div className="compare-field compare-switches">
             <div className="compare-control-line">
-              <label htmlFor="compare-tabbar-placeholder">标签栏占位</label>
+              <label htmlFor="compare-tabbar-placeholder">窗口标签栏</label>
               <Switch
                 id="compare-tabbar-placeholder"
                 checked={tabBarPlaceholder}
@@ -352,23 +367,41 @@ export function ComparePage({ theme, material, onThemeChange }: DemoPageProps) {
                         transform: `scale(${scale})`,
                       }}
                     >
-                      {tabBarPlaceholder && (
-                        <div className="compare-tabbar-placeholder" aria-hidden="true">
-                          系统标签栏占位（40px · 仅用于对比对齐）
+                      {tabBarPlaceholder ? (
+                        <WinWindowFrame
+                          title="文件资源管理器"
+                          tabs={compareWindowTabs}
+                          activeTabId="active-tab"
+                          showAddTab
+                          elevated={false}
+                        >
+                          <div className="compare-explorer-host">
+                            <FileExplorer
+                              key={reference.path}
+                              initialPath={reference.path}
+                              adapter={weTestAdapter}
+                              theme={theme}
+                              material={material}
+                              density={density}
+                              viewMode={viewMode}
+                              onViewModeChange={setViewMode}
+                            />
+                          </div>
+                        </WinWindowFrame>
+                      ) : (
+                        <div className="compare-explorer-host">
+                          <FileExplorer
+                            key={reference.path}
+                            initialPath={reference.path}
+                            adapter={weTestAdapter}
+                            theme={theme}
+                            material={material}
+                            density={density}
+                            viewMode={viewMode}
+                            onViewModeChange={setViewMode}
+                          />
                         </div>
                       )}
-                      <div className="compare-explorer-host">
-                        <FileExplorer
-                          key={reference.path}
-                          initialPath={reference.path}
-                          adapter={weTestAdapter}
-                          theme={theme}
-                          material={material}
-                          density={density}
-                          viewMode={viewMode}
-                          onViewModeChange={setViewMode}
-                        />
-                      </div>
                       {grid && <div className="compare-pixel-grid" aria-hidden="true" />}
                     </div>
                   </div>
@@ -416,23 +449,41 @@ export function ComparePage({ theme, material, onThemeChange }: DemoPageProps) {
                     transform: `scale(${scale})`,
                   }}
                 >
-                  {tabBarPlaceholder && (
-                    <div className="compare-tabbar-placeholder" aria-hidden="true">
-                      系统标签栏占位（40px · 仅用于对比对齐）
+                  {tabBarPlaceholder ? (
+                    <WinWindowFrame
+                      title="文件资源管理器"
+                      tabs={compareWindowTabs}
+                      activeTabId="active-tab"
+                      showAddTab
+                      elevated={false}
+                    >
+                      <div className="compare-explorer-host">
+                        <FileExplorer
+                          key={reference.path}
+                          initialPath={reference.path}
+                          adapter={weTestAdapter}
+                          theme={theme}
+                          material={material}
+                          density={density}
+                          viewMode={viewMode}
+                          onViewModeChange={setViewMode}
+                        />
+                      </div>
+                    </WinWindowFrame>
+                  ) : (
+                    <div className="compare-explorer-host">
+                      <FileExplorer
+                        key={reference.path}
+                        initialPath={reference.path}
+                        adapter={weTestAdapter}
+                        theme={theme}
+                        material={material}
+                        density={density}
+                        viewMode={viewMode}
+                        onViewModeChange={setViewMode}
+                      />
                     </div>
                   )}
-                  <div className="compare-explorer-host">
-                    <FileExplorer
-                      key={reference.path}
-                      initialPath={reference.path}
-                      adapter={weTestAdapter}
-                      theme={theme}
-                      material={material}
-                      density={density}
-                      viewMode={viewMode}
-                      onViewModeChange={setViewMode}
-                    />
-                  </div>
                   {overlayVisible && (
                     <ScreenshotLayer
                       key={reference.filename}
