@@ -24,10 +24,10 @@
 
 ## 第二批：大图标视图 + 双击交互 + 状态栏切换（M1-2 + M1-3 + M1-5）
 
-- [ ] **2.1 实现大图标视图**：新建 `packages/file-explorer/src/components/content/LargeIconsView.tsx`，消费 `--we-explorer-large-*` 令牌，居中展示 `64px` 图标与自动换行的长文件名，复用同一份排序结果，适配浅/深色悬停态。
-- [ ] **2.2 接通双击交互**：在详细信息视图和大图标视图统一绑定双击事件——文件夹调用 `navigate(item.path)` 进入，普通文件调用 `onOpenFile(item)`。
-- [ ] **2.3 接通状态栏视图切换**：修改 `StatusBar.tsx`，将右下角“详细信息 / 大图标”按钮绑定到当前实例的 `viewMode` 与 `setViewMode`，正确切换 `variant="selected"` 与 `aria-pressed`。
-- [ ] **2.4 批次校验与进度同步**：补充双实例隔离与视图切换测试，跑通全量校验，勾选 M1-2、M1-3、M1-5。
+- [x] **2.1 实现大图标视图**：新建 `packages/file-explorer/src/components/content/LargeIconsView.tsx`，消费 `--we-explorer-large-*` 令牌，居中展示 `64px` 图标与自动换行的长文件名，复用同一份排序结果，适配浅/深色悬停态。
+- [x] **2.2 接通双击交互**：在详细信息视图和大图标视图统一绑定双击事件——文件夹调用 `navigate(item.path)` 进入，普通文件调用 `onOpenFile(item)`。
+- [x] **2.3 接通状态栏视图切换**：修改 `StatusBar.tsx`，将右下角“详细信息 / 大图标”按钮绑定到当前实例的 `viewMode` 与 `setViewMode`，正确切换 `variant="selected"` 与 `aria-pressed`。
+- [x] **2.4 批次校验与进度同步**：补充双实例隔离与视图切换测试，跑通全量校验，勾选 M1-2、M1-3、M1-5。
 
 ---
 
