@@ -2,6 +2,8 @@ import type { FileItem } from "@win-explorer/core";
 import { FileExplorer } from "@win-explorer/file-explorer";
 import { FileIcon, WinButton, WinWindowFrame, type WinWindowTabItem } from "@win-explorer/ui";
 import { useCallback, useMemo, useRef, useState } from "react";
+import win11BloomDark from "../assets/wallpapers/win11-bloom-dark.jpg";
+import win11BloomLight from "../assets/wallpapers/win11-bloom-light.jpg";
 import { createWin11DemoAdapter } from "../fixtures/win11DemoSeed";
 import type { DemoPageProps } from "../routes";
 
@@ -95,9 +97,7 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
     [tabs]
   );
 
-  const stageBackground = isDark
-    ? "radial-gradient(circle at 20% 20%, #1b2845 0%, #101624 52%, #0a0d16 100%)"
-    : "radial-gradient(circle at 18% 18%, #d7e8fb 0%, #e7eff9 48%, #f2f4f8 100%)";
+  const wallpaperUrl = isDark ? win11BloomDark : win11BloomLight;
 
   return (
     <div
@@ -108,7 +108,11 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
         justifyContent: "center",
         height: "100%",
         padding: maximized ? 0 : "20px 28px",
-        background: stageBackground,
+        backgroundColor: isDark ? "#050b1a" : "#e7eff9",
+        backgroundImage: `url(${wallpaperUrl})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
         boxSizing: "border-box",
       }}
     >
