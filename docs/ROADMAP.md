@@ -1,7 +1,7 @@
 # Win11 风格 Web 文件管理器 & UI Kit：需求清单与技术选型定稿
 
 > **仓库**：`win-explorer`（pnpm Monorepo，见根目录 `AGENTS.md`）  
-> **参考来源**：`daedalOS`、`vite-file-explorer`（交互对照）、`Win11React`（视觉参考），只读副本位于 `reference/`；视觉基准为真实 Windows 11 实测数据（`docs/measurements/explorer-24h2/`）。
+> **参考来源**：`daedalOS`、`vite-file-explorer`（交互对照）、`Win11React`（视觉参考），只读副本位于 `reference/`；视觉基准为真实 Windows 11 实测数据（`docs/measurements/explorer-24h2/`），参照物分层、验收标准与后续补图方式见 [docs/specs/VISUAL-BASELINE-GUIDE.md](specs/VISUAL-BASELINE-GUIDE.md)。
 
 ---
 
