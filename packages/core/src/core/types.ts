@@ -20,8 +20,6 @@ export interface FileItem {
   /** Epoch milliseconds. */
   createdAt?: number;
   mimeType?: string;
-  /** 扩展名（小写，不含点，例如 "pdf"），文件夹通常为 undefined */
-  extension?: string;
   /** 缩略图地址（通常由后端生成返回） */
   thumbnailUrl?: string;
   /** 权限信息（缺省时视为全部允许） */

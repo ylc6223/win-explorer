@@ -31,8 +31,6 @@ export interface FileItem {
   createdAt?: number;
   /** MIME 类型，例如 "application/pdf"、"image/png" */
   mimeType?: string;
-  /** 扩展名（小写，不含点，例如 "pdf"），目录通常为 undefined */
-  extension?: string;
   /** 缩略图地址（通常由后端生成返回） */
   thumbnailUrl?: string;
   /** 权限信息（缺省时视为全部允许） */
@@ -47,6 +45,8 @@ export interface FileItem {
 ```
 
 ---
+
+文件管理器根据文件名的最后一个后缀显示类型，并用同一个类型名称排序。例如，`.jpg` 和 `.jpeg` 都显示为“JPEG 图像”。更新适配器时可删去原先的 `extension` 和 `meta.typeLabel`。
 
 ## 二、统一适配器接口与能力探测：`FileSystemAdapter`
 
