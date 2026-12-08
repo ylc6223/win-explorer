@@ -107,6 +107,13 @@
   --we-button-height: 32px; /* 01-details.png · navigation.buttons.value[0].height */
   --we-input-height: 32px; /* 01-details.png · navigation.searchSize.value.height */
   --we-input-focus-line-width: 2px; /* 06-address-edit.png · navigation.editState.value.underlineHeight */
+  --we-breadcrumb-height: 32px; /* 01-details.png · navigation.addressSize.value.height */
+  --we-breadcrumb-padding-inline: 4px; /* 01-details.png · 地址栏外框 x=202 到首项 x=205，上下各 4px */
+  --we-breadcrumb-item-height: 24px; /* 01-details.png · PART_ItemButton.height */
+  --we-breadcrumb-item-padding-start: 9px; /* 01-details.png · navigation.breadcrumbPadding.value.left */
+  --we-breadcrumb-item-padding-end: 8px; /* 01-details.png · navigation.breadcrumbPadding.value.right */
+  --we-breadcrumb-chevron-size: 24px; /* 01-details.png · navigation.breadcrumbChevron.value.control.width/height */
+  --we-breadcrumb-ellipsis-width: 31px; /* 07-breadcrumb-dropdown.png · uia/07-breadcrumb-dropdown.json 更多按钮宽度 */
   --we-menu-item-height: 28px; /* 08-new-menu.png、09-context-menu.png · overlays.dropdown.newItemHeight.value 与 overlays.context.submenuItemHeight.value */
   --we-menu-item-pitch: 32px; /* 08-new-menu.png · overlays.dropdown.newItemPitch.value */
   --we-menu-padding: 5px; /* 07-breadcrumb-dropdown.png、08-new-menu.png · overlays.dropdown.breadcrumbPadding.value.left 与 overlays.dropdown.newPadding.value.left */
