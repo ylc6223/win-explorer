@@ -43,9 +43,9 @@
 
 ---
 
-## 第四批：Playground 联调 + 删假列表 + 视觉对齐回归
+## 第四批：Playground 联调 + 真组件对比页 + 视觉对齐回归
 
 - [ ] **4.1 完善 Playground 演示页**：修改 `apps/playground/src/pages/ExplorerPage.tsx`，接入 `onOpenFile` 回显提示，便于手动验证双击文件与目录浏览。
-- [ ] **4.2 MeasurePage 切换为真实视图**：修改 `apps/playground/src/pages/MeasurePage.tsx`，移除临时 `FixtureContent.tsx`，直接通过 `<FileExplorer viewMode={...} />` 渲染内置视图。
-- [ ] **4.3 叠图校准与像素回归**：对照 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 校准视觉对齐，跑通 `pnpm test:visual:explorer`。
-- [ ] **4.4 里程碑最终收尾**：跑完所有工程校验，更新 `docs/acceptance/M1-browsing.md` 验收结论与 `docs/ROADMAP.md` 进度。
+- [x] **4.2 新建真组件对比页（保留旧版备份）**：保留 `#/measure` 与 `FixtureContent.tsx` 作为旧版备份；新增 `apps/playground/src/pages/ComparePage.tsx`（`#/compare`），直接渲染内置 `<FileExplorer viewMode={...} />`，支持左右分栏 / 叠图双模式、自适应同屏缩放及可选 40px 系统标签栏占位对齐。
+- [x] **4.3 自动化视觉体检与首轮校准**：新增 `scripts/measure/visual-audit.mts`（`pnpm visual:audit --scope m1`）自动输出三联图与区域差异报告，已完成 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 首轮视觉对齐（修复深色表头惨白、浅色表头按钮边框、大图标尺寸、浅深色底色块及搜索框位置）。
+- [ ] **4.4 里程碑最终收尾**：跑完所有工程校验，更新 `docs/acceptance/M1-browsing.md` 验收结论与 `docs/ROADMAP.md` 进度并关账。

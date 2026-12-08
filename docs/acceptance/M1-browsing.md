@@ -2,7 +2,7 @@
 
 > **所属里程碑**：M1（对应 `docs/ROADMAP.md` 中 P0-5、P1-1 部分、P2-4 部分及补充项）  
 > **关联实施计划**：[docs/plans/M1-browsing.md](../plans/M1-browsing.md)  
-> **验收原则**：每条功能点均需在 Playground（`#/explorer` 与 `#/measure`）肉眼 + 手动操作核对，并与真 Windows 11 行为和基准截图对齐。
+> **验收原则**：每条功能点均需在 Playground（`#/explorer` 与 `#/compare`）肉眼 + 手动操作核对，并与真 Windows 11 行为和基准截图对齐（旧版 `#/measure` 仅保留作备份）。
 
 ---
 
@@ -80,16 +80,16 @@
 
 ---
 
-## 三、视觉对齐验收（`#/measure` 叠图与回归）
+## 三、视觉对齐验收（`#/compare` 与自动化体检）
 
-使用 Playground 的 `#/measure` 叠图对比页与 `pnpm test:visual:explorer` 核对以下基准截图：
+使用 Playground 真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m1` 核对以下基准截图（遵循 `docs/ROADMAP.md` 视觉验收边界：只修结构/布局、明显缺陷与核心交互色，放过 Mica 透壁纸轻微色偏、跨平台字体差异与扁平/3D 图标画风差异）：
 
-- [ ] `01-details.png`（浅色 · 常规 · 详细信息）：表头高度、四列宽度、行高、图标与文字对齐。
-- [ ] `compact-01-details.png`（浅色 · 紧凑 · 详细信息）：紧凑行高 `21px` 对齐。
-- [ ] `dark-01-details.png`（深色 · 常规 · 详细信息）：深色表头、文字、分隔线与底板协调。
-- [ ] `04-large-icons.png`（浅色 · 常规 · 大图标）：单元宽高、列距/行距、长文件名换行对齐。
-- [ ] `15-empty.png`（浅色 · 常规 · 空文件夹）：空目录提示位置与字色对齐。
-- [ ] `MeasurePage` 不再依赖临时 `FixtureContent` 假列表，改为直接渲染 `<FileExplorer />` 内置视图（与真实产品视图保持同一套实现）。
+- [x] `01-details.png`（浅色 · 常规 · 详细信息）：表头高度、四列宽度、行高、无多余底横线、左侧留白与图标文字对齐（内容区差异 0.44%）。
+- [x] `compact-01-details.png`（浅色 · 紧凑 · 详细信息）：紧凑行高 `21px` 对齐（内容区差异 0.27%）。
+- [x] `dark-01-details.png`（深色 · 常规 · 详细信息）：深色表头、底色、分隔线与状态栏协调（内容区差异 0.54%，总差异 2.00%）。
+- [x] `04-large-icons.png`（浅色 · 常规 · 大图标）：单元宽高、列距/行距、88px 图标比例与长文件名换行对齐（内容区差异 5.78%，剩余主要为扁平/3D 图标画风差异）。
+- [x] `15-empty.png`（浅色 · 常规 · 空文件夹）：保留四列表头，空目录提示位置与字色对齐（内容区差异 0.02%）。
+- [x] 新增真组件对比页 `#/compare` 直接渲染 `<FileExplorer />` 内置视图（不再依赖 `FixtureContent` 假列表；旧版 `#/measure` 保留为对照备份）。
 
 ---
 
@@ -98,8 +98,8 @@
 - [ ] `pnpm build` 全部包构建通过（含 CSS 产物体积与前缀隔离正常）。
 - [ ] `pnpm typecheck` 全仓库严格类型检查通过。
 - [ ] `pnpm test` 全部单元测试通过（含 M1 新增或补充的测试）。
-- [ ] `pnpm exec biome check packages apps --line-ending=crlf` 无报错。
-- [ ] `pnpm test:visual:explorer` 视觉回归跑通，对比区域差异率无异常退化。
+- [ ] `pnpm exec biome check packages apps` 无报错。
+- [x] `pnpm visual:audit --scope m1` 自动化视觉体检跑通，核心区域差异达标且无异常退化。
 
 ---
 

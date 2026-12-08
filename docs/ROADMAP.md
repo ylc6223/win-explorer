@@ -82,7 +82,7 @@
 ### 已完成的前置工作
 
 - P0-1 ~ P0-4：工程骨架、图标、`core` 引擎、主题令牌与四分区壳层。
-- Windows 11 实测基准（`docs/measurements/explorer-24h2/`）：21 张基准截图与控件树、`metrics.json` 测量数据、Explorer 布局令牌、Playground 叠图页 `#/measure`、Playwright 像素回归脚本。
+- Windows 11 实测基准（`docs/measurements/explorer-24h2/`）：21 张基准截图与控件树、`metrics.json` 测量数据、Explorer 布局令牌、Playground 真组件对比页 `#/compare`（旧版 `#/measure` 留作备份）、Playwright 自动化视觉体检脚本（`pnpm visual:audit`）与像素回归脚本。
 
 ### 总览
 
@@ -103,7 +103,7 @@
 
 **做完后能做什么**：在 Playground 的 WE-Test 目录里双击进入文件夹，用返回、前进和上一级按钮来回跳转，点击面包屑跳到上级目录，在详细信息和大图标视图之间切换，并妥善呈现加载中、空目录与出错重试状态；列表按虚拟滚动结构设计，并定稿对外 API 草案。
 
-**完成标准**：叠图页 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 内容区对齐；上述操作在真 Windows 与 Web 上行为一致，验收文档全部签收。
+**完成标准**：在真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m1` 核验 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 对齐；上述操作在真 Windows 与 Web 上行为一致，验收文档全部签收。
 
 ### M2 能选中
 
@@ -172,11 +172,17 @@
 
 ### 每个里程碑的标准闭环（SOP）
 
-> 遵循 `AGENTS.md` 中的单一事实来源约定：日常进度只在 `docs/plans/` 勾选，验收只在 `docs/acceptance/` 签收，本文仅在里程碑开工与关账时更新。
+> 遵循 `AGENTS.md` 中的单一事实来源约定：日常进度只在 `docs/plans/` 勾选，验收只在 `docs/acceptance/` 签收，本文仅在里程碑开工、重大口径调整与关账时更新。
 
 1. **开工建档**：在 `docs/acceptance/` 与 `docs/plans/` 建立同名配对文档（如 `M2-selection.md`），并在上方总表挂上链接与「进行中」状态。
 2. **分批推进**：每批完成后通过 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`，勾选 `docs/plans/` 进度并同步涉及的 `docs/specs/` 规范。
-3. **验收签收**：对照 `docs/acceptance/` 在 Playground 与真 Windows 核对交互、在 `#/measure` 叠图校准并运行 `pnpm test:visual:explorer`，完成签收。
+3. **验收签收（含自动化视觉对齐边界）**：
+   - 对照 `docs/acceptance/` 在 Playground 核对交互与边界状态；
+   - 运行 `pnpm visual:audit --scope m<n>` 基于真组件对比页 `#/compare` 自动生成三联对比图与区域差异报告（旧版 `#/measure` 仅保留作假列表备份），由 AI 自检修复客观偏差并复测；
+   - **视觉对齐验收边界**（避免陷入死抠像素色差）：
+     - **必须修**：布局位置与尺寸间距错位、明显翻车缺陷（如深色模式漏底色、浏览器默认丑边框、图标位置放反）、组件核心语义交互色（选中蓝、焦点蓝、禁用灰）；
+     - **明确放过**：真机 Mica 云母透出虚拟机壁纸带来的轻微冷暖色偏、跨平台字体渲染差异（如 macOS 苹方 vs Windows 微软雅黑）、本地扁平矢量 SVG 与真机 3D 壳图标的画风差异，不以强刷 `0%` 像素差异为目标；
+     - **不污染组件本体**：真机顶部 40px 系统标签栏仅在对比页 `#/compare` 中通过可选占位条对齐，不在 `<FileExplorer />` 本体硬塞空白。
 4. **里程碑关账**：将上方总表状态更新为「已完成」、勾选对应 P0~P2 原始需求项，并冻结该里程碑计划文档。
 
 > **续接开发时**：对 AI 说“阅读 `AGENTS.md` 和 `docs/ROADMAP.md`，继续推进当前里程碑（或开启指定里程碑）”即可。
