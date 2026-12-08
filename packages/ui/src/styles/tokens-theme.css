@@ -2,8 +2,13 @@
  * Tailwind CSS v4 语义映射与深色变体声明（纯编译期配置，不直接输出 CSS 规则）：
  * 供 @win-explorer/ui 自身及上层业务包（如 @win-explorer/file-explorer）在构建 CSS 时复用，
  * 避免底层 UI 包反向扫描上层业务源码。
+ *
+ * dark 变体只认组件根节点自己的 data-theme="win11-dark"，刻意不匹配宿主页面的 `.dark` 类：
+ * 否则宿主开启 Tailwind 深色模式（如 <html class="dark">）时，
+ * 页面里的浅色实例 <FileExplorer theme="win11-light" /> 会被串入深色样式。
+ * 已知边界：浅色实例嵌套在深色实例内部时仍会命中深色变体（纯 CSS 无法按“最近祖先”判断）。
  */
-@custom-variant dark (&:is(.dark *, [data-theme="win11-dark"], [data-theme="win11-dark"] *));
+@custom-variant dark (&:is([data-theme="win11-dark"], [data-theme="win11-dark"] *));
 
 /* ===========================================================================
  * Tailwind v4 @theme inline 语义类注册：
