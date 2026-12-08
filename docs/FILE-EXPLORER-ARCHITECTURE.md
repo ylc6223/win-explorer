@@ -65,62 +65,93 @@ graph TD
 
 ## 状态管理与数据流向
 
-为了让页面中可以同时放置多个互不干扰的文件管理器，也为了避免不必要的重新渲染，`FinderProvider` 内部把两个职责不同的 Provider 组合在了一起：
+为了让页面中可以同时放置多个互不干扰的文件管理器，也为了避免不必要的重新渲染，`FinderProvider` 内部把三个职责不同的 Provider 组合在了一起：
 
 ```tsx
-<FinderProvider ...>            // 对外的统一入口（本身不存状态）
-  <FinderStoreProvider ...>     // 负责核心数据 store
-    <ExplorerViewProvider ...>  // 负责界面状态和外部回调
-      {children}
+<FinderProvider ...>              // 包内统一入口（本身不存状态）
+  <FinderStoreProvider ...>       // 负责核心数据 store 与生命周期
+    <ExplorerViewProvider ...>    // 负责视图模式（details / large-icons）
+      <ExplorerEventsProvider ...> // 负责外部事件回调（onOpenFile 等）
+        {children}
+      </ExplorerEventsProvider>
     </ExplorerViewProvider>
   </FinderStoreProvider>
 </FinderProvider>
 ```
 
-> 说明：包入口 `src/index.tsx` 只对外导出 `FinderProvider`。外部使用方只需要挂载一个 `<FinderProvider>`，不需要关心内部拆了几层。
+> 说明：包入口 `src/index.tsx` 对外只暴露 `<FileExplorer />` 与相关类型，不公开内部 `FinderProvider` 与 Store Hooks；外部使用方只需渲染 `<FileExplorer />` 并通过 Props 或后续 `ref` 句柄交互。
 
-这三个 Provider 的职责划分如下：
+这几层 Provider 的职责划分如下：
 
 1. **`FinderStoreProvider`（核心数据层，`FinderStoreContext`）**  
-   负责保存文件系统相关的状态，例如当前路径、目录缓存、加载状态、排序规则和选中项。每个 `<FileExplorer />` 实例都会调用 `createFinderStore` 创建一份独立的 Zustand store，并在组件卸载时安全释放（兼容 React 严格模式下的重复挂载）。
+   负责保存文件系统相关的状态，例如当前路径、目录缓存、加载状态、排序规则和选中项。每个 `<FileExplorer />` 实例在首次挂载时调用 `createFinderStore`（配置 `autoLoad: false`、`autoWatch: false`、`disposeAdapter: false`）纯构造一份独立的 Zustand store，避免渲染阶段触发副作用；真正挂载后由 `useEffect` 对称调用 `store.start()` 与 `store.destroy()`，天然兼容 React 严格模式，也不会在卸载时替宿主销毁外部传入的 `adapter`。
+   - `adapter` 与 `initialPath` 均仅在首次挂载时生效；如需切换数据源或重置实例，统一通过变更组件 `key` 实现；
    - 子组件通过 `useFinderStore(selector)`（底层使用 React 原生的 `useSyncExternalStore`）只订阅自己需要的那部分数据；
    - 需要修改状态或执行操作时，通过 `useFinderStoreApi()` 直接调用 store 的方法。
-   - 放进 Context 的是 store 实例本身，只要 `adapter` 不变，引用就不会变化。
 
-2. **`ExplorerViewProvider`（界面状态与回调层，`ExplorerViewContext`）**  
-   负责管理纯界面相关的状态和外部回调函数，目前包括：
-   - 视图模式 `viewMode`（支持受控与非受控两种用法）；
-   - 打开普通文件的回调 `onOpenFile`。
-   - 外部传入的回调函数（`onViewModeChange`、`onOpenFile`）会通过 `ref` 保持稳定引用，避免外部组件每次重新渲染传入内联箭头函数时触发多余更新。
+2. **`ExplorerViewProvider`（视图展示态层，`ExplorerViewContext`）**  
+   只负责管理视图模式 `viewMode`（支持受控与非受控两种用法），并在切换到相同值时跳过冗余回调。排序状态参与核心列表计算，因此留在 `@win-explorer/core`；视图模式属于纯界面展示切换，由这一层单独维护。
 
-3. **`FinderProvider`（统一组合入口）**  
-   本身不维护任何状态，只负责接收外部参数并分别交给 `FinderStoreProvider` 和 `ExplorerViewProvider`。
+3. **`ExplorerEventsProvider`（外部事件层，`ExplorerEventsContext`）**  
+   专门承接宿主传入的交互回调（目前为 `onOpenFile`，后续 M5 的 `onNavigate` / `onSelectionChange` / `onError` 也归属此层）。Context 里只放一个引用永不变化的调度对象，内部通过 `ref` 读取最新回调，既不会因宿主传内联函数触发重渲染，也不会受 `viewMode` 切换牵连。
 
-### 为什么要拆成两个 Provider，而不是合在一个里面？
+4. **`FinderProvider`（包内统一组合入口）**  
+   本身不维护任何状态，只负责接收参数并分别交给上面三个独立的 Provider。
+
+> 注意：三层子 Provider 彼此独立，内层不会读取外层的 `store`。代码里写成嵌套结构，只是为了让最里面的业务组件可以按需访问不同的 Context 通道（例如 `NavigationBar` 只读 `store`，而 `ExplorerContent` 会同时读取 `store` 和 `viewMode`）。
+
+### 为什么要按变化频率拆成多层 Provider？
 
 这取决于 React Context 的更新机制：**只要某个 Context 的 `value` 发生变化，所有读取了这个 Context 的组件都会跟着重新渲染，即使它们根本没用到发生变化的字段。**
 
-- 如果把 `store`、`viewMode` 和回调都塞进同一个 Context，每次切换视图模式（`viewMode` 变化），都会生成新的 `value` 对象，导致只关心 `store` 的导航栏、侧边栏等组件也被迫重新渲染。
-- 拆成两层后，切换 `viewMode` 只会影响读取了 `ExplorerViewContext` 的组件（如 `ExplorerContent` 和状态栏视图按钮），只订阅 `FinderStoreContext` 的组件完全不受影响；同时“数据引擎生命周期”和“界面状态”各自独立，后续新增界面配置或业务回调时也更容易维护。
+- 如果把 `store`、`viewMode` 和外部回调塞进同一个 Context，每次切换视图模式（`viewMode` 变化）都会生成新的 `value` 对象，导致只关心 `store` 或只触发事件的组件也被迫重新渲染。
+- 拆开后，切换 `viewMode` 只会影响读取了 `ExplorerViewContext` 的组件（如 `ExplorerContent` 和状态栏视图按钮），只订阅 `FinderStoreContext` 或 `ExplorerEventsContext` 的组件完全不受影响；同时“数据引擎生命周期”、“视图展示态”和“宿主事件”各司其职，后续扩展也更清晰。
 
-四周各个区域组件之间**不互相传递 props**，而是各自通过 Hook 从这两层 Context 读取数据或发起操作。
+### 新的状态或配置应该放进哪一层？
+
+后续扩展功能时，可以按下面四条原则判断该放在哪里：
+
+| 状态类型 | 归属位置 | 典型例子 | 原因 |
+| :--- | :--- | :--- | :--- |
+| 文件管理核心数据与操作 | `@win-explorer/core`（由 `FinderStoreProvider` 管理） | 当前路径、目录缓存、加载状态、排序规则、选中项、导航历史 | 不依赖 React 也能独立描述，不同视图（如列表和大图标）需要共享同一份数据 |
+| React 界面展示态 | `ExplorerViewContext`（由 `ExplorerViewProvider` 管理） | 视图模式 `viewMode` | 属于纯界面展示切换，需要支持受控与非受控 |
+| 宿主交互事件回调 | `ExplorerEventsContext`（由 `ExplorerEventsProvider` 管理） | `onOpenFile` 及后续 `onNavigate` / `onSelectionChange` / `onError` | 引用需要保持永久稳定，且不能被界面展示态变化连带重渲染 |
+| 纯视觉主题与尺寸外观 | 根容器 `data-*` 属性（不走 Context） | `theme`、`material`、`density` | 直接通过 CSS 变量生效，切换时不需要触发 React 重新渲染 |
+
+### `useFinderStore` 与 `useFinderStoreApi` 怎么选？
+
+这两个 Hook 都来自 `FinderStoreContext`，区别在于**会不会触发组件重新渲染**：
+
+- **`useFinderStore(selector)`：订阅数据，用于渲染界面**  
+  底层基于 React 原生的 `useSyncExternalStore`。只要 `selector` 返回的值变了，组件就会重新渲染。凡是要把数据显示在页面上的场景（例如显示面包屑、文件列表、选中数量），都用它。
+- **`useFinderStoreApi()`：获取 store 对象本身，不会触发重新渲染**  
+  它返回的不是某一时刻的数据快照，而是持续存活的 `store` 对象本身（引用始终不变），上面提供 `getState()`、`subscribe()` 等方法。适合以下场景：
+  - **在事件回调里按需读取最新值并执行操作**：比如点击列头排序或点击工具栏按钮时，用 `storeApi.getState()` 拿到点击那一刻的最新数据，再调用 `setSort()` 等方法。这样既不会让组件为了点击操作去额外订阅状态，也能让 `useCallback` 只依赖稳定的 `storeApi`，避免反复重建回调。
+  - **只触发动作、不展示状态的组件**：比如“刷新”按钮只需要在点击时调用 `storeApi.getState().refresh()`，完全不需要订阅 store 变化。
+  - **在 `useEffect` 里手动监听变化**：需要执行不走 React 渲染的命令式处理（例如切换目录后把列表滚动条回到顶部）时，可以直接调用 `storeApi.subscribe(...)`。
+
+> 简单记法：要把数据画到页面上，用 `useFinderStore`；只在点击事件或副作用里临时取最新值、调方法或手动监听，用 `useFinderStoreApi`。
+
+四周各个区域组件之间**不互相传递 props**，而是各自通过 Hook 从这三层 Context 读取数据或发起操作。
 
 ```mermaid
 graph TD
-    Provider[FinderProvider 统一入口] --> StoreCtx[FinderStoreContext 稳定的 store 引用]
-    Provider --> ViewCtx[ExplorerViewContext 视图模式与回调]
+    Provider[FinderProvider 包内统一入口] --> StoreCtx[FinderStoreContext 稳定的 store 引用]
+    Provider --> ViewCtx[ExplorerViewContext 视图模式]
+    Provider --> EventsCtx[ExplorerEventsContext 稳定事件调度]
 
-    Adapter[外部传入的 adapter] -->|useMemo 创建| Create[createFinderStore]
+    Adapter[外部传入的 adapter] -->|首次挂载纯构造| Create[createFinderStore]
     Create --> StoreCtx
-    Unmount[组件卸载或切换 adapter] -.->|微任务安全释放| StoreCtx
+    Mount[Effect 挂载与卸载] -.->|start 与 destroy 对称管理| StoreCtx
 
     StoreCtx -->|useSyncExternalStore 按需订阅| SubNav[NavigationBar 与 SidebarNav]
     StoreCtx -->|useSyncExternalStore 按需订阅| SubMain[ExplorerContent 与 DetailsView]
     StoreCtx -->|useSyncExternalStore 按需订阅| SubStatus[StatusBar]
 
     ViewMode[viewMode 受控或非受控] --> ViewCtx
-    OpenFile[onOpenFile 通过 ref 保持引用稳定] --> ViewCtx
-    ViewCtx -->|useFinderViewMode 与 useFinderOpenFile| SubMain
+    ViewCtx -->|useFinderViewMode| SubMain
+    OpenFile[onOpenFile 通过 ref 保持永久稳定] --> EventsCtx
+    EventsCtx -->|useFinderOpenFile| SubMain
 ```
 
 ---

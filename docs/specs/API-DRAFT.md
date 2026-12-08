@@ -30,7 +30,7 @@ export type ExplorerDensity = "normal" | "compact";
 
 | 分组 | Prop 名称 | 类型 | 默认值 | 落地里程碑 | 说明 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **数据源** | `adapter` | `FileSystemAdapter` | **必填** | 已落地 | 文件系统适配器（由消费方显式传入，无内置假数据兜底；演示或离线场景可使用 `@win-explorer/core/memory` 的 `MemoryAdapter`） |
+| **数据源** | `adapter` | `FileSystemAdapter` | **必填** | 已落地 | 文件系统适配器（由消费方显式传入，无内置假数据兜底；仅首次挂载生效，如需切换数据源或重置实例请修改组件 `key`；组件卸载时不会调用 `adapter.dispose()`，由宿主自行管理释放） |
 | **主题外观** | `theme` | `ThemePreset` | `"win11-light"` | 已落地 | 主题预设（浅色 / 深色） |
 | | `material` | `MaterialPreset` | `"mica"` | 已落地 | 顶栏与侧栏材质（`mica` / `solid`） |
 | | `density` | `ExplorerDensity` | `"normal"` | 已落地 | 布局密度（`normal` / `compact`） |
@@ -44,6 +44,8 @@ export type ExplorerDensity = "normal" | "compact";
 | **核心事件** | `onOpenFile` | `(item: FileItem) => void` | `undefined` | **M1** | 双击或回车打开普通文件时触发 |
 | | `onError` | `(error: FinderError) => void` | `undefined` | M5 | 目录加载或文件操作失败时通知外部 |
 | **高级插槽** | `children` | `ReactNode` | `undefined` | 已落地 | 可选自定义内容区；未传入时渲染内置文件视图（不推荐常规业务覆盖） |
+
+> **对外导出边界**：`@win-explorer/file-explorer` 默认只对外暴露 `<FileExplorer />` 组件、相关 Prop 类型与（M5 的）`ref` 句柄，不将内部 `FinderProvider` 或 Store Hooks 作为公开 API；需要无头状态引擎的自定义场景请直接使用 `@win-explorer/core`。
 
 ---
 

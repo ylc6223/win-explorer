@@ -80,6 +80,7 @@ export interface FileSystemAdapter {
   getDownloadUrl?(path: string, opts?: RequestOptions): Promise<string>;
   search?(query: string, opts?: { path?: string; signal?: AbortSignal }): Promise<FileItem[]>;
   watch?(callback: (event: { type: "changed"; path: string }) => void): () => void;
+  /** 释放适配器占用的外部资源（如 WebSocket / 定时器）；纯 core 的 store.destroy() 默认会调用它，传入 disposeAdapter: false（如 <FileExplorer /> 内置策略）时由宿主自行释放 */
   dispose?(): void;
 }
 ```
