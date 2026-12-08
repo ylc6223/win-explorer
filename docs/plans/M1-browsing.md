@@ -9,7 +9,7 @@
 ## 第一批：对外 API 草案 + 详细信息视图（M1-7 + M1-1）
 
 - [x] **1.1 输出对外 API 草案**：新建 `docs/specs/API-DRAFT.md`，明确 `<FileExplorer />` 后续对外暴露的参数、视图模式受控/非受控约定、路径与选中回调 + Ref 契约及扩展点命名。
-- [x] **1.2 补充实例级视图模式状态**：在 `FinderContext.tsx` 和 `FileExplorer` 中增加按实例隔离的 `viewMode` / `defaultViewMode` / `onViewModeChange`（默认 `"details"`）。
+- [x] **1.2 补充实例级视图模式状态**：在 `FinderContext.tsx`（后续已按职责拆分为 `context/` 下的 `FinderStoreContext.tsx`、`ExplorerViewContext.tsx` 与 `FinderProvider.tsx`）和 `FileExplorer` 中增加按实例隔离的 `viewMode` / `defaultViewMode` / `onViewModeChange`（默认 `"details"`）。
 - [x] **1.3 安装表格依赖**：为 `packages/file-explorer` 安装 `@tanstack/react-table`（`^9.3.1`，并按 v9 内置 Skill 使用 `useTable` + `tableFeatures`）。
 - [x] **1.4 编写中文格式化工具**：新建 `packages/file-explorer/src/components/content/formatters.ts`，统一处理修改日期、中文类型名、文件大小（目录留空）。
 - [x] **1.5 实现详细信息视图**：新建 `packages/file-explorer/src/components/content/DetailsView.tsx`，基于 `@tanstack/react-table` v9 + 面向虚拟滚动的原生语义 `<table>` + CSS Grid 结构：
