@@ -1,6 +1,6 @@
 # M1 整体导读与质量体检报告
 
-> **归档与整改状态**：本文为 M1 阶段结束后的架构与质量评审记录。文内识别出的 **2 项结构性红灯与 1 项接入体验优化（共 3 项）已按复核后的方案全部修复并通过实测验证**，其余 6 项黄灯按里程碑计划在 M2 ~ M6 消化。
+> **归档与整改状态**：本文为 M1 阶段结束后的架构与质量评审记录。文内识别出的 **2 项结构性红灯、1 项接入体验优化以及 1 项类型排序缺陷（共 4 项）已全部修复并通过实测验证**，其余 5 项黄灯按里程碑计划在 M2 ~ M6 消化。
 
 本文通过只读通读 `core`、`ui`、`file-explorer`、`playground` 源码与构建产物，回答三个问题：
 
@@ -12,18 +12,18 @@
 
 ## 一、先说总体结论
 
-**大方向没有跑偏，M1 地基质量高于常见 AI 生成代码；复核出的 3 项打包与样式边界问题现已全部清零，可安心进入 M2。**
+**大方向没有跑偏，M1 地基质量高于常见 AI 生成代码；复核出的打包、样式隔离与类型排序问题现已全部清零，可安心进入 M2。**
 
 最新校验基准（整改完成后实测）：
 
 - **依赖方向严格单向**：`packages/core` 中 `react` 引用为 `0`；`packages/ui` 中 `FileExplorer` 业务引用为 `0`；`packages/file-explorer` 只组合消费两者。
 - **按需裁剪实测通过（`pnpm run check:treeshake`）**：
   - 只导入 `WinButton`：压缩产物从 **272.6 KB 降至 36.9 KB**，无关重型依赖全部裁除；
-  - 只导入 `FileExplorer`：压缩产物从 **400.9 KB 降至 170.4 KB**。
+  - 只导入 `FileExplorer`：压缩产物从 **400.9 KB 降至 170.2 KB**。
 - **工程校验全绿**：
-  - 单元测试：21 个测试文件 / **175 条用例全部通过**（`core` 139 条、`ui` 13 条含主题隔离回归测试、`file-explorer` 23 条）；
+  - 单元测试：22 个测试文件 / **183 条用例全部通过**（`core` 147 条含文件类型识别与排序单测、`ui` 13 条含主题隔离回归测试、`file-explorer` 23 条）；
   - 类型检查：4 个 workspace 项目 `tsc --noEmit` 全部通过；
-  - 代码规范：Biome 检查 174 个文件无报错。
+  - 代码规范：Biome 检查 182 个文件无报错。
 - **视觉对齐没有侵入组件本体**：真机顶部 40px 系统标签栏只在对比页 [ComparePage.tsx](../../apps/playground/src/pages/ComparePage.tsx#L355-L359) 外围加了可选占位条，没有硬塞进 `<FileExplorer />`。
 
 ---
@@ -73,16 +73,16 @@ graph TD
 
 以下对照 **4 条目标标尺**（接入极简、`@win-explorer/ui` 全量底座且导出干净可 Tree-shake、不被像素对齐绑架、`core` 独立清晰）逐项评判。
 
-### 已处理的 3 项打包与样式边界问题（复核后全部修复）
+### 已处理的 4 项问题（复核后全部修复）
 
-初版报告将以下 3 项统一标为红灯；动手前重新核实证据，对严重程度和改法做了更精准的修正，现已全部完成并验证：
+初版报告将前 3 项统一标为红灯；动手前重新核实证据，对严重程度和改法做了更精准的修正，并一并修复了原**黄 1**（类型排序与界面文案不一致），现已全部完成并验证：
 
 #### 1. 【已修复 · 红灯】`@win-explorer/ui` 单文件打包导致无法按需裁剪
 - **复核结论**：`next-themes`、`sonner`、`vaul`、`input-otp` 均未声明 `sideEffects`，单文件打包后业务方哪怕只引 `WinButton`，打包器也不敢删掉它们（实测 272.6 KB）。原建议“拆子路径导出”属于不必要的破坏性变更；更合理的改法是**保持对外导入写法不变**，改成多入口 + 代码分割构建。
 - **实际改动**：
   - [packages/ui/tsup.config.ts](../../packages/ui/tsup.config.ts)：改为按组件/工具多入口并开启 `splitting: true` 与 `treeshake: true`（保留打包流程以正确改写源码里的 `@/` 路径别名）；
   - [packages/ui/package.json](../../packages/ui/package.json) 与 [packages/file-explorer/package.json](../../packages/file-explorer/package.json)：补全 `"sideEffects": ["*.css"]`；
-  - 新增 [scripts/check-ui-treeshake.mjs](../../scripts/check-ui-treeshake.mjs) 与根脚本 `pnpm run check:treeshake`，用 esbuild 实测校验真实写入产物的模块（只引 `WinButton` 降至 **36.9 KB**，只引 `FileExplorer` 降至 **170.4 KB**，未混入任何重型依赖）。
+  - 新增 [scripts/check-ui-treeshake.mjs](../../scripts/check-ui-treeshake.mjs) 与根脚本 `pnpm run check:treeshake`，用 esbuild 实测校验真实写入产物的模块（只引 `WinButton` 降至 **36.9 KB**，只引 `FileExplorer` 降至 **170.2 KB**，未混入任何重型依赖）。
 - **已知边界**：全量底座的依赖仍会随安装保留在 `node_modules` 中，这是保留全量 shadcn 底座定位的合理权衡，本次确保未用到的模块不会进入业务方最终产物。
 
 #### 2. 【已修复 · 红灯】主题隔离：`@custom-variant dark` 混入宿主 `.dark *`
@@ -99,13 +99,21 @@ graph TD
   - [apps/playground/src/main.tsx](../../apps/playground/src/main.tsx#L5) 已改为只引入一行 `@win-explorer/file-explorer/styles.css`，经 `vite build` 实测已自动内联全部主题与布局样式。
 - **已知边界**：若宿主不使用任何打包工具、直接通过 `<link>` 标签引入静态 CSS，则仍需分别引入两份样式文件。
 
+#### 4. 【已修复 · 原黄 1】“类型”列排序与界面文案不一致
+- **问题根源**：早期实现详细信息视图时，在 `packages/file-explorer/src/components/content/formatters.ts` 单独实现了从文件名提取后缀并映射中文类型的逻辑，而 `packages/core` 的 `compareItems` 只读取 `meta.typeLabel` / `extension` / `mimeType`，导致未填可选 `extension` 时按类型排序退化，或显示文案与排序键不一致。
+- **实际改动**：
+  - 将类型识别函数与后缀字典统一收归 `packages/core`：新增 [packages/core/src/core/fileType.ts](../../packages/core/src/core/fileType.ts)（`formatItemType`）、[packages/core/src/core/fileTypeLabels.ts](../../packages/core/src/core/fileTypeLabels.ts) 及 [fileType.test.ts](../../packages/core/src/core/fileType.test.ts)；
+  - [packages/core/src/core/selectors.ts](../../packages/core/src/core/selectors.ts#L168-L172) 按 `kind` 排序、[DetailsView.tsx](../../packages/file-explorer/src/components/content/DetailsView.tsx) 与对比页统一复用 `formatItemType`，并删除 `file-explorer` 侧重复实现；
+  - 从 [packages/core/src/core/types.ts](../../packages/core/src/core/types.ts) 移除多余的 `FileItem.extension` 字段，同步更新 [ADAPTER-SPEC.md](../specs/ADAPTER-SPEC.md#L49) 与集成测试。
+
 ---
 
-### 黄灯（不影响现在开工 M2，按里程碑计划消化，共 6 项）
+### 黄灯（不影响现在开工 M2，按里程碑计划消化，剩余 5 项）
+
+> 注：原**黄 1** 已提前修复（见上方第 4 项），其余条目保留原编号便于对照。
 
 | 编号 | 问题现象与代码位置 | 为什么现在不用急改 / 建议归入哪阶段 |
 | :--- | :--- | :--- |
-| **黄 1** | **“类型”列排序与界面文案可能不一致**：[formatters.ts](../../packages/file-explorer/src/components/content/formatters.ts#L56-L75) 会从文件名兜底提取扩展名并显示中文类型；但 [selectors.ts](../../packages/core/src/core/selectors.ts#L167-L183) 排序时只读 `meta.typeLabel` / `extension` / `mimeType`，没填可选字段 `extension` 时按类型排序会失效退化为按名称排。 | 属于局部逻辑缺陷，不阻塞架构。建议在 **M2** 顺手补齐扩展名兜底提取，并加单测覆盖。 |
 | **黄 2** | **详情视图 4 列宽度静态写死**：[DetailsView.tsx](../../packages/file-explorer/src/components/content/DetailsView.tsx#L23-L26) 用 4 个固定像素变量拼接 `gridTemplateColumns`（总宽 616px），宽屏右侧留白，也无法直接承接动态列。 | M1 只做内置 4 列，暂不影响 M2/M3。建议在 **M5 自定义列** / **M6 列宽拖拽** 时改为从 `@tanstack/react-table` 列状态动态计算。 |
 | **黄 3** | **未实现区域的“假可点击”外观**：[SidebarNav.tsx](../../packages/file-explorer/src/components/sidebar/SidebarNav.tsx#L10-L60) 写死了 7 个 Windows 本机中文路径且带 `cursor-pointer` 却无点击事件；[CommandBar.tsx](../../packages/file-explorer/src/components/command-bar/CommandBar.tsx#L27-L71) 的“新建/排序/查看/更多”未置 `disabled` 却点不动。 | 路线图已排在 **M3（命令栏）**、**M4（目录树）**、**M5（外部传入 `sidebarItems`）**。若中途要给别人体验，可先给未实现项加上禁用态或去掉手型光标。 |
 | **黄 4** | **`core` 权限与冲突策略尚未接通**：[types.ts](../../packages/core/src/core/types.ts#L2-L7) 定义了条目级 `FilePermissions`，但 [actions.ts](../../packages/core/src/actions/actions.ts#L98-L120) 的 `isEnabled` 只检查了适配器级 `capabilities`；`move/copy` 也还没约定同名冲突参数。 | 刚好是 **M3（编辑操作与冲突处理）** 的核心内容，M3 开工设计时一并敲定即可。 |
@@ -157,6 +165,6 @@ graph TD
 
 ## 六、后续推进顺序
 
-1. **已完成**：3 项打包与样式边界问题已全部修复，并新增 `pnpm run check:treeshake` 与主题隔离单测固化守门；
-2. **登记 6 个黄灯**：按归属顺手纳入 M2 ~ M6 对应批次（不阻塞当前推进）；
+1. **已完成**：4 项打包、样式隔离与类型排序问题已全部修复，并新增 `pnpm run check:treeshake`、主题隔离单测与文件类型排序单测固化守门；
+2. **登记剩余 5 个黄灯**：按归属顺手纳入 M2 ~ M6 对应批次（不阻塞当前推进）；
 3. **开启 M2（选择与键盘导航）**：开工前按第五节四步机制先对齐 M2 设计契约再编码。
