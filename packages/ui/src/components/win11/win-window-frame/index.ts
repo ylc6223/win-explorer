@@ -1,2 +1,2 @@
-export type { WinWindowFrameProps, WinWindowTabItem } from "./types";
-export { WinWindowFrame } from "./WinWindowFrame";
+export { WinWindowFrame, type WinWindowFrameProps } from "./WinWindowFrame";
+export type { WinWindowTabItem } from "./WindowTabBar";

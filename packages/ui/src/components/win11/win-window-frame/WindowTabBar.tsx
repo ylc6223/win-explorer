@@ -1,8 +1,19 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { AddRegular, DismissRegular } from "@fluentui/react-icons";
+import type * as React from "react";
 import { WinButton } from "../WinButton";
-import type { WinWindowTabItem } from "./types";
+
+export interface WinWindowTabItem {
+  /** 标签唯一标识 */
+  id: string;
+  /** 标签展示标题 */
+  title: string;
+  /** 左侧自定义图标（推荐 16px） */
+  icon?: React.ReactNode;
+  /** 是否允许关闭（未设置时，若容器提供 onTabClose 则默认可关闭） */
+  closable?: boolean;
+}
 
 export interface WindowTabBarProps {
   /** 标签页列表 */
