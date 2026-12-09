@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WinButton } from "./WinButton";
+import { WinCheckbox } from "./WinCheckbox";
 import { WinDivider } from "./WinDivider";
 import { WinInput } from "./WinInput";
 
@@ -75,5 +76,40 @@ describe("WinDivider 封装层行为", () => {
 
     rerender(<WinDivider orientation="vertical" />);
     expect(divider?.getAttribute("data-orientation")).toBe("vertical");
+  });
+});
+
+describe("WinCheckbox 封装层行为", () => {
+  it("支持 sm 与 default 尺寸，并正确响应勾选切换与禁用态", () => {
+    const onCheckedChange = vi.fn();
+    const { container, rerender } = render(
+      <WinCheckbox
+        size="sm"
+        aria-label="选择文件"
+        checked={false}
+        onCheckedChange={onCheckedChange}
+      />
+    );
+
+    const checkbox = within(container).getByRole("checkbox", { name: "选择文件" });
+    expect(checkbox.getAttribute("data-size")).toBe("sm");
+    expect(checkbox.getAttribute("data-state")).toBe("unchecked");
+
+    fireEvent.click(checkbox);
+    expect(onCheckedChange).toHaveBeenCalledWith(true);
+
+    rerender(
+      <WinCheckbox
+        size="default"
+        aria-label="选择文件"
+        checked
+        disabled
+        onCheckedChange={onCheckedChange}
+      />
+    );
+    expect(checkbox.getAttribute("data-size")).toBe("default");
+    expect(checkbox.getAttribute("data-state")).toBe("checked");
+    fireEvent.click(checkbox);
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
   });
 });
