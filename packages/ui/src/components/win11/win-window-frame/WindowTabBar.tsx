@@ -69,9 +69,9 @@ export function WindowTabBar({
                 data-slot="win-window-tab"
                 data-state={isActive ? "active" : "inactive"}
                 className={cn(
-                  "we:group/tab we:relative we:flex we:h-8 we:min-w-[88px] we:max-w-[240px] we:flex-1 we:items-center we:transition-colors we:duration-150",
+                  "we:group/tab we:relative we:flex we:h-8 we:min-w-[88px] we:max-w-[240px] we:flex-1 we:items-center we:border-we-border-control we:transition-[background-color,color] we:duration-150 we:has-[[data-slot=tabs-trigger]:focus-visible]:outline-2 we:has-[[data-slot=tabs-trigger]:focus-visible]:outline-solid we:has-[[data-slot=tabs-trigger]:focus-visible]:outline-(--we-focus-outer) we:has-[[data-slot=tabs-trigger]:focus-visible]:-outline-offset-2",
                   isActive
-                    ? "we:z-10 we:rounded-t-we-overlay we:border-x we:border-t we:border-we-border-control we:bg-we-window-tab-active we:text-we-primary"
+                    ? "we:z-10 we:rounded-t-we-overlay we:border-x we:border-t we:bg-we-window-tab-active we:text-we-primary"
                     : "we:mb-1 we:h-7 we:rounded-we-control we:text-we-secondary we:hover:bg-we-window-tab-hover we:hover:text-we-primary"
                 )}
               >
@@ -79,7 +79,7 @@ export function WindowTabBar({
                   value={tab.id}
                   title={tab.title}
                   className={cn(
-                    "we-focus-ring we:flex we:h-full we:min-w-0 we:flex-1 we:cursor-default we:items-center we:justify-start we:gap-2.5 we:rounded-none we:border-0 we:bg-transparent we:py-0 we:ps-3 we:text-(length:--we-font-caption) we:font-normal we:text-inherit we:shadow-none we:after:hidden we:focus-visible:ring-0 we:focus-visible:border-transparent we:data-[state=active]:bg-transparent we:data-[state=active]:text-we-primary we:dark:data-[state=active]:bg-transparent we:dark:data-[state=active]:border-transparent",
+                    "we:flex we:h-full we:min-w-0 we:flex-1 we:cursor-default we:items-center we:justify-start we:gap-2.5 we:rounded-none we:border-0 we:bg-transparent we:py-0 we:ps-3 we:text-(length:--we-font-caption) we:font-normal we:text-inherit we:shadow-none we:outline-none we:transition-none we:after:hidden we:focus-visible:border-transparent we:focus-visible:ring-0 we:focus-visible:outline-none we:data-[state=active]:bg-transparent we:data-[state=active]:text-we-primary we:dark:data-[state=active]:bg-transparent we:dark:data-[state=active]:border-transparent",
                     canClose ? "we:pe-1" : "we:pe-3"
                   )}
                 >
