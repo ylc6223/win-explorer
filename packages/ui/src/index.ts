@@ -1,4 +1,11 @@
 export { useIsMobile } from "./hooks/use-mobile";
+export {
+  useWindowDrag,
+  type UseWindowDragOptions,
+  type UseWindowDragReturn,
+  type WindowDragBounds,
+  type WindowPosition,
+} from "./hooks/use-window-drag";
 export * from "./icons";
 export { cn } from "./lib/utils";
 
