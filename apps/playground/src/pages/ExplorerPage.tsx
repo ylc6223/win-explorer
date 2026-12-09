@@ -50,6 +50,7 @@ function formatBytes(size?: number): string {
 export function ExplorerPage({ theme, material }: DemoPageProps) {
   const adapter = useMemo(() => createWin11DemoAdapter(), []);
   const [lastOpened, setLastOpened] = useState<OpenedFileRecord | null>(null);
+  const [selectedByTab, setSelectedByTab] = useState<Record<string, FileItem[]>>({});
   const [maximized, setMaximized] = useState(false);
   const [tabs, setTabs] = useState<ExplorerTabEntry[]>(INITIAL_TABS);
   const [activeTabId, setActiveTabId] = useState(INITIAL_TABS[0]?.id ?? "tab-1");
@@ -69,6 +70,10 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
       item,
       openedAt: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
     });
+  }, []);
+
+  const handleSelectionChange = useCallback((tabId: string, items: FileItem[]) => {
+    setSelectedByTab((prev) => ({ ...prev, [tabId]: items }));
   }, []);
 
   const handleAddTab = useCallback(() => {
@@ -96,6 +101,10 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
         const fallback = nextTabs[Math.min(index, nextTabs.length - 1)] ?? nextTabs[0];
         return fallback?.id ?? "";
       });
+      setSelectedByTab((prev) => {
+        const { [tabId]: _removed, ...rest } = prev;
+        return rest;
+      });
       return nextTabs;
     });
   }, []);
@@ -112,6 +121,7 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
   );
 
   const wallpaperUrl = isDark ? win11BloomDark : win11BloomLight;
+  const activeSelectedItems = selectedByTab[activeTabId] ?? [];
 
   return (
     <div
@@ -174,6 +184,7 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
               theme={theme}
               material={material}
               onOpenFile={handleOpenFile}
+              onSelectionChange={(items) => handleSelectionChange(tab.id, items)}
             />
           </div>
         ))}
@@ -254,6 +265,40 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
           <div style={{ color: "var(--we-text-tertiary)", marginTop: "2px" }}>
             {formatBytes(lastOpened.item.size)} · {lastOpened.openedAt}
           </div>
+        </output>
+      )}
+      {activeSelectedItems.length > 0 && (
+        <output
+          aria-live="polite"
+          data-theme={theme}
+          data-material={material}
+          className="we-root"
+          style={{
+            position: "absolute",
+            bottom: "16px",
+            right: "16px",
+            zIndex: 20,
+            maxWidth: "320px",
+            padding: "6px 10px",
+            borderRadius: "var(--we-radius-overlay)",
+            border: "1px solid var(--we-border-flyout)",
+            background: "var(--we-bg-flyout)",
+            backdropFilter: "blur(16px)",
+            boxShadow: "var(--we-shadow-flyout)",
+            fontSize: "12px",
+            color: "var(--we-text-secondary)",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+          title={activeSelectedItems.map((item) => item.name).join("、")}
+        >
+          onSelectionChange：{activeSelectedItems.length} 项（
+          {activeSelectedItems
+            .slice(0, 2)
+            .map((item) => item.name)
+            .join("、")}
+          {activeSelectedItems.length > 2 ? "…" : ""}）
         </output>
       )}
     </div>
