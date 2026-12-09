@@ -116,4 +116,52 @@ describe("WinWindowFrame 封装层行为", () => {
     expect(frame?.getAttribute("data-theme")).toBe("win11-dark");
     expect(frame?.getAttribute("data-material")).toBe("solid");
   });
+
+  it("标题栏空白区触发拖拽与双击回调，且点击页签与按钮时不误触发", () => {
+    const onTitleBarPointerDown = vi.fn();
+    const onTitleBarDoubleClick = vi.fn();
+
+    const { container } = render(
+      <WinWindowFrame
+        title="文件资源管理器"
+        tabs={SAMPLE_TABS}
+        activeTabId="t1"
+        onTabChange={vi.fn()}
+        onTabClose={vi.fn()}
+        onTabAdd={vi.fn()}
+        titleBarExtra={
+          <button type="button" data-testid="extra-btn">
+            附加
+          </button>
+        }
+        onTitleBarPointerDown={onTitleBarPointerDown}
+        onTitleBarDoubleClick={onTitleBarDoubleClick}
+      >
+        <div>内容</div>
+      </WinWindowFrame>
+    );
+
+    const view = within(container);
+    const titleBar = container.querySelector('[data-slot="win-window-titlebar"]') as HTMLElement;
+    const tabList = view.getByRole("tablist");
+
+    // 点击/双击页签、关闭按钮、新建按钮、附加插槽按钮与窗口三键均不触发标题栏拖拽/双击
+    fireEvent.pointerDown(view.getAllByRole("tab")[0] as HTMLElement);
+    fireEvent.doubleClick(view.getAllByRole("tab")[0] as HTMLElement);
+    fireEvent.pointerDown(view.getByRole("button", { name: "关闭 文档" }));
+    fireEvent.pointerDown(view.getByRole("button", { name: "新建标签页" }));
+    fireEvent.pointerDown(view.getByTestId("extra-btn"));
+    fireEvent.pointerDown(view.getByRole("button", { name: "最大化" }));
+    fireEvent.doubleClick(view.getByRole("button", { name: "最大化" }));
+
+    expect(onTitleBarPointerDown).not.toHaveBeenCalled();
+    expect(onTitleBarDoubleClick).not.toHaveBeenCalled();
+
+    // 点击/双击标题栏及标签栏空白处正常触发
+    fireEvent.pointerDown(tabList);
+    fireEvent.doubleClick(titleBar);
+
+    expect(onTitleBarPointerDown).toHaveBeenCalledTimes(1);
+    expect(onTitleBarDoubleClick).toHaveBeenCalledTimes(1);
+  });
 });
