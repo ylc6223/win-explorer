@@ -89,7 +89,7 @@
 | 里程碑 | 状态 | 一句话目标 | 对应原任务 | 实施计划 | 验收文档 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | M1 能浏览 | 已完成 | 能像在 Windows 里一样逛文件夹 | P0-5、P1-1（部分）、P2-4（部分） | [M1-browsing.md](plans/M1-browsing.md) | [M1-browsing.md](acceptance/M1-browsing.md) |
-| M2 能选中 | 未开始 | 鼠标点选、框选、键盘移动的手感和 Windows 一样 | P1-5、P2-2 | 待开工创建 | 待开工创建 |
+| M2 能选中 | 进行中 | 鼠标点选、框选、键盘移动的手感和 Windows 一样 | P1-5、P2-2 | [M2-selection.md](plans/M2-selection.md) | [M2-selection.md](acceptance/M2-selection.md) |
 | M3 能操作 | 未开始 | 右键菜单、命令栏、改名、新建、删除、复制粘贴都能用 | P1-3、P1-4、P1-6、P2-1 | 待开工创建 | 待开工创建 |
 | M4 导航完整 | 未开始 | 目录树、地址栏输入、面包屑下拉、搜索、窄屏都到位 | P1-1、P1-2 | 待开工创建 | 待开工创建 |
 | M5 可嵌入业务 | 未开始 | 业务方能定制和接管，不写死任何业务 | P2-4 + 补充 | 待开工创建 | 待开工创建 |
@@ -105,7 +105,11 @@
 
 **完成标准**：在真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m1` 核验 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 对齐；上述操作在真 Windows 与 Web 上行为一致，验收文档全部确认通过。
 
-### M2 能选中
+### M2 能选中（进行中）
+
+> **实施计划（日常进度唯一勾选处）**：[docs/plans/M2-selection.md](plans/M2-selection.md)  
+> **验收文档（交付与验收标准）**：[docs/acceptance/M2-selection.md](acceptance/M2-selection.md)  
+> **相关规范**：[docs/specs/API-DRAFT.md](specs/API-DRAFT.md)
 
 **做完后能做什么**：单击选中、Ctrl 加选、Shift 连选、空白处框选、方向键移动、Enter 打开、Backspace 返回上一级。
 
