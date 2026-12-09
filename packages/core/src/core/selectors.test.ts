@@ -9,6 +9,7 @@ import {
   selectChildren,
   selectIsPending,
   selectSelectedItems,
+  selectSelectionSummary,
   sortItems,
 } from "./selectors.js";
 import { createFinderStore } from "./store/createFinderStore.js";
@@ -124,5 +125,48 @@ describe("cache-backed selectors", () => {
     expect(selected.map((i) => i.path)).toEqual(["/b.txt"]);
     expect(selectSelectedItems(store.getState())).toBe(selected);
     expect(selectIsPending(store.getState(), "/b.txt")).toBe(false);
+  });
+
+  it("selectSelectionSummary 严格按 Windows 11 规则统计选中数量与总大小且引用稳定", async () => {
+    const store = createFinderStore({
+      adapter: new MemoryAdapter({
+        seed: {
+          docs: { "inner.txt": "hello" },
+          "a.txt": "12345",
+          "b.txt": "1234567890",
+        },
+      }),
+    });
+    await flush();
+
+    // 未选中
+    const empty = selectSelectionSummary(store.getState());
+    expect(empty).toEqual({ count: 0, allFiles: false, totalSize: null });
+    expect(selectSelectionSummary(store.getState())).toBe(empty);
+
+    // 选中单个文件
+    store.getState().selectSingle("/a.txt");
+    const oneFile = selectSelectionSummary(store.getState());
+    expect(oneFile).toEqual({ count: 1, allFiles: true, totalSize: 5 });
+    expect(selectSelectionSummary(store.getState())).toBe(oneFile);
+
+    // 选中多个纯文件
+    store.getState().toggleSelection("/b.txt");
+    const twoFiles = selectSelectionSummary(store.getState());
+    expect(twoFiles).toEqual({ count: 2, allFiles: true, totalSize: 15 });
+    expect(selectSelectionSummary(store.getState())).toBe(twoFiles);
+
+    // 混入文件夹后不再显示总大小
+    store.getState().toggleSelection("/docs");
+    const mixed = selectSelectionSummary(store.getState());
+    expect(mixed).toEqual({ count: 3, allFiles: false, totalSize: null });
+
+    // 只选文件夹也不显示总大小
+    store.getState().selectSingle("/docs");
+    expect(selectSelectionSummary(store.getState())).toEqual({
+      count: 1,
+      allFiles: false,
+      totalSize: null,
+    });
   });
 });

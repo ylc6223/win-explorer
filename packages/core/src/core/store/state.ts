@@ -72,6 +72,10 @@ export interface FinderState {
   currentPath: string;
   history: { entries: HistoryEntry[]; index: number };
   selectedPaths: ReadonlySet<string>;
+  /** Shift 区间连选起点路径 */
+  anchorPath: string | null;
+  /** 当前键盘焦点项路径（与 selectedPaths 独立维护） */
+  focusedPath: string | null;
   expandedPaths: ReadonlySet<string>;
   editingPath: string | null;
   search: SearchState;
@@ -127,6 +131,8 @@ export function createInitialState(options: InitialStateOptions): FinderState {
     currentPath: path,
     history: { entries: [{ locationId, path }], index: 0 },
     selectedPaths: new Set(),
+    anchorPath: null,
+    focusedPath: null,
     expandedPaths: new Set(),
     editingPath: null,
     search: EMPTY_SEARCH,

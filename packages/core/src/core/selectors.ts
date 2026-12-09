@@ -84,6 +84,58 @@ export const selectSelectedItems = (state: FinderState): FileItem[] => {
   return items;
 };
 
+export interface SelectionSummary {
+  /** 当前选中条目总数（仅统计缓存中有效存在的条目） */
+  count: number;
+  /** 选中条目是否全部为普通文件（至少 1 项且不含目录） */
+  allFiles: boolean;
+  /** 仅当全部为普通文件且每项均有有效数字 size 时的累计字节数，否则为 null */
+  totalSize: number | null;
+}
+
+const EMPTY_SELECTION_SUMMARY: SelectionSummary = Object.freeze({
+  count: 0,
+  allFiles: false,
+  totalSize: null,
+});
+
+const selectionSummaryCache = new WeakMap<FileItem[], SelectionSummary>();
+
+/**
+ * 统计当前选中项的数量与文件总大小（对齐 Windows 11 规则：只要包含目录就不显示总大小）。
+ * 返回值按 selectSelectedItems 数组引用缓存，保证订阅时引用稳定。
+ */
+export const selectSelectionSummary = (state: FinderState): SelectionSummary => {
+  const items = selectSelectedItems(state);
+  if (items.length === 0) return EMPTY_SELECTION_SUMMARY;
+  const cached = selectionSummaryCache.get(items);
+  if (cached) return cached;
+
+  let allFiles = true;
+  let hasAllSizes = true;
+  let totalSize = 0;
+  for (const item of items) {
+    if (item.kind !== "file") {
+      allFiles = false;
+      hasAllSizes = false;
+      break;
+    }
+    if (typeof item.size === "number" && Number.isFinite(item.size)) {
+      totalSize += item.size;
+    } else {
+      hasAllSizes = false;
+    }
+  }
+
+  const summary: SelectionSummary = {
+    count: items.length,
+    allFiles,
+    totalSize: allFiles && hasAllSizes ? totalSize : null,
+  };
+  selectionSummaryCache.set(items, summary);
+  return summary;
+};
+
 export const selectIsPending = (state: FinderState, path: string): boolean => {
   for (const op of Object.values(state.pendingOperations)) {
     if (op.paths.includes(path)) return true;

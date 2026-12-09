@@ -11,6 +11,8 @@ export interface Draft {
   entries: Record<string, FileItem>;
   directories: Record<string, DirectoryState>;
   selectedPaths: Set<string>;
+  anchorPath: string | null;
+  focusedPath: string | null;
   expandedPaths: Set<string>;
   editingPath: string | null;
 }
@@ -19,12 +21,16 @@ export function createDraft(
   cache: LocationCache,
   selectedPaths: ReadonlySet<string>,
   expandedPaths: ReadonlySet<string>,
-  editingPath: string | null
+  editingPath: string | null,
+  anchorPath: string | null = null,
+  focusedPath: string | null = null
 ): Draft {
   return {
     entries: { ...cache.entries },
     directories: { ...cache.directories },
     selectedPaths: new Set(selectedPaths),
+    anchorPath,
+    focusedPath,
     expandedPaths: new Set(expandedPaths),
     editingPath,
   };
@@ -74,6 +80,12 @@ export function removeSubtrees(draft: Draft, roots: Iterable<string>): void {
   }
   for (const p of draft.selectedPaths) {
     if (closestIn(removed, p)) draft.selectedPaths.delete(p);
+  }
+  if (draft.anchorPath && closestIn(removed, draft.anchorPath)) {
+    draft.anchorPath = null;
+  }
+  if (draft.focusedPath && closestIn(removed, draft.focusedPath)) {
+    draft.focusedPath = null;
   }
   for (const p of draft.expandedPaths) {
     if (closestIn(removed, p)) draft.expandedPaths.delete(p);
@@ -131,6 +143,12 @@ export function moveSubtrees(draft: Draft, moves: ReadonlyMap<string, FileItem>)
   }
 
   draft.selectedPaths = new Set([...draft.selectedPaths].map((p) => rebase(p) ?? p));
+  if (draft.anchorPath) {
+    draft.anchorPath = rebase(draft.anchorPath) ?? draft.anchorPath;
+  }
+  if (draft.focusedPath) {
+    draft.focusedPath = rebase(draft.focusedPath) ?? draft.focusedPath;
+  }
   draft.expandedPaths = new Set([...draft.expandedPaths].map((p) => rebase(p) ?? p));
   if (draft.editingPath) {
     const from = closestIn(moves, draft.editingPath);

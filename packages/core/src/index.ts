@@ -15,7 +15,14 @@ export {
   type FinderActionName,
   finderActions,
 } from "./actions/actions.js";
-export { DEFAULT_SHORTCUTS, matchShortcut, type ShortcutMap } from "./keyboard/shortcuts.js";
+export {
+  DEFAULT_SHORTCUTS,
+  isEditableTarget,
+  matchShortcut,
+  mergeShortcuts,
+  type KeyboardEventLike,
+  type ShortcutMap,
+} from "./keyboard/shortcuts.js";
 
 // ---- Adapter 包装器 -------------------------------------------------------
 export { readOnlyAdapter } from "./adapters/readOnly.js";
@@ -64,6 +71,8 @@ export {
   selectItem,
   selectLocation,
   selectSelectedItems,
+  selectSelectionSummary,
+  type SelectionSummary,
   sortItems,
 } from "./core/selectors.js";
 
@@ -77,6 +86,12 @@ export {
   type OperationEvent,
   type OperationResult,
 } from "./core/store/createFinderStore.js";
+export type {
+  ClearSelectionOptions,
+  SelectionActions,
+  SelectRangeOptions,
+  SetSelectionOptions,
+} from "./core/store/selection.js";
 export type {
   ClipboardState,
   DirectoryState,

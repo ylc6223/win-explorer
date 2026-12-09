@@ -6,9 +6,9 @@ export type ShortcutMap = Partial<Record<FinderActionName, string[] | null>>;
 export const DEFAULT_SHORTCUTS: Record<FinderActionName, string[]> = {
   back: ["Alt+ArrowLeft"],
   forward: ["Alt+ArrowRight"],
-  up: ["Mod+ArrowUp", "Backspace"],
+  up: ["Alt+ArrowUp", "Backspace"],
   refresh: [],
-  open: ["Mod+ArrowDown", "Mod+o"],
+  open: ["Enter"],
   newFile: [],
   newFolder: ["Mod+Shift+n"],
   rename: ["F2"],
@@ -16,8 +16,8 @@ export const DEFAULT_SHORTCUTS: Record<FinderActionName, string[]> = {
   copy: ["Mod+c"],
   cut: ["Mod+x"],
   paste: ["Mod+v"],
-  selectAll: [],
-  clearSelection: [],
+  selectAll: ["Mod+a"],
+  clearSelection: ["Escape"],
   loadMore: [],
 };
 

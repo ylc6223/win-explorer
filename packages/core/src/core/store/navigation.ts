@@ -69,6 +69,8 @@ export function createNavigationActions(
           : s.capabilities,
         history,
         selectedPaths: new Set<string>(),
+        anchorPath: null,
+        focusedPath: null,
         editingPath: null,
         search: EMPTY_SEARCH,
       };
@@ -145,6 +147,8 @@ export function createNavigationActions(
           },
           capabilities: getCapabilities(next.adapter),
           selectedPaths: new Set<string>(),
+          anchorPath: null,
+          focusedPath: null,
           expandedPaths: new Set<string>(),
         });
         subscribeWatch(get, ctx, cache);

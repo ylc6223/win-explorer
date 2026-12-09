@@ -118,6 +118,12 @@ function reconcileUiState(
   if (selected.size !== state.selectedPaths.size) {
     patch.selectedPaths = selected;
   }
+  if (state.anchorPath && !entries[state.anchorPath]) {
+    patch.anchorPath = null;
+  }
+  if (state.focusedPath && !entries[state.focusedPath]) {
+    patch.focusedPath = null;
+  }
   if (removed.size > 0) {
     const expanded = new Set<string>();
     for (const p of state.expandedPaths) {

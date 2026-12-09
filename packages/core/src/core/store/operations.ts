@@ -100,7 +100,9 @@ export function createOperationActions(
         cacheFor(s, locationId),
         s.selectedPaths,
         s.expandedPaths,
-        s.editingPath
+        s.editingPath,
+        s.anchorPath,
+        s.focusedPath
       );
       spec.apply(fulfilled, draft);
       const { [id]: _done, ...pendingOperations } = s.pendingOperations;
@@ -113,6 +115,8 @@ export function createOperationActions(
           },
         },
         selectedPaths: draft.selectedPaths,
+        anchorPath: draft.anchorPath,
+        focusedPath: draft.focusedPath,
         expandedPaths: draft.expandedPaths,
         editingPath: draft.editingPath,
         pendingOperations,

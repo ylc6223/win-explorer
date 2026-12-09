@@ -29,6 +29,13 @@ describe("matchShortcut", () => {
     );
     expect(matchShortcut(key("Backspace", { meta: true }), DEFAULT_SHORTCUTS)).toBe("delete");
     expect(matchShortcut(key("Backspace"), DEFAULT_SHORTCUTS)).toBe("up");
+    expect(matchShortcut(key("ArrowUp", { alt: true }), DEFAULT_SHORTCUTS)).toBe("up");
+    expect(matchShortcut(key("ArrowLeft", { alt: true }), DEFAULT_SHORTCUTS)).toBe("back");
+    expect(matchShortcut(key("ArrowRight", { alt: true }), DEFAULT_SHORTCUTS)).toBe("forward");
+    expect(matchShortcut(key("Enter"), DEFAULT_SHORTCUTS)).toBe("open");
+    expect(matchShortcut(key("a", { ctrl: true }), DEFAULT_SHORTCUTS)).toBe("selectAll");
+    expect(matchShortcut(key("A", { meta: true }), DEFAULT_SHORTCUTS)).toBe("selectAll");
+    expect(matchShortcut(key("Escape"), DEFAULT_SHORTCUTS)).toBe("clearSelection");
   });
 
   it("does not match when extra modifiers are held", () => {
