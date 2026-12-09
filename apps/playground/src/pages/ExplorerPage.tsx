@@ -1,6 +1,12 @@
 import type { FileItem } from "@win-explorer/core";
 import { FileExplorer } from "@win-explorer/file-explorer";
-import { FileIcon, WinButton, WinWindowFrame, type WinWindowTabItem } from "@win-explorer/ui";
+import {
+  FileIcon,
+  WinButton,
+  WinWindowFrame,
+  type WinWindowTabItem,
+  useWindowDrag,
+} from "@win-explorer/ui";
 import { useCallback, useMemo, useRef, useState } from "react";
 import win11BloomDark from "../assets/wallpapers/win11-bloom-dark.jpg";
 import win11BloomLight from "../assets/wallpapers/win11-bloom-light.jpg";
@@ -48,7 +54,15 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
   const [tabs, setTabs] = useState<ExplorerTabEntry[]>(INITIAL_TABS);
   const [activeTabId, setActiveTabId] = useState(INITIAL_TABS[0]?.id ?? "tab-1");
   const nextTabSeqRef = useRef(2);
+  const desktopRef = useRef<HTMLDivElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const isDark = theme === "win11-dark";
+
+  const { onTitleBarPointerDown, dragStyle } = useWindowDrag({
+    disabled: maximized,
+    windowRef,
+    bounds: desktopRef,
+  });
 
   const handleOpenFile = useCallback((item: FileItem) => {
     setLastOpened({
@@ -101,12 +115,14 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
 
   return (
     <div
+      ref={desktopRef}
       style={{
         position: "relative",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         height: "100%",
+        overflow: "hidden",
         padding: maximized ? 0 : "20px 28px",
         backgroundColor: isDark ? "#050b1a" : "#e7eff9",
         backgroundImage: `url(${wallpaperUrl})`,
@@ -117,6 +133,7 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
       }}
     >
       <WinWindowFrame
+        ref={windowRef}
         title="文件资源管理器"
         theme={theme}
         material={material}
@@ -127,6 +144,8 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
         onTabClose={handleCloseTab}
         maximized={maximized}
         onMaximizeToggle={() => setMaximized((prev) => !prev)}
+        onTitleBarPointerDown={onTitleBarPointerDown}
+        onTitleBarDoubleClick={() => setMaximized((prev) => !prev)}
         style={
           maximized
             ? undefined
@@ -135,6 +154,7 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
                 maxWidth: "1280px",
                 height: "100%",
                 maxHeight: "800px",
+                ...dragStyle,
               }
         }
       >
