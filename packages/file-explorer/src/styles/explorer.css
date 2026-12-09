@@ -65,9 +65,17 @@
   --we-explorer-details-size-column-width: 80px; /* 01-details.png · details.columnWidths.normal[3] */
   --we-explorer-details-row-height: 28px; /* 01-details.png · details.rowHeight.normal，按行距计算 */
   --we-explorer-details-row-bounds-height: 24px; /* 01-details.png · details.rowBoundsHeight.normal，UIA 边界 */
+  --we-explorer-details-row-inset-start: 14px; /* 02-details-select-hover.png · ListItem X(175) 减 UIItemsView X(161)，左侧留白可直接起手框选 */
   --we-explorer-details-icon-text-gap: 5px; /* 01-details.png · details.iconTextGap.normal */
   --we-explorer-details-inactive-selection: #d9d9d9; /* 03-details-inactive.png · details.inactiveSelectedBackground.value */
   --we-explorer-details-inactive-focus-border: #949494; /* 03-details-inactive.png · details.inactiveSelectedBorder.value */
+  --we-explorer-item-hover-bg: #e5f3ff; /* 02-details-select-hover.png · 浅色悬停行实测底色 */
+  --we-explorer-item-selected-bg: #cce8ff; /* 02-details-select-hover.png · 浅色选中行实测底色 */
+  --we-explorer-item-selected-hover-bg: #bce0ff; /* 浅色选中后悬停态（略深于选中底色） */
+  --we-explorer-item-selected-border: #99d1ff; /* 11-marquee.png · 浅色激活多选蓝描边 */
+  --we-explorer-item-focus-border: #000000; /* 02-details-select-hover.png · 浅色键盘焦点 1px 描边 */
+  --we-explorer-item-inactive-bg: var(--we-explorer-details-inactive-selection);
+  --we-explorer-item-inactive-border: var(--we-explorer-details-inactive-focus-border);
 
   --we-explorer-large-cell-width: 105px; /* 04-large-icons.png · largeIcons.cellSize.value.width */
   --we-explorer-large-cell-height: 118px; /* 04-large-icons.png · largeIcons.cellSize.value.height */
@@ -105,8 +113,15 @@
   --we-explorer-sidebar-bg: #191919; /* dark-01-details.png · 深色导航窗格实测底色 */
   --we-explorer-status-bg: #1c1c1c; /* dark-01-details.png · 深色状态栏实测底色 */
   /* 暂以深色现有选中色回退，实际 Build 缺同条件的深色失焦多选样本。 */
-  --we-explorer-details-inactive-selection: var(--we-item-selected);
-  --we-explorer-details-inactive-focus-border: var(--we-item-selected-border);
+  --we-explorer-details-inactive-selection: rgba(255, 255, 255, 0.08);
+  --we-explorer-details-inactive-focus-border: rgba(255, 255, 255, 0.16);
+  --we-explorer-item-hover-bg: rgba(255, 255, 255, 0.06);
+  --we-explorer-item-selected-bg: rgba(255, 255, 255, 0.12);
+  --we-explorer-item-selected-hover-bg: rgba(255, 255, 255, 0.16);
+  --we-explorer-item-selected-border: rgba(255, 255, 255, 0.22);
+  --we-explorer-item-focus-border: rgba(255, 255, 255, 0.85);
+  --we-explorer-item-inactive-bg: var(--we-explorer-details-inactive-selection);
+  --we-explorer-item-inactive-border: var(--we-explorer-details-inactive-focus-border);
 }
 
 .we-root.we-explorer[data-density="compact"] {

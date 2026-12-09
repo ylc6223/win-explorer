@@ -1,5 +1,6 @@
 import { cn } from "@win-explorer/ui";
 import type { ReactNode } from "react";
+import { useExplorerActive } from "../hooks/useExplorerActive";
 import { CommandBar } from "./command-bar/CommandBar";
 import { ExplorerContent } from "./content/ExplorerContent";
 import { NavigationBar } from "./navigation/NavigationBar";
@@ -17,9 +18,25 @@ export interface ExplorerLayoutProps {
  */
 export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const hasCustomChildren = children !== undefined;
+  const {
+    isActive,
+    isKeyboardFocus,
+    onFocusCapture,
+    onBlurCapture,
+    onPointerDownCapture,
+    onKeyDownCapture,
+  } = useExplorerActive();
 
   return (
-    <div className="we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:select-none we:bg-we-canvas we:text-we-primary">
+    <div
+      data-active={isActive ? "true" : "false"}
+      data-focus-visible={isKeyboardFocus ? "true" : "false"}
+      onFocusCapture={onFocusCapture}
+      onBlurCapture={onBlurCapture}
+      onPointerDownCapture={onPointerDownCapture}
+      onKeyDownCapture={onKeyDownCapture}
+      className="we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:select-none we:bg-we-canvas we:text-we-primary"
+    >
       <header
         className="we:shrink-0 we:border-b we:border-we-border-divider"
         style={{ background: "var(--we-bg-chrome)" }}
@@ -36,7 +53,11 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
             hasCustomChildren ? "we-scroll we:overflow-auto" : "we:overflow-hidden"
           )}
         >
-          {hasCustomChildren ? children : <ExplorerContent />}
+          {hasCustomChildren ? (
+            children
+          ) : (
+            <ExplorerContent isActive={isActive} showFocusRing={isKeyboardFocus} />
+          )}
         </main>
       </div>
 

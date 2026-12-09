@@ -591,6 +591,459 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
   });
 });
 
+describe("FileExplorer M2 第二批：鼠标点选、项目复选框、失焦态、状态栏与 onSelectionChange", () => {
+  it("详细信息视图支持单击、Ctrl/Cmd 加选、Shift 连选、Ctrl+Shift 追加与空白区取消", async () => {
+    const adapter = createDemoAdapter();
+    const onSelectionChange = vi.fn<(items: FileItem[]) => void>();
+    const { container } = render(
+      <FileExplorer adapter={adapter} onSelectionChange={onSelectionChange} />
+    );
+
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+
+    const rows = Array.from(container.querySelectorAll("tbody tr[data-path]"));
+    expect(rows).toHaveLength(4);
+    // 默认排序：["/文档", "/项目资料", "/说明.txt", "/这是一个非常非常长的文件名...pdf"]
+    const [row0, row1, row2, row3] = rows as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+    expect(row0.className).toContain("we:w-fit");
+
+    // 单击第 1 项
+    fireEvent.click(row0);
+    expect(row0.getAttribute("data-selected")).toBe("true");
+    expect(row0.getAttribute("data-focused")).toBe("true");
+    expect(onSelectionChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ path: "/文档" }),
+    ]);
+
+    // Shift 单击第 3 项：连选 0..2
+    fireEvent.click(row2, { shiftKey: true });
+    expect(row0.getAttribute("data-selected")).toBe("true");
+    expect(row1.getAttribute("data-selected")).toBe("true");
+    expect(row2.getAttribute("data-selected")).toBe("true");
+    expect(row3.getAttribute("data-selected")).toBe("false");
+
+    // Ctrl 单击第 2 项：取消第 2 项选中
+    fireEvent.click(row1, { ctrlKey: true });
+    expect(row0.getAttribute("data-selected")).toBe("true");
+    expect(row1.getAttribute("data-selected")).toBe("false");
+    expect(row2.getAttribute("data-selected")).toBe("true");
+
+    // Cmd 单击第 4 项：加选第 4 项
+    fireEvent.click(row3, { metaKey: true });
+    expect(row3.getAttribute("data-selected")).toBe("true");
+
+    // 点击滚动容器空白处清空选择
+    const scrollContainer = container.querySelector(
+      '[data-slot="details-viewport"]'
+    ) as HTMLElement;
+    fireEvent.click(scrollContainer);
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(0);
+    expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("项目复选框可独立切换多选、双击不误打开文件，表头复选框支持全选与取消全选", async () => {
+    const adapter = createDemoAdapter();
+    const onOpenFile = vi.fn<(item: FileItem) => void>();
+    const { container } = render(<FileExplorer adapter={adapter} onOpenFile={onOpenFile} />);
+
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+
+    const noteCheckbox = within(container).getByRole("checkbox", { name: "选择 说明.txt" });
+    const folderCheckbox = within(container).getByRole("checkbox", { name: "选择 文档" });
+    const selectAllCheckbox = within(container).getByRole("checkbox", { name: "全选" });
+
+    // 勾选两项复选框：互相累加而不清空已选
+    fireEvent.click(noteCheckbox);
+    fireEvent.click(folderCheckbox);
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(2);
+
+    // 双击复选框不会误触发 onOpenFile
+    fireEvent.doubleClick(noteCheckbox);
+    expect(onOpenFile).not.toHaveBeenCalled();
+
+    // 点击表头全选复选框：全部 4 项选中
+    fireEvent.click(selectAllCheckbox);
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(4);
+    expect(selectAllCheckbox.getAttribute("data-state")).toBe("checked");
+
+    // 再次点击表头全选复选框：取消全选
+    fireEvent.click(selectAllCheckbox);
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(0);
+    expect(selectAllCheckbox.getAttribute("data-state")).toBe("unchecked");
+  });
+
+  it("大图标视图支持点选、左上角复选框切换，并在切换视图时保留选中状态", async () => {
+    const adapter = createDemoAdapter();
+    const { container } = render(<FileExplorer adapter={adapter} defaultViewMode="large-icons" />);
+
+    await waitFor(() => {
+      expect(within(container).getByRole("list", { name: "文件列表" })).toBeTruthy();
+    });
+
+    const noteItem = container.querySelector('ul li[data-path="/说明.txt"]') as HTMLElement;
+    const folderCheckbox = within(container).getByRole("checkbox", { name: "选择 文档" });
+
+    fireEvent.click(noteItem);
+    expect(noteItem.getAttribute("data-selected")).toBe("true");
+
+    fireEvent.click(folderCheckbox);
+    expect(container.querySelectorAll('ul li[data-selected="true"]')).toHaveLength(2);
+
+    // 切回详细信息视图，原有 2 项选中保持不变
+    fireEvent.click(within(container).getByRole("button", { name: "详细信息" }));
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(2);
+  });
+
+  it("状态栏严格按 Windows 11 规则显示单选/多选文案，且仅全为文件时显示累计大小", async () => {
+    const adapter: FileSystemAdapter = {
+      list: async () => ({
+        items: [
+          { path: "/目录", name: "目录", kind: "directory" },
+          { path: "/预算表.xlsx", name: "预算表.xlsx", kind: "file", size: 48 * 1024 },
+          { path: "/汇报.pptx", name: "汇报.pptx", kind: "file", size: 1024 * 1024 },
+        ],
+      }),
+    };
+    const { container } = render(<FileExplorer adapter={adapter} />);
+
+    await waitFor(() => {
+      expect(within(container).getByText("3 个项目")).toBeTruthy();
+    });
+
+    const dirRow = container.querySelector('tbody tr[data-path="/目录"]') as HTMLElement;
+    const xlsxRow = container.querySelector('tbody tr[data-path="/预算表.xlsx"]') as HTMLElement;
+    const pptxRow = container.querySelector('tbody tr[data-path="/汇报.pptx"]') as HTMLElement;
+    const footer = container.querySelector("footer") as HTMLElement;
+
+    // 选中 1 个文件：显示“选中 1 个项目” + “48.0 KB”
+    fireEvent.click(xlsxRow);
+    expect(footer.textContent).toContain("选中 1 个项目");
+    expect(footer.textContent).toContain("48.0 KB");
+
+    // 加选第 2 个文件：显示“已选择 2 个项目” + “1.05 MB”
+    fireEvent.click(pptxRow, { ctrlKey: true });
+    expect(footer.textContent).toContain("已选择 2 个项目");
+    expect(footer.textContent).toContain("1.05 MB");
+
+    // 再加选 1 个文件夹：混含目录后不再显示大小
+    fireEvent.click(dirRow, { ctrlKey: true });
+    expect(footer.textContent).toContain("已选择 3 个项目");
+    expect(footer.textContent).not.toContain("MB");
+    expect(footer.textContent).not.toContain("KB");
+
+    // 仅选文件夹：显示“选中 1 个项目”，无大小
+    fireEvent.click(dirRow);
+    expect(footer.textContent).toContain("选中 1 个项目");
+    expect(footer.textContent).not.toContain("B");
+  });
+
+  it("焦点移出组件后切换为失焦选中态，重新聚焦恢复激活选中态", async () => {
+    const adapter = createDemoAdapter();
+    const { container } = render(
+      <div>
+        <button type="button">外部按钮</button>
+        <FileExplorer adapter={adapter} />
+      </div>
+    );
+
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+
+    const explorerLayout = container.querySelector("[data-active]") as HTMLElement;
+    const noteRow = container.querySelector('tbody tr[data-path="/说明.txt"]') as HTMLElement;
+    const outsideButton = within(container).getByRole("button", { name: "外部按钮" });
+
+    // 点击行后组件进入激活态，行使用激活蓝底
+    fireEvent.click(noteRow);
+    expect(explorerLayout.getAttribute("data-active")).toBe("true");
+    expect(noteRow.className).toContain("we:bg-(--we-explorer-item-selected-bg)");
+
+    // 将焦点移到组件外部按钮，组件切换为失焦态，行切为失焦灰底
+    fireEvent.blur(explorerLayout, { relatedTarget: outsideButton });
+    expect(explorerLayout.getAttribute("data-active")).toBe("false");
+    expect(noteRow.className).toContain("we:bg-(--we-explorer-item-inactive-bg)");
+  });
+});
+
+describe("FileExplorer M2 第三批：焦点框区分、拖拽框选、键盘导航与焦点隔离", () => {
+  it("纯鼠标操作不显示 1px 黑色焦点框，按方向键后显示，再次鼠标点击收起", async () => {
+    const adapter = createDemoAdapter();
+    const { container } = render(<FileExplorer adapter={adapter} />);
+
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+
+    const explorerLayout = container.querySelector("[data-active]") as HTMLElement;
+    const content = container.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+    const row0 = container.querySelector('tbody tr[data-path="/文档"]') as HTMLElement;
+
+    // 鼠标点选：激活态，不显示黑色焦点框
+    fireEvent.pointerDown(row0);
+    fireEvent.click(row0);
+    expect(explorerLayout.getAttribute("data-focus-visible")).toBe("false");
+    expect(row0.className).not.toContain("we:border-(--we-explorer-item-focus-border)");
+    expect(row0.className).toContain("we:border-(--we-explorer-item-selected-border)");
+
+    // 按下方向键：进入键盘焦点模式，新焦点行亮出黑色焦点框
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    const row1 = container.querySelector('tbody tr[data-path="/项目资料"]') as HTMLElement;
+    expect(explorerLayout.getAttribute("data-focus-visible")).toBe("true");
+    expect(row1.className).toContain("we:border-(--we-explorer-item-focus-border)");
+
+    // 再次鼠标点击：黑框自动收起
+    fireEvent.pointerDown(row0);
+    fireEvent.click(row0);
+    expect(explorerLayout.getAttribute("data-focus-visible")).toBe("false");
+    expect(row0.className).not.toContain("we:border-(--we-explorer-item-focus-border)");
+  });
+
+  it("详细信息视图支持方向键、Shift 连选、Ctrl+方向键+Space、Home/End、Ctrl+A、Esc 与目录快捷键", async () => {
+    const adapter = createDemoAdapter();
+    const onOpenFile = vi.fn<(item: FileItem) => void>();
+    const { container } = render(<FileExplorer adapter={adapter} onOpenFile={onOpenFile} />);
+
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+
+    const content = container.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+    content.focus();
+
+    // 无焦点时按 ArrowDown 选中第 1 项（/文档）
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    expect(
+      container.querySelector('tbody tr[data-path="/文档"]')?.getAttribute("data-selected")
+    ).toBe("true");
+
+    // Shift+ArrowDown 连选前两项
+    fireEvent.keyDown(content, { key: "ArrowDown", shiftKey: true });
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(2);
+
+    // Ctrl+ArrowDown 只移焦点到第 3 项（/说明.txt），不改已选
+    fireEvent.keyDown(content, { key: "ArrowDown", ctrlKey: true });
+    const noteRow = container.querySelector('tbody tr[data-path="/说明.txt"]') as HTMLElement;
+    expect(noteRow.getAttribute("data-focused")).toBe("true");
+    expect(noteRow.getAttribute("data-selected")).toBe("false");
+
+    // 按 Space 切换当前焦点项选中
+    fireEvent.keyDown(content, { key: " " });
+    expect(noteRow.getAttribute("data-selected")).toBe("true");
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(3);
+
+    // End 跳到最后一项单选，Home 跳回第一项单选
+    fireEvent.keyDown(content, { key: "End" });
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(1);
+    fireEvent.keyDown(content, { key: "Home" });
+    expect(
+      container.querySelector('tbody tr[data-path="/文档"]')?.getAttribute("data-selected")
+    ).toBe("true");
+
+    // Ctrl+A 全选，Escape 取消选择
+    fireEvent.keyDown(content, { key: "a", ctrlKey: true });
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(4);
+    fireEvent.keyDown(content, { key: "Escape" });
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(0);
+
+    // 选中单个文件夹按 Enter 进入，按 Backspace 返回上一级，按 Alt+ArrowRight 前进，Alt+ArrowLeft 后退
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    fireEvent.keyDown(content, { key: "Enter" });
+    await waitFor(() => {
+      expect(within(container).getByText("方案.md")).toBeTruthy();
+    });
+
+    // 在子目录按 ArrowDown 选第一个文件并按 Enter 触发 onOpenFile
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    fireEvent.keyDown(content, { key: "Enter" });
+    expect(onOpenFile).toHaveBeenCalledTimes(1);
+
+    // Backspace 返回根目录
+    fireEvent.keyDown(content, { key: "Backspace" });
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+
+    // Alt+ArrowLeft 后退回 /文档，Alt+ArrowUp 回根目录
+    fireEvent.keyDown(content, { key: "ArrowLeft", altKey: true });
+    await waitFor(() => {
+      expect(within(container).getByText("方案.md")).toBeTruthy();
+    });
+    fireEvent.keyDown(content, { key: "ArrowUp", altKey: true });
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+  });
+
+  it("大图标视图支持二维网格左右上下方向键导航", async () => {
+    const adapter = createDemoAdapter();
+    const { container } = render(<FileExplorer adapter={adapter} defaultViewMode="large-icons" />);
+
+    await waitFor(() => {
+      expect(within(container).getByRole("list", { name: "文件列表" })).toBeTruthy();
+    });
+
+    const content = container.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+    const list = within(container).getByRole("list", { name: "文件列表" });
+    list.dataset.columns = "2";
+    content.focus();
+
+    // index 0 (/文档) -> ArrowRight -> index 1 (/项目资料) -> ArrowDown (+2) -> index 3 (长 PDF)
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    fireEvent.keyDown(content, { key: "ArrowRight" });
+    expect(
+      container.querySelector('ul li[data-path="/项目资料"]')?.getAttribute("data-selected")
+    ).toBe("true");
+
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    expect(
+      container
+        .querySelector('ul li[data-path="/这是一个非常非常长的文件名用于测试换行与截断效果.pdf"]')
+        ?.getAttribute("data-selected")
+    ).toBe("true");
+
+    fireEvent.keyDown(content, { key: "ArrowLeft" });
+    expect(
+      container.querySelector('ul li[data-path="/说明.txt"]')?.getAttribute("data-selected")
+    ).toBe("true");
+  });
+
+  it("空白处拖拽框选可实时选中相交行、松手保留选中，拖动中按 Esc 取消并恢复原选中", async () => {
+    const adapter = createDemoAdapter();
+    const { container } = render(<FileExplorer adapter={adapter} />);
+
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+
+    const viewport = container.querySelector('[data-slot="details-viewport"]') as HTMLElement;
+    const thead = container.querySelector("thead") as HTMLElement;
+    const rows = Array.from(container.querySelectorAll("tbody tr[data-path]")) as HTMLElement[];
+
+    // 模拟真实布局坐标：viewport 宽 800 高 400，表头高 27px，4 行高度各 28px（位于 x: 0..616, y: 32..144）
+    viewport.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: 800,
+        bottom: 400,
+        width: 800,
+        height: 400,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      }) as DOMRect;
+    thead.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: 800,
+        bottom: 27,
+        width: 800,
+        height: 27,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      }) as DOMRect;
+    rows.forEach((row, index) => {
+      const top = 32 + index * 28;
+      row.getBoundingClientRect = () =>
+        ({
+          left: 14,
+          top,
+          right: 616,
+          bottom: top + 28,
+          width: 602,
+          height: 28,
+          x: 14,
+          y: top,
+          toJSON: () => {},
+        }) as DOMRect;
+    });
+
+    // 从行左侧 14px 留白边缘 (6, 40) 向右下 (80, 95) 拖动同样可直接起手框选
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 9, clientX: 6, clientY: 40 });
+    fireEvent.pointerMove(window, { pointerId: 9, clientX: 80, clientY: 95 });
+    expect(container.querySelector('[data-slot="marquee"]')).toBeTruthy();
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(3);
+    fireEvent.pointerUp(window, { pointerId: 9, clientX: 80, clientY: 95 });
+    fireEvent.click(viewport);
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(3);
+
+    // 从右侧空白区 (700, 95) 向上拖到表头区域 (500, 5)：蓝框上边界应止于表头底边 27px，不覆盖表头
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 1, clientX: 700, clientY: 95 });
+    fireEvent.pointerMove(window, { pointerId: 1, clientX: 500, clientY: 5 });
+
+    const marqueeEl = container.querySelector('[data-slot="marquee"]') as HTMLElement;
+    expect(marqueeEl).toBeTruthy();
+    expect(Number.parseFloat(marqueeEl.style.top)).toBe(27);
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(3);
+
+    // 松手并触发紧随的 click：蓝框消失，3 行选中保留
+    fireEvent.pointerUp(window, { pointerId: 1, clientX: 500, clientY: 95 });
+    fireEvent.click(viewport);
+    expect(container.querySelector('[data-slot="marquee"]')).toBeNull();
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(3);
+
+    // 再次框选并按 Esc 取消：恢复拖动前的 3 行选中状态
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 2, clientX: 700, clientY: 120 });
+    fireEvent.pointerMove(window, { pointerId: 2, clientX: 500, clientY: 135 });
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(1);
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(container.querySelector('[data-slot="marquee"]')).toBeNull();
+    expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(3);
+  });
+
+  it("焦点在外部输入框或组件内部搜索框时不抢快捷键，双实例键盘操作完全隔离", async () => {
+    const adapterA = createDemoAdapter();
+    const adapterB = createDemoAdapter();
+    const { getByTestId, getByLabelText } = render(
+      <div>
+        <input aria-label="外部输入框" />
+        <div data-testid="explorer-a">
+          <FileExplorer adapter={adapterA} />
+        </div>
+        <div data-testid="explorer-b">
+          <FileExplorer adapter={adapterB} />
+        </div>
+      </div>
+    );
+
+    const instanceA = getByTestId("explorer-a");
+    const instanceB = getByTestId("explorer-b");
+
+    await waitFor(() => {
+      expect(within(instanceA).getByText("说明.txt")).toBeTruthy();
+      expect(within(instanceB).getByText("说明.txt")).toBeTruthy();
+    });
+
+    // 1. 外部输入框按键不触发组件全选
+    const externalInput = getByLabelText("外部输入框");
+    externalInput.focus();
+    fireEvent.keyDown(externalInput, { key: "a", ctrlKey: true });
+    expect(instanceA.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(0);
+    expect(instanceB.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(0);
+
+    // 2. 实例 A 内部搜索框按键不触发实例 A 的列表选择
+    const searchInputA = within(instanceA).getByRole("textbox", { name: "搜索" });
+    searchInputA.focus();
+    fireEvent.keyDown(searchInputA, { key: "ArrowDown" });
+    expect(instanceA.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(0);
+
+    // 3. 实例 A 主内容区按 Ctrl+A，不影响实例 B
+    const contentA = instanceA.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+    contentA.focus();
+    fireEvent.keyDown(contentA, { key: "a", ctrlKey: true });
+    expect(instanceA.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(4);
+    expect(instanceB.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(0);
+  });
+});
+
 describe("包公开导出边界", () => {
   it("仅对外暴露公开组件，不再泄漏内部 useFinderStore 或 FinderProvider", () => {
     expect(FileExplorerModule.FileExplorer).toBe(FileExplorer);

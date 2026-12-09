@@ -17,6 +17,8 @@ export interface FinderProviderProps {
   onViewModeChange?: (mode: ExplorerViewMode) => void;
   /** 用户打开普通文件时的回调 */
   onOpenFile?: (item: FileItem) => void;
+  /** 选中项集合变化时的回调 */
+  onSelectionChange?: (items: FileItem[]) => void;
   children: ReactNode;
 }
 
@@ -35,6 +37,7 @@ export function FinderProvider({
   defaultViewMode = "details",
   onViewModeChange,
   onOpenFile,
+  onSelectionChange,
   children,
 }: FinderProviderProps) {
   return (
@@ -44,7 +47,9 @@ export function FinderProvider({
         defaultViewMode={defaultViewMode}
         onViewModeChange={onViewModeChange}
       >
-        <ExplorerEventsProvider onOpenFile={onOpenFile}>{children}</ExplorerEventsProvider>
+        <ExplorerEventsProvider onOpenFile={onOpenFile} onSelectionChange={onSelectionChange}>
+          {children}
+        </ExplorerEventsProvider>
       </ExplorerViewProvider>
     </FinderStoreProvider>
   );

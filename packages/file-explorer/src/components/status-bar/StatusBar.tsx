@@ -1,30 +1,48 @@
 import { GridRegular, TextBulletListLtrRegular } from "@fluentui/react-icons";
-import { createVisibleItemsSelector, selectIsLoading } from "@win-explorer/core";
+import {
+  createVisibleItemsSelector,
+  selectIsLoading,
+  selectSelectionSummary,
+} from "@win-explorer/core";
 import { WinButton, WinDivider } from "@win-explorer/ui";
 import { useMemo } from "react";
 import { useFinderStore, useFinderViewMode } from "../../context";
+import { formatSelectionSize } from "../content/formatters";
 
 /**
  * 底部状态栏：
- * 左侧显示当前目录项目总数与选中计数，右侧为详细信息/大图标视图切换按钮。
+ * 左侧显示当前目录项目总数、选中计数与纯文件总大小（严格对齐 Windows 11 中文习惯），
+ * 右侧为详细信息/大图标视图切换按钮。
  */
 export function StatusBar() {
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
   const items = useFinderStore((s) => selectVisibleItems(s, s.currentPath));
   const isLoading = useFinderStore((s) => selectIsLoading(s));
-  const selectedCount = useFinderStore((s) => s.selectedPaths.size);
+  const selectionSummary = useFinderStore(selectSelectionSummary);
   const [viewMode, setViewMode] = useFinderViewMode();
   const isDetails = viewMode === "details";
   const isLargeIcons = viewMode === "large-icons";
+
+  const selectionLabel =
+    selectionSummary.count === 1
+      ? "选中 1 个项目"
+      : selectionSummary.count > 1
+        ? `已选择 ${selectionSummary.count} 个项目`
+        : null;
+  const selectionSizeText =
+    selectionSummary.totalSize !== null ? formatSelectionSize(selectionSummary.totalSize) : null;
 
   return (
     <footer className="we:flex we:h-(--we-explorer-status-height) we:shrink-0 we:items-center we:justify-between we:border-t we:border-we-border-divider we:bg-(--we-explorer-status-bg) we:ps-(--we-explorer-status-text-inset) we:pe-(--we-explorer-status-view-button-inset) we:text-[12px] we:text-we-secondary">
       <div className="we:flex we:items-center we:gap-(--we-explorer-status-segment-gap)">
         <span>{isLoading ? "正在加载..." : `${items.length} 个项目`}</span>
-        {selectedCount > 0 && (
+        {selectionLabel && (
           <>
             <WinDivider orientation="vertical" className="we:h-3" />
-            <span>已选择 {selectedCount} 个项目</span>
+            <span className="we:flex we:items-center we:gap-2">
+              <span>{selectionLabel}</span>
+              {selectionSizeText && <span className="we:tabular-nums">{selectionSizeText}</span>}
+            </span>
           </>
         )}
       </div>

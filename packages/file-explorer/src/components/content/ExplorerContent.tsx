@@ -1,21 +1,31 @@
 import { type FileItem, createVisibleItemsSelector, selectDirectory } from "@win-explorer/core";
 import { WinButton } from "@win-explorer/ui";
-import { useCallback, useMemo } from "react";
+import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
   useFinderOpenFile,
   useFinderStore,
   useFinderStoreApi,
   useFinderViewMode,
 } from "../../context";
+import { useExplorerKeyboard } from "../../hooks/useExplorerKeyboard";
 import { DetailsView } from "./DetailsView";
 import { LargeIconsView } from "./LargeIconsView";
+
+export interface ExplorerContentProps {
+  /** 当前资源管理器实例是否处于激活焦点状态 */
+  isActive?: boolean;
+  /** 是否显示 1px 键盘焦点黑框（仅键盘导航时为 true） */
+  showFocusRing?: boolean;
+}
 
 /**
  * 资源管理器默认的主内容区。
  *
- * 负责读取当前目录数据和视图模式，在加载中、出错、空文件夹和具体文件视图之间切换。
+ * 外层使用稳定的可聚焦容器承载键盘导航与焦点隔离，确保在加载中、空目录、
+ * 切换目录及切换视图时焦点不会意外丢失到文档根节点。
  */
-export function ExplorerContent() {
+export function ExplorerContent({ isActive = true, showFocusRing = false }: ExplorerContentProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
   // 读取当前视图模式（只订阅视图上下文，不和其他状态混在一起）
   const [viewMode] = useFinderViewMode();
   const storeApi = useFinderStoreApi();
@@ -26,7 +36,11 @@ export function ExplorerContent() {
   const directory = useFinderStore(selectDirectory);
   const items = useFinderStore((state) => selectVisibleItems(state, state.currentPath));
 
-  // 双击目录直接进入，双击普通文件交由宿主 onOpenFile 处理
+  const focusContent = useCallback(() => {
+    contentRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // 双击或回车：目录直接进入，普通文件交由宿主 onOpenFile 处理
   const handleActivateItem = useCallback(
     (item: FileItem) => {
       if (item.kind === "directory") {
@@ -38,15 +52,24 @@ export function ExplorerContent() {
     [storeApi, openFile]
   );
 
+  const handleKeyDown = useExplorerKeyboard({
+    containerRef: contentRef,
+    storeApi,
+    items,
+    viewMode,
+    onActivateItem: handleActivateItem,
+  });
+
   // 加载出错时点击“重试”强制重新拉取当前目录
   const handleRetry = useCallback(() => {
     void storeApi.getState().refresh();
   }, [storeApi]);
 
-  // 加载出错时展示可读错误提示与重试按钮
+  let body: ReactNode;
+
   if (directory?.error) {
     const errorMessage = directory.error.message.trim() || "无法加载当前目录";
-    return (
+    body = (
       <div className="we:flex we:flex-1 we:flex-col we:items-center we:justify-center we:gap-3 we:p-6 we:text-center">
         <p
           role="alert"
@@ -59,33 +82,56 @@ export function ExplorerContent() {
         </WinButton>
       </div>
     );
-  }
-
-  // 目录尚未加载完成且暂无缓存数据时显示加载提示；已有旧数据时保留列表避免闪烁
-  if (!directory || (directory.status === "loading" && items.length === 0)) {
-    return (
+  } else if (!directory || (directory.status === "loading" && items.length === 0)) {
+    // 目录尚未加载完成且暂无缓存数据时显示加载提示；已有旧数据时保留列表避免闪烁
+    body = (
       <div className="we:flex we:flex-1 we:items-center we:justify-center we:p-6">
         <output className="we:text-(length:--we-font-body-compact) we:text-we-secondary">
           正在加载...
         </output>
       </div>
     );
-  }
-
-  if (viewMode === "large-icons") {
+  } else if (viewMode === "large-icons") {
     // 大图标视图无表头，空目录直接在内容区顶部居中提示
-    if (items.length === 0) {
-      return (
+    body =
+      items.length === 0 ? (
         <div className="we:flex we:flex-1 we:justify-center we:pt-6">
           <output className="we:text-(length:--we-font-body-compact) we:text-we-secondary">
             此文件夹为空。
           </output>
         </div>
+      ) : (
+        <LargeIconsView
+          items={items}
+          isActive={isActive}
+          showFocusRing={showFocusRing}
+          onFocusContent={focusContent}
+          onActivateItem={handleActivateItem}
+        />
       );
-    }
-    return <LargeIconsView items={items} onActivateItem={handleActivateItem} />;
+  } else {
+    // 详细信息视图在空目录时同样交由 DetailsView 渲染，以保留表头并对齐 Windows 11 实测基准
+    body = (
+      <DetailsView
+        items={items}
+        isActive={isActive}
+        showFocusRing={showFocusRing}
+        onFocusContent={focusContent}
+        onActivateItem={handleActivateItem}
+      />
+    );
   }
 
-  // 详细信息视图在空目录时同样交由 DetailsView 渲染，以保留表头并对齐 Windows 11 实测基准
-  return <DetailsView items={items} onActivateItem={handleActivateItem} />;
+  return (
+    <div
+      ref={contentRef}
+      data-slot="explorer-content"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: 主内容区容器需要可聚焦以按实例隔离键盘导航与快捷键。
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="we:flex we:min-h-0 we:flex-1 we:flex-col we:outline-none"
+    >
+      {body}
+    </div>
+  );
 }

@@ -1,0 +1,443 @@
+import type { FinderStoreApi } from "@win-explorer/core";
+import {
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+export interface MarqueeRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export type MarqueeMode = "replace" | "add" | "toggle";
+
+export interface BoxBounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+const DRAG_THRESHOLD_PX = 4;
+const AUTO_SCROLL_EDGE_PX = 28;
+const AUTO_SCROLL_MAX_STEP_PX = 18;
+
+/** 判断两个矩形是否存在面积相交 */
+export function rectsIntersect(a: BoxBounds, b: BoxBounds): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+/** 按框选模式合并初始选中集合与当前框选命中路径 */
+export function computeMarqueeSelection(
+  initial: ReadonlySet<string>,
+  hits: readonly string[],
+  mode: MarqueeMode
+): Set<string> {
+  if (mode === "replace") {
+    return new Set(hits);
+  }
+  if (mode === "add") {
+    const next = new Set(initial);
+    for (const path of hits) next.add(path);
+    return next;
+  }
+  const next = new Set(initial);
+  for (const path of hits) {
+    if (next.has(path)) {
+      next.delete(path);
+    } else {
+      next.add(path);
+    }
+  }
+  return next;
+}
+
+function setsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const value of a) {
+    if (!b.has(value)) return false;
+  }
+  return true;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function computeScrollDelta(pointerPos: number, startEdge: number, endEdge: number): number {
+  if (pointerPos < startEdge + AUTO_SCROLL_EDGE_PX) {
+    const distance = startEdge + AUTO_SCROLL_EDGE_PX - pointerPos;
+    const ratio = clamp(distance / (AUTO_SCROLL_EDGE_PX * 2), 0.15, 1);
+    return -Math.ceil(ratio * AUTO_SCROLL_MAX_STEP_PX);
+  }
+  if (pointerPos > endEdge - AUTO_SCROLL_EDGE_PX) {
+    const distance = pointerPos - (endEdge - AUTO_SCROLL_EDGE_PX);
+    const ratio = clamp(distance / (AUTO_SCROLL_EDGE_PX * 2), 0.15, 1);
+    return Math.ceil(ratio * AUTO_SCROLL_MAX_STEP_PX);
+  }
+  return 0;
+}
+
+export interface UseMarqueeSelectionOptions {
+  /** 列表滚动容器引用 */
+  containerRef: RefObject<HTMLElement | null>;
+  /** 当前实例的 core store */
+  storeApi: FinderStoreApi;
+  /** 可选条目选择器（如 tr[data-path] 或 li[data-path]） */
+  itemSelector: string;
+  /** 忽略启动框选的区域选择器（如 thead、按钮、复选框） */
+  ignoreSelector?: string;
+  /** 顶部吸顶区域选择器（如 thead）：选区上边界与向上自动滚动均避开该区域 */
+  topInsetSelector?: string;
+  /** 启动框选时聚焦主内容区 */
+  onFocusContent?: () => void;
+}
+
+export interface UseMarqueeSelectionReturn {
+  /** 当前框选矩形（相对滚动容器内容左上角）；未激活时为 null */
+  marqueeRect: MarqueeRect | null;
+  /** 绑定到滚动容器的 onPointerDown */
+  onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
+  /** 在 click 事件中调用：若刚完成一次拖拽框选则返回 true 并重置标记，防止误清空选中 */
+  consumeJustDragged: () => boolean;
+}
+
+interface DragSession {
+  pointerId: number;
+  startClientX: number;
+  startClientY: number;
+  startContentX: number;
+  startContentY: number;
+  lastClientX: number;
+  lastClientY: number;
+  contentMaxWidth: number;
+  contentMaxHeight: number;
+  mode: MarqueeMode;
+  initialSelection: Set<string>;
+  initialAnchor: string | null;
+  initialFocused: string | null;
+  active: boolean;
+}
+
+/**
+ * 列表空白区域拖拽框选（Marquee）Hook，复用于详细信息视图与大图标视图。
+ * 支持防抖阈值、普通/Ctrl/Shift 框选模式、Esc 取消恢复与指针贴近容器边缘自动滚动。
+ */
+export function useMarqueeSelection({
+  containerRef,
+  storeApi,
+  itemSelector,
+  ignoreSelector = "thead, button, [role='checkbox'], input, textarea, select, a",
+  topInsetSelector,
+  onFocusContent,
+}: UseMarqueeSelectionOptions): UseMarqueeSelectionReturn {
+  const [marqueeRect, setMarqueeRect] = useState<MarqueeRect | null>(null);
+  const sessionRef = useRef<DragSession | null>(null);
+  const justDraggedRef = useRef(false);
+  const rafIdRef = useRef<number | null>(null);
+  const cleanupListenersRef = useRef<(() => void) | null>(null);
+
+  const measureTopInset = useCallback(
+    (container: HTMLElement): number => {
+      if (!topInsetSelector) return 0;
+      const header = container.querySelector<HTMLElement>(topInsetSelector);
+      if (!header) return 0;
+      const height = header.getBoundingClientRect().height;
+      return height > 0 ? height : header.offsetHeight;
+    },
+    [topInsetSelector]
+  );
+
+  const stopAutoScroll = useCallback(() => {
+    if (rafIdRef.current !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(rafIdRef.current);
+    }
+    rafIdRef.current = null;
+  }, []);
+
+  const endSession = useCallback(
+    (restoreSnapshot: boolean) => {
+      const session = sessionRef.current;
+      stopAutoScroll();
+      cleanupListenersRef.current?.();
+      cleanupListenersRef.current = null;
+      sessionRef.current = null;
+
+      if (session?.active) {
+        justDraggedRef.current = true;
+        if (restoreSnapshot) {
+          storeApi.getState().setSelection(session.initialSelection, {
+            anchorPath: session.initialAnchor,
+            focusedPath: session.initialFocused,
+          });
+        }
+      }
+      setMarqueeRect(null);
+    },
+    [stopAutoScroll, storeApi]
+  );
+
+  const updateSelectionFromPointer = useCallback(
+    (session: DragSession) => {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const rect = container.getBoundingClientRect();
+      const topInset = measureTopInset(container);
+      const minContentY = container.scrollTop + topInset;
+      const currentX = clamp(
+        session.lastClientX - rect.left + container.scrollLeft,
+        0,
+        session.contentMaxWidth
+      );
+      const currentY = clamp(
+        session.lastClientY - rect.top + container.scrollTop,
+        minContentY,
+        session.contentMaxHeight
+      );
+
+      const left = Math.min(session.startContentX, currentX);
+      const rawTop = Math.min(session.startContentY, currentY);
+      const bottom = Math.max(session.startContentY, currentY);
+      const top = Math.max(rawTop, minContentY);
+      const width = Math.abs(currentX - session.startContentX);
+      const height = Math.max(0, bottom - top);
+
+      setMarqueeRect({ left, top, width, height });
+
+      const marqueeBounds: BoxBounds = {
+        left,
+        top: rawTop,
+        right: left + width,
+        bottom,
+      };
+
+      const hits: string[] = [];
+      const elements = container.querySelectorAll<HTMLElement>(itemSelector);
+      for (const el of elements) {
+        const path = el.dataset.path;
+        if (!path) continue;
+        const itemRect = el.getBoundingClientRect();
+        if (itemRect.width === 0 && itemRect.height === 0) continue;
+        const itemLeft = itemRect.left - rect.left + container.scrollLeft;
+        const itemTop = itemRect.top - rect.top + container.scrollTop;
+        const itemBounds: BoxBounds = {
+          left: itemLeft,
+          top: itemTop,
+          right: itemLeft + itemRect.width,
+          bottom: itemTop + itemRect.height,
+        };
+        if (rectsIntersect(marqueeBounds, itemBounds)) {
+          hits.push(path);
+        }
+      }
+
+      const nextSelection = computeMarqueeSelection(session.initialSelection, hits, session.mode);
+      const currentState = storeApi.getState();
+      if (!setsEqual(currentState.selectedPaths, nextSelection)) {
+        const lastHit = hits.at(-1) ?? null;
+        currentState.setSelection(nextSelection, {
+          anchorPath: lastHit ?? session.initialAnchor,
+          focusedPath: session.initialFocused ?? lastHit,
+        });
+      }
+    },
+    [containerRef, itemSelector, measureTopInset, storeApi]
+  );
+
+  const scheduleAutoScroll = useCallback(() => {
+    if (rafIdRef.current !== null || typeof requestAnimationFrame !== "function") return;
+    const tick = () => {
+      rafIdRef.current = null;
+      const session = sessionRef.current;
+      const container = containerRef.current;
+      if (!session || !session.active || !container) return;
+
+      const rect = container.getBoundingClientRect();
+      const topInset = measureTopInset(container);
+      const dy = computeScrollDelta(session.lastClientY, rect.top + topInset, rect.bottom);
+      const dx = computeScrollDelta(session.lastClientX, rect.left, rect.right);
+
+      let scrolled = false;
+      if (dy !== 0) {
+        const nextTop = clamp(
+          container.scrollTop + dy,
+          0,
+          Math.max(0, container.scrollHeight - container.clientHeight)
+        );
+        if (nextTop !== container.scrollTop) {
+          container.scrollTop = nextTop;
+          scrolled = true;
+        }
+      }
+      if (dx !== 0) {
+        const nextLeft = clamp(
+          container.scrollLeft + dx,
+          0,
+          Math.max(0, container.scrollWidth - container.clientWidth)
+        );
+        if (nextLeft !== container.scrollLeft) {
+          container.scrollLeft = nextLeft;
+          scrolled = true;
+        }
+      }
+
+      if (scrolled) {
+        updateSelectionFromPointer(session);
+      }
+      if (dy !== 0 || dx !== 0) {
+        rafIdRef.current = requestAnimationFrame(tick);
+      }
+    };
+    rafIdRef.current = requestAnimationFrame(tick);
+  }, [containerRef, measureTopInset, updateSelectionFromPointer]);
+
+  useEffect(() => {
+    return () => {
+      stopAutoScroll();
+      cleanupListenersRef.current?.();
+      cleanupListenersRef.current = null;
+      sessionRef.current = null;
+    };
+  }, [stopAutoScroll]);
+
+  const onPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      if (event.button !== 0) return;
+      const container = containerRef.current;
+      const target = event.target as HTMLElement | null;
+      if (!container || !target) return;
+
+      // 命中条目或忽略区域时不启动框选
+      if (target.closest(itemSelector)) return;
+      if (ignoreSelector && target.closest(ignoreSelector)) return;
+
+      const rect = container.getBoundingClientRect();
+      // 避开原生滚动条轨道（jsdom 中 clientWidth/clientHeight 可能为 0，仅在实际有尺寸时校验）
+      if (container.clientWidth > 0 && event.clientX > rect.left + container.clientWidth) {
+        return;
+      }
+      if (container.clientHeight > 0 && event.clientY > rect.top + container.clientHeight) {
+        return;
+      }
+
+      justDraggedRef.current = false;
+      onFocusContent?.();
+
+      const state = storeApi.getState();
+      const mod = event.ctrlKey || event.metaKey;
+      const mode: MarqueeMode = mod ? "toggle" : event.shiftKey ? "add" : "replace";
+      const contentMaxWidth = Math.max(container.clientWidth, container.scrollWidth, rect.width);
+      const contentMaxHeight = Math.max(
+        container.clientHeight,
+        container.scrollHeight,
+        rect.height
+      );
+
+      const topInset = measureTopInset(container);
+      const minContentY = container.scrollTop + topInset;
+      const session: DragSession = {
+        pointerId: event.pointerId,
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        startContentX: clamp(event.clientX - rect.left + container.scrollLeft, 0, contentMaxWidth),
+        startContentY: clamp(
+          event.clientY - rect.top + container.scrollTop,
+          minContentY,
+          contentMaxHeight
+        ),
+        lastClientX: event.clientX,
+        lastClientY: event.clientY,
+        contentMaxWidth,
+        contentMaxHeight,
+        mode,
+        initialSelection: new Set(state.selectedPaths),
+        initialAnchor: state.anchorPath,
+        initialFocused: state.focusedPath,
+        active: false,
+      };
+      sessionRef.current = session;
+
+      const handlePointerMove = (moveEvent: PointerEvent) => {
+        const current = sessionRef.current;
+        if (!current || moveEvent.pointerId !== current.pointerId) return;
+        current.lastClientX = moveEvent.clientX;
+        current.lastClientY = moveEvent.clientY;
+
+        if (!current.active) {
+          const distance = Math.hypot(
+            moveEvent.clientX - current.startClientX,
+            moveEvent.clientY - current.startClientY
+          );
+          if (distance < DRAG_THRESHOLD_PX) return;
+          current.active = true;
+        }
+
+        updateSelectionFromPointer(current);
+        scheduleAutoScroll();
+      };
+
+      const handlePointerUp = (upEvent: PointerEvent) => {
+        const current = sessionRef.current;
+        if (!current || upEvent.pointerId !== current.pointerId) return;
+        endSession(false);
+      };
+
+      const handlePointerCancel = (cancelEvent: PointerEvent) => {
+        const current = sessionRef.current;
+        if (!current || cancelEvent.pointerId !== current.pointerId) return;
+        endSession(true);
+      };
+
+      const handleKeyDown = (keyEvent: KeyboardEvent) => {
+        if (keyEvent.key !== "Escape") return;
+        const current = sessionRef.current;
+        if (!current?.active) return;
+        keyEvent.preventDefault();
+        keyEvent.stopPropagation();
+        endSession(true);
+      };
+
+      window.addEventListener("pointermove", handlePointerMove);
+      window.addEventListener("pointerup", handlePointerUp);
+      window.addEventListener("pointercancel", handlePointerCancel);
+      window.addEventListener("keydown", handleKeyDown, true);
+
+      cleanupListenersRef.current = () => {
+        window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("pointerup", handlePointerUp);
+        window.removeEventListener("pointercancel", handlePointerCancel);
+        window.removeEventListener("keydown", handleKeyDown, true);
+      };
+    },
+    [
+      containerRef,
+      endSession,
+      ignoreSelector,
+      itemSelector,
+      measureTopInset,
+      onFocusContent,
+      scheduleAutoScroll,
+      storeApi,
+      updateSelectionFromPointer,
+    ]
+  );
+
+  const consumeJustDragged = useCallback(() => {
+    if (!justDraggedRef.current) return false;
+    justDraggedRef.current = false;
+    return true;
+  }, []);
+
+  return {
+    marqueeRect,
+    onPointerDown,
+    consumeJustDragged,
+  };
+}

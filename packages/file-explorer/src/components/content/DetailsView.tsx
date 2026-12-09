@@ -13,10 +13,13 @@ import {
   type SortDirection,
   formatItemType,
 } from "@win-explorer/core";
-import { FileIcon, cn } from "@win-explorer/ui";
-import { type CSSProperties, useCallback, useMemo, useRef } from "react";
+import { FileIcon, WinCheckbox, cn } from "@win-explorer/ui";
+import { type CSSProperties, type MouseEvent, useCallback, useMemo, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
+import { useMarqueeSelection } from "../../hooks/useMarqueeSelection";
+import { MarqueeOverlay } from "./MarqueeOverlay";
 import { formatItemModifiedAt, formatItemSize } from "./formatters";
+import { getItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
 
 /** 内置列首次点击时的默认排序方向（遵循 Windows 11 资源管理器习惯） */
 const DEFAULT_SORT_DIRECTION: Record<SortColumn, SortDirection> = {
@@ -26,9 +29,14 @@ const DEFAULT_SORT_DIRECTION: Record<SortColumn, SortDirection> = {
   size: "descending",
 };
 
-const DETAILS_GRID_STYLE: CSSProperties = {
+const DETAILS_HEADER_GRID_STYLE: CSSProperties = {
   gridTemplateColumns:
     "var(--we-explorer-details-name-column-width) var(--we-explorer-details-date-column-width) var(--we-explorer-details-type-column-width) var(--we-explorer-details-size-column-width)",
+};
+
+const DETAILS_ROW_GRID_STYLE: CSSProperties = {
+  gridTemplateColumns:
+    "calc(var(--we-explorer-details-name-column-width) - var(--we-explorer-details-row-inset-start)) var(--we-explorer-details-date-column-width) var(--we-explorer-details-type-column-width) var(--we-explorer-details-size-column-width)",
 };
 
 const features = tableFeatures({ rowSortingFeature });
@@ -96,23 +104,70 @@ export function getNextSortDescriptor(current: SortDescriptor, column: SortColum
 export interface DetailsViewProps {
   /** 当前目录已排序与过滤的文件条目 */
   items: FileItem[];
+  /** 当前资源管理器实例是否处于激活焦点状态 */
+  isActive?: boolean;
+  /** 是否显示 1px 键盘焦点黑框 */
+  showFocusRing?: boolean;
+  /** 点击列表行或空白区时将焦点移回主内容区容器 */
+  onFocusContent?: () => void;
   /** 双击某一行（文件夹或文件）时触发 */
   onActivateItem?: (item: FileItem) => void;
 }
 
 /**
  * Windows 11 详细信息视图（基于 @tanstack/react-table v9）。
- * 采用单一滚动容器 + sticky 表头 + 独立行容器结构，为后续 M6 接入虚拟滚动预留扩展点。
+ * 采用单一滚动容器 + sticky 表头 + 四列合计宽度数据行结构，
+ * 右侧与底部留出空白区用于取消选择及拖拽框选，同时为后续 M6 接入虚拟滚动预留扩展点。
  */
-export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
+export function DetailsView({
+  items,
+  isActive = true,
+  showFocusRing = false,
+  onFocusContent,
+  onActivateItem,
+}: DetailsViewProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const storeApi = useFinderStoreApi();
   const sort = useFinderStore((s) => s.sort);
+  const selectedPaths = useFinderStore((s) => s.selectedPaths);
+  const focusedPath = useFinderStore((s) => s.focusedPath);
 
   const sorting = useMemo<SortingState>(
     () => [{ id: sort.column, desc: sort.direction === "descending" }],
     [sort.column, sort.direction]
   );
+
+  const visibleSelectedCount = useMemo(() => {
+    if (selectedPaths.size === 0 || items.length === 0) return 0;
+    let count = 0;
+    for (const item of items) {
+      if (selectedPaths.has(item.path)) count++;
+    }
+    return count;
+  }, [items, selectedPaths]);
+
+  const allSelected = items.length > 0 && visibleSelectedCount === items.length;
+  const hasAnySelected = visibleSelectedCount > 0;
+
+  const focusListContainer = useCallback(() => {
+    if (onFocusContent) {
+      onFocusContent();
+      return;
+    }
+    scrollContainerRef.current?.focus({ preventScroll: true });
+  }, [onFocusContent]);
+
+  const {
+    marqueeRect,
+    onPointerDown: handleMarqueePointerDown,
+    consumeJustDragged,
+  } = useMarqueeSelection({
+    containerRef: scrollContainerRef,
+    storeApi,
+    itemSelector: "tr[data-path]",
+    topInsetSelector: "thead",
+    onFocusContent: focusListContainer,
+  });
 
   const handleSortClick = useCallback(
     (columnId: string) => {
@@ -121,6 +176,27 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
       storeApi.getState().setSort(next);
     },
     [storeApi]
+  );
+
+  const handleToggleSelectAll = useCallback(() => {
+    const store = storeApi.getState();
+    if (allSelected) {
+      store.clearSelection();
+    } else {
+      store.selectAll();
+    }
+  }, [allSelected, storeApi]);
+
+  const handleContainerClick = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      if (consumeJustDragged()) return;
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest("tr[data-path]") || target.closest("thead")) return;
+      storeApi.getState().clearSelection();
+      focusListContainer();
+    },
+    [consumeJustDragged, storeApi, focusListContainer]
   );
 
   const table = useTable({
@@ -135,48 +211,71 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
   const rows = table.getRowModel().rows;
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 列表滚动区承接空白点击清空与框选，键盘事件由外层 ExplorerContent 统一处理。
     <div
       ref={scrollContainerRef}
-      className="we-scroll we:min-h-0 we:flex-1 we:overflow-auto we:text-(length:--we-font-body-compact)"
+      data-slot="details-viewport"
+      onPointerDown={handleMarqueePointerDown}
+      onClick={handleContainerClick}
+      className="we-scroll we:relative we:min-h-0 we:flex-1 we:overflow-auto we:text-(length:--we-font-body-compact) we:outline-none"
     >
       <table
         aria-label="文件列表"
         aria-rowcount={rows.length + 1}
         className="we:grid we:w-full we:min-w-max we:border-collapse"
       >
-        {/* 吸顶表头：无底横线，仅保留列间竖线，对齐真 Windows 11 细节 */}
-        <thead className="we:sticky we:top-0 we:z-10 we:grid we:bg-we-content">
+        {/* 吸顶表头：无底横线，列宽收束为四列合计宽度，层级高于蓝框避免框选覆盖表头 */}
+        <thead className="we:group/header we:sticky we:top-0 we:z-30 we:grid we:bg-we-content">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr
               key={headerGroup.id}
               aria-rowindex={1}
-              style={DETAILS_GRID_STYLE}
-              className="we:grid we:h-(--we-explorer-details-header-height)"
+              style={DETAILS_HEADER_GRID_STYLE}
+              className="we:grid we:h-(--we-explorer-details-header-height) we:w-fit"
             >
               {headerGroup.headers.map((header) => {
                 const colId = header.column.id;
-                const isActive = sort.column === colId;
+                const isActiveSort = sort.column === colId;
                 const isNameColumn = colId === "name";
                 const isSizeColumn = colId === "size";
-                const ariaSort = isActive ? sort.direction : "none";
+                const ariaSort = isActiveSort ? sort.direction : "none";
 
                 return (
                   <th
                     key={header.id}
                     scope="col"
+                    aria-label={isNameColumn ? "名称" : undefined}
                     aria-sort={ariaSort}
-                    className="we:flex we:h-full we:min-w-0 we:items-center we:border-e-(length:--we-explorer-details-column-divider-width) we:border-we-border-divider we:p-0 we:font-normal"
+                    className="we:relative we:flex we:h-full we:min-w-0 we:items-center we:border-e-(length:--we-explorer-details-column-divider-width) we:border-we-border-divider we:p-0 we:font-normal"
                   >
+                    {isNameColumn && items.length > 0 && (
+                      <div
+                        className={cn(
+                          "we:absolute we:top-1/2 we:left-[17px] we:z-10 we:flex we:-translate-y-1/2 we:items-center we:transition-opacity we:duration-100",
+                          hasAnySelected
+                            ? "we:opacity-100"
+                            : "we:opacity-0 we:group-hover/header:opacity-100 we:focus-within:opacity-100"
+                        )}
+                      >
+                        <WinCheckbox
+                          size="sm"
+                          checked={allSelected}
+                          aria-label="全选"
+                          onClick={(event) => event.stopPropagation()}
+                          onCheckedChange={handleToggleSelectAll}
+                        />
+                      </div>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleSortClick(colId)}
                       className={cn(
                         "we-focus-ring we:relative we:flex we:h-full we:w-full we:min-w-0 we:appearance-none we:items-center we:border-0 we:bg-transparent we:text-(length:--we-font-caption) we:font-normal we:text-we-secondary we:transition-colors we:duration-100 we:hover:bg-we-subtle-hover we:active:bg-we-subtle-active",
-                        isNameColumn ? "we:ps-8 we:pe-2" : "we:px-2",
+                        isNameColumn ? "we:ps-[36px] we:pe-2" : "we:px-2",
                         isSizeColumn ? "we:justify-end" : "we:justify-start"
                       )}
                     >
-                      {isActive &&
+                      {isActiveSort &&
                         (sort.direction === "ascending" ? (
                           <ChevronUpRegular
                             className="we:pointer-events-none we:absolute we:top-0 we:left-1/2 we:size-2.5 we:-translate-x-1/2 we:text-we-tertiary"
@@ -203,14 +302,28 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
         <tbody className="we:relative we:grid we:pt-1">
           {rows.map((row, index) => {
             const item = row.original;
+            const selected = selectedPaths.has(item.path);
+            const focused = focusedPath === item.path;
+
             return (
+              // biome-ignore lint/a11y/useKeyWithClickEvents: 列表行点击用于选择，键盘导航由第三批列表容器统一管理。
               <tr
                 key={row.id}
                 aria-rowindex={index + 2}
+                aria-selected={selected}
                 data-path={item.path}
+                data-selected={selected ? "true" : "false"}
+                data-focused={focused ? "true" : "false"}
+                onClick={(event) => {
+                  handleItemSelectionClick(storeApi, item.path, event);
+                  focusListContainer();
+                }}
                 onDoubleClick={onActivateItem ? () => onActivateItem(item) : undefined}
-                style={DETAILS_GRID_STYLE}
-                className="we:grid we:h-(--we-explorer-details-row-height) we:select-none we:items-center we:rounded-we-control we:transition-colors we:duration-100 we:hover:bg-we-subtle-hover"
+                style={DETAILS_ROW_GRID_STYLE}
+                className={cn(
+                  "we:group we:relative we:ms-(--we-explorer-details-row-inset-start) we:grid we:h-(--we-explorer-details-row-height) we:w-fit we:select-none we:items-center we:rounded-we-control we:border we:border-transparent we:transition-colors we:duration-75",
+                  getItemSelectionClassName({ selected, focused, isActive, showFocusRing })
+                )}
               >
                 {row.getAllCells().map((cell) => {
                   const colId = cell.column.id;
@@ -227,10 +340,31 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
                       key={cell.id}
                       title={cellTitle}
                       className={cn(
-                        "we:flex we:h-full we:min-w-0 we:items-center we:overflow-hidden",
-                        isNameColumn ? "we:ps-8 we:pe-2" : "we:px-2"
+                        "we:relative we:flex we:h-full we:min-w-0 we:items-center we:overflow-hidden",
+                        isNameColumn ? "we:ps-[21px] we:pe-2" : "we:px-2"
                       )}
                     >
+                      {isNameColumn && (
+                        <div
+                          className={cn(
+                            "we:absolute we:top-1/2 we:left-[2px] we:z-10 we:flex we:-translate-y-1/2 we:items-center we:transition-opacity we:duration-75",
+                            selected
+                              ? "we:opacity-100"
+                              : "we:opacity-0 we:group-hover:opacity-100 we:focus-within:opacity-100"
+                          )}
+                        >
+                          <WinCheckbox
+                            size="sm"
+                            checked={selected}
+                            aria-label={`选择 ${item.name}`}
+                            onClick={(event) => event.stopPropagation()}
+                            onDoubleClick={(event) => event.stopPropagation()}
+                            onCheckedChange={() => {
+                              storeApi.getState().toggleSelection(item.path);
+                            }}
+                          />
+                        </div>
+                      )}
                       <table.FlexRender cell={cell} />
                     </td>
                   );
@@ -249,6 +383,8 @@ export function DetailsView({ items, onActivateItem }: DetailsViewProps) {
           </output>
         </div>
       )}
+
+      <MarqueeOverlay rect={marqueeRect} />
     </div>
   );
 }

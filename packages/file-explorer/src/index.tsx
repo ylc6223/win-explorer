@@ -27,6 +27,8 @@ export interface FileExplorerProps {
   density?: ExplorerDensity;
   /** 双击或打开普通文件时触发 */
   onOpenFile?: (item: FileItem) => void;
+  /** 选中项集合变化时触发 */
+  onSelectionChange?: (items: FileItem[]) => void;
   /** 自定义外层类名 */
   className?: string;
   /** 可选的自定义主内容区；未传入时默认渲染内置文件视图 */
@@ -46,6 +48,7 @@ export function FileExplorer({
   material = "mica",
   density = "normal",
   onOpenFile,
+  onSelectionChange,
   className,
   children,
 }: FileExplorerProps) {
@@ -63,6 +66,7 @@ export function FileExplorer({
         defaultViewMode={defaultViewMode}
         onViewModeChange={onViewModeChange}
         onOpenFile={onOpenFile}
+        onSelectionChange={onSelectionChange}
       >
         <ExplorerLayout>{children}</ExplorerLayout>
       </FinderProvider>

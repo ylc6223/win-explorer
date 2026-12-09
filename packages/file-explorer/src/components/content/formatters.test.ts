@@ -1,7 +1,7 @@
 import type { FileItem } from "@win-explorer/core";
 import { describe, expect, it } from "vitest";
 import { getNextSortDescriptor } from "./DetailsView";
-import { formatItemModifiedAt, formatItemSize } from "./formatters";
+import { formatItemModifiedAt, formatItemSize, formatSelectionSize } from "./formatters";
 
 describe("formatters", () => {
   it("leaves folder size empty and formats file size with units", () => {
@@ -26,6 +26,14 @@ describe("formatters", () => {
     });
     expect(formatted).toMatch(/\d{4}\/\d{1,2}\/\d{1,2}\s+\d{2}:\d{2}/);
     expect(formatItemModifiedAt({ path: "/a.txt", name: "a.txt", kind: "file" })).toBe("");
+  });
+
+  it("formats status bar selection size following Windows 11 3-significant-digit rule", () => {
+    expect(formatSelectionSize(512)).toBe("512 B");
+    expect(formatSelectionSize(48 * 1024)).toBe("48.0 KB");
+    expect(formatSelectionSize(512 * 1024)).toBe("512 KB");
+    expect(formatSelectionSize(1090519)).toBe("1.04 MB");
+    expect(formatSelectionSize(Math.round(32.3 * 1024 * 1024))).toBe("32.3 MB");
   });
 });
 
