@@ -190,118 +190,125 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
         ))}
       </WinWindowFrame>
 
-      {lastOpened && (
-        <output
-          aria-live="polite"
-          data-theme={theme}
-          data-material={material}
-          className="we-root"
+      {(lastOpened || activeSelectedItems.length > 0) && (
+        <div
           style={{
             position: "absolute",
             top: "16px",
             right: "16px",
             zIndex: 20,
-            width: "260px",
-            padding: "10px 12px",
-            borderRadius: "var(--we-radius-overlay)",
-            border: "1px solid var(--we-border-flyout)",
-            background: "var(--we-bg-flyout)",
-            backdropFilter: "blur(16px)",
-            boxShadow: "var(--we-shadow-flyout)",
-            fontSize: "12px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-end",
+            gap: "8px",
+            pointerEvents: "none",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "8px",
-              marginBottom: "6px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
-              <FileIcon entry={lastOpened.item} size={16} />
-              <strong
+          {lastOpened && (
+            <output
+              aria-live="polite"
+              data-theme={theme}
+              data-material={material}
+              className="we-root"
+              style={{
+                pointerEvents: "auto",
+                width: "260px",
+                padding: "10px 12px",
+                borderRadius: "var(--we-radius-overlay)",
+                border: "1px solid var(--we-border-flyout)",
+                background: "var(--we-bg-flyout)",
+                backdropFilter: "blur(16px)",
+                boxShadow: "var(--we-shadow-flyout)",
+                fontSize: "12px",
+              }}
+            >
+              <div
                 style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                  marginBottom: "6px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+                  <FileIcon entry={lastOpened.item} size={16} />
+                  <strong
+                    style={{
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      fontWeight: 600,
+                    }}
+                    title={lastOpened.item.name}
+                  >
+                    {lastOpened.item.name}
+                  </strong>
+                </div>
+                <WinButton
+                  size="icon-xs"
+                  variant="subtle"
+                  aria-label="关闭"
+                  title="关闭"
+                  onClick={() => setLastOpened(null)}
+                >
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                    <path
+                      d="M1 1L9 9M9 1L1 9"
+                      stroke="currentColor"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </WinButton>
+              </div>
+              <div
+                style={{
+                  color: "var(--we-text-secondary)",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
-                  fontWeight: 600,
                 }}
-                title={lastOpened.item.name}
+                title={lastOpened.item.path}
               >
-                {lastOpened.item.name}
-              </strong>
-            </div>
-            <WinButton
-              size="icon-xs"
-              variant="subtle"
-              aria-label="关闭"
-              title="关闭"
-              onClick={() => setLastOpened(null)}
+                {lastOpened.item.path}
+              </div>
+              <div style={{ color: "var(--we-text-tertiary)", marginTop: "2px" }}>
+                {formatBytes(lastOpened.item.size)} · {lastOpened.openedAt}
+              </div>
+            </output>
+          )}
+          {activeSelectedItems.length > 0 && (
+            <output
+              aria-live="polite"
+              data-theme={theme}
+              data-material={material}
+              className="we-root"
+              style={{
+                maxWidth: "320px",
+                padding: "6px 10px",
+                borderRadius: "var(--we-radius-overlay)",
+                border: "1px solid var(--we-border-flyout)",
+                background: "var(--we-bg-flyout)",
+                backdropFilter: "blur(16px)",
+                boxShadow: "var(--we-shadow-flyout)",
+                fontSize: "12px",
+                color: "var(--we-text-secondary)",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+              title={activeSelectedItems.map((item) => item.name).join("、")}
             >
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                <path
-                  d="M1 1L9 9M9 1L1 9"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </WinButton>
-          </div>
-          <div
-            style={{
-              color: "var(--we-text-secondary)",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-            title={lastOpened.item.path}
-          >
-            {lastOpened.item.path}
-          </div>
-          <div style={{ color: "var(--we-text-tertiary)", marginTop: "2px" }}>
-            {formatBytes(lastOpened.item.size)} · {lastOpened.openedAt}
-          </div>
-        </output>
-      )}
-      {activeSelectedItems.length > 0 && (
-        <output
-          aria-live="polite"
-          data-theme={theme}
-          data-material={material}
-          className="we-root"
-          style={{
-            position: "absolute",
-            bottom: "12px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            zIndex: 20,
-            pointerEvents: "none",
-            maxWidth: "320px",
-            padding: "6px 10px",
-            borderRadius: "var(--we-radius-overlay)",
-            border: "1px solid var(--we-border-flyout)",
-            background: "var(--we-bg-flyout)",
-            backdropFilter: "blur(16px)",
-            boxShadow: "var(--we-shadow-flyout)",
-            fontSize: "12px",
-            color: "var(--we-text-secondary)",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-          title={activeSelectedItems.map((item) => item.name).join("、")}
-        >
-          onSelectionChange：{activeSelectedItems.length} 项（
-          {activeSelectedItems
-            .slice(0, 2)
-            .map((item) => item.name)
-            .join("、")}
-          {activeSelectedItems.length > 2 ? "…" : ""}）
-        </output>
+              onSelectionChange：{activeSelectedItems.length} 项（
+              {activeSelectedItems
+                .slice(0, 2)
+                .map((item) => item.name)
+                .join("、")}
+              {activeSelectedItems.length > 2 ? "…" : ""}）
+            </output>
+          )}
+        </div>
       )}
     </div>
   );
