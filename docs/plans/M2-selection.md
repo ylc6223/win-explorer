@@ -1,6 +1,6 @@
 # M2 实施计划：能选中（选择模型、拖拽框选与键盘导航）
 
-> **状态**：进行中（已完成前三批）  
+> **状态**：已完成（已归档）  
 > **关联验收文档**：[docs/acceptance/M2-selection.md](../acceptance/M2-selection.md)  
 > **关联路线图**：[docs/ROADMAP.md](../ROADMAP.md)  
 > **执行方式**：分 4 批推进，每批完成后跑全量校验并更新本清单进度。
@@ -74,11 +74,7 @@
 
 ## 第四批：交互对照清单、Playwright E2E 与 M2 视觉对齐验收
 
-- [ ] **4.1 编写交互对照清单**：整理“选择与键盘”操作对照表（可在 `docs/specs/` 或测试目录维护清晰清单），逐条对照真 Windows 11 行为，为 E2E 用例提供依据。
-- [ ] **4.2 搭建 Playwright E2E 测试套件**：新增 Playwright 配置与测试脚本（例如 `playwright.config.ts` 与 `e2e/m2-selection.spec.ts`，在根 `package.json` 添加 `test:e2e` 命令），端到端验证：
-  - 详细信息视图与大图标视图的点选、Ctrl 加选、Shift 连选、空白取消；
-  - 空白处拖拽框选、修饰键框选与边缘自动滚动；
-  - 方向键（含大图标二维移动）、Shift 连选、Ctrl+方向键+Space、Home/End、Enter、Backspace、Alt+←/→/↑、Ctrl+A、Esc；
-  - 外部输入框不抢快捷键、组件内双实例互不影响、失焦灰态与状态栏统计。
-- [ ] **4.3 扩展 `visual:audit --scope m2` 支持交互态复现**：在 `scripts/measure/visual-audit.mts`（及必要的 `#/compare` 交互支持）中，针对 `02-details-select-hover.png`、`03-details-inactive.png`、`11-marquee.png` 复现对应的真实选中、悬停、失焦与拖拽框选画面，跑通 `pnpm visual:audit --scope m2` 并完成视觉自检校准（同时复跑 `--scope m1` 确认无回归）。
-- [ ] **4.4 里程碑验收与收尾归档**：对照 [docs/acceptance/M2-selection.md](../acceptance/M2-selection.md) 逐项确认并填写验收结论，全部通过后更新 [docs/ROADMAP.md](../ROADMAP.md) 状态并冻结本计划文档。
+- [x] **4.1 编写交互对照清单**：已整理 [docs/specs/WIN11-INTERACTION-CHECKLIST.md](../specs/WIN11-INTERACTION-CHECKLIST.md)（覆盖鼠标点选、复选框、框选、键盘导航、焦点隔离与状态栏统计），逐条对照真 Windows 11 行为。
+- [x] **4.2 搭建 Playwright E2E 测试套件**：已新增 `e2e/m2-selection.mjs` 并在根 `package.json` 添加 `test:e2e` 命令，6 组端到端场景全部通过（并顺带修复了 Playground `onSelectionChange` 回显条遮挡右下角视图切换按钮的定位问题）。
+- [x] **4.3 扩展 `visual:audit --scope m2` 支持交互态复现**：已在 `scripts/measure/visual-audit.mts` 复现 `02-details-select-hover.png`、`03-details-inactive.png`、`11-marquee.png` 交互态，校准浅色模式框选矩形颜色令牌（`--we-marquee-bg: rgba(0, 102, 204, 0.333)`、`--we-marquee-border: #0078d7`），跑通 `--scope m2`（内容区差异分别为 `0.87%`、`1.98%`、`3.61%`）并复跑 `--scope m1` 确认零回归。
+- [x] **4.4 里程碑验收与收尾归档**：已对照 [docs/acceptance/M2-selection.md](../acceptance/M2-selection.md) 完成全部功能、视觉与工程验收并更新 [docs/ROADMAP.md](../ROADMAP.md)，冻结本计划文档。

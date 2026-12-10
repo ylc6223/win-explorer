@@ -168,32 +168,34 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     assert.equal(await getFocusedPath(explorer), paths[0]);
 
     // SEL-02 Ctrl 加选
-    await row(2).click({ modifiers: ["Control"] });
+    await row(2).click({ modifiers: ["ControlOrMeta"] });
     assert.deepEqual(await getSelectedPaths(explorer), [paths[0], paths[2]]);
 
     // SEL-03 Ctrl 去选
-    await row(0).click({ modifiers: ["Control"] });
+    await row(0).click({ modifiers: ["ControlOrMeta"] });
     assert.deepEqual(await getSelectedPaths(explorer), [paths[2]]);
 
-    // SEL-04 Shift 区间连选（以 paths[2] 为起点）
+    // SEL-04 Shift 区间连选（上次 Ctrl 点击在 paths[0]，因此以 paths[0] 为新起点连选至 paths[5]）
     await row(5).click({ modifiers: ["Shift"] });
-    assert.deepEqual(await getSelectedPaths(explorer), paths.slice(2, 6));
+    assert.deepEqual(await getSelectedPaths(explorer), paths.slice(0, 6));
 
     // SEL-05 Ctrl+Shift 追加区间
-    await row(7).click({ modifiers: ["Control"] });
-    await row(9).click({ modifiers: ["Control", "Shift"] });
+    await row(7).click({ modifiers: ["ControlOrMeta"] });
+    await row(9).click({ modifiers: ["ControlOrMeta", "Shift"] });
     assert.deepEqual(await getSelectedPaths(explorer), [
-      ...paths.slice(2, 6),
+      ...paths.slice(0, 6),
       ...paths.slice(7, 10),
     ]);
 
-    // SEL-07 项目复选框切换（不影响其他已选项，且双击不触发打开）
+    // SEL-07 项目复选框切换（paths[0] 当前已选中，点击取消勾选且不影响其他已选项；双击不触发打开）
     const firstCheckbox = row(0).locator('button[role="checkbox"]');
     await row(0).hover();
     await firstCheckbox.click();
-    assert.ok((await getSelectedPaths(explorer)).includes(paths[0]));
+    assert.ok(!(await getSelectedPaths(explorer)).includes(paths[0]));
+    assert.ok((await getSelectedPaths(explorer)).includes(paths[1]));
     await firstCheckbox.dblclick();
-    assert.ok((await getSelectedPaths(explorer)).includes(paths[0]));
+    assert.ok(!(await getSelectedPaths(explorer)).includes(paths[0]));
+    assert.ok((await getVisiblePaths(explorer)).includes(paths[0]));
 
     // SEL-08 表头全选复选框
     const header = explorer.locator("thead th").first();
@@ -226,19 +228,19 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     assert.match(folderStatus, /选中 1 个项目/);
     assert.doesNotMatch(folderStatus, /(KB|MB|B)\s*$/);
 
-    // 选一个文件：显示“选中 1 个项目”及大小
-    const file1 = explorer.locator('tr[data-path="/汇报.pptx"]');
-    const file2 = explorer.locator('tr[data-path="/预算表.xlsx"]');
+    // 选一个文件：显示“选中 1 个项目”及大小（6.00 KB）
+    const file1 = explorer.locator('tr[data-path="/示例01-季度复盘报告.docx"]');
+    const file2 = explorer.locator('tr[data-path="/示例02-接口设计评审.md"]');
     await file1.click();
     const singleFileStatus = (await footer.textContent()) ?? "";
     assert.match(singleFileStatus, /选中 1 个项目/);
-    assert.match(singleFileStatus, /1\.00 MB/);
+    assert.match(singleFileStatus, /6\.00 KB/);
 
-    // 多选纯文件：显示“已选择 2 个项目”及累计大小
-    await file2.click({ modifiers: ["Control"] });
+    // 多选纯文件：显示“已选择 2 个项目”及累计大小（8.00 KB）
+    await file2.click({ modifiers: ["ControlOrMeta"] });
     const multiFileStatus = (await footer.textContent()) ?? "";
     assert.match(multiFileStatus, /已选择 2 个项目/);
-    assert.match(multiFileStatus, /1\.05 MB/);
+    assert.match(multiFileStatus, /8\.00 KB/);
 
     // 检查 Playground onSelectionChange 回显
     const echo = page.locator("output").filter({ hasText: "onSelectionChange：" });
@@ -246,7 +248,7 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     assert.match((await echo.textContent()) ?? "", /onSelectionChange：2 项/);
 
     // 混入文件夹后不显示大小
-    await folderRow.click({ modifiers: ["Control"] });
+    await folderRow.click({ modifiers: ["ControlOrMeta"] });
     const mixedStatus = (await footer.textContent()) ?? "";
     assert.match(mixedStatus, /已选择 3 个项目/);
     assert.doesNotMatch(mixedStatus, /(KB|MB)/);
@@ -274,7 +276,7 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     await page.mouse.move(endX, endY, { steps: 10 });
 
     // 拖动过程中应能看到蓝色框选层
-    await explorer.locator('[data-slot="marquee-overlay"]').waitFor();
+    await explorer.locator('[data-slot="marquee"]').waitFor();
     await page.mouse.up();
     assert.deepEqual(await getSelectedPaths(explorer), paths.slice(1, 5));
 
@@ -282,7 +284,7 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     await page.mouse.move(startX, row4Box.y + row4Box.height + 20);
     await page.mouse.down();
     await page.mouse.move(endX, row4Box.y + row4Box.height + 100, { steps: 8 });
-    await explorer.locator('[data-slot="marquee-overlay"]').waitFor();
+    await explorer.locator('[data-slot="marquee"]').waitFor();
     await page.keyboard.press("Escape");
     await page.mouse.up();
     assert.deepEqual(await getSelectedPaths(explorer), paths.slice(1, 5));
@@ -327,7 +329,8 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     });
     assert.ok(colsPerRow >= 2, `大图标网格应至少有 2 列，实际为 ${colsPerRow}`);
 
-    // KBD-02 二维方向键：右移一格 -> 下移一行 -> 左移一格 -> 上移一行回到起点
+    // KBD-02 二维方向键：先将焦点放回列表区，再右移一格 -> 下移一行 -> 左移一格 -> 上移一行回到起点
+    await explorer.locator('[data-slot="explorer-content"]').focus();
     await page.keyboard.press("ArrowRight");
     assert.deepEqual(await getSelectedPaths(explorer), [paths[1]]);
 

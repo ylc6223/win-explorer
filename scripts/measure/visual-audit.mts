@@ -370,6 +370,60 @@ async function selectCompareCase(page: Page, filename: string) {
   );
 }
 
+async function prepareCaseInteraction(
+  page: Page,
+  explorer: Locator,
+  filename: string
+): Promise<() => Promise<void>> {
+  const detailsRow = (path: string) =>
+    explorer.locator(`table[aria-label="文件列表"] tbody tr[data-path="${path}"]`);
+
+  // 每次进入新用例前先确保鼠标未按下且不在列表项上悬停
+  await page.mouse.move(0, 0);
+
+  if (filename === "02-details-select-hover.png") {
+    // 复现单选“预算表.xlsx”（带键盘焦点框）+ 悬停“汇报.pptx”
+    await detailsRow("/WE-Test/演示视频.mp4").click();
+    await page.keyboard.press("ArrowDown");
+    await detailsRow("/WE-Test/汇报.pptx").hover();
+    return async () => {
+      await page.mouse.move(0, 0);
+      await page.keyboard.press("Escape");
+    };
+  }
+
+  if (filename === "03-details-inactive.png") {
+    // 复现多选“汇报.pptx / 说明.txt / 预算表.xlsx”后组件失焦的灰色选中态
+    await detailsRow("/WE-Test/汇报.pptx").click();
+    await detailsRow("/WE-Test/说明.txt").click({ modifiers: ["ControlOrMeta"] });
+    await detailsRow("/WE-Test/预算表.xlsx").click({ modifiers: ["ControlOrMeta"] });
+    await page.locator(".compare-heading").click();
+    await page.mouse.move(0, 0);
+    return async () => {
+      await explorer.locator("main").click({ position: { x: 1000, y: 500 } });
+      await page.mouse.move(0, 0);
+    };
+  }
+
+  if (filename === "11-marquee.png") {
+    // 复现从右侧空白处拖至“照片.jpg”行的实时框选（命中 6 项）
+    const box = await explorer.boundingBox();
+    if (!box) {
+      throw new Error("无法获取 .we-explorer 边界框以执行框选。");
+    }
+    await page.mouse.move(box.x + 1160, box.y + 336);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 175, box.y + 485, { steps: 12 });
+    return async () => {
+      await page.mouse.up();
+      await page.mouse.move(0, 0);
+      await page.keyboard.press("Escape");
+    };
+  }
+
+  return async () => {};
+}
+
 interface RegionScore {
   width: number;
   height: number;
@@ -554,12 +608,19 @@ async function run() {
         await Promise.all(Array.from(element.querySelectorAll("img"), (image) => image.decode()));
       });
 
-      const liveRegions = await webRegions(explorer);
-      const webPng = await explorer.screenshot(screenshotOptions);
+      const cleanupInteraction = await prepareCaseInteraction(page, explorer, filename);
+      let liveRegions: Record<Region, Box | undefined>;
+      let webPng: Buffer;
+      let webMaskedPng: Buffer;
+      try {
+        liveRegions = await webRegions(explorer);
+        webPng = await explorer.screenshot(screenshotOptions);
+        webMaskedPng = await explorer.screenshot({ ...screenshotOptions, style: hideTextCss });
+      } finally {
+        await cleanupInteraction();
+      }
       const webImage = decodePng(webPng);
-      const webMasked = decodePng(
-        await explorer.screenshot({ ...screenshotOptions, style: hideTextCss })
-      );
+      const webMasked = decodePng(webMaskedPng);
       const webMask = inferWebTextMask(webImage, webMasked);
 
       // 以真机导航栏顶部作为对齐起点（跳过真机顶部系统标签栏），使三联图横向严丝合缝对齐

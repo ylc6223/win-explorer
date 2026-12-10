@@ -78,12 +78,12 @@
   --we-status-attention-bg: rgba(246, 246, 246, 0.502); /* SystemFillColorAttentionBackground: #80F6F6F6 */
   --we-danger: var(--we-status-critical);
 
-  /* 5. 文件列表选中态与框选矩形 (Web 端适配) */
+  /* 5. 文件列表选中态与框选矩形 (Web 端适配，框选色值对齐 11-marquee.png 实测) */
   --we-item-selected: rgba(0, 95, 184, 0.1);
   --we-item-selected-hover: rgba(0, 95, 184, 0.16);
   --we-item-selected-border: rgba(0, 95, 184, 0.35);
-  --we-marquee-bg: rgba(0, 120, 212, 0.18);
-  --we-marquee-border: #0078d4;
+  --we-marquee-bg: rgba(0, 102, 204, 0.333);
+  --we-marquee-border: #0078d7;
 
   /* 6. 描边、微立体边框与双层焦点环 (Stroke & Focus) */
   --we-border-control: rgba(0, 0, 0, 0.059); /* ControlStrokeColorDefault: #0F000000 */

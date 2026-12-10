@@ -64,12 +64,12 @@
 - [ ] **P1-2 左侧目录树（TreeView）**：多级缩进、展开/折叠箭头、悬浮态、Win11 左侧选中指示条、懒加载子目录。`→ M4`
 - [ ] **P1-3 顶部命令栏（CommandBar）**：新建下拉、剪切、复制、粘贴、重命名、删除、排序下拉、视图切换下拉、分割线与禁用态。`→ M3`
 - [ ] **P1-4 Win11 右键菜单（ContextMenu）**：顶部快捷图标区（剪切/复制/重命名/删除）、分组分割线、快捷键提示、二级子菜单、视口防溢出。`→ M3`
-- [ ] **P1-5 选择模型（Selection）**：单击单选、`Ctrl/Cmd` 加选、`Shift` 区间连选、`Ctrl+A` 全选、空白处鼠标拖拽框选。`→ M2`
+- [x] **P1-5 选择模型（Selection）**：单击单选、`Ctrl/Cmd` 加选、`Shift` 区间连选、`Ctrl+A` 全选、空白处鼠标拖拽框选。`→ M2（已完成）`
 - [ ] **P1-6 原地重命名与基础增删改**：`F2` 或慢速二次单击进入原地编辑（默认选中文件名主干不含扩展名）、新建文件夹、删除确认弹窗与轻提示（Toast）。`→ M3`
 
 ### 阶段 P2：高保真细节打磨与业务集成
 - [ ] **P2-1 剪贴板操作**：`Ctrl+C` 复制、`Ctrl+X` 剪切（原文件半透明视觉反馈）、`Ctrl+V` 粘贴。`→ M3`
-- [ ] **P2-2 完整键盘导航**：方向键移动焦点、`Enter` 打开、`Backspace`/`Alt+↑` 上一级、`Alt+←/→` 前进后退、`Delete` 删除、`Esc` 取消。`→ M2`
+- [x] **P2-2 完整键盘导航**：方向键移动焦点、`Enter` 打开、`Backspace`/`Alt+↑` 上一级、`Alt+←/→` 前进后退、`Delete` 删除（M3 实现编辑操作）、`Esc` 取消。`→ M2（已完成）`
 - [ ] **P2-3 拖拽交互与列宽调整**：基于 `@dnd-kit/core` 实现内部文件拖入文件夹移动（高亮反馈）、详情视图表头排序与列宽拖拽、预留外部文件拖入上传回调。`→ M6`
 - [ ] **P2-4 状态栏与业务嵌入封装**：显示项目总数、选中数与大小、视图快捷切换；完善 `<FileExplorer adapter={...} initialPath="/" theme="win11-light" onOpenFile={...} />` 多实例隔离并接入业务项目验证。`→ M1（状态栏基础）/ M5（嵌入封装）`
 
@@ -89,7 +89,7 @@
 | 里程碑 | 状态 | 一句话目标 | 对应原任务 | 实施计划 | 验收文档 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | M1 能浏览 | 已完成 | 能像在 Windows 里一样逛文件夹 | P0-5、P1-1（部分）、P2-4（部分） | [M1-browsing.md](plans/M1-browsing.md) | [M1-browsing.md](acceptance/M1-browsing.md) |
-| M2 能选中 | 进行中 | 鼠标点选、框选、键盘移动的手感和 Windows 一样 | P1-5、P2-2 | [M2-selection.md](plans/M2-selection.md) | [M2-selection.md](acceptance/M2-selection.md) |
+| M2 能选中 | 已完成 | 鼠标点选、框选、键盘移动的手感和 Windows 一样 | P1-5、P2-2 | [M2-selection.md](plans/M2-selection.md) | [M2-selection.md](acceptance/M2-selection.md) |
 | M3 能操作 | 未开始 | 右键菜单、命令栏、改名、新建、删除、复制粘贴都能用 | P1-3、P1-4、P1-6、P2-1 | 待开工创建 | 待开工创建 |
 | M4 导航完整 | 未开始 | 目录树、地址栏输入、面包屑下拉、搜索、窄屏都到位 | P1-1、P1-2 | 待开工创建 | 待开工创建 |
 | M5 可嵌入业务 | 未开始 | 业务方能定制和接管，不写死任何业务 | P2-4 + 补充 | 待开工创建 | 待开工创建 |
@@ -105,23 +105,23 @@
 
 **完成标准**：在真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m1` 核验 `01-details`、`compact-01-details`、`dark-01-details`、`04-large-icons`、`15-empty` 对齐；上述操作在真 Windows 与 Web 上行为一致，验收文档全部确认通过。
 
-### M2 能选中（进行中）
+### M2 能选中（已完成）
 
 > **实施计划（日常进度唯一勾选处）**：[docs/plans/M2-selection.md](plans/M2-selection.md)  
 > **验收文档（交付与验收标准）**：[docs/acceptance/M2-selection.md](acceptance/M2-selection.md)  
-> **相关规范**：[docs/specs/API-DRAFT.md](specs/API-DRAFT.md)
+> **相关规范**：[docs/specs/API-DRAFT.md](specs/API-DRAFT.md)、[docs/specs/WIN11-INTERACTION-CHECKLIST.md](specs/WIN11-INTERACTION-CHECKLIST.md)
 
 **做完后能做什么**：单击选中、Ctrl 加选、Shift 连选、空白处框选、方向键移动、Enter 打开、Backspace 返回上一级。
 
-- [ ] 单击、Ctrl 加选、Shift 连选、Ctrl+A 全选、点击空白处取消选择
-- [ ] 空白处拖拽框选，框选时自动滚动
-- [ ] 方向键、Home/End、Enter、Backspace、Alt+←/→/↑、Esc
-- [ ] 悬停、选中、选中后悬停、窗口失焦后的选中四种样式
-- [ ] 状态栏显示“已选择 N 个项目，共 X MB”
-- [ ] 「补充」快捷键只在组件获得焦点时生效，不抢宿主页面快捷键
-- [ ] 「补充」编写交互对照清单，并用 Playwright 写成自动化测试
+- [x] 单击、Ctrl 加选、Shift 连选、Ctrl+A 全选、点击空白处取消选择
+- [x] 空白处拖拽框选，框选时自动滚动
+- [x] 方向键、Home/End、Enter、Backspace、Alt+←/→/↑、Esc
+- [x] 悬停、选中、选中后悬停、窗口失焦后的选中四种样式
+- [x] 状态栏显示“已选择 N 个项目，共 X MB”
+- [x] 「补充」快捷键只在组件获得焦点时生效，不抢宿主页面快捷键
+- [x] 「补充」编写交互对照清单，并用 Playwright 写成自动化测试
 
-**完成标准**：交互对照清单“选择和键盘”部分全部通过；叠图页 `02-details-select-hover`、`03-details-inactive`、`11-marquee` 对齐。
+**完成标准**：交互对照清单“选择和键盘”部分全部通过；真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m2` 核验 `02-details-select-hover`、`03-details-inactive`、`11-marquee` 对齐，验收文档全部确认通过。
 
 ### M3 能操作
 

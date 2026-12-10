@@ -275,9 +275,11 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
           className="we-root"
           style={{
             position: "absolute",
-            bottom: "16px",
-            right: "16px",
+            bottom: "12px",
+            left: "50%",
+            transform: "translateX(-50%)",
             zIndex: 20,
+            pointerEvents: "none",
             maxWidth: "320px",
             padding: "6px 10px",
             borderRadius: "var(--we-radius-overlay)",
