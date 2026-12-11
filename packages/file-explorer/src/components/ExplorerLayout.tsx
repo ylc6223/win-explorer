@@ -1,8 +1,11 @@
-import { cn } from "@win-explorer/ui";
+import { WinToastViewport, cn } from "@win-explorer/ui";
 import type { ReactNode } from "react";
+import { useExplorerOperations } from "../context/ExplorerOperationsContext";
 import { useExplorerActive } from "../hooks/useExplorerActive";
 import { CommandBar } from "./command-bar/CommandBar";
 import { ExplorerContent } from "./content/ExplorerContent";
+import { ConflictResolutionDialog } from "./dialogs/ConflictResolutionDialog";
+import { DeleteConfirmDialog } from "./dialogs/DeleteConfirmDialog";
 import { NavigationBar } from "./navigation/NavigationBar";
 import { SidebarNav } from "./sidebar/SidebarNav";
 import { StatusBar } from "./status-bar/StatusBar";
@@ -18,6 +21,16 @@ export interface ExplorerLayoutProps {
  */
 export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const hasCustomChildren = children !== undefined;
+  const {
+    deleteDialogItems,
+    confirmDeleteDialog,
+    cancelDeleteDialog,
+    conflictRequest,
+    resolveConflictDialog,
+    cancelConflictDialog,
+    toasts,
+    dismissToast,
+  } = useExplorerOperations();
   const {
     isActive,
     isKeyboardFocus,
@@ -35,7 +48,7 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
       onBlurCapture={onBlurCapture}
       onPointerDownCapture={onPointerDownCapture}
       onKeyDownCapture={onKeyDownCapture}
-      className="we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:select-none we:bg-we-canvas we:text-we-primary"
+      className="we:relative we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:select-none we:bg-we-canvas we:text-we-primary"
     >
       <header
         className="we:shrink-0 we:border-b we:border-we-border-divider"
@@ -62,6 +75,18 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
       </div>
 
       <StatusBar />
+
+      <DeleteConfirmDialog
+        items={deleteDialogItems}
+        onConfirm={confirmDeleteDialog}
+        onCancel={cancelDeleteDialog}
+      />
+      <ConflictResolutionDialog
+        request={conflictRequest}
+        onResolve={resolveConflictDialog}
+        onCancel={cancelConflictDialog}
+      />
+      <WinToastViewport items={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

@@ -16,7 +16,10 @@ import {
 import { FileIcon, WinCheckbox, cn } from "@win-explorer/ui";
 import { type CSSProperties, type MouseEvent, useCallback, useMemo, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
+import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
 import { useMarqueeSelection } from "../../hooks/useMarqueeSelection";
+import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
+import { InlineRenameInput } from "./InlineRenameInput";
 import { MarqueeOverlay } from "./MarqueeOverlay";
 import { formatItemModifiedAt, formatItemSize } from "./formatters";
 import { getItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
@@ -131,6 +134,16 @@ export function DetailsView({
   const sort = useFinderStore((s) => s.sort);
   const selectedPaths = useFinderStore((s) => s.selectedPaths);
   const focusedPath = useFinderStore((s) => s.focusedPath);
+  const editingPath = useFinderStore((s) => s.editingPath);
+  const clipboard = useFinderStore((s) => s.clipboard);
+  const currentLocationId = useFinderStore((s) => s.currentLocationId);
+  const { startRename } = useExplorerOperations();
+  const { scheduleRename, cancelPendingRename } = useSlowRenameClick((path) => {
+    const state = storeApi.getState();
+    if (state.selectedPaths.size === 1 && state.selectedPaths.has(path) && !state.editingPath) {
+      startRename(path);
+    }
+  });
 
   const sorting = useMemo<SortingState>(
     () => [{ id: sort.column, desc: sort.direction === "descending" }],
@@ -304,6 +317,11 @@ export function DetailsView({
             const item = row.original;
             const selected = selectedPaths.has(item.path);
             const focused = focusedPath === item.path;
+            const isEditing = editingPath === item.path;
+            const isCut =
+              clipboard?.mode === "cut" &&
+              clipboard.locationId === currentLocationId &&
+              clipboard.paths.includes(item.path);
 
             return (
               // biome-ignore lint/a11y/useKeyWithClickEvents: 列表行点击用于选择，键盘导航由第三批列表容器统一管理。
@@ -314,15 +332,38 @@ export function DetailsView({
                 data-path={item.path}
                 data-selected={selected ? "true" : "false"}
                 data-focused={focused ? "true" : "false"}
+                data-cut={isCut ? "true" : "false"}
                 onClick={(event) => {
+                  const wasSoleSelected =
+                    !event.ctrlKey &&
+                    !event.metaKey &&
+                    !event.shiftKey &&
+                    selectedPaths.size === 1 &&
+                    selectedPaths.has(item.path);
                   handleItemSelectionClick(storeApi, item.path, event);
                   focusListContainer();
+                  if (wasSoleSelected && !isEditing && event.detail === 1) {
+                    const target = event.target as HTMLElement | null;
+                    if (target?.closest('[data-slot="item-name-label"]')) {
+                      scheduleRename(item.path);
+                      return;
+                    }
+                  }
+                  cancelPendingRename();
                 }}
-                onDoubleClick={onActivateItem ? () => onActivateItem(item) : undefined}
+                onDoubleClick={
+                  onActivateItem
+                    ? () => {
+                        cancelPendingRename();
+                        if (!isEditing) onActivateItem(item);
+                      }
+                    : undefined
+                }
                 style={DETAILS_ROW_GRID_STYLE}
                 className={cn(
                   "we:group we:relative we:ms-(--we-explorer-details-row-inset-start) we:grid we:h-(--we-explorer-details-row-height) we:w-fit we:select-none we:items-center we:rounded-we-control we:border we:border-transparent we:transition-colors we:duration-75",
-                  getItemSelectionClassName({ selected, focused, isActive, showFocusRing })
+                  getItemSelectionClassName({ selected, focused, isActive, showFocusRing }),
+                  isEditing && "we:z-20"
                 )}
               >
                 {row.getAllCells().map((cell) => {
@@ -338,9 +379,10 @@ export function DetailsView({
                   return (
                     <td
                       key={cell.id}
-                      title={cellTitle}
+                      title={isEditing && isNameColumn ? undefined : cellTitle}
                       className={cn(
-                        "we:relative we:flex we:h-full we:min-w-0 we:items-center we:overflow-hidden",
+                        "we:relative we:flex we:h-full we:min-w-0 we:items-center",
+                        isEditing && isNameColumn ? "we:overflow-visible" : "we:overflow-hidden",
                         isNameColumn ? "we:ps-[21px] we:pe-2" : "we:px-2"
                       )}
                     >
@@ -360,12 +402,38 @@ export function DetailsView({
                             onClick={(event) => event.stopPropagation()}
                             onDoubleClick={(event) => event.stopPropagation()}
                             onCheckedChange={() => {
+                              cancelPendingRename();
                               storeApi.getState().toggleSelection(item.path);
                             }}
                           />
                         </div>
                       )}
-                      <table.FlexRender cell={cell} />
+                      {isNameColumn ? (
+                        <span
+                          className={cn(
+                            "we:flex we:min-w-0 we:flex-1 we:items-center we:gap-(--we-explorer-details-icon-text-gap)",
+                            isCut && "we:opacity-50"
+                          )}
+                        >
+                          <FileIcon entry={item} size={16} className="we:shrink-0" />
+                          {isEditing ? (
+                            <InlineRenameInput
+                              item={item}
+                              align="left"
+                              onFinish={focusListContainer}
+                            />
+                          ) : (
+                            <span
+                              data-slot="item-name-label"
+                              className="we:truncate we:text-we-primary"
+                            >
+                              {item.name}
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <table.FlexRender cell={cell} />
+                      )}
                     </td>
                   );
                 })}

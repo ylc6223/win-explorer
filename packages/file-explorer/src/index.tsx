@@ -1,8 +1,8 @@
 import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
-import { type MaterialPreset, type ThemePreset, cn } from "@win-explorer/ui";
-import type { ReactNode } from "react";
+import { type MaterialPreset, type ThemePreset, WinPortalProvider, cn } from "@win-explorer/ui";
+import { type ReactNode, useState } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
-import { type ExplorerViewMode, FinderProvider } from "./context";
+import { ExplorerOperationsProvider, type ExplorerViewMode, FinderProvider } from "./context";
 
 export type { ExplorerViewMode } from "./context";
 
@@ -52,24 +52,34 @@ export function FileExplorer({
   className,
   children,
 }: FileExplorerProps) {
+  const [rootElement, setRootElement] = useState<HTMLDivElement | null>(null);
+
   return (
     <div
+      ref={setRootElement}
       data-theme={theme}
       data-material={material}
       data-density={density}
-      className={cn("we-root we-explorer we:h-full we:w-full we:overflow-hidden", className)}
+      className={cn(
+        "we-root we-explorer we:relative we:h-full we:w-full we:overflow-hidden",
+        className
+      )}
     >
-      <FinderProvider
-        adapter={adapter}
-        initialPath={initialPath}
-        viewMode={viewMode}
-        defaultViewMode={defaultViewMode}
-        onViewModeChange={onViewModeChange}
-        onOpenFile={onOpenFile}
-        onSelectionChange={onSelectionChange}
-      >
-        <ExplorerLayout>{children}</ExplorerLayout>
-      </FinderProvider>
+      <WinPortalProvider container={rootElement}>
+        <FinderProvider
+          adapter={adapter}
+          initialPath={initialPath}
+          viewMode={viewMode}
+          defaultViewMode={defaultViewMode}
+          onViewModeChange={onViewModeChange}
+          onOpenFile={onOpenFile}
+          onSelectionChange={onSelectionChange}
+        >
+          <ExplorerOperationsProvider>
+            <ExplorerLayout>{children}</ExplorerLayout>
+          </ExplorerOperationsProvider>
+        </FinderProvider>
+      </WinPortalProvider>
     </div>
   );
 }

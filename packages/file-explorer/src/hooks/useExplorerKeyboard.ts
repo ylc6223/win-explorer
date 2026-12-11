@@ -9,6 +9,7 @@ import {
 } from "@win-explorer/core";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useCallback } from "react";
 import type { ExplorerViewMode } from "../context";
+import type { ExplorerOperationsValue } from "../context/ExplorerOperationsContext";
 
 /** 判断事件目标是否处于可编辑输入元素内（`input`、`textarea`、`select` 或 `contenteditable`） */
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -20,22 +21,22 @@ function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
-/** M2 阶段仅启用“选中与目录导航”相关快捷键，编辑类快捷键（Delete/F2/Ctrl+C/X/V）留待 M3 */
-const M2_SHORTCUTS = mergeShortcuts({
+/** M3 阶段启用选中、导航与完整编辑快捷键（F2、Delete、Ctrl/Cmd+C/X/V、Ctrl/Cmd+Shift+N） */
+const M3_SHORTCUTS = mergeShortcuts({
   back: DEFAULT_SHORTCUTS.back,
   forward: DEFAULT_SHORTCUTS.forward,
   up: DEFAULT_SHORTCUTS.up,
   open: DEFAULT_SHORTCUTS.open,
   selectAll: DEFAULT_SHORTCUTS.selectAll,
   clearSelection: DEFAULT_SHORTCUTS.clearSelection,
+  newFolder: DEFAULT_SHORTCUTS.newFolder,
+  rename: DEFAULT_SHORTCUTS.rename,
+  delete: DEFAULT_SHORTCUTS.delete,
+  copy: DEFAULT_SHORTCUTS.copy,
+  cut: DEFAULT_SHORTCUTS.cut,
+  paste: DEFAULT_SHORTCUTS.paste,
   refresh: null,
   newFile: null,
-  newFolder: null,
-  rename: null,
-  delete: null,
-  copy: null,
-  cut: null,
-  paste: null,
   loadMore: null,
 });
 
@@ -149,6 +150,17 @@ export interface UseExplorerKeyboardOptions {
   viewMode: ExplorerViewMode;
   /** 打开文件夹或文件（复用双击逻辑） */
   onActivateItem: (item: FileItem) => void;
+  /** M3 文件操作调度上下文（可选，未传时仅执行导航与选择） */
+  operations?: Pick<
+    ExplorerOperationsValue,
+    | "createFolder"
+    | "startRename"
+    | "requestDelete"
+    | "copyItems"
+    | "cutItems"
+    | "pasteItems"
+    | "hasOpenDialog"
+  >;
 }
 
 /**
@@ -164,13 +176,16 @@ export function useExplorerKeyboard({
   items,
   viewMode,
   onActivateItem,
+  operations,
 }: UseExplorerKeyboardOptions): (event: ReactKeyboardEvent<HTMLElement>) => void {
   return useCallback(
     (event: ReactKeyboardEvent<HTMLElement>) => {
       if (isEditableTarget(event.target)) return;
+      if (operations?.hasOpenDialog) return;
 
       const interactiveTarget = isInteractiveControl(event.target);
       const store = storeApi.getState();
+      if (store.editingPath !== null) return;
 
       // 1. 空格键：切换当前焦点项选中（不劫持按钮/复选框原生空格）
       if (event.key === " " && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -191,8 +206,8 @@ export function useExplorerKeyboard({
         return;
       }
 
-      // 2. 匹配 M2 范围快捷键（含 Alt+←/→/↑、Backspace、Enter、Ctrl/Cmd+A、Esc）
-      const shortcut = matchShortcut(event, M2_SHORTCUTS);
+      // 2. 匹配导航、选中与编辑快捷键
+      const shortcut = matchShortcut(event, M3_SHORTCUTS);
       if (shortcut) {
         if (shortcut === "open") {
           if (interactiveTarget) return;
@@ -236,6 +251,39 @@ export function useExplorerKeyboard({
           store.clearSelection();
           return;
         }
+
+        if (operations) {
+          if (shortcut === "newFolder") {
+            event.preventDefault();
+            void operations.createFolder();
+            return;
+          }
+          if (shortcut === "rename") {
+            event.preventDefault();
+            operations.startRename();
+            return;
+          }
+          if (shortcut === "delete") {
+            event.preventDefault();
+            void operations.requestDelete();
+            return;
+          }
+          if (shortcut === "copy") {
+            event.preventDefault();
+            operations.copyItems();
+            return;
+          }
+          if (shortcut === "cut") {
+            event.preventDefault();
+            operations.cutItems();
+            return;
+          }
+          if (shortcut === "paste") {
+            event.preventDefault();
+            void operations.pasteItems();
+            return;
+          }
+        }
       }
 
       // 3. 方向键与 Home/End 列表导航（跳过带 Alt 的组合键，避免拦截浏览器手势）
@@ -271,6 +319,6 @@ export function useExplorerKeyboard({
       }
       scrollItemIntoView(containerRef.current, nextItem.path);
     },
-    [containerRef, items, onActivateItem, storeApi, viewMode]
+    [containerRef, items, onActivateItem, operations, storeApi, viewMode]
   );
 }
