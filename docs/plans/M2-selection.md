@@ -74,7 +74,7 @@
 
 ## 第四批：交互对照清单、Playwright E2E 与 M2 视觉对齐验收
 
-- [x] **4.1 编写交互对照清单**：已整理 [docs/specs/WIN11-INTERACTION-CHECKLIST.md](../specs/WIN11-INTERACTION-CHECKLIST.md)（覆盖鼠标点选、复选框、框选、键盘导航、焦点隔离与状态栏统计），逐条对照真 Windows 11 行为。
+- [x] **4.1 编写交互对照清单**：已整理 [docs/specs/INTERACTION-CHECKLIST.md](../specs/INTERACTION-CHECKLIST.md)（覆盖鼠标点选、复选框、框选、键盘导航、焦点隔离与状态栏统计），逐条对照真 Windows 11 行为。
 - [x] **4.2 搭建 Playwright E2E 测试套件**：已新增 `e2e/m2-selection.mjs` 并在根 `package.json` 添加 `test:e2e` 命令，6 组端到端场景全部通过（并顺带修复了 Playground `onSelectionChange` 回显条遮挡右下角视图切换按钮的定位问题）。
 - [x] **4.3 扩展 `visual:audit --scope m2` 支持交互态复现**：已在 `scripts/measure/visual-audit.mts` 复现 `02-details-select-hover.png`、`03-details-inactive.png`、`11-marquee.png` 交互态，校准浅色模式框选矩形颜色令牌（`--we-marquee-bg: rgba(0, 102, 204, 0.333)`、`--we-marquee-border: #0078d7`），跑通 `--scope m2`（内容区差异分别为 `0.87%`、`1.98%`、`3.61%`）并复跑 `--scope m1` 确认零回归。
 - [x] **4.4 里程碑验收与收尾归档**：已对照 [docs/acceptance/M2-selection.md](../acceptance/M2-selection.md) 完成全部功能、视觉与工程验收并更新 [docs/ROADMAP.md](../ROADMAP.md)，冻结本计划文档。

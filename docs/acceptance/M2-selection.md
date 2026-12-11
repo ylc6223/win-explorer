@@ -121,6 +121,6 @@
 
 | 检查维度 | 结果（待验收 / 通过 / 需修改） | 备注 |
 | :--- | :--- | :--- |
-| 功能与交互（M2-1 ~ M2-6） | 通过 | 已通过 [WIN11-INTERACTION-CHECKLIST.md](../specs/WIN11-INTERACTION-CHECKLIST.md) 与 6 组 Playwright E2E 端到端验证 |
+| 功能与交互（M2-1 ~ M2-6） | 通过 | 已通过 [INTERACTION-CHECKLIST.md](../specs/INTERACTION-CHECKLIST.md) 与 6 组 Playwright E2E 端到端验证 |
 | 视觉对齐（`#/compare` 与 `visual:audit --scope m2`） | 通过 | `02-details-select-hover` 内容区 `0.87%`、`03-details-inactive` 内容区 `1.98%`、`11-marquee` 内容区 `3.61%`；M1 五张基准图复跑零回归 |
 | 工程质量（构建 / 类型 / 单测 / E2E / Biome） | 通过 | 4 包构建与类型检查通过、217 条单测通过、6 条 E2E 通过、198 文件 Biome 零报错 |

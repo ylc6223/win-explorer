@@ -109,7 +109,7 @@
 
 > **实施计划（日常进度唯一勾选处）**：[docs/plans/M2-selection.md](plans/M2-selection.md)  
 > **验收文档（交付与验收标准）**：[docs/acceptance/M2-selection.md](acceptance/M2-selection.md)  
-> **相关规范**：[docs/specs/API-DRAFT.md](specs/API-DRAFT.md)、[docs/specs/WIN11-INTERACTION-CHECKLIST.md](specs/WIN11-INTERACTION-CHECKLIST.md)
+> **相关规范**：[docs/specs/API-DRAFT.md](specs/API-DRAFT.md)、[docs/specs/INTERACTION-CHECKLIST.md](specs/INTERACTION-CHECKLIST.md)
 
 **做完后能做什么**：单击选中、Ctrl 加选、Shift 连选、空白处框选、方向键移动、Enter 打开、Backspace 返回上一级。
 
