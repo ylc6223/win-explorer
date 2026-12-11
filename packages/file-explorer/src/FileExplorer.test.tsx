@@ -1000,6 +1000,74 @@ describe("FileExplorer M2 第三批：焦点框区分、拖拽框选、键盘导
     expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(3);
   });
 
+  it("框选期间忽略后续触控指针，避免覆盖会话与泄漏窗口监听器；滚到底时停止自动滚动空转", async () => {
+    const adapter = createDemoAdapter();
+    const { container } = render(<FileExplorer adapter={adapter} />);
+
+    await waitFor(() => {
+      expect(within(container).getByText("说明.txt")).toBeTruthy();
+    });
+
+    const viewport = container.querySelector('[data-slot="details-viewport"]') as HTMLElement;
+    vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 200,
+      width: 800,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    Object.defineProperty(viewport, "scrollHeight", { value: 200, configurable: true });
+    Object.defineProperty(viewport, "clientHeight", { value: 200, configurable: true });
+    Object.defineProperty(viewport, "scrollTop", { value: 0, writable: true, configurable: true });
+
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const removeSpy = vi.spyOn(window, "removeEventListener");
+
+    const rafQueue: FrameRequestCallback[] = [];
+    const rafSpy = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb: FrameRequestCallback) => {
+        rafQueue.push(cb);
+        return rafQueue.length;
+      });
+
+    try {
+      // 第一根指针在空白处按下
+      fireEvent.pointerDown(viewport, { button: 0, pointerId: 10, clientX: 700, clientY: 100 });
+      const addedAfterFirst = addSpy.mock.calls.length;
+
+      // 第二根指针在空白处按下：应被忽略，不新增窗口监听器
+      fireEvent.pointerDown(viewport, { button: 0, pointerId: 11, clientX: 720, clientY: 120 });
+      expect(addSpy.mock.calls.length).toBe(addedAfterFirst);
+
+      // 第一根指针拖到底部边缘外侧触发自动滚动调度
+      fireEvent.pointerMove(window, { pointerId: 10, clientX: 700, clientY: 250 });
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+
+      // 执行该帧回调：因 scrollHeight === clientHeight 无法继续滚动，不应再续约下一帧
+      const tick = rafQueue.shift();
+      tick?.(16);
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+
+      // 第二根指针松手不应提前结束第一根指针的框选
+      fireEvent.pointerUp(window, { pointerId: 11 });
+      expect(container.querySelector('[data-slot="marquee"]')).not.toBeNull();
+
+      // 第一根指针松手后正常结束并清理全部 4 个窗口监听器
+      fireEvent.pointerUp(window, { pointerId: 10 });
+      expect(container.querySelector('[data-slot="marquee"]')).toBeNull();
+      expect(removeSpy.mock.calls.length).toBeGreaterThanOrEqual(4);
+    } finally {
+      addSpy.mockRestore();
+      removeSpy.mockRestore();
+      rafSpy.mockRestore();
+    }
+  });
+
   it("焦点在外部输入框或组件内部搜索框时不抢快捷键，双实例键盘操作完全隔离", async () => {
     const adapterA = createDemoAdapter();
     const adapterB = createDemoAdapter();

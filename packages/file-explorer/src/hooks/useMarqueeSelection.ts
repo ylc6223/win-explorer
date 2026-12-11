@@ -304,8 +304,6 @@ export function useMarqueeSelection({
 
       if (scrolled) {
         updateSelectionFromPointer(session);
-      }
-      if (dy !== 0 || dx !== 0) {
         rafIdRef.current = requestAnimationFrame(tick);
       }
     };
@@ -325,6 +323,8 @@ export function useMarqueeSelection({
   const onPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
       if (event.button !== 0) return;
+      // 已有活动框选会话时忽略新的指针按下，防止多触控点覆盖清理函数造成监听器泄漏
+      if (sessionRef.current) return;
       const container = containerRef.current;
       const target = event.target as HTMLElement | null;
       if (!container || !target) return;
