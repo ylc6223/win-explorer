@@ -5,7 +5,6 @@ import {
   useCallback,
   useEffect,
   useRef,
-  useState,
 } from "react";
 
 export interface MarqueeRect {
@@ -99,9 +98,15 @@ export interface UseMarqueeSelectionOptions {
   onFocusContent?: () => void;
 }
 
+/** 蓝框矩形的外部订阅源：仅由 MarqueeOverlay 订阅，避免坐标变化牵动整个列表重渲染 */
+export interface MarqueeRectStore {
+  getSnapshot: () => MarqueeRect | null;
+  subscribe: (listener: () => void) => () => void;
+}
+
 export interface UseMarqueeSelectionReturn {
-  /** 当前框选矩形（相对滚动容器内容左上角）；未激活时为 null */
-  marqueeRect: MarqueeRect | null;
+  /** 蓝框坐标订阅源，传给 MarqueeOverlay 独立渲染 */
+  marqueeStore: MarqueeRectStore;
   /** 绑定到滚动容器的 onPointerDown */
   onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
   /** 在 click 事件中调用：若刚完成一次拖拽框选则返回 true 并重置标记，防止误清空选中 */
@@ -137,7 +142,40 @@ export function useMarqueeSelection({
   topInsetSelector,
   onFocusContent,
 }: UseMarqueeSelectionOptions): UseMarqueeSelectionReturn {
-  const [marqueeRect, setMarqueeRect] = useState<MarqueeRect | null>(null);
+  const rectRef = useRef<MarqueeRect | null>(null);
+  const listenersRef = useRef(new Set<() => void>());
+  const marqueeStoreRef = useRef<MarqueeRectStore | null>(null);
+  if (!marqueeStoreRef.current) {
+    marqueeStoreRef.current = {
+      getSnapshot: () => rectRef.current,
+      subscribe: (listener) => {
+        listenersRef.current.add(listener);
+        return () => {
+          listenersRef.current.delete(listener);
+        };
+      },
+    };
+  }
+
+  const setMarqueeRect = useCallback((next: MarqueeRect | null) => {
+    const prev = rectRef.current;
+    if (
+      prev === next ||
+      (prev !== null &&
+        next !== null &&
+        prev.left === next.left &&
+        prev.top === next.top &&
+        prev.width === next.width &&
+        prev.height === next.height)
+    ) {
+      return;
+    }
+    rectRef.current = next;
+    for (const listener of listenersRef.current) {
+      listener();
+    }
+  }, []);
+
   const sessionRef = useRef<DragSession | null>(null);
   const justDraggedRef = useRef(false);
   const justDraggedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -194,7 +232,7 @@ export function useMarqueeSelection({
       }
       setMarqueeRect(null);
     },
-    [clearJustDraggedTimer, stopAutoScroll, storeApi]
+    [clearJustDraggedTimer, setMarqueeRect, stopAutoScroll, storeApi]
   );
 
   const updateSelectionFromPointer = useCallback(
@@ -262,7 +300,7 @@ export function useMarqueeSelection({
         });
       }
     },
-    [containerRef, itemSelector, measureTopInset, storeApi]
+    [containerRef, itemSelector, measureTopInset, setMarqueeRect, storeApi]
   );
 
   const scheduleAutoScroll = useCallback(() => {
@@ -454,7 +492,7 @@ export function useMarqueeSelection({
   }, [clearJustDraggedTimer]);
 
   return {
-    marqueeRect,
+    marqueeStore: marqueeStoreRef.current,
     onPointerDown,
     consumeJustDragged,
   };

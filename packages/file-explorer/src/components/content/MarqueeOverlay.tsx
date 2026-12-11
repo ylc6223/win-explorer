@@ -1,13 +1,18 @@
-import type { MarqueeRect } from "../../hooks/useMarqueeSelection";
+import { memo, useSyncExternalStore } from "react";
+import type { MarqueeRectStore } from "../../hooks/useMarqueeSelection";
 
 export interface MarqueeOverlayProps {
-  rect: MarqueeRect | null;
+  store: MarqueeRectStore;
 }
+
+const getServerSnapshot = () => null;
 
 /**
  * Windows 11 蓝色半透明拖拽框选矩形（消费 --we-marquee-* 与 --we-explorer-marquee-border-width 令牌）。
+ * 独立订阅蓝框坐标变化，避免指针移动时牵动整个文件列表重渲染。
  */
-export function MarqueeOverlay({ rect }: MarqueeOverlayProps) {
+export const MarqueeOverlay = memo(function MarqueeOverlay({ store }: MarqueeOverlayProps) {
+  const rect = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerSnapshot);
   if (!rect) return null;
 
   return (
@@ -24,4 +29,4 @@ export function MarqueeOverlay({ rect }: MarqueeOverlayProps) {
       className="we:pointer-events-none we:absolute we:z-20 we:border-solid we:border-we-marquee-border we:bg-we-marquee-bg"
     />
   );
-}
+});

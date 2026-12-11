@@ -171,7 +171,7 @@ export function DetailsView({
   }, [onFocusContent]);
 
   const {
-    marqueeRect,
+    marqueeStore,
     onPointerDown: handleMarqueePointerDown,
     consumeJustDragged,
   } = useMarqueeSelection({
@@ -361,7 +361,9 @@ export function DetailsView({
                 }
                 style={DETAILS_ROW_GRID_STYLE}
                 className={cn(
-                  "we:group we:relative we:ms-(--we-explorer-details-row-inset-start) we:grid we:h-(--we-explorer-details-row-height) we:w-fit we:select-none we:items-center we:rounded-we-control we:border we:border-transparent we:transition-colors we:duration-75",
+                  // 暂停行悬停颜色过渡：滚动时指针经过每一行会连续触发样式重算导致掉帧，且原生 Win11 列表悬停为瞬时切换
+                  // "we:transition-colors we:duration-75",
+                  "we:group we:relative we:ms-(--we-explorer-details-row-inset-start) we:grid we:h-(--we-explorer-details-row-height) we:w-fit we:select-none we:items-center we:rounded-we-control we:border we:border-transparent",
                   getItemSelectionClassName({ selected, focused, isActive, showFocusRing }),
                   isEditing && "we:z-20"
                 )}
@@ -389,7 +391,9 @@ export function DetailsView({
                       {isNameColumn && (
                         <div
                           className={cn(
-                            "we:absolute we:top-1/2 we:left-[2px] we:z-10 we:flex we:-translate-y-1/2 we:items-center we:transition-opacity we:duration-75",
+                            // 暂停复选框透明度过渡：避免滚动期间指针扫过各行持续触发样式重算
+                            // "we:transition-opacity we:duration-75",
+                            "we:absolute we:top-1/2 we:left-[2px] we:z-10 we:flex we:-translate-y-1/2 we:items-center",
                             selected
                               ? "we:opacity-100"
                               : "we:opacity-0 we:group-hover:opacity-100 we:focus-within:opacity-100"
@@ -452,7 +456,7 @@ export function DetailsView({
         </div>
       )}
 
-      <MarqueeOverlay rect={marqueeRect} />
+      <MarqueeOverlay store={marqueeStore} />
     </div>
   );
 }

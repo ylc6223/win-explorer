@@ -64,7 +64,7 @@ export function LargeIconsView({
   }, [onFocusContent]);
 
   const {
-    marqueeRect,
+    marqueeStore,
     onPointerDown: handleMarqueePointerDown,
     consumeJustDragged,
   } = useMarqueeSelection({
@@ -200,7 +200,7 @@ export function LargeIconsView({
           );
         })}
       </ul>
-      <MarqueeOverlay rect={marqueeRect} />
+      <MarqueeOverlay store={marqueeStore} />
     </div>
   );
 }
