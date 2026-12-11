@@ -128,9 +128,140 @@
 
 ---
 
-## 六、后续大目录阶段验收标准（优先级 3 预留）
+## 六、二轮优化：扫过文件行与按下获焦卡顿排查与落地（2026-12-11）
 
-- [x] **首轮 60 项目录框选脚本耗时显著下降**：高频 120Hz 框选 JS 耗时下降 64.2%（470.0 → 168.1 ms），4x CPU 节流下降 70.2%（549.7 → 163.6 ms）。
+### 1. 二次复测暴露的遗留瓶颈与测速盲区
+
+首轮优化上线后，在开发模式（`pnpm dev`）下真实拖动框选仍会明显掉帧（最低跌至 10~14 FPS），尤其是**鼠标按下开始框选**与**蓝框扫过文件行**的瞬间最为明显。排查后发现原因有四点：
+
+1. **旧测速轨迹几乎没扫进文件行**：此前 [`measure-interaction.mjs`](../../.agents/skills/perf-audit-sop/scripts/measure-interaction.mjs) 的拖拽起点在右侧空白处，向左最多拖动 `480px`，最左端只到 `x = 851`（而表格行右边界在 `x = 853`），大部分时间只在空白区画蓝框，没有触发真实的选区连续变更。
+2. **选区每增减 1 项，整张列表全量重渲染**：[`DetailsView.tsx`](../../packages/file-explorer/src/components/content/DetailsView.tsx) 与 [`LargeIconsView.tsx`](../../packages/file-explorer/src/components/content/LargeIconsView.tsx) 直接在视图顶层订阅 `selectedPaths` 和 `focusedPath`，蓝框每跨过一行就会重渲染全部列表项与表格结构。
+3. **命令栏与右键菜单订阅了整个 Store**：[`CommandBar.tsx`](../../packages/file-explorer/src/components/command-bar/CommandBar.tsx) 与 [`ExplorerContextMenu.tsx`](../../packages/file-explorer/src/components/content/ExplorerContextMenu.tsx) 均使用了全量 `useFinderStore((s) => s)`，每次选区变化都会顺带重渲染顶部命令栏和未打开的右键菜单子树。
+4. **首次点击获焦触发整窗重渲染**：列表原本无焦点时，鼠标按下（`pointerdown`）调用 `onFocusContent()` 会让 [`ExplorerLayout.tsx`](../../packages/file-explorer/src/components/ExplorerLayout.tsx) 的 `isActive` 从 `false` 变为 `true`，立即触发导航栏、命令栏、侧边栏、内容区、状态栏整树重渲染（单次按下就消耗约 42.6 ms JS / 59.4 ms 主线程）。
+
+### 2. 本轮落地改动
+
+1. **行 / 卡片级自订阅隔离**：
+   - [`DetailsView.tsx`](../../packages/file-explorer/src/components/content/DetailsView.tsx)：拆出 `DetailsRow` 与表头 `DetailsSelectAllCheckbox` 两个 `memo` 子组件，各行通过细粒度布尔 selector 各自订阅自身的选中、焦点、重命名与剪切状态，`DetailsView` 顶层不再订阅 `selectedPaths` 与 `focusedPath`；表头全选框仅在 `none / partial / all` 三态变化时更新。
+   - [`LargeIconsView.tsx`](../../packages/file-explorer/src/components/content/LargeIconsView.tsx)：同步拆出 `LargeIconsItem` 自订阅 `memo` 子组件。
+2. **清理非列表区的全量 Store 订阅**：
+   - [`CommandBar.tsx`](../../packages/file-explorer/src/components/command-bar/CommandBar.tsx)：改为按按钮可用态和排序字段分别订阅原始值，并包裹 `memo`。
+   - [`ExplorerContextMenu.tsx`](../../packages/file-explorer/src/components/content/ExplorerContextMenu.tsx)：将 Store 订阅与权限判断下沉到 `ExplorerContextMenuBody`，右键菜单关闭期间零订阅、零重渲染。
+3. **隔离实例焦点活跃态更新**：
+   - [`useExplorerActive.ts`](../../packages/file-explorer/src/hooks/useExplorerActive.ts) 与 [`ExplorerLayout.tsx`](../../packages/file-explorer/src/components/ExplorerLayout.tsx)：改为外部订阅源 + 直接同步根节点 `data-active` 与 `data-focus-visible`，仅被选中或聚焦的行按需订阅，消除按下鼠标获焦时的整树重渲染。
+4. **拖拽热路径合帧与坐标缓存，并修正测速轨迹**：
+   - [`useMarqueeSelection.ts`](../../packages/file-explorer/src/hooks/useMarqueeSelection.ts)：首次跨越拖拽阈值时立即同步更新，后续高频 `pointermove` 按 `requestAnimationFrame` 合帧；拖拽会话内缓存所有条目相对内容区的几何坐标（窗口缩放时自动失效重建），不再逐帧 `querySelectorAll` 与 `getBoundingClientRect()`。
+   - [`measure-interaction.mjs`](../../.agents/skills/perf-audit-sop/scripts/measure-interaction.mjs)：修正框选拖拽终点至列表行内部区域，确保后续自动化测速真实覆盖连续选区变更。
+
+### 3. 二轮优化前后同口径实测对比（`pnpm dev`，有头 Chrome，扫过 15 行）
+
+| 复测场景 | 指标 | 优化前 | 优化后 | 变化 |
+| :--- | :--- | ---: | ---: | :--- |
+| 失焦状态下按下并快速拖过 15 行（600 ms） | 最低窗口 FPS / 最慢单帧 | 94 FPS / 51.4 ms | **118 FPS / 15.5 ms** | 最慢帧 **-69.8%** |
+| 失焦状态下按下并快速拖过 15 行（600 ms） | JS 耗时 / 主线程总耗时 | 298.8 ms / 434.5 ms | **96.0 ms / 209.9 ms** | JS **-67.9%** |
+| 已聚焦连续扫过 15 行（2.5 s） | 最低窗口 FPS / 最慢单帧 | 98 FPS / 50.1 ms | **116 FPS / 26.3 ms** | JS `853.0 → 317.2 ms`（**-62.8%**） |
+| 4x CPU 节流下扫过 15 行（2.5 s） | 最低窗口 FPS | **14 FPS** | **58 FPS** | **提升 4.1 倍** |
+| 4x CPU 节流下扫过 15 行（2.5 s） | P95 单帧 / 最慢单帧 | 218.1 ms / 226.4 ms | **33.3 ms / 108.8 ms** | P95 **-84.7%** |
+| 4x CPU 节流下扫过 15 行（2.5 s） | 平均每次选区变化 JS 耗时 | 130.9 ms | **24.1 ms** | **-81.6%** |
+
+### 4. 回归验证结果
+
+- 全量构建（`pnpm -r build`）、TypeScript 严格类型检查（`pnpm -r typecheck`）与 Biome 检查（206 个文件）全部通过；
+- 全部单元测试通过（含 `packages/file-explorer` 43 项、`packages/ui` 25 项及 `packages/core`）；
+- 真实浏览器端到端回归全部通过：`e2e/m2-selection.mjs`（6/6，含拖拽框选、修饰键、Esc 取消、边缘自动滚动与失焦灰态）和 `e2e/m3-operations.mjs`（4/4，含命令栏与右键菜单操作）。
+
+---
+
+## 七、扩展框选压测用例集与极限场景基线（2026-12-11）
+
+前两轮测试主要覆盖“单次持续拖拽”和“空白区拖动”，但用户反馈在**不断框进又移出**的高频来回拉扯下仍会出现明显掉帧。为此补充了一套覆盖更广的 **9 组框选压力测试用例（M-01 ~ M-09）**，涵盖大幅度全选/全清震荡、连续多次重框松手、边缘自动滚动、修饰键反选、边界高频微抖动、大图标视图以及 4x CPU 节流极限压测。
+
+### 1. 扩展压测用例清单
+
+| 编号 | 视图 | 操作手法与覆盖边界 | 重点考察瓶颈 |
+| :--- | :--- | :--- | :--- |
+| **M-01** | 详细信息 | 按住不松手，每 0.5 秒完整把 20 行框进又完全移出到空白区（`0 ↔ 20` 项震荡，持续 3 秒） | 大批量行同时翻转状态、整帧突发开销 |
+| **M-02** | 详细信息 | 3 秒内连续执行 8 次完整的“按下 → 斜拖选中约 13 行 → 松手 → 立刻再按” | 反复建/毁拖拽会话、清空旧选区与重建坐标快照 |
+| **M-03** | 详细信息 | 拖出滚动容器底边再拖回顶边，触发边缘自动滚动并左右摆动（持续 3 秒） | `scheduleAutoScroll` 边滚边算选区与全量选中（1~36 项） |
+| **M-04** | 详细信息 | 先 `Ctrl+A` 全选，再按住 `Ctrl` 反复拖进/拖出 15 行（持续 3 秒） | `toggle` 反选模式下高频翻转大量行 |
+| **M-05** | 详细信息 | 蓝框边缘在两行交界处每 10ms 高频微幅来回抖动进出（`0 ↔ 2` 项，持续 2.5 秒） | 仅 2 行变化时暴露的外围固定重渲染开销（命令栏/表头/状态栏） |
+| **M-06** | 大图标 | 从左侧留白带按下，每 0.5 秒大幅把 0~27 个图标完整框进又移出（持续 3 秒） | 大图标多行多列大面积同时翻转状态与样式重算 |
+| **M-07** | 大图标 | 连续执行 8 次完整的“按下 → 斜拖选中约 21 个图标 → 松手” | 大图标反复建/毁拖拽会话与坐标快照采集 |
+| **M-08** | 大图标 | 4x CPU 节流下执行 M-06（模拟普通笔记本或打开 DevTools 时的极限负载） | 大图标大面积来回框进移出的最低帧率下限 |
+| **M-09** | 详细信息 | 4x CPU 节流下执行 M-01（模拟普通笔记本或打开 DevTools 时的极限负载） | 详细信息大面积来回框进移出的最低帧率下限 |
+
+### 2. 二轮优化后的 9 组实测基线（`pnpm dev`，有头 Chrome，1440 × 900，36 项）
+
+| 编号 | 压测场景 | 选区变更 | 选中范围 | 最低 FPS | P95 (ms) | 最慢帧 (ms) | >50ms 帧 | Layout | RecalcStyle | JS 耗时 (ms) | 主线程总耗时 (ms) |
+| :--- | :--- | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **M-01** | 详细信息 · 大幅度框进又完全移出 (0↔20 项, 3s) | 101 | 0~20 | **16** | 9.8 | **441.6** | 1 | 179 | 552 | 576.0 | 1132.3 |
+| **M-02** | 详细信息 · 连续 8 次按下重框松手 (会话重建) | 64 | 0~13 | 112 | 10.1 | 26.2 | 0 | 93 | 445 | 401.6 | 978.8 |
+| **M-03** | 详细信息 · 拖出底边自动滚动+摆动 (3s) | 29 | 1~36 | 116 | 9.9 | 24.5 | 0 | 192 | 320 | 176.0 | 579.3 |
+| **M-04** | 详细信息 · Ctrl 反选模式来回扫过 15 行 (3s) | 105 | 20~36 | 84 | 10.0 | **99.8** | 1 | 189 | 603 | 707.0 | 1292.8 |
+| **M-05** | 详细信息 · 边界高频抖动进出 (0↔2 项, 2.5s) | 89 | 0~2 | 114 | 9.9 | 32.7 | 0 | 148 | 401 | **551.7** | **1092.6** |
+| **M-06** | 大图标 · 大幅度框进又完全移出 (3s) | 87 | 0~27 | 120 | 9.7 | 10.3 | 0 | 185 | 582 | 504.8 | 1309.7 |
+| **M-07** | 大图标 · 连续 8 次按下重框松手 | 63 | 1~21 | 110 | 10.1 | 26.4 | 0 | 92 | 437 | 402.5 | 987.2 |
+| **M-08** | 大图标 · 4x CPU 节流大幅框进移出 (3s) | 28 | 1~27 | **20** | **109.0** | **141.5** | **24** | 56 | 138 | **1482.0** | **2845.3** |
+| **M-09** | 详细信息 · 4x CPU 节流大幅框进移出 (3s) | 42 | 0~20 | **30** | **66.8** | **100.0** | **15** | 83 | 226 | **1528.5** | **2693.7** |
+
+### 3. 从扩展压测中挖出的下一阶段瓶颈（三轮优化方向）
+
+1. **大幅度反复框进/移出时，单帧同时翻转 20~27 个条目仍会打满主线程（M-01 / M-08 / M-09）**：
+   - 4x CPU 下，大图标（M-08）3 秒主线程总耗时高达 **2845.3 ms**（最低 20 FPS，24 个 >50ms 长帧），详细信息（M-09）高达 **2693.7 ms**（最低 30 FPS，15 个 >50ms 长帧）。
+   - 大图标视图（[`LargeIconsView.tsx`](../../packages/file-explorer/src/components/content/LargeIconsView.tsx)）目前仍保留卡片与复选框的 75ms `transition-colors` / `transition-opacity`，大量卡片同时进出选区时会叠加持续的样式过渡开销；同时每行/每卡片内嵌的 Radix `WinCheckbox` 在 20+ 项同时切换 `checked` 时也会产生可观的组件重渲染成本。
+2. **选区在 `0 ↔ 非 0` 之间频繁穿越时，外围固定开销依然偏高（M-05）**：
+   - 仅 2 行进出抖动 89 次，2.5 秒就消耗了 **551.7 ms JS / 1092.6 ms 主线程**。原因在于 [`CommandBar.tsx`](../../packages/file-explorer/src/components/command-bar/CommandBar.tsx) 中与选区无关的 3 个 Radix `WinDropdownMenu`（新建、排序、查看）和剪切/复制/删除按钮在同一组件内，每次 `0 ↔ 非 0` 切换都会连带整栏重渲染；可拆出独立的 `SelectionActionsGroup` 隔离。
+3. **蓝框几何更新仍通过 `left / top` 触发逐帧布局（M-01 / M-06）**：
+   - 拖动 3 秒仍触发 179~185 次 `Layout`，后续可评估在 [`MarqueeOverlay.tsx`](../../packages/file-explorer/src/components/content/MarqueeOverlay.tsx) 中使用 `transform: translate3d(x, y, 0)` 定位并配合独立合成层，减少布局重排。
+4. **Playground 调试日志干扰**：
+   - [`ExplorerPage.tsx`](../../apps/playground/src/pages/ExplorerPage.tsx) 的 `onSelectionChange` 每次都会同步调用 `console.log` 打印完整路径数组，在浏览器打开 DevTools 时会显著放大反复框进移出的主线程耗时。
+
+---
+
+## 八、三轮优化：消除复选框样式抖动与外围重渲染（2026-12-11）
+
+### 1. CPU 火焰图定位到的头号元凶
+
+在有头 Chrome 中执行 3 秒“不断大幅度框进又移出”（200 μs 高频采样 CPU Profile），主线程总耗时 `1543.5 ms`（其中 JS `705.6 ms`、样式重算 `202.0 ms / 599 次`）：
+
+- **头号元凶：`WinCheckbox` 内嵌 Radix `Presence` 的 `getAnimationName` 占 3.4% 采样（330 次），高居具体函数第 1 名**。每当文件在选中/未选中间切换，`CheckboxPrimitive.Indicator` 挂载或卸载都会同步调用 `getComputedStyle(node).animationName` 检查退出动画，大批量同时翻转 20+ 项时在单帧内造成剧烈样式抖动，并叠加复选框自身的 100ms 过渡动画。
+- **外围叠加开销**：[`CommandBar.tsx`](../../packages/file-explorer/src/components/command-bar/CommandBar.tsx) 中与选区无关的 3 个下拉菜单在选区 `0 ↔ 非 0` 穿越时跟着重渲染；[`LargeIconsView.tsx`](../../packages/file-explorer/src/components/content/LargeIconsView.tsx) 仍保留 75ms 卡片与复选框过渡；[`ExplorerPage.tsx`](../../apps/playground/src/pages/ExplorerPage.tsx) 每次选区变化都构造完整路径数组传给 `console.log`。
+
+### 2. 本轮落地改动
+
+1. **轻量无障碍复选框（[`WinCheckbox.tsx`](../../packages/ui/src/components/win11/WinCheckbox.tsx)）**：不修改第 1 层只读基础组件，在封装层改用无 Radix `Presence` 挂载检测的轻量 `button[role="checkbox"]` 实现（完整保留受控/非受控、半选、空格切换与 `data-state` 契约），`size="sm"` 停用颜色过渡动画。
+2. **大图标视图停用悬停过渡（[`LargeIconsView.tsx`](../../packages/file-explorer/src/components/content/LargeIconsView.tsx)）**：注释卡片背景与左上角复选框的 75ms 过渡，与详细信息视图及原生 Win11 手感对齐。
+3. **拆分命令栏选区按钮组（[`CommandBar.tsx`](../../packages/file-explorer/src/components/command-bar/CommandBar.tsx)）**：将剪切/复制/粘贴/重命名/删除拆成独立 `memo` 子组件 `CommandSelectionActions`，避免 `0 ↔ 非 0` 切换牵动新建、排序、查看三个下拉菜单重渲染。
+4. **精简演示页调试日志（[`ExplorerPage.tsx`](../../apps/playground/src/pages/ExplorerPage.tsx)）**：保留 `onSelectionChange` 选中数量日志（兼容 E2E 断言），去掉每次展开全部路径数组的开销。
+
+### 3. 三轮优化前后同口径实测对比（`pnpm dev`，有头 Chrome，1440 × 900）
+
+#### 3 秒火焰图主线程对比
+- **样式重算耗时**：`202.0 ms → 59.2 ms`（**-70.7%**，`getAnimationName` 彻底归零）
+- **JS 脚本耗时**：`705.6 ms → 458.1 ms`（**-35.1%**）
+- **主线程总耗时**：`1543.5 ms → 1026.2 ms`（**-33.5%**，CPU 空闲率 `53.1% → 71.2%`）
+
+#### 9 组扩展压测前后对比（重点看极限 4x CPU 与大面积框进移出）
+
+| 编号 | 压测场景 | 优化前最低 FPS / P95 / 最慢帧 | 优化后最低 FPS / P95 / 最慢帧 | >50ms 帧变化 | 主线程总耗时变化 |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **M-01** | 详细信息 · 大幅框进又完全移出 (0↔20 项) | 16 / 9.8 ms / 441.6 ms | **118 / 10.0 ms / 10.4 ms** | 1 → **0** | 1132.3 → **785.5 ms（-30.6%）** |
+| **M-02** | 详细信息 · 连续 8 次按下重框松手 | 112 / 10.1 ms / 26.2 ms | **120 / 9.9 ms / 10.3 ms** | 0 → **0** | 978.8 → **489.7 ms（-50.0%）** |
+| **M-03** | 详细信息 · 拖出底边自动滚动+摆动 | 116 / 9.9 ms / 24.5 ms | **118 / 10.1 ms / 18.3 ms** | 0 → **0** | 579.3 → **431.2 ms（-25.6%）** |
+| **M-04** | 详细信息 · Ctrl 反选来回扫过 15 行 | 84 / 10.0 ms / 99.8 ms | **106 / 10.1 ms / 50.7 ms** | 1 → 1 | 1292.8 → **1074.2 ms（-16.9%）** |
+| **M-05** | 详细信息 · 边界高频抖动 (0↔2 项) | 114 / 9.9 ms / 32.7 ms | P95 **9.9 ms**（JS **-48.8%**） | 0 → 1（单次偶发抖动） | JS 551.7 → **282.4 ms（-48.8%）** |
+| **M-06** | 大图标 · 大幅框进又完全移出 (0↔27 项) | 120 / 9.7 ms / 10.3 ms | **120 / 9.8 ms / 10.4 ms** | 0 → **0** | 1309.7 → **645.0 ms（-50.8%）** |
+| **M-07** | 大图标 · 连续 8 次按下重框松手 | 110 / 10.1 ms / 26.4 ms | **120 / 9.8 ms / 10.3 ms** | 0 → **0** | 987.2 → **359.2 ms（-63.6%）** |
+| **M-08** | 大图标 · 4x CPU 节流大幅框进移出 | **20 / 109.0 ms / 141.5 ms** | **104 / 16.2 ms / 33.2 ms** | **24 → 0** | 2845.3 → **1547.5 ms（变更 28→80 次）** |
+| **M-09** | 详细信息 · 4x CPU 节流大幅框进移出 | **30 / 66.8 ms / 100.0 ms** | **100 / 16.7 ms / 25.9 ms** | **15 → 0** | 2693.7 → **1648.4 ms（变更 42→84 次）** |
+
+---
+
+## 九、阶段验收标准
+
+- [x] **首轮 60 项目录空白区框选脚本耗时显著下降**：高频 120Hz 框选 JS 耗时下降 64.2%（470.0 → 168.1 ms），4x CPU 节流下降 70.2%（549.7 → 163.6 ms）。
+- [x] **二轮扫过文件行与按下获焦卡顿解决**：`pnpm dev` 下 4x CPU 节流连续扫过 15 行最低帧率从 14 FPS 提升至 58 FPS，P95 单帧从 218.1 ms 降至 33.3 ms，平均每次选区变化 JS 耗时下降 81.6%。
+- [x] **三轮高频大幅框进移出专项达标（M-01 ~ M-09）**：4x CPU 节流下大图标（M-08）最低帧率从 20 FPS 升至 **104 FPS**、P95 单帧从 109.0 ms 降至 **16.2 ms**，详细信息（M-09）最低帧率从 30 FPS 升至 **100 FPS**、P95 单帧从 66.8 ms 降至 **16.7 ms**，>50ms 长帧全部归零。
 - [x] **滚动流畅度**：鼠标停留在详细信息视图上方连续滚动，不再因悬停过渡掉帧（最低 FPS 52 → 60，最慢帧 33.4 → 16.8 ms，`RecalcStyle` 减少 51%）。
-- [x] **功能无回归**：通过 `pnpm -r test` 与 `e2e/m2-selection.mjs`。
-- [ ] **大目录阶段（后续 M6）**：结合虚拟滚动落地坐标缓存与行级记忆化，使 1,000 项目录高频框选 `LayoutCount` ≤ 5 次、JS 耗时 ≤ 50 ms。
+- [x] **功能无回归**：通过全量构建、类型检查、Biome、全部单元测试、`e2e/m2-selection.mjs` 与 `e2e/m3-operations.mjs`。
+- [ ] **大目录阶段（后续 M6）**：结合虚拟滚动将框选碰撞计算升级为基于行高与索引的数学计算，使 1,000 项目录高频框选 `LayoutCount` ≤ 5 次、JS 耗时 ≤ 50 ms。
