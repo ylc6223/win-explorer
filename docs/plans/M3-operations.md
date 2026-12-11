@@ -24,6 +24,6 @@
 - [x] **3.5 编辑快捷键启用与单测**：在 `useExplorerKeyboard.ts` 中开启 `F2`、`Delete` / `Mod+Backspace`、`Ctrl/Cmd+C`、`Ctrl/Cmd+X`、`Ctrl/Cmd+V`、`Ctrl/Cmd+Shift+N`，编辑态或弹窗打开时不拦截按键；补充组件单元测试并跑通全量校验。
 
 ## 第四批：交互回归、视觉对齐与验收收尾
-- [ ] **4.1 交互对照清单与 Playwright E2E**：补充 `docs/specs/INTERACTION-CHECKLIST.md` M3 章节，新增 `e2e/m3-operations.mjs` 并接入 `pnpm test:e2e`。
-- [ ] **4.2 真组件对比页与视觉对齐**：在 `#/compare` 与视觉脚本中补齐 `08-new-menu`、`09-context-menu`、`dark-09-context-menu`、`10-rename` 场景，运行 `pnpm visual:audit --scope m3` 并修复偏差。
-- [ ] **4.3 终检与归档**：全量通过校验与验收清单，更新 `docs/acceptance/M3-operations.md` 与 `docs/ROADMAP.md`。
+- [x] **4.1 交互对照清单与 Playwright E2E**：补充 `docs/specs/INTERACTION-CHECKLIST.md` M3 章节，新增 `e2e/m3-operations.mjs` 并接入 `pnpm test:e2e`。
+- [x] **4.2 真组件对比页与视觉对齐**：在 `#/compare` 与视觉脚本中补齐 `08-new-menu`、`09-context-menu`、`dark-09-context-menu`、`10-rename` 场景，运行 `pnpm visual:audit --scope m3` 并修复偏差。
+- [x] **4.3 终检与归档**：全量通过校验与验收清单，更新 `docs/acceptance/M3-operations.md` 与 `docs/ROADMAP.md`。
