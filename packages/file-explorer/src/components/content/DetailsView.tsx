@@ -14,9 +14,10 @@ import {
   formatItemType,
 } from "@win-explorer/core";
 import { FileIcon, WinCheckbox, cn } from "@win-explorer/ui";
-import { type CSSProperties, type MouseEvent, useCallback, useMemo, useRef } from "react";
+import { type CSSProperties, type MouseEvent, memo, useCallback, useMemo, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
 import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
+import { useExplorerActiveSelector } from "../../hooks/useExplorerActive";
 import { useMarqueeSelection } from "../../hooks/useMarqueeSelection";
 import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
 import { InlineRenameInput } from "./InlineRenameInput";
@@ -117,6 +118,228 @@ export interface DetailsViewProps {
   onActivateItem?: (item: FileItem) => void;
 }
 
+type SelectAllState = "none" | "partial" | "all";
+
+interface DetailsSelectAllCheckboxProps {
+  items: FileItem[];
+}
+
+/**
+ * 表头全选复选框：独立订阅聚合状态（none / partial / all），
+ * 框选连续增减选中项时不会在 1→2→3... 之间反复触发重渲染。
+ */
+const DetailsSelectAllCheckbox = memo(function DetailsSelectAllCheckbox({
+  items,
+}: DetailsSelectAllCheckboxProps) {
+  const storeApi = useFinderStoreApi();
+  const selectAllState = useFinderStore((s): SelectAllState => {
+    if (items.length === 0 || s.selectedPaths.size === 0) return "none";
+    let count = 0;
+    for (const item of items) {
+      if (s.selectedPaths.has(item.path)) count++;
+    }
+    if (count === 0) return "none";
+    return count === items.length ? "all" : "partial";
+  });
+
+  const handleToggleSelectAll = useCallback(() => {
+    const store = storeApi.getState();
+    if (selectAllState === "all") {
+      store.clearSelection();
+    } else {
+      store.selectAll();
+    }
+  }, [selectAllState, storeApi]);
+
+  if (items.length === 0) return null;
+
+  return (
+    <div
+      className={cn(
+        "we:absolute we:top-1/2 we:left-[17px] we:z-10 we:flex we:-translate-y-1/2 we:items-center we:transition-opacity we:duration-100",
+        selectAllState !== "none"
+          ? "we:opacity-100"
+          : "we:opacity-0 we:group-hover/header:opacity-100 we:focus-within:opacity-100"
+      )}
+    >
+      <WinCheckbox
+        size="sm"
+        checked={
+          selectAllState === "all" ? true : selectAllState === "partial" ? "indeterminate" : false
+        }
+        aria-label="全选"
+        onClick={(event) => event.stopPropagation()}
+        onCheckedChange={handleToggleSelectAll}
+      />
+    </div>
+  );
+});
+
+interface DetailsRowProps {
+  item: FileItem;
+  rowIndex: number;
+  isActive: boolean;
+  showFocusRing: boolean;
+  onFocusContent: () => void;
+  onActivateItem?: (item: FileItem) => void;
+  scheduleRename: (path: string) => void;
+  cancelPendingRename: () => void;
+}
+
+/**
+ * 详细信息视图单行：通过细粒度布尔 selector 各自订阅选中/焦点/重命名/剪切状态，
+ * 框选或单选变化时只重渲染状态实际发生改变的行，避免整表重渲染。
+ */
+const DetailsRow = memo(function DetailsRow({
+  item,
+  rowIndex,
+  isActive,
+  showFocusRing,
+  onFocusContent,
+  onActivateItem,
+  scheduleRename,
+  cancelPendingRename,
+}: DetailsRowProps) {
+  const storeApi = useFinderStoreApi();
+  const selected = useFinderStore((s) => s.selectedPaths.has(item.path));
+  const focused = useFinderStore((s) => s.focusedPath === item.path);
+  const isEditing = useFinderStore((s) => s.editingPath === item.path);
+  const isCut = useFinderStore(
+    (s) =>
+      s.clipboard?.mode === "cut" &&
+      s.clipboard.locationId === s.currentLocationId &&
+      s.clipboard.paths.includes(item.path)
+  );
+  // 仅在当前行被选中或聚焦时才关心实例活跃态/键盘焦点框，避免点击获焦时牵动全部未选中行重渲染
+  const effectiveActive = useExplorerActiveSelector(
+    (snapshot) => (selected || focused ? snapshot.isActive : true),
+    isActive
+  );
+  const effectiveFocusRing = useExplorerActiveSelector(
+    (snapshot) => (focused ? snapshot.isKeyboardFocus : false),
+    showFocusRing
+  );
+
+  const itemTypeLabel = formatItemType(item);
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 列表行点击用于选择，键盘导航由外层 ExplorerContent 统一管理。
+    <tr
+      aria-rowindex={rowIndex}
+      aria-selected={selected}
+      data-path={item.path}
+      data-selected={selected ? "true" : "false"}
+      data-focused={focused ? "true" : "false"}
+      data-cut={isCut ? "true" : "false"}
+      onClick={(event) => {
+        const currentSelected = storeApi.getState().selectedPaths;
+        const wasSoleSelected =
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.shiftKey &&
+          currentSelected.size === 1 &&
+          currentSelected.has(item.path);
+        handleItemSelectionClick(storeApi, item.path, event);
+        onFocusContent();
+        if (wasSoleSelected && !isEditing && event.detail === 1) {
+          const target = event.target as HTMLElement | null;
+          if (target?.closest('[data-slot="item-name-label"]')) {
+            scheduleRename(item.path);
+            return;
+          }
+        }
+        cancelPendingRename();
+      }}
+      onDoubleClick={
+        onActivateItem
+          ? () => {
+              cancelPendingRename();
+              if (!isEditing) onActivateItem(item);
+            }
+          : undefined
+      }
+      style={DETAILS_ROW_GRID_STYLE}
+      className={cn(
+        // 暂停行悬停颜色过渡：滚动时指针经过每一行会连续触发样式重算导致掉帧，且原生 Win11 列表悬停为瞬时切换
+        // "we:transition-colors we:duration-75",
+        "we:group we:relative we:ms-(--we-explorer-details-row-inset-start) we:grid we:h-(--we-explorer-details-row-height) we:w-fit we:select-none we:items-center we:rounded-we-control we:border we:border-transparent",
+        getItemSelectionClassName({
+          selected,
+          focused,
+          isActive: effectiveActive,
+          showFocusRing: effectiveFocusRing,
+        }),
+        isEditing && "we:z-20"
+      )}
+    >
+      <td
+        title={isEditing ? undefined : item.name}
+        className={cn(
+          "we:relative we:flex we:h-full we:min-w-0 we:items-center we:ps-[21px] we:pe-2",
+          isEditing ? "we:overflow-visible" : "we:overflow-hidden"
+        )}
+      >
+        <div
+          className={cn(
+            // 暂停复选框透明度过渡：避免滚动期间指针扫过各行持续触发样式重算
+            // "we:transition-opacity we:duration-75",
+            "we:absolute we:top-1/2 we:left-[2px] we:z-10 we:flex we:-translate-y-1/2 we:items-center",
+            selected
+              ? "we:opacity-100"
+              : "we:opacity-0 we:group-hover:opacity-100 we:focus-within:opacity-100"
+          )}
+        >
+          <WinCheckbox
+            size="sm"
+            checked={selected}
+            aria-label={`选择 ${item.name}`}
+            onClick={(event) => event.stopPropagation()}
+            onDoubleClick={(event) => event.stopPropagation()}
+            onCheckedChange={() => {
+              cancelPendingRename();
+              storeApi.getState().toggleSelection(item.path);
+            }}
+          />
+        </div>
+        <span
+          className={cn(
+            "we:flex we:min-w-0 we:flex-1 we:items-center we:gap-(--we-explorer-details-icon-text-gap)",
+            isCut && "we:opacity-50"
+          )}
+        >
+          <FileIcon entry={item} size={16} className="we:shrink-0" />
+          {isEditing ? (
+            <InlineRenameInput item={item} align="left" onFinish={onFocusContent} />
+          ) : (
+            <span data-slot="item-name-label" className="we:truncate we:text-we-primary">
+              {item.name}
+            </span>
+          )}
+        </span>
+      </td>
+
+      <td className="we:relative we:flex we:h-full we:min-w-0 we:items-center we:overflow-hidden we:px-2">
+        <span className="we:truncate we:tabular-nums we:text-we-secondary">
+          {formatItemModifiedAt(item)}
+        </span>
+      </td>
+
+      <td
+        title={itemTypeLabel}
+        className="we:relative we:flex we:h-full we:min-w-0 we:items-center we:overflow-hidden we:px-2"
+      >
+        <span className="we:truncate we:text-we-secondary">{itemTypeLabel}</span>
+      </td>
+
+      <td className="we:relative we:flex we:h-full we:min-w-0 we:items-center we:overflow-hidden we:px-2">
+        <span className="we:block we:w-full we:truncate we:text-right we:tabular-nums we:text-we-secondary">
+          {formatItemSize(item)}
+        </span>
+      </td>
+    </tr>
+  );
+});
+
 /**
  * Windows 11 详细信息视图（基于 @tanstack/react-table v9）。
  * 采用单一滚动容器 + sticky 表头 + 四列合计宽度数据行结构，
@@ -132,11 +355,6 @@ export function DetailsView({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const storeApi = useFinderStoreApi();
   const sort = useFinderStore((s) => s.sort);
-  const selectedPaths = useFinderStore((s) => s.selectedPaths);
-  const focusedPath = useFinderStore((s) => s.focusedPath);
-  const editingPath = useFinderStore((s) => s.editingPath);
-  const clipboard = useFinderStore((s) => s.clipboard);
-  const currentLocationId = useFinderStore((s) => s.currentLocationId);
   const { startRename } = useExplorerOperations();
   const { scheduleRename, cancelPendingRename } = useSlowRenameClick((path) => {
     const state = storeApi.getState();
@@ -149,18 +367,6 @@ export function DetailsView({
     () => [{ id: sort.column, desc: sort.direction === "descending" }],
     [sort.column, sort.direction]
   );
-
-  const visibleSelectedCount = useMemo(() => {
-    if (selectedPaths.size === 0 || items.length === 0) return 0;
-    let count = 0;
-    for (const item of items) {
-      if (selectedPaths.has(item.path)) count++;
-    }
-    return count;
-  }, [items, selectedPaths]);
-
-  const allSelected = items.length > 0 && visibleSelectedCount === items.length;
-  const hasAnySelected = visibleSelectedCount > 0;
 
   const focusListContainer = useCallback(() => {
     if (onFocusContent) {
@@ -190,15 +396,6 @@ export function DetailsView({
     },
     [storeApi]
   );
-
-  const handleToggleSelectAll = useCallback(() => {
-    const store = storeApi.getState();
-    if (allSelected) {
-      store.clearSelection();
-    } else {
-      store.selectAll();
-    }
-  }, [allSelected, storeApi]);
 
   const handleContainerClick = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
@@ -261,24 +458,7 @@ export function DetailsView({
                     aria-sort={ariaSort}
                     className="we:relative we:flex we:h-full we:min-w-0 we:items-center we:border-e-(length:--we-explorer-details-column-divider-width) we:border-we-border-divider we:p-0 we:font-normal"
                   >
-                    {isNameColumn && items.length > 0 && (
-                      <div
-                        className={cn(
-                          "we:absolute we:top-1/2 we:left-[17px] we:z-10 we:flex we:-translate-y-1/2 we:items-center we:transition-opacity we:duration-100",
-                          hasAnySelected
-                            ? "we:opacity-100"
-                            : "we:opacity-0 we:group-hover/header:opacity-100 we:focus-within:opacity-100"
-                        )}
-                      >
-                        <WinCheckbox
-                          size="sm"
-                          checked={allSelected ? true : hasAnySelected ? "indeterminate" : false}
-                          aria-label="全选"
-                          onClick={(event) => event.stopPropagation()}
-                          onCheckedChange={handleToggleSelectAll}
-                        />
-                      </div>
-                    )}
+                    {isNameColumn && <DetailsSelectAllCheckbox items={items} />}
                     <button
                       type="button"
                       onClick={() => handleSortClick(colId)}
@@ -313,137 +493,19 @@ export function DetailsView({
 
         {/* 独立行容器（后续 M6 接入 @tanstack/react-virtual 时仅替换此层定位方式） */}
         <tbody className="we:relative we:grid we:pt-1">
-          {rows.map((row, index) => {
-            const item = row.original;
-            const selected = selectedPaths.has(item.path);
-            const focused = focusedPath === item.path;
-            const isEditing = editingPath === item.path;
-            const isCut =
-              clipboard?.mode === "cut" &&
-              clipboard.locationId === currentLocationId &&
-              clipboard.paths.includes(item.path);
-
-            return (
-              // biome-ignore lint/a11y/useKeyWithClickEvents: 列表行点击用于选择，键盘导航由第三批列表容器统一管理。
-              <tr
-                key={row.id}
-                aria-rowindex={index + 2}
-                aria-selected={selected}
-                data-path={item.path}
-                data-selected={selected ? "true" : "false"}
-                data-focused={focused ? "true" : "false"}
-                data-cut={isCut ? "true" : "false"}
-                onClick={(event) => {
-                  const wasSoleSelected =
-                    !event.ctrlKey &&
-                    !event.metaKey &&
-                    !event.shiftKey &&
-                    selectedPaths.size === 1 &&
-                    selectedPaths.has(item.path);
-                  handleItemSelectionClick(storeApi, item.path, event);
-                  focusListContainer();
-                  if (wasSoleSelected && !isEditing && event.detail === 1) {
-                    const target = event.target as HTMLElement | null;
-                    if (target?.closest('[data-slot="item-name-label"]')) {
-                      scheduleRename(item.path);
-                      return;
-                    }
-                  }
-                  cancelPendingRename();
-                }}
-                onDoubleClick={
-                  onActivateItem
-                    ? () => {
-                        cancelPendingRename();
-                        if (!isEditing) onActivateItem(item);
-                      }
-                    : undefined
-                }
-                style={DETAILS_ROW_GRID_STYLE}
-                className={cn(
-                  // 暂停行悬停颜色过渡：滚动时指针经过每一行会连续触发样式重算导致掉帧，且原生 Win11 列表悬停为瞬时切换
-                  // "we:transition-colors we:duration-75",
-                  "we:group we:relative we:ms-(--we-explorer-details-row-inset-start) we:grid we:h-(--we-explorer-details-row-height) we:w-fit we:select-none we:items-center we:rounded-we-control we:border we:border-transparent",
-                  getItemSelectionClassName({ selected, focused, isActive, showFocusRing }),
-                  isEditing && "we:z-20"
-                )}
-              >
-                {row.getAllCells().map((cell) => {
-                  const colId = cell.column.id;
-                  const isNameColumn = colId === "name";
-                  const cellTitle =
-                    colId === "name"
-                      ? item.name
-                      : colId === "kind"
-                        ? formatItemType(item)
-                        : undefined;
-
-                  return (
-                    <td
-                      key={cell.id}
-                      title={isEditing && isNameColumn ? undefined : cellTitle}
-                      className={cn(
-                        "we:relative we:flex we:h-full we:min-w-0 we:items-center",
-                        isEditing && isNameColumn ? "we:overflow-visible" : "we:overflow-hidden",
-                        isNameColumn ? "we:ps-[21px] we:pe-2" : "we:px-2"
-                      )}
-                    >
-                      {isNameColumn && (
-                        <div
-                          className={cn(
-                            // 暂停复选框透明度过渡：避免滚动期间指针扫过各行持续触发样式重算
-                            // "we:transition-opacity we:duration-75",
-                            "we:absolute we:top-1/2 we:left-[2px] we:z-10 we:flex we:-translate-y-1/2 we:items-center",
-                            selected
-                              ? "we:opacity-100"
-                              : "we:opacity-0 we:group-hover:opacity-100 we:focus-within:opacity-100"
-                          )}
-                        >
-                          <WinCheckbox
-                            size="sm"
-                            checked={selected}
-                            aria-label={`选择 ${item.name}`}
-                            onClick={(event) => event.stopPropagation()}
-                            onDoubleClick={(event) => event.stopPropagation()}
-                            onCheckedChange={() => {
-                              cancelPendingRename();
-                              storeApi.getState().toggleSelection(item.path);
-                            }}
-                          />
-                        </div>
-                      )}
-                      {isNameColumn ? (
-                        <span
-                          className={cn(
-                            "we:flex we:min-w-0 we:flex-1 we:items-center we:gap-(--we-explorer-details-icon-text-gap)",
-                            isCut && "we:opacity-50"
-                          )}
-                        >
-                          <FileIcon entry={item} size={16} className="we:shrink-0" />
-                          {isEditing ? (
-                            <InlineRenameInput
-                              item={item}
-                              align="left"
-                              onFinish={focusListContainer}
-                            />
-                          ) : (
-                            <span
-                              data-slot="item-name-label"
-                              className="we:truncate we:text-we-primary"
-                            >
-                              {item.name}
-                            </span>
-                          )}
-                        </span>
-                      ) : (
-                        <table.FlexRender cell={cell} />
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            );
-          })}
+          {rows.map((row, index) => (
+            <DetailsRow
+              key={row.id}
+              item={row.original}
+              rowIndex={index + 2}
+              isActive={isActive}
+              showFocusRing={showFocusRing}
+              onFocusContent={focusListContainer}
+              onActivateItem={onActivateItem}
+              scheduleRename={scheduleRename}
+              cancelPendingRename={cancelPendingRename}
+            />
+          ))}
         </tbody>
       </table>
 

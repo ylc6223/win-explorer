@@ -1,6 +1,6 @@
 import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
 import { type MaterialPreset, type ThemePreset, WinPortalProvider, cn } from "@win-explorer/ui";
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
 import { ExplorerOperationsProvider, type ExplorerViewMode, FinderProvider } from "./context";
 

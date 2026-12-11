@@ -113,6 +113,11 @@ export interface UseMarqueeSelectionReturn {
   consumeJustDragged: () => boolean;
 }
 
+interface CachedItemBounds {
+  path: string;
+  bounds: BoxBounds;
+}
+
 interface DragSession {
   pointerId: number;
   startClientX: number;
@@ -123,6 +128,9 @@ interface DragSession {
   lastClientY: number;
   contentMaxWidth: number;
   contentMaxHeight: number;
+  containerRect: { left: number; top: number; right: number; bottom: number };
+  topInset: number;
+  cachedItems: CachedItemBounds[] | null;
   mode: MarqueeMode;
   initialSelection: Set<string>;
   initialAnchor: string | null;
@@ -180,6 +188,8 @@ export function useMarqueeSelection({
   const justDraggedRef = useRef(false);
   const justDraggedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafIdRef = useRef<number | null>(null);
+  const moveRafIdRef = useRef<number | null>(null);
+  const hasPendingMoveRef = useRef(false);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
 
   const clearJustDraggedTimer = useCallback(() => {
@@ -207,32 +217,48 @@ export function useMarqueeSelection({
     rafIdRef.current = null;
   }, []);
 
-  const endSession = useCallback(
-    (restoreSnapshot: boolean) => {
-      const session = sessionRef.current;
-      stopAutoScroll();
-      cleanupListenersRef.current?.();
-      cleanupListenersRef.current = null;
-      sessionRef.current = null;
+  const cancelPendingMoveFrame = useCallback(() => {
+    if (moveRafIdRef.current !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(moveRafIdRef.current);
+    }
+    moveRafIdRef.current = null;
+    hasPendingMoveRef.current = false;
+  }, []);
 
-      if (session?.active) {
-        justDraggedRef.current = true;
-        // 指针拖到容器外松手时不会派发容器 click，延迟一轮事件循环自动复位，避免误吞下一次空白单击
-        clearJustDraggedTimer();
-        justDraggedTimerRef.current = setTimeout(() => {
-          justDraggedRef.current = false;
-          justDraggedTimerRef.current = null;
-        }, 0);
-        if (restoreSnapshot) {
-          storeApi.getState().setSelection(session.initialSelection, {
-            anchorPath: session.initialAnchor,
-            focusedPath: session.initialFocused,
-          });
-        }
+  const collectSessionGeometry = useCallback(
+    (container: HTMLElement, session: DragSession) => {
+      const rect = container.getBoundingClientRect();
+      session.containerRect = {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+      };
+      session.topInset = measureTopInset(container);
+      const scrollLeft = container.scrollLeft;
+      const scrollTop = container.scrollTop;
+      const items: CachedItemBounds[] = [];
+      const elements = container.querySelectorAll<HTMLElement>(itemSelector);
+      for (const el of elements) {
+        const path = el.dataset.path;
+        if (!path) continue;
+        const itemRect = el.getBoundingClientRect();
+        if (itemRect.width === 0 && itemRect.height === 0) continue;
+        const itemLeft = itemRect.left - rect.left + scrollLeft;
+        const itemTop = itemRect.top - rect.top + scrollTop;
+        items.push({
+          path,
+          bounds: {
+            left: itemLeft,
+            top: itemTop,
+            right: itemLeft + itemRect.width,
+            bottom: itemTop + itemRect.height,
+          },
+        });
       }
-      setMarqueeRect(null);
+      session.cachedItems = items;
     },
-    [clearJustDraggedTimer, setMarqueeRect, stopAutoScroll, storeApi]
+    [itemSelector, measureTopInset]
   );
 
   const updateSelectionFromPointer = useCallback(
@@ -240,16 +266,22 @@ export function useMarqueeSelection({
       const container = containerRef.current;
       if (!container) return;
 
-      const rect = container.getBoundingClientRect();
-      const topInset = measureTopInset(container);
-      const minContentY = container.scrollTop + topInset;
+      if (!session.cachedItems) {
+        collectSessionGeometry(container, session);
+      }
+
+      const rect = session.containerRect;
+      const topInset = session.topInset;
+      const scrollLeft = container.scrollLeft;
+      const scrollTop = container.scrollTop;
+      const minContentY = scrollTop + topInset;
       const currentX = clamp(
-        session.lastClientX - rect.left + container.scrollLeft,
+        session.lastClientX - rect.left + scrollLeft,
         0,
         session.contentMaxWidth
       );
       const currentY = clamp(
-        session.lastClientY - rect.top + container.scrollTop,
+        session.lastClientY - rect.top + scrollTop,
         minContentY,
         session.contentMaxHeight
       );
@@ -271,22 +303,11 @@ export function useMarqueeSelection({
       };
 
       const hits: string[] = [];
-      const elements = container.querySelectorAll<HTMLElement>(itemSelector);
-      for (const el of elements) {
-        const path = el.dataset.path;
-        if (!path) continue;
-        const itemRect = el.getBoundingClientRect();
-        if (itemRect.width === 0 && itemRect.height === 0) continue;
-        const itemLeft = itemRect.left - rect.left + container.scrollLeft;
-        const itemTop = itemRect.top - rect.top + container.scrollTop;
-        const itemBounds: BoxBounds = {
-          left: itemLeft,
-          top: itemTop,
-          right: itemLeft + itemRect.width,
-          bottom: itemTop + itemRect.height,
-        };
-        if (rectsIntersect(marqueeBounds, itemBounds)) {
-          hits.push(path);
+      const cachedItems = session.cachedItems ?? [];
+      for (let i = 0; i < cachedItems.length; i++) {
+        const entry = cachedItems[i];
+        if (entry && rectsIntersect(marqueeBounds, entry.bounds)) {
+          hits.push(entry.path);
         }
       }
 
@@ -300,7 +321,48 @@ export function useMarqueeSelection({
         });
       }
     },
-    [containerRef, itemSelector, measureTopInset, setMarqueeRect, storeApi]
+    [collectSessionGeometry, containerRef, setMarqueeRect, storeApi]
+  );
+
+  const endSession = useCallback(
+    (restoreSnapshot: boolean) => {
+      const session = sessionRef.current;
+      const flushFinalMove = !restoreSnapshot && hasPendingMoveRef.current && session?.active;
+      cancelPendingMoveFrame();
+      stopAutoScroll();
+      cleanupListenersRef.current?.();
+      cleanupListenersRef.current = null;
+      sessionRef.current = null;
+
+      if (flushFinalMove && session) {
+        updateSelectionFromPointer(session);
+      }
+
+      if (session?.active) {
+        justDraggedRef.current = true;
+        // 指针拖到容器外松手时不会派发容器 click，延迟一轮事件循环自动复位，避免误吞下一次空白单击
+        clearJustDraggedTimer();
+        justDraggedTimerRef.current = setTimeout(() => {
+          justDraggedRef.current = false;
+          justDraggedTimerRef.current = null;
+        }, 0);
+        if (restoreSnapshot) {
+          storeApi.getState().setSelection(session.initialSelection, {
+            anchorPath: session.initialAnchor,
+            focusedPath: session.initialFocused,
+          });
+        }
+      }
+      setMarqueeRect(null);
+    },
+    [
+      cancelPendingMoveFrame,
+      clearJustDraggedTimer,
+      setMarqueeRect,
+      stopAutoScroll,
+      storeApi,
+      updateSelectionFromPointer,
+    ]
   );
 
   const scheduleAutoScroll = useCallback(() => {
@@ -311,8 +373,8 @@ export function useMarqueeSelection({
       const container = containerRef.current;
       if (!session || !session.active || !container) return;
 
-      const rect = container.getBoundingClientRect();
-      const topInset = measureTopInset(container);
+      const rect = session.containerRect;
+      const topInset = session.topInset;
       const dy = computeScrollDelta(session.lastClientY, rect.top + topInset, rect.bottom);
       const dx = computeScrollDelta(session.lastClientX, rect.left, rect.right);
 
@@ -346,17 +408,18 @@ export function useMarqueeSelection({
       }
     };
     rafIdRef.current = requestAnimationFrame(tick);
-  }, [containerRef, measureTopInset, updateSelectionFromPointer]);
+  }, [containerRef, updateSelectionFromPointer]);
 
   useEffect(() => {
     return () => {
+      cancelPendingMoveFrame();
       stopAutoScroll();
       clearJustDraggedTimer();
       cleanupListenersRef.current?.();
       cleanupListenersRef.current = null;
       sessionRef.current = null;
     };
-  }, [clearJustDraggedTimer, stopAutoScroll]);
+  }, [cancelPendingMoveFrame, clearJustDraggedTimer, stopAutoScroll]);
 
   const onPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
@@ -410,6 +473,14 @@ export function useMarqueeSelection({
         lastClientY: event.clientY,
         contentMaxWidth,
         contentMaxHeight,
+        containerRect: {
+          left: rect.left,
+          top: rect.top,
+          right: rect.right,
+          bottom: rect.bottom,
+        },
+        topInset,
+        cachedItems: null,
         mode,
         initialSelection: new Set(state.selectedPaths),
         initialAnchor: state.anchorPath,
@@ -431,10 +502,37 @@ export function useMarqueeSelection({
           );
           if (distance < DRAG_THRESHOLD_PX) return;
           current.active = true;
+          // 首次越过拖拽阈值时立即同步更新，保证首帧零延迟响应并兼容同步事件测试
+          updateSelectionFromPointer(current);
+          scheduleAutoScroll();
+          return;
         }
 
-        updateSelectionFromPointer(current);
-        scheduleAutoScroll();
+        // 高频 pointermove 按屏幕刷新率合帧，每帧最多计算一次蓝框与选区
+        hasPendingMoveRef.current = true;
+        if (typeof requestAnimationFrame !== "function") {
+          hasPendingMoveRef.current = false;
+          updateSelectionFromPointer(current);
+          scheduleAutoScroll();
+          return;
+        }
+        if (moveRafIdRef.current === null) {
+          moveRafIdRef.current = requestAnimationFrame(() => {
+            moveRafIdRef.current = null;
+            hasPendingMoveRef.current = false;
+            const latest = sessionRef.current;
+            if (!latest?.active) return;
+            updateSelectionFromPointer(latest);
+            scheduleAutoScroll();
+          });
+        }
+      };
+
+      const handleResize = () => {
+        const current = sessionRef.current;
+        if (current) {
+          current.cachedItems = null;
+        }
       };
 
       const handlePointerUp = (upEvent: PointerEvent) => {
@@ -462,12 +560,14 @@ export function useMarqueeSelection({
       window.addEventListener("pointerup", handlePointerUp);
       window.addEventListener("pointercancel", handlePointerCancel);
       window.addEventListener("keydown", handleKeyDown, true);
+      window.addEventListener("resize", handleResize);
 
       cleanupListenersRef.current = () => {
         window.removeEventListener("pointermove", handlePointerMove);
         window.removeEventListener("pointerup", handlePointerUp);
         window.removeEventListener("pointercancel", handlePointerCancel);
         window.removeEventListener("keydown", handleKeyDown, true);
+        window.removeEventListener("resize", handleResize);
       };
     },
     [

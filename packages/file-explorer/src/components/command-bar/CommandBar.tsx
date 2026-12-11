@@ -30,7 +30,7 @@ import {
   WinDropdownMenuSeparator,
   WinDropdownMenuTrigger,
 } from "@win-explorer/ui";
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import {
   type ExplorerViewMode,
   useFinderStore,
@@ -44,87 +44,32 @@ const iconButton = "we:h-8 we:w-(--we-explorer-command-icon-width)";
 const commandDivider =
   "we:mx-0 we:data-[orientation=vertical]:h-(--we-explorer-command-divider-height) we:data-[orientation=vertical]:w-(--we-explorer-command-divider-width)";
 
+const EMPTY_ACTION_CTX = {};
+
 /**
- * 顶部命令栏：
- * 新建 | 剪切/复制/粘贴/重命名/删除 | 排序/查看 | 更多。
+ * 选区操作按钮组（剪切/复制/粘贴/重命名/删除）：
+ * 独立订阅自身禁用态，避免选区在 0 与非 0 间切换时牵动新建、排序、查看三个下拉菜单重渲染。
  */
-export function CommandBar() {
-  const storeApi = useFinderStoreApi();
-  const [viewMode, setViewMode] = useFinderViewMode();
+const CommandSelectionActions = memo(function CommandSelectionActions() {
   const operations = useExplorerOperations();
-  const suppressNewMenuCloseFocusRef = useRef(false);
-
-  const state = useFinderStore((s) => s);
-  const sort = state.sort;
-
-  const canNewFolder = finderActions.newFolder.isEnabled(state, DEFAULT_CONFIG, {});
-  const canNewFile = finderActions.newFile.isEnabled(state, DEFAULT_CONFIG, {});
-  const canCreateAny = canNewFolder || canNewFile;
-
-  const canCut = finderActions.cut.isEnabled(state, DEFAULT_CONFIG, {});
-  const canCopy = finderActions.copy.isEnabled(state, DEFAULT_CONFIG, {});
-  const canPaste = finderActions.paste.isEnabled(state, DEFAULT_CONFIG, {});
-  const canRename = finderActions.rename.isEnabled(state, DEFAULT_CONFIG, {});
-  const canDelete = finderActions.delete.isEnabled(state, DEFAULT_CONFIG, {});
-
-  const handleSortColumnChange = (column: string) => {
-    storeApi.getState().setSort({
-      column: column as SortColumn,
-      direction: sort.direction,
-    });
-  };
-
-  const handleSortDirectionChange = (direction: string) => {
-    storeApi.getState().setSort({
-      column: sort.column,
-      direction: direction as SortDirection,
-    });
-  };
+  const canCut = useFinderStore((s) =>
+    finderActions.cut.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
+  );
+  const canCopy = useFinderStore((s) =>
+    finderActions.copy.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
+  );
+  const canPaste = useFinderStore((s) =>
+    finderActions.paste.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
+  );
+  const canRename = useFinderStore((s) =>
+    finderActions.rename.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
+  );
+  const canDelete = useFinderStore((s) =>
+    finderActions.delete.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
+  );
 
   return (
-    <div
-      data-slot="command-bar"
-      className="we:flex we:h-(--we-explorer-command-height) we:items-center we:gap-(--we-explorer-command-button-gap) we:bg-(--we-explorer-command-bg) we:px-(--we-explorer-command-inset)"
-    >
-      <WinDropdownMenu>
-        <WinDropdownMenuTrigger asChild>
-          <WinButton size="md" title="新建" className={labelButton} disabled={!canCreateAny}>
-            <AddCircleRegular className="we:size-4 we:text-we-accent" />
-            <span>新建</span>
-            <ChevronDownRegular className="we:size-3 we:text-we-secondary" />
-          </WinButton>
-        </WinDropdownMenuTrigger>
-        <WinDropdownMenuContent
-          onCloseAutoFocus={(event) => {
-            if (suppressNewMenuCloseFocusRef.current) {
-              suppressNewMenuCloseFocusRef.current = false;
-              event.preventDefault();
-            }
-          }}
-        >
-          <WinDropdownMenuItem
-            icon={<FolderAddRegular />}
-            disabled={!canNewFolder}
-            onSelect={() => {
-              suppressNewMenuCloseFocusRef.current = true;
-              void operations.createFolder();
-            }}
-          >
-            文件夹
-          </WinDropdownMenuItem>
-          <WinDropdownMenuItem
-            icon={<DocumentRegular />}
-            disabled={!canNewFile}
-            onSelect={() => {
-              suppressNewMenuCloseFocusRef.current = true;
-              void operations.createTextFile();
-            }}
-          >
-            文本文档
-          </WinDropdownMenuItem>
-        </WinDropdownMenuContent>
-      </WinDropdownMenu>
-
+    <>
       <WinButton
         size="icon"
         title="剪切 (Ctrl+X)"
@@ -179,6 +124,90 @@ export function CommandBar() {
       >
         <DeleteRegular className="we:size-4" />
       </WinButton>
+    </>
+  );
+});
+
+/**
+ * 顶部命令栏：
+ * 新建 | 剪切/复制/粘贴/重命名/删除 | 排序/查看 | 更多。
+ */
+export const CommandBar = memo(function CommandBar() {
+  const storeApi = useFinderStoreApi();
+  const [viewMode, setViewMode] = useFinderViewMode();
+  const operations = useExplorerOperations();
+  const suppressNewMenuCloseFocusRef = useRef(false);
+
+  const sortColumn = useFinderStore((s) => s.sort.column);
+  const sortDirection = useFinderStore((s) => s.sort.direction);
+
+  const canNewFolder = useFinderStore((s) =>
+    finderActions.newFolder.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
+  );
+  const canNewFile = useFinderStore((s) =>
+    finderActions.newFile.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
+  );
+  const canCreateAny = canNewFolder || canNewFile;
+
+  const handleSortColumnChange = (column: string) => {
+    storeApi.getState().setSort({
+      column: column as SortColumn,
+      direction: storeApi.getState().sort.direction,
+    });
+  };
+
+  const handleSortDirectionChange = (direction: string) => {
+    storeApi.getState().setSort({
+      column: storeApi.getState().sort.column,
+      direction: direction as SortDirection,
+    });
+  };
+
+  return (
+    <div
+      data-slot="command-bar"
+      className="we:flex we:h-(--we-explorer-command-height) we:items-center we:gap-(--we-explorer-command-button-gap) we:bg-(--we-explorer-command-bg) we:px-(--we-explorer-command-inset)"
+    >
+      <WinDropdownMenu>
+        <WinDropdownMenuTrigger asChild>
+          <WinButton size="md" title="新建" className={labelButton} disabled={!canCreateAny}>
+            <AddCircleRegular className="we:size-4 we:text-we-accent" />
+            <span>新建</span>
+            <ChevronDownRegular className="we:size-3 we:text-we-secondary" />
+          </WinButton>
+        </WinDropdownMenuTrigger>
+        <WinDropdownMenuContent
+          onCloseAutoFocus={(event) => {
+            if (suppressNewMenuCloseFocusRef.current) {
+              suppressNewMenuCloseFocusRef.current = false;
+              event.preventDefault();
+            }
+          }}
+        >
+          <WinDropdownMenuItem
+            icon={<FolderAddRegular />}
+            disabled={!canNewFolder}
+            onSelect={() => {
+              suppressNewMenuCloseFocusRef.current = true;
+              void operations.createFolder();
+            }}
+          >
+            文件夹
+          </WinDropdownMenuItem>
+          <WinDropdownMenuItem
+            icon={<DocumentRegular />}
+            disabled={!canNewFile}
+            onSelect={() => {
+              suppressNewMenuCloseFocusRef.current = true;
+              void operations.createTextFile();
+            }}
+          >
+            文本文档
+          </WinDropdownMenuItem>
+        </WinDropdownMenuContent>
+      </WinDropdownMenu>
+
+      <CommandSelectionActions />
 
       <WinDivider orientation="vertical" className={commandDivider} />
 
@@ -191,7 +220,7 @@ export function CommandBar() {
           </WinButton>
         </WinDropdownMenuTrigger>
         <WinDropdownMenuContent>
-          <WinDropdownMenuRadioGroup value={sort.column} onValueChange={handleSortColumnChange}>
+          <WinDropdownMenuRadioGroup value={sortColumn} onValueChange={handleSortColumnChange}>
             <WinDropdownMenuRadioItem value="name">名称</WinDropdownMenuRadioItem>
             <WinDropdownMenuRadioItem value="modifiedAt">修改日期</WinDropdownMenuRadioItem>
             <WinDropdownMenuRadioItem value="kind">类型</WinDropdownMenuRadioItem>
@@ -199,7 +228,7 @@ export function CommandBar() {
           </WinDropdownMenuRadioGroup>
           <WinDropdownMenuSeparator />
           <WinDropdownMenuRadioGroup
-            value={sort.direction}
+            value={sortDirection}
             onValueChange={handleSortDirectionChange}
           >
             <WinDropdownMenuRadioItem value="ascending">递增</WinDropdownMenuRadioItem>
@@ -248,4 +277,4 @@ export function CommandBar() {
       </WinButton>
     </div>
   );
-}
+});
