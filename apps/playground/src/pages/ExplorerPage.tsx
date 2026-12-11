@@ -50,7 +50,6 @@ function formatBytes(size?: number): string {
 export function ExplorerPage({ theme, material }: DemoPageProps) {
   const adapter = useMemo(() => createWin11DemoAdapter(), []);
   const [lastOpened, setLastOpened] = useState<OpenedFileRecord | null>(null);
-  const [selectedByTab, setSelectedByTab] = useState<Record<string, FileItem[]>>({});
   const [maximized, setMaximized] = useState(false);
   const [tabs, setTabs] = useState<ExplorerTabEntry[]>(INITIAL_TABS);
   const [activeTabId, setActiveTabId] = useState(INITIAL_TABS[0]?.id ?? "tab-1");
@@ -73,7 +72,10 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
   }, []);
 
   const handleSelectionChange = useCallback((tabId: string, items: FileItem[]) => {
-    setSelectedByTab((prev) => ({ ...prev, [tabId]: items }));
+    console.log(
+      `[ExplorerPage] onSelectionChange (${tabId})：${items.length} 项`,
+      items.map((item) => item.path)
+    );
   }, []);
 
   const handleAddTab = useCallback(() => {
@@ -101,10 +103,6 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
         const fallback = nextTabs[Math.min(index, nextTabs.length - 1)] ?? nextTabs[0];
         return fallback?.id ?? "";
       });
-      setSelectedByTab((prev) => {
-        const { [tabId]: _removed, ...rest } = prev;
-        return rest;
-      });
       return nextTabs;
     });
   }, []);
@@ -121,7 +119,6 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
   );
 
   const wallpaperUrl = isDark ? win11BloomDark : win11BloomLight;
-  const activeSelectedItems = selectedByTab[activeTabId] ?? [];
 
   return (
     <div
@@ -190,7 +187,7 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
         ))}
       </WinWindowFrame>
 
-      {(lastOpened || activeSelectedItems.length > 0) && (
+      {lastOpened && (
         <div
           style={{
             position: "absolute",
@@ -204,110 +201,78 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
             pointerEvents: "none",
           }}
         >
-          {lastOpened && (
-            <output
-              aria-live="polite"
-              data-theme={theme}
-              data-material={material}
-              className="we-root"
+          <output
+            aria-live="polite"
+            data-theme={theme}
+            data-material={material}
+            className="we-root"
+            style={{
+              pointerEvents: "auto",
+              width: "260px",
+              padding: "10px 12px",
+              borderRadius: "var(--we-radius-overlay)",
+              border: "1px solid var(--we-border-flyout)",
+              background: "var(--we-bg-flyout)",
+              backdropFilter: "blur(16px)",
+              boxShadow: "var(--we-shadow-flyout)",
+              fontSize: "12px",
+            }}
+          >
+            <div
               style={{
-                pointerEvents: "auto",
-                width: "260px",
-                padding: "10px 12px",
-                borderRadius: "var(--we-radius-overlay)",
-                border: "1px solid var(--we-border-flyout)",
-                background: "var(--we-bg-flyout)",
-                backdropFilter: "blur(16px)",
-                boxShadow: "var(--we-shadow-flyout)",
-                fontSize: "12px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "8px",
+                marginBottom: "6px",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "8px",
-                  marginBottom: "6px",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
-                  <FileIcon entry={lastOpened.item} size={16} />
-                  <strong
-                    style={{
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      fontWeight: 600,
-                    }}
-                    title={lastOpened.item.name}
-                  >
-                    {lastOpened.item.name}
-                  </strong>
-                </div>
-                <WinButton
-                  size="icon-xs"
-                  variant="subtle"
-                  aria-label="关闭"
-                  title="关闭"
-                  onClick={() => setLastOpened(null)}
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+                <FileIcon entry={lastOpened.item} size={16} />
+                <strong
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    fontWeight: 600,
+                  }}
+                  title={lastOpened.item.name}
                 >
-                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                    <path
-                      d="M1 1L9 9M9 1L1 9"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </WinButton>
+                  {lastOpened.item.name}
+                </strong>
               </div>
-              <div
-                style={{
-                  color: "var(--we-text-secondary)",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-                title={lastOpened.item.path}
+              <WinButton
+                size="icon-xs"
+                variant="subtle"
+                aria-label="关闭"
+                title="关闭"
+                onClick={() => setLastOpened(null)}
               >
-                {lastOpened.item.path}
-              </div>
-              <div style={{ color: "var(--we-text-tertiary)", marginTop: "2px" }}>
-                {formatBytes(lastOpened.item.size)} · {lastOpened.openedAt}
-              </div>
-            </output>
-          )}
-          {activeSelectedItems.length > 0 && (
-            <output
-              aria-live="polite"
-              data-theme={theme}
-              data-material={material}
-              className="we-root"
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path
+                    d="M1 1L9 9M9 1L1 9"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </WinButton>
+            </div>
+            <div
               style={{
-                maxWidth: "320px",
-                padding: "6px 10px",
-                borderRadius: "var(--we-radius-overlay)",
-                border: "1px solid var(--we-border-flyout)",
-                background: "var(--we-bg-flyout)",
-                backdropFilter: "blur(16px)",
-                boxShadow: "var(--we-shadow-flyout)",
-                fontSize: "12px",
                 color: "var(--we-text-secondary)",
-                whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
               }}
-              title={activeSelectedItems.map((item) => item.name).join("、")}
+              title={lastOpened.item.path}
             >
-              onSelectionChange：{activeSelectedItems.length} 项（
-              {activeSelectedItems
-                .slice(0, 2)
-                .map((item) => item.name)
-                .join("、")}
-              {activeSelectedItems.length > 2 ? "…" : ""}）
-            </output>
-          )}
+              {lastOpened.item.path}
+            </div>
+            <div style={{ color: "var(--we-text-tertiary)", marginTop: "2px" }}>
+              {formatBytes(lastOpened.item.size)} · {lastOpened.openedAt}
+            </div>
+          </output>
         </div>
       )}
     </div>

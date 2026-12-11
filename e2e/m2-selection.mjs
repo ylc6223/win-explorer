@@ -217,41 +217,54 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     assert.deepEqual(await getSelectedPaths(explorer), []);
   });
 
-  it("状态栏统计规则与 onSelectionChange 回显", async () => {
+  it("状态栏统计规则与 onSelectionChange 控制台打印", async () => {
     const explorer = getActiveExplorer(page);
     const footer = explorer.locator("footer");
+    const selectionLogs = [];
+    const onConsole = (msg) => {
+      const text = msg.text();
+      if (text.includes("onSelectionChange")) {
+        selectionLogs.push(text);
+      }
+    };
+    page.on("console", onConsole);
 
-    // 选一个文件夹：显示“选中 1 个项目”，不含大小
-    const folderRow = explorer.locator('tr[data-path="/文档"]');
-    await folderRow.click();
-    const folderStatus = (await footer.textContent()) ?? "";
-    assert.match(folderStatus, /选中 1 个项目/);
-    assert.doesNotMatch(folderStatus, /(KB|MB|B)\s*$/);
+    try {
+      // 选一个文件夹：显示“选中 1 个项目”，不含大小
+      const folderRow = explorer.locator('tr[data-path="/文档"]');
+      await folderRow.click();
+      const folderStatus = (await footer.textContent()) ?? "";
+      assert.match(folderStatus, /选中 1 个项目/);
+      assert.doesNotMatch(folderStatus, /(KB|MB|B)\s*$/);
 
-    // 选一个文件：显示“选中 1 个项目”及大小（6.00 KB）
-    const file1 = explorer.locator('tr[data-path="/示例01-季度复盘报告.docx"]');
-    const file2 = explorer.locator('tr[data-path="/示例02-接口设计评审.md"]');
-    await file1.click();
-    const singleFileStatus = (await footer.textContent()) ?? "";
-    assert.match(singleFileStatus, /选中 1 个项目/);
-    assert.match(singleFileStatus, /6\.00 KB/);
+      // 选一个文件：显示“选中 1 个项目”及大小（6.00 KB）
+      const file1 = explorer.locator('tr[data-path="/示例01-季度复盘报告.docx"]');
+      const file2 = explorer.locator('tr[data-path="/示例02-接口设计评审.md"]');
+      await file1.click();
+      const singleFileStatus = (await footer.textContent()) ?? "";
+      assert.match(singleFileStatus, /选中 1 个项目/);
+      assert.match(singleFileStatus, /6\.00 KB/);
 
-    // 多选纯文件：显示“已选择 2 个项目”及累计大小（8.00 KB）
-    await file2.click({ modifiers: ["ControlOrMeta"] });
-    const multiFileStatus = (await footer.textContent()) ?? "";
-    assert.match(multiFileStatus, /已选择 2 个项目/);
-    assert.match(multiFileStatus, /8\.00 KB/);
+      // 多选纯文件：显示“已选择 2 个项目”及累计大小（8.00 KB）
+      await file2.click({ modifiers: ["ControlOrMeta"] });
+      const multiFileStatus = (await footer.textContent()) ?? "";
+      assert.match(multiFileStatus, /已选择 2 个项目/);
+      assert.match(multiFileStatus, /8\.00 KB/);
 
-    // 检查 Playground onSelectionChange 回显
-    const echo = page.locator("output").filter({ hasText: "onSelectionChange：" });
-    await echo.waitFor();
-    assert.match((await echo.textContent()) ?? "", /onSelectionChange：2 项/);
+      // 检查 Playground onSelectionChange 控制台输出
+      assert.ok(
+        selectionLogs.some((log) => /onSelectionChange.*2 项/.test(log)),
+        `期望控制台打印 onSelectionChange 2 项，实际日志：${selectionLogs.join(" | ")}`
+      );
 
-    // 混入文件夹后不显示大小
-    await folderRow.click({ modifiers: ["ControlOrMeta"] });
-    const mixedStatus = (await footer.textContent()) ?? "";
-    assert.match(mixedStatus, /已选择 3 个项目/);
-    assert.doesNotMatch(mixedStatus, /(KB|MB)/);
+      // 混入文件夹后不显示大小
+      await folderRow.click({ modifiers: ["ControlOrMeta"] });
+      const mixedStatus = (await footer.textContent()) ?? "";
+      assert.match(mixedStatus, /已选择 3 个项目/);
+      assert.doesNotMatch(mixedStatus, /(KB|MB)/);
+    } finally {
+      page.off("console", onConsole);
+    }
   });
 
   it("详细信息视图：拖拽框选、修饰键框选、Esc 取消与边缘自动滚动", async () => {
