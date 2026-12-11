@@ -82,6 +82,7 @@ export function LargeIconsView({
       className="we-scroll we:relative we:min-h-0 we:flex-1 we:overflow-auto we:outline-none"
     >
       <ul
+        data-slot="large-icons-list"
         aria-label="文件列表"
         style={LARGE_ICONS_GRID_STYLE}
         className="we:m-0 we:grid we:list-none we:px-[14px] we:py-[6px]"

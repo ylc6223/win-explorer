@@ -140,8 +140,16 @@ export function useMarqueeSelection({
   const [marqueeRect, setMarqueeRect] = useState<MarqueeRect | null>(null);
   const sessionRef = useRef<DragSession | null>(null);
   const justDraggedRef = useRef(false);
+  const justDraggedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafIdRef = useRef<number | null>(null);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
+
+  const clearJustDraggedTimer = useCallback(() => {
+    if (justDraggedTimerRef.current !== null) {
+      clearTimeout(justDraggedTimerRef.current);
+      justDraggedTimerRef.current = null;
+    }
+  }, []);
 
   const measureTopInset = useCallback(
     (container: HTMLElement): number => {
@@ -171,6 +179,12 @@ export function useMarqueeSelection({
 
       if (session?.active) {
         justDraggedRef.current = true;
+        // 指针拖到容器外松手时不会派发容器 click，延迟一轮事件循环自动复位，避免误吞下一次空白单击
+        clearJustDraggedTimer();
+        justDraggedTimerRef.current = setTimeout(() => {
+          justDraggedRef.current = false;
+          justDraggedTimerRef.current = null;
+        }, 0);
         if (restoreSnapshot) {
           storeApi.getState().setSelection(session.initialSelection, {
             anchorPath: session.initialAnchor,
@@ -180,7 +194,7 @@ export function useMarqueeSelection({
       }
       setMarqueeRect(null);
     },
-    [stopAutoScroll, storeApi]
+    [clearJustDraggedTimer, stopAutoScroll, storeApi]
   );
 
   const updateSelectionFromPointer = useCallback(
@@ -301,11 +315,12 @@ export function useMarqueeSelection({
   useEffect(() => {
     return () => {
       stopAutoScroll();
+      clearJustDraggedTimer();
       cleanupListenersRef.current?.();
       cleanupListenersRef.current = null;
       sessionRef.current = null;
     };
-  }, [stopAutoScroll]);
+  }, [clearJustDraggedTimer, stopAutoScroll]);
 
   const onPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
@@ -327,6 +342,7 @@ export function useMarqueeSelection({
         return;
       }
 
+      clearJustDraggedTimer();
       justDraggedRef.current = false;
       onFocusContent?.();
 
@@ -417,6 +433,7 @@ export function useMarqueeSelection({
       };
     },
     [
+      clearJustDraggedTimer,
       containerRef,
       endSession,
       ignoreSelector,
@@ -430,10 +447,11 @@ export function useMarqueeSelection({
   );
 
   const consumeJustDragged = useCallback(() => {
+    clearJustDraggedTimer();
     if (!justDraggedRef.current) return false;
     justDraggedRef.current = false;
     return true;
-  }, []);
+  }, [clearJustDraggedTimer]);
 
   return {
     marqueeRect,

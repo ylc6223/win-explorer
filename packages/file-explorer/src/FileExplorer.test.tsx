@@ -656,10 +656,11 @@ describe("FileExplorer M2 第二批：鼠标点选、项目复选框、失焦态
     const folderCheckbox = within(container).getByRole("checkbox", { name: "选择 文档" });
     const selectAllCheckbox = within(container).getByRole("checkbox", { name: "全选" });
 
-    // 勾选两项复选框：互相累加而不清空已选
+    // 勾选两项复选框：互相累加而不清空已选，表头全选复选框应呈半选态
     fireEvent.click(noteCheckbox);
     fireEvent.click(folderCheckbox);
     expect(container.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(2);
+    expect(selectAllCheckbox.getAttribute("data-state")).toBe("indeterminate");
 
     // 双击复选框不会误触发 onOpenFile
     fireEvent.doubleClick(noteCheckbox);

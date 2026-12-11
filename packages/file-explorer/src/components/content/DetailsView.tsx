@@ -259,7 +259,7 @@ export function DetailsView({
                       >
                         <WinCheckbox
                           size="sm"
-                          checked={allSelected}
+                          checked={allSelected ? true : hasAnySelected ? "indeterminate" : false}
                           aria-label="全选"
                           onClick={(event) => event.stopPropagation()}
                           onCheckedChange={handleToggleSelectAll}

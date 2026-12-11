@@ -93,7 +93,9 @@ export function getNextNavigationIndex(
 /** 测量大图标视图当前实际渲染的每行列数，适配任意容器宽度与缩放 */
 export function measureGridColumns(container: HTMLElement | null): number {
   if (!container) return 1;
-  const list = container.querySelector<HTMLElement>('ul[aria-label="文件列表"]');
+  const list =
+    container.querySelector<HTMLElement>('ul[data-slot="large-icons-list"]') ??
+    container.querySelector<HTMLElement>('ul[aria-label="文件列表"]');
   if (!list) return 1;
 
   const items = list.querySelectorAll<HTMLElement>("li[data-path]");
