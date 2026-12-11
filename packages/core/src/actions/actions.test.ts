@@ -51,7 +51,7 @@ describe("finderActions.isEnabled", () => {
     s().setSelection(["/notes.txt"]);
     expect(finderActions.rename.isEnabled(s(), config, {})).toBe(true);
     expect(finderActions.delete.isEnabled(s(), config, {})).toBe(true);
-    expect(finderActions.open.isEnabled(s(), config, {})).toBe(false); // file, no onOpen
+    expect(finderActions.open.isEnabled(s(), config, {})).toBe(false); // 选中普通文件且未配置 onOpen
     expect(finderActions.open.isEnabled(s(), { ...config, onOpen: () => {} }, {})).toBe(true);
 
     s().setSelection(["/notes.txt", "/docs"]);

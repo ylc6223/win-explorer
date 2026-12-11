@@ -4,6 +4,7 @@ import { selectCanGoBack, selectCanGoForward, selectHasMore } from "../core/sele
 import type { FinderStoreApi } from "../core/store/createFinderStore.js";
 import type { FinderState } from "../core/store/state.js";
 
+/** 文件管理器内置标准动作名称 */
 export type FinderActionName =
   | "back"
   | "forward"
@@ -21,17 +22,21 @@ export type FinderActionName =
   | "clearSelection"
   | "loadMore";
 
+/** 动作调用上下文 */
 export interface ActionContext {
-  /** Item the action was invoked on (context menu); otherwise the selection is used. */
+  /** 动作显式指向的目标条目路径（例如右键菜单所在项）；省略时默认作用于当前选区 */
   targetPath?: string | null;
 }
 
+/** 单个标准动作的定义（包含可用性判定与执行函数） */
 export interface FinderActionDef {
+  /** 判断该动作在当前状态与上下文下是否可用 */
   isEnabled(state: FinderState, config: FinderConfig, ctx: ActionContext): boolean;
+  /** 执行该动作 */
   run(store: FinderStoreApi, config: FinderConfig, ctx: ActionContext): unknown;
 }
 
-/** Paths an action applies to: the context target if it is outside the selection, else the selection. */
+/** 计算动作实际作用的路径列表：若右键目标不在当前选区内则仅作用于该目标，否则作用于当前选区 */
 export function actionTargets(state: FinderState, ctx: ActionContext): string[] {
   const target = ctx.targetPath ?? undefined;
   if (target && !state.selectedPaths.has(target)) return [target];
@@ -39,9 +44,11 @@ export function actionTargets(state: FinderState, ctx: ActionContext): string[] 
   return target ? [target] : [];
 }
 
+/** 从当前位置缓存中按路径查找条目 */
 const entry = (state: FinderState, path: string) =>
   state.cache[state.currentLocationId]?.entries[path];
 
+/** 所有内置标准动作的注册表 */
 export const finderActions: Record<FinderActionName, FinderActionDef> = {
   back: {
     isEnabled: (s) => selectCanGoBack(s),
@@ -151,4 +158,5 @@ export const finderActions: Record<FinderActionName, FinderActionDef> = {
   },
 };
 
+/** 所有内置标准动作名称列表 */
 export const FINDER_ACTION_NAMES = Object.keys(finderActions) as FinderActionName[];
