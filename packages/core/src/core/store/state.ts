@@ -81,6 +81,8 @@ export type OperationType =
 export interface PendingOperation {
   /** 操作类型 */
   type: OperationType;
+  /** 发起该操作的挂载位置 ID */
+  locationId: string;
   /** 涉及的目标路径列表 */
   paths: string[];
   /** 操作开始时间戳（Unix 毫秒） */

@@ -62,8 +62,8 @@ export interface StoreContext {
   };
   /** 当前位置的 `adapter.watch` 取消订阅函数 */
   watchUnsub?: Unsubscribe;
-  /** 有写操作正在进行时收到的 watch 变更路径，待操作结束后统一刷新 */
-  deferredInvalidations: Set<string>;
+  /** 按 locationId 隔离的延迟刷新路径：同盘有写操作在途时暂存，待该盘最后一个写操作结束后统一处理 */
+  deferredInvalidations: Map<string, Set<string>>;
   /** Store 运行配置 */
   options: ResolvedOptions;
 }
@@ -75,7 +75,7 @@ export function createStoreContext(options: ResolvedOptions): StoreContext {
     seq: 0,
     opSeq: 0,
     search: {},
-    deferredInvalidations: new Set(),
+    deferredInvalidations: new Map(),
     options,
   };
 }
@@ -113,4 +113,33 @@ export function cacheFor(
   locationId: string = state.currentLocationId
 ): LocationCache {
   return state.cache[locationId] ?? EMPTY_CACHE;
+}
+
+/** 判断指定挂载位置是否仍有在途文件写操作 */
+export function hasPendingOperationsFor(state: FinderState, locationId: string): boolean {
+  return Object.values(state.pendingOperations).some((op) => op.locationId === locationId);
+}
+
+/** 将指定挂载位置的待刷新路径记入延迟队列 */
+export function deferInvalidation(
+  ctx: StoreContext,
+  locationId: string,
+  paths: Iterable<string>
+): void {
+  let set = ctx.deferredInvalidations.get(locationId);
+  if (!set) {
+    set = new Set();
+    ctx.deferredInvalidations.set(locationId, set);
+  }
+  for (const path of paths) {
+    set.add(path);
+  }
+}
+
+/** 取出并清空指定挂载位置的延迟刷新路径集合 */
+export function takeDeferredInvalidations(ctx: StoreContext, locationId: string): Set<string> {
+  const existing = ctx.deferredInvalidations.get(locationId);
+  if (!existing) return new Set();
+  ctx.deferredInvalidations.delete(locationId);
+  return existing;
 }

@@ -11,8 +11,8 @@ export interface CacheActions {
   loadDirectory(path: string, opts?: { force?: boolean }): Promise<void>;
   /** 拉取分页目录的下一页内容 */
   loadMore(path: string): Promise<void>;
-  /** 将指定目录标记为过期，并立即重新加载当前可见或已展开的目录 */
-  invalidate(paths: string[]): void;
+  /** 将指定目录标记为过期，并在属于当前位置且可见/已展开时立即重新加载 */
+  invalidate(paths: string[], locationId?: string): void;
 }
 
 /** 局部更新指定位置下某个目录的缓存状态 */
@@ -228,15 +228,17 @@ export function createCacheActions(set: SetState, get: GetState, ctx: StoreConte
       return load(state.currentLocationId, path, { cursor: dir.cursor });
     },
 
-    invalidate: (paths) => {
+    invalidate: (paths, targetLocationId) => {
       const state = get();
-      const locationId = state.currentLocationId;
-      const cache = cacheFor(state);
+      const locationId = targetLocationId ?? state.currentLocationId;
+      if (!state.locations.some((l) => l.id === locationId)) return;
+      const cache = cacheFor(state, locationId);
+      const isCurrentLocation = locationId === state.currentLocationId;
       const toReload: string[] = [];
       for (const path of new Set(paths)) {
         const dir = cache.directories[path];
         if (!dir || dir.status === "idle") continue;
-        if (path === state.currentPath || state.expandedPaths.has(path)) {
+        if (isCurrentLocation && (path === state.currentPath || state.expandedPaths.has(path))) {
           toReload.push(path);
         } else {
           patchDirectory(set, locationId, path, { stale: true });

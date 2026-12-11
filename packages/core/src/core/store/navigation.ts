@@ -2,7 +2,7 @@ import { getCapabilities } from "../capabilities.js";
 import { normalizePath } from "../path.js";
 import type { Location } from "../types.js";
 import type { CacheActions } from "./cache.js";
-import { adapterFor, locationOf } from "./context.js";
+import { adapterFor, deferInvalidation, hasPendingOperationsFor, locationOf } from "./context.js";
 import type { GetState, SetState, StoreContext } from "./context.js";
 import { cancelSearch } from "./search.js";
 import { EMPTY_SEARCH } from "./state.js";
@@ -39,12 +39,12 @@ export function subscribeWatch(get: GetState, ctx: StoreContext, cache: CacheAct
     const current = get();
     if (current.currentLocationId !== locationId) return;
     const path = normalizePath(event.path);
-    // 有写操作在途时，操作结束会自行修补缓存；此时立即重载可能先于选中态/展开态重定向提交旧数据
-    if (Object.keys(current.pendingOperations).length > 0) {
-      ctx.deferredInvalidations.add(path);
+    // 同盘有写操作在途时，操作结束会自行修补缓存；此时立即重载可能先于选中态/展开态重定向提交旧数据
+    if (hasPendingOperationsFor(current, locationId)) {
+      deferInvalidation(ctx, locationId, [path]);
       return;
     }
-    cache.invalidate([path]);
+    cache.invalidate([path], locationId);
   });
 }
 
@@ -129,7 +129,13 @@ export function createNavigationActions(
       const ids = new Set(locations.map((l) => l.id));
       const cacheCopy = { ...state.cache };
       for (const id of Object.keys(cacheCopy)) {
-        if (!ids.has(id)) delete cacheCopy[id];
+        if (!ids.has(id)) {
+          delete cacheCopy[id];
+          ctx.deferredInvalidations.delete(id);
+        }
+      }
+      for (const id of ctx.deferredInvalidations.keys()) {
+        if (!ids.has(id)) ctx.deferredInvalidations.delete(id);
       }
       const entries = state.history.entries.filter((e) => ids.has(e.locationId));
       const index = Math.min(state.history.index, Math.max(0, entries.length - 1));
@@ -147,6 +153,7 @@ export function createNavigationActions(
       const current = locationOf(state);
       const next = locations.find((l) => l.id === current.id);
       if (next && next.adapter !== current.adapter) {
+        ctx.deferredInvalidations.delete(current.id);
         set({
           cache: {
             ...cacheCopy,

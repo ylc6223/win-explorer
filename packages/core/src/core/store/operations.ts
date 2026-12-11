@@ -2,9 +2,15 @@ import { mapWithConcurrency } from "../concurrency.js";
 import { FinderError, toFinderError } from "../errors.js";
 import { uniqueName, validateName } from "../naming.js";
 import { basename, dirname, joinPath, normalizePath } from "../path.js";
-import type { CapabilityName, FileItem, RequestOptions } from "../types.js";
+import type { CapabilityName, FileItem, FileSystemAdapter, RequestOptions } from "../types.js";
 import type { CacheActions } from "./cache.js";
-import { adapterFor, cacheFor } from "./context.js";
+import {
+  adapterFor,
+  cacheFor,
+  deferInvalidation,
+  hasPendingOperationsFor,
+  takeDeferredInvalidations,
+} from "./context.js";
 import type { GetState, OperationResult, SetState, StoreContext } from "./context.js";
 import { createDraft, insertEntry, isCircular, moveSubtrees, removeSubtrees } from "./draft.js";
 import type { Draft } from "./draft.js";
@@ -48,8 +54,12 @@ interface OperationSpec<T> {
   capability: CapabilityName;
   /** 目标路径列表 */
   targets: string[];
-  /** 执行单条适配器调用；返回 `undefined` 表示跳过调用（视为成功且不修补缓存） */
-  run: (target: string, signal: AbortSignal) => Promise<T | undefined> | undefined;
+  /** 执行单条适配器调用（使用操作启动时锁定的适配器）；返回 `undefined` 表示跳过调用 */
+  run: (
+    target: string,
+    signal: AbortSignal,
+    adapter: FileSystemAdapter
+  ) => Promise<T | undefined> | undefined;
   /** 将所有成功结果一次性应用到缓存草稿 */
   apply: (fulfilled: Fulfilled<T>[], draft: Draft) => void;
   /** 返回内容受到影响、需要重新校验的目录路径列表 */
@@ -77,25 +87,28 @@ export function createOperationActions(
   ctx: StoreContext,
   cache: CacheActions
 ): OperationActions {
-  async function runOperation<T>(spec: OperationSpec<T>): Promise<OperationResult> {
+  async function executeOperation<T>(
+    spec: OperationSpec<T>
+  ): Promise<{ result: OperationResult; fulfilled: Fulfilled<T>[] }> {
     const state = get();
     if (!state.capabilities[spec.capability]) {
       throw new FinderError("unsupported", `The current adapter does not support "${spec.type}"`);
     }
     const locationId = state.currentLocationId;
+    const adapter = adapterFor(state, locationId);
     const id = `op-${++ctx.opSeq}`;
     const controller = new AbortController();
     set((s) => ({
       pendingOperations: {
         ...s.pendingOperations,
-        [id]: { type: spec.type, paths: spec.targets, startedAt: Date.now() },
+        [id]: { type: spec.type, locationId, paths: spec.targets, startedAt: Date.now() },
       },
     }));
 
     const settled = await mapWithConcurrency(
       spec.targets,
       ctx.options.concurrency,
-      async (target) => spec.run(target, controller.signal)
+      async (target) => spec.run(target, controller.signal, adapter)
     );
 
     const result: OperationResult = { ok: [], failed: [] };
@@ -116,11 +129,19 @@ export function createOperationActions(
     }
 
     set((s) => {
+      const { [id]: _done, ...pendingOperations } = s.pendingOperations;
+      const currentLoc = s.locations.find((l) => l.id === locationId);
+      // 若操作在途期间该位置已被移除或更换了适配器，仅清理 pendingOperations，避免回写孤儿缓存
+      if (currentLoc?.adapter !== adapter) {
+        return {
+          pendingOperations,
+          lastError: result.failed[0]?.error ?? s.lastError,
+        };
+      }
       const isCurrentLocation = s.currentLocationId === locationId;
       const draft = createDraft(cacheFor(s, locationId), isCurrentLocation ? s : undefined);
       spec.apply(fulfilled, draft);
       const { entries, directories, ...view } = draft;
-      const { [id]: _done, ...pendingOperations } = s.pendingOperations;
       return {
         cache: {
           ...s.cache,
@@ -132,14 +153,18 @@ export function createOperationActions(
       };
     });
 
-    const dirty = new Set([...spec.affected(fulfilled), ...ctx.deferredInvalidations]);
-    ctx.deferredInvalidations.clear();
-    if (get().currentLocationId === locationId) {
-      if (Object.keys(get().pendingOperations).length === 0) {
-        cache.invalidate([...dirty]);
-      } else {
-        for (const path of dirty) ctx.deferredInvalidations.add(path);
+    const latest = get();
+    const latestLoc = latest.locations.find((l) => l.id === locationId);
+    if (latestLoc?.adapter === adapter) {
+      const deferred = takeDeferredInvalidations(ctx, locationId);
+      const dirty = new Set([...spec.affected(fulfilled), ...deferred]);
+      if (hasPendingOperationsFor(latest, locationId)) {
+        deferInvalidation(ctx, locationId, dirty);
+      } else if (dirty.size > 0) {
+        cache.invalidate([...dirty], locationId);
       }
+    } else {
+      ctx.deferredInvalidations.delete(locationId);
     }
 
     const firstError = result.failed[0]?.error;
@@ -150,21 +175,20 @@ export function createOperationActions(
       targets: spec.targets,
       result,
     });
+    return { result, fulfilled };
+  }
+
+  async function runOperation<T>(spec: OperationSpec<T>): Promise<OperationResult> {
+    const { result } = await executeOperation(spec);
     return result;
   }
 
   /** 执行单目标操作并返回生成的条目，失败时直接抛出错误 */
   async function single(spec: OperationSpec<FileItem>): Promise<FileItem> {
-    let produced: FileItem | undefined;
-    const result = await runOperation<FileItem>({
-      ...spec,
-      apply: (fulfilled, draft) => {
-        produced = fulfilled[0]?.value;
-        spec.apply(fulfilled, draft);
-      },
-    });
+    const { result, fulfilled } = await executeOperation<FileItem>(spec);
     const failure = result.failed[0];
     if (failure) throw failure.error;
+    const produced = fulfilled[0]?.value;
     if (!produced) {
       throw new FinderError("unknown", "Operation produced no result");
     }
@@ -176,7 +200,11 @@ export function createOperationActions(
     parent: string | undefined,
     name: string | undefined,
     defaultName: string,
-    run: (path: string, signal: AbortSignal) => Promise<FileItem> | undefined
+    run: (
+      path: string,
+      signal: AbortSignal,
+      adapter: FileSystemAdapter
+    ) => Promise<FileItem> | undefined
   ): Promise<FileItem> => {
     const dir = normalizePath(parent ?? get().currentPath);
     const finalName = name ?? uniqueName(defaultName, namesIn(get(), dir));
@@ -194,13 +222,13 @@ export function createOperationActions(
 
   return {
     createFile: ({ parent, name, content } = {}) =>
-      create("createFile", parent, name, "untitled.txt", (path, signal) =>
-        adapterFor(get()).createFile?.(path, { content, signal })
+      create("createFile", parent, name, "untitled.txt", (path, signal, adapter) =>
+        adapter.createFile?.(path, { content, signal })
       ),
 
     createDirectory: ({ parent, name } = {}) =>
-      create("createDirectory", parent, name, "untitled folder", (path, signal) =>
-        adapterFor(get()).createDirectory?.(path, { signal })
+      create("createDirectory", parent, name, "untitled folder", (path, signal, adapter) =>
+        adapter.createDirectory?.(path, { signal })
       ),
 
     rename: (path, newName) => {
@@ -216,7 +244,7 @@ export function createOperationActions(
         type: "rename",
         capability: "move",
         targets: [source],
-        run: (from, signal) => adapterFor(get()).move?.(from, target, { signal }),
+        run: (from, signal, adapter) => adapter.move?.(from, target, { signal }),
         apply: (fulfilled, draft) => {
           moveSubtrees(draft, new Map(fulfilled.map((f) => [f.target, f.value])));
         },
@@ -230,7 +258,7 @@ export function createOperationActions(
         type: "move",
         capability: "move",
         targets: paths.map(normalizePath),
-        run: (from, signal): Promise<FileItem | undefined> | undefined => {
+        run: (from, signal, adapter): Promise<FileItem | undefined> | undefined => {
           // 已经在目标目录中，无需调用适配器
           if (dirname(from) === dest) return undefined;
           if (isCircular(from, dest)) {
@@ -240,7 +268,7 @@ export function createOperationActions(
               })
             );
           }
-          return adapterFor(get()).move?.(from, joinPath(dest, basename(from)), {
+          return adapter.move?.(from, joinPath(dest, basename(from)), {
             signal,
           });
         },
@@ -261,7 +289,7 @@ export function createOperationActions(
         type: "copy",
         capability: "copy",
         targets: paths.map(normalizePath),
-        run: (from, signal) => {
+        run: (from, signal, adapter) => {
           if (isCircular(from, dest)) {
             return Promise.reject(
               new FinderError("unknown", `Cannot copy ${from} into itself`, {
@@ -271,7 +299,7 @@ export function createOperationActions(
           }
           const name = uniqueName(basename(from), taken);
           taken.add(name);
-          return adapterFor(get()).copy?.(from, joinPath(dest, name), {
+          return adapter.copy?.(from, joinPath(dest, name), {
             signal,
           });
         },
@@ -285,8 +313,8 @@ export function createOperationActions(
         type: "delete",
         capability: "delete",
         targets: paths.map(normalizePath),
-        run: async (target, signal) => {
-          await adapterFor(get()).delete?.(target, { signal });
+        run: async (target, signal, adapter) => {
+          await adapter.delete?.(target, { signal });
           return true as const;
         },
         apply: (fulfilled, draft) => {
@@ -304,7 +332,7 @@ export function createOperationActions(
         type: "writeFile",
         capability: "writeFile",
         targets: [target],
-        run: (t, signal) => adapterFor(get()).writeFile?.(t, data, { signal }),
+        run: (t, signal, adapter) => adapter.writeFile?.(t, data, { signal }),
         apply: insertAll,
         affected: () => [dirname(target)],
       });
@@ -323,8 +351,8 @@ export function createOperationActions(
         type: "upload",
         capability: "writeFile",
         targets: [...byPath.keys()],
-        run: (target, signal) =>
-          adapterFor(get()).writeFile?.(target, byPath.get(target) as File, {
+        run: (target, signal, adapter) =>
+          adapter.writeFile?.(target, byPath.get(target) as File, {
             signal,
           }),
         apply: insertAll,

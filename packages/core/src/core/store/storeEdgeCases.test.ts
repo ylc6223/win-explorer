@@ -243,4 +243,105 @@ describe("store edge cases", () => {
     store.destroy();
     expect(dispose).not.toHaveBeenCalled();
   });
+
+  it("A 盘写操作期间切到 B 盘，B 盘 watch 立即刷新且 A 盘完成后目录标脏并在切回时重拉", async () => {
+    const a = createControlledAdapter();
+    const b = createControlledAdapter();
+    const store = createFinderStore({
+      locations: [
+        { id: "a", name: "A", adapter: a.adapter },
+        { id: "b", name: "B", adapter: b.adapter },
+      ],
+    });
+    a.resolveNext("list", listing(file("/a1.txt")));
+    await flush();
+
+    // 在 A 盘启动写操作（尚未完成）
+    const createOp = store.getState().createFile({ name: "a2.txt" });
+
+    // 中途切到 B 盘并完成初始加载
+    const swB = store.getState().setLocation("b");
+    b.resolveNext("list", listing(file("/b1.txt")));
+    await swB;
+
+    // A 盘仍在写，B 盘收到 watch 变更应立即刷新，不被 A 盘写操作推迟
+    b.emitChange("/");
+    expect(b.pending("list")).toHaveLength(1);
+    b.resolveNext("list", listing(file("/b1.txt"), file("/b2.txt")));
+    await flush();
+    expect(selectChildren(store.getState(), "/").map((i) => i.name)).toEqual(["b1.txt", "b2.txt"]);
+
+    // A 盘写操作完成：因当前在 B 盘，A 盘根目录应标为 stale，且不干扰 B 盘
+    a.resolveNext("createFile", file("/a2.txt"));
+    await createOp;
+    expect(store.getState().cache.a?.directories["/"]?.stale).toBe(true);
+    expect(b.pending("list")).toHaveLength(0);
+
+    // 切回 A 盘时因 stale 为 true 自动重新拉取
+    const swA = store.getState().setLocation("a");
+    expect(a.pending("list")).toHaveLength(1);
+    a.resolveNext("list", listing(file("/a1.txt"), file("/a2.txt")));
+    await swA;
+    expect(selectChildren(store.getState(), "/").map((i) => i.name)).toEqual(["a1.txt", "a2.txt"]);
+  });
+
+  it("批量写操作中途切盘仍锁定原位置适配器，不会错改新盘", async () => {
+    const a = createControlledAdapter();
+    const b = createControlledAdapter();
+    const store = createFinderStore({
+      locations: [
+        { id: "a", name: "A", adapter: a.adapter },
+        { id: "b", name: "B", adapter: b.adapter },
+      ],
+      concurrency: 1,
+    });
+    a.resolveNext("list", listing(file("/x.txt"), file("/y.txt")));
+    await flush();
+
+    const delOp = store.getState().deleteItems(["/x.txt", "/y.txt"]);
+    expect(a.pending("delete")).toHaveLength(1);
+
+    // 删除第一个文件期间切到 B 盘
+    const swB = store.getState().setLocation("b");
+    b.resolveNext("list", listing(file("/y.txt")));
+    await swB;
+
+    // 第一个文件删完后，第二个文件仍应调用 A 盘适配器而非 B 盘
+    a.resolveNext("delete", undefined);
+    await flush();
+    expect(a.pending("delete")).toHaveLength(1);
+    expect(b.pending("delete")).toHaveLength(0);
+
+    a.resolveNext("delete", undefined);
+    await delOp;
+    expect(b.pending("delete")).toHaveLength(0);
+    expect(selectChildren(store.getState(), "/").map((i) => i.name)).toEqual(["y.txt"]);
+  });
+
+  it("写操作在途期间移除该位置后，操作完成不会回写孤儿缓存", async () => {
+    const a = createControlledAdapter();
+    const b = createControlledAdapter();
+    const store = createFinderStore({
+      locations: [
+        { id: "a", name: "A", adapter: a.adapter },
+        { id: "b", name: "B", adapter: b.adapter },
+      ],
+    });
+    a.resolveNext("list", listing(file("/a1.txt")));
+    await flush();
+
+    const createOp = store.getState().createFile({ name: "a2.txt" });
+
+    // 操作尚未完成时移除 A 盘
+    const updateLocs = store.getState().setLocations([{ id: "b", name: "B", adapter: b.adapter }]);
+    b.resolveNext("list", listing(file("/b1.txt")));
+    await updateLocs;
+    expect(store.getState().cache.a).toBeUndefined();
+
+    // A 盘操作完成后不应向 cache.a 回写孤儿数据，且 pendingOperations 已清理
+    a.resolveNext("createFile", file("/a2.txt"));
+    await createOp;
+    expect(store.getState().cache.a).toBeUndefined();
+    expect(Object.keys(store.getState().pendingOperations)).toHaveLength(0);
+  });
 });
