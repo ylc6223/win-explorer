@@ -167,12 +167,14 @@ describe("M3 文件操作交互对照 E2E（命令栏、右键菜单、改名、
     const viewport = explorer().locator('[data-slot="details-viewport"]');
     const box = await viewport.boundingBox();
     assert.ok(box);
-    await page.mouse.click(box.x + box.width - 40, box.y + 80, { button: "right" });
+    await page.mouse.click(box.x + 650, box.y + 80, { button: "right" });
 
     const blankMenu = page.locator('[data-slot="win-context-menu-content"]');
     await blankMenu.waitFor();
     await blankMenu.getByRole("menuitem", { name: "查看" }).hover();
-    await page.getByRole("menuitemradio", { name: "大图标" }).click();
+    const largeIconsItem = page.getByRole("menuitemradio", { name: "大图标" });
+    await largeIconsItem.waitFor();
+    await largeIconsItem.click();
     await explorer().locator('ul[data-slot="large-icons-list"]').waitFor();
   });
 
