@@ -40,7 +40,7 @@ export function DeleteConfirmDialog({ items, onCancel, onConfirm }: DeleteConfir
         if (!nextOpen) onCancel();
       }}
     >
-      <WinDialogContent>
+      <WinDialogContent onCloseAutoFocus={(event) => event.preventDefault()}>
         <WinDialogBody>
           <WinDialogTitle>{title}</WinDialogTitle>
           <WinDialogDescription>{description}</WinDialogDescription>

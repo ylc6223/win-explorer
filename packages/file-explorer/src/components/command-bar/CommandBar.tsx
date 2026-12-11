@@ -30,6 +30,7 @@ import {
   WinDropdownMenuSeparator,
   WinDropdownMenuTrigger,
 } from "@win-explorer/ui";
+import { useRef } from "react";
 import {
   type ExplorerViewMode,
   useFinderStore,
@@ -51,6 +52,7 @@ export function CommandBar() {
   const storeApi = useFinderStoreApi();
   const [viewMode, setViewMode] = useFinderViewMode();
   const operations = useExplorerOperations();
+  const suppressNewMenuCloseFocusRef = useRef(false);
 
   const state = useFinderStore((s) => s);
   const sort = state.sort;
@@ -92,11 +94,19 @@ export function CommandBar() {
             <ChevronDownRegular className="we:size-3 we:text-we-secondary" />
           </WinButton>
         </WinDropdownMenuTrigger>
-        <WinDropdownMenuContent>
+        <WinDropdownMenuContent
+          onCloseAutoFocus={(event) => {
+            if (suppressNewMenuCloseFocusRef.current) {
+              suppressNewMenuCloseFocusRef.current = false;
+              event.preventDefault();
+            }
+          }}
+        >
           <WinDropdownMenuItem
             icon={<FolderAddRegular />}
             disabled={!canNewFolder}
             onSelect={() => {
+              suppressNewMenuCloseFocusRef.current = true;
               void operations.createFolder();
             }}
           >
@@ -106,6 +116,7 @@ export function CommandBar() {
             icon={<DocumentRegular />}
             disabled={!canNewFile}
             onSelect={() => {
+              suppressNewMenuCloseFocusRef.current = true;
               void operations.createTextFile();
             }}
           >

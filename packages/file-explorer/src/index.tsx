@@ -1,6 +1,6 @@
 import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
 import { type MaterialPreset, type ThemePreset, WinPortalProvider, cn } from "@win-explorer/ui";
-import { type ReactNode, useState } from "react";
+import { type ReactNode } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
 import { ExplorerOperationsProvider, type ExplorerViewMode, FinderProvider } from "./context";
 
@@ -52,11 +52,8 @@ export function FileExplorer({
   className,
   children,
 }: FileExplorerProps) {
-  const [rootElement, setRootElement] = useState<HTMLDivElement | null>(null);
-
   return (
     <div
-      ref={setRootElement}
       data-theme={theme}
       data-material={material}
       data-density={density}
@@ -65,7 +62,7 @@ export function FileExplorer({
         className
       )}
     >
-      <WinPortalProvider container={rootElement}>
+      <WinPortalProvider theme={theme}>
         <FinderProvider
           adapter={adapter}
           initialPath={initialPath}

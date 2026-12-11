@@ -1,5 +1,5 @@
 import { WinToastViewport, cn } from "@win-explorer/ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback, useRef } from "react";
 import { useExplorerOperations } from "../context/ExplorerOperationsContext";
 import { useExplorerActive } from "../hooks/useExplorerActive";
 import { CommandBar } from "./command-bar/CommandBar";
@@ -20,6 +20,7 @@ export interface ExplorerLayoutProps {
  * 未传入自定义内容时默认渲染内置文件视图。
  */
 export function ExplorerLayout({ children }: ExplorerLayoutProps) {
+  const layoutRef = useRef<HTMLDivElement>(null);
   const hasCustomChildren = children !== undefined;
   const {
     deleteDialogItems,
@@ -31,6 +32,37 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
     toasts,
     dismissToast,
   } = useExplorerOperations();
+
+  const restoreContentFocus = useCallback(() => {
+    requestAnimationFrame(() => {
+      layoutRef.current
+        ?.querySelector<HTMLElement>('[data-slot="explorer-content"]')
+        ?.focus({ preventScroll: true });
+    });
+  }, []);
+
+  const handleConfirmDelete = useCallback(() => {
+    confirmDeleteDialog();
+    restoreContentFocus();
+  }, [confirmDeleteDialog, restoreContentFocus]);
+
+  const handleCancelDelete = useCallback(() => {
+    cancelDeleteDialog();
+    restoreContentFocus();
+  }, [cancelDeleteDialog, restoreContentFocus]);
+
+  const handleResolveConflict = useCallback(
+    (resolution: Parameters<typeof resolveConflictDialog>[0]) => {
+      resolveConflictDialog(resolution);
+      restoreContentFocus();
+    },
+    [resolveConflictDialog, restoreContentFocus]
+  );
+
+  const handleCancelConflict = useCallback(() => {
+    cancelConflictDialog();
+    restoreContentFocus();
+  }, [cancelConflictDialog, restoreContentFocus]);
   const {
     isActive,
     isKeyboardFocus,
@@ -42,6 +74,7 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
 
   return (
     <div
+      ref={layoutRef}
       data-active={isActive ? "true" : "false"}
       data-focus-visible={isKeyboardFocus ? "true" : "false"}
       onFocusCapture={onFocusCapture}
@@ -78,13 +111,13 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
 
       <DeleteConfirmDialog
         items={deleteDialogItems}
-        onConfirm={confirmDeleteDialog}
-        onCancel={cancelDeleteDialog}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
       />
       <ConflictResolutionDialog
         request={conflictRequest}
-        onResolve={resolveConflictDialog}
-        onCancel={cancelConflictDialog}
+        onResolve={handleResolveConflict}
+        onCancel={handleCancelConflict}
       />
       <WinToastViewport items={toasts} onDismiss={dismissToast} />
     </div>

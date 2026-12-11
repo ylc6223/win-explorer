@@ -48,7 +48,7 @@ export function ConflictResolutionDialog({
         if (!nextOpen) onCancel();
       }}
     >
-      <WinDialogContent>
+      <WinDialogContent onCloseAutoFocus={(event) => event.preventDefault()}>
         <WinDialogBody>
           <WinDialogTitle>替换或跳过文件</WinDialogTitle>
           <WinDialogDescription>{description}</WinDialogDescription>

@@ -34,7 +34,7 @@ import {
   WinContextMenuSubTrigger,
   WinContextMenuTrigger,
 } from "@win-explorer/ui";
-import { type MouseEvent, type ReactNode, useCallback, useState } from "react";
+import { type MouseEvent, type ReactNode, useCallback, useRef, useState } from "react";
 import {
   type ExplorerViewMode,
   useFinderStore,
@@ -65,6 +65,7 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
 
   // 记录本次右键命中的条目路径；null 表示右键落在空白区域
   const [contextPath, setContextPath] = useState<string | null>(null);
+  const suppressCloseFocusRef = useRef(false);
 
   const selectedPaths = useFinderStore((s) => s.selectedPaths);
   const sort = useFinderStore((s) => s.sort);
@@ -131,7 +132,14 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
         </div>
       </WinContextMenuTrigger>
 
-      <WinContextMenuContent>
+      <WinContextMenuContent
+        onCloseAutoFocus={(event) => {
+          if (suppressCloseFocusRef.current) {
+            suppressCloseFocusRef.current = false;
+            event.preventDefault();
+          }
+        }}
+      >
         {isItemMenu && contextItem ? (
           <>
             <WinContextMenuQuickActions>
@@ -151,7 +159,10 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
                 icon={<RenameRegular />}
                 label="重命名"
                 disabled={!canRename}
-                onSelect={() => operations.startRename(contextItem.path)}
+                onSelect={() => {
+                  suppressCloseFocusRef.current = true;
+                  operations.startRename(contextItem.path);
+                }}
               />
               <WinContextMenuQuickAction
                 icon={<DeleteRegular />}
@@ -278,6 +289,7 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
                   icon={<FolderAddRegular />}
                   disabled={!canNewFolder}
                   onSelect={() => {
+                    suppressCloseFocusRef.current = true;
                     void operations.createFolder();
                   }}
                 >
@@ -287,6 +299,7 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
                   icon={<DocumentRegular />}
                   disabled={!canNewFile}
                   onSelect={() => {
+                    suppressCloseFocusRef.current = true;
                     void operations.createTextFile();
                   }}
                 >
