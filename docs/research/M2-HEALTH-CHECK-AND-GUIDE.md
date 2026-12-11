@@ -1,6 +1,8 @@
 # M2 整体导读与质量检查报告
 
-> **审查范围**：自 M1 归档（`2531bfa`）至当前 `HEAD`（`6a0a366`），共 19 次提交、71 个变更文件。本次为**只读架构与质量审查**，未修改任何业务源码。
+> **审查范围**：自 M1 归档（`2531bfa`）至审查时的提交 `6a0a366`，共 19 次提交、71 个变更文件。本次为**只读架构与质量审查**，未修改任何业务源码。
+
+> **后续修正（`371d5a9`）**：复查发现，在 A 盘改名期间切到 B 盘，A 盘的操作完成时可能改写 B 盘的选区和焦点。该问题已修复，并有跨盘同名文件的回归测试。同一提交将输入框判断移入 `file-explorer`，移除了 core 的 `isEditableTarget` 导出。
 
 本文通过通读 M2 阶段新增与修改的源码、测试和构建产物，回答三个问题：
 
@@ -132,7 +134,7 @@ graph TD
 
 ### 绿灯（M2 做得扎实、值得延续的部分）
 
-1. **核心状态与交互分层克制**：`anchorPath`、`focusedPath`、`selectedPaths` 全部收在 `packages/core` 中且有完整边界测试（连选、切目录清理、刷新保留），而 `useExplorerActive`、`useMarqueeSelection`、`useExplorerKeyboard` 这类依赖 DOM 焦点和坐标的纯交互逻辑放在 `packages/file-explorer/src/hooks/`，没有把浏览器细节泄漏进 `core`。
+1. **核心状态与交互分层克制**：`anchorPath`、`focusedPath`、`selectedPaths` 全部收在 `packages/core` 中且有完整边界测试（连选、切目录清理、刷新保留），而 `useExplorerActive`、`useMarqueeSelection`、`useExplorerKeyboard` 这类依赖 DOM 焦点和坐标的纯交互逻辑放在 `packages/file-explorer/src/hooks/`。审查时有一处例外：判断按键是否来自输入框的 `isEditableTarget` 仍由 core 导出。
 2. **多实例与宿主隔离守得很牢**：`useExplorerKeyboard` 绝不监听全局 `window`；`useExplorerActive` 与 `ExplorerEventsProvider` 全部按组件实例独立运行；`FileExplorer.test.tsx` 实测了“同页两个实例切换焦点互不串键、输入框内按快捷键不劫持”。
 3. **测试维度从“单测”升级到了“单测 + E2E + 视觉审计”**：不仅补了 34 条单元测试，还搭建了 `e2e/m2-selection.mjs` 验证真实浏览器下的框选、复选框、修饰键多选和自动滚动，这类依赖真实布局坐标的交互靠 E2E 保障比 jsdom 模拟可靠得多。
 4. **`onSelectionChange` 事件防抖动设计合理**：在 [ExplorerEventsContext.tsx](../../packages/file-explorer/src/context/ExplorerEventsContext.tsx#L15-L22) 中按路径数组做了浅比较，并且通过 `ref` 读取最新回调，宿主传内联函数既不会引发子树重渲染，也不会在无关状态变化时误触发回调。
