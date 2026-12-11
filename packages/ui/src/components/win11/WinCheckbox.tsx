@@ -16,16 +16,18 @@ export function WinCheckbox({ size = "default", className, ...props }: WinCheckb
     <Checkbox
       data-size={size}
       className={cn(
-        "we-focus-ring we:shadow-none we:transition-colors we:duration-100",
+        "we-focus-ring we:relative we:shadow-none we:transition-colors we:duration-100",
         "we:border-we-border-strong we:bg-we-control we:hover:bg-we-control-hover we:active:bg-we-control-active",
         "we:dark:bg-we-control we:dark:hover:bg-we-control-hover",
         "we:data-[state=checked]:border-we-accent we:data-[state=checked]:bg-we-accent we:data-[state=checked]:text-we-on-accent we:data-[state=checked]:hover:border-we-accent-hover we:data-[state=checked]:hover:bg-we-accent-hover",
         "we:dark:data-[state=checked]:border-we-accent we:dark:data-[state=checked]:bg-we-accent",
-        "we:data-[state=indeterminate]:border-we-accent we:data-[state=indeterminate]:bg-we-accent we:data-[state=indeterminate]:text-we-on-accent",
+        "we:data-[state=indeterminate]:border-we-accent we:data-[state=indeterminate]:bg-we-accent we:data-[state=indeterminate]:text-we-on-accent we:data-[state=indeterminate]:hover:border-we-accent-hover we:data-[state=indeterminate]:hover:bg-we-accent-hover",
+        "we:dark:data-[state=indeterminate]:border-we-accent we:dark:data-[state=indeterminate]:bg-we-accent",
+        "we:data-[state=indeterminate]:[&_[data-slot=checkbox-indicator]>svg]:hidden we:data-[state=indeterminate]:after:pointer-events-none we:data-[state=indeterminate]:after:absolute we:data-[state=indeterminate]:after:top-1/2 we:data-[state=indeterminate]:after:left-1/2 we:data-[state=indeterminate]:after:h-[1.5px] we:data-[state=indeterminate]:after:-translate-x-1/2 we:data-[state=indeterminate]:after:-translate-y-1/2 we:data-[state=indeterminate]:after:rounded-full we:data-[state=indeterminate]:after:bg-current we:data-[state=indeterminate]:after:content-['']",
         "we:focus-visible:border-we-border-strong we:focus-visible:ring-0",
         size === "sm"
-          ? "we:size-[14px] we:rounded-[3px] we:[&_[data-slot=checkbox-indicator]>svg]:size-2.5"
-          : "we:size-[18px] we:rounded-we-control we:[&_[data-slot=checkbox-indicator]>svg]:size-3",
+          ? "we:size-[14px] we:rounded-[3px] we:data-[state=indeterminate]:after:w-[6px] we:[&_[data-slot=checkbox-indicator]>svg]:size-2.5"
+          : "we:size-[18px] we:rounded-we-control we:data-[state=indeterminate]:after:w-[8px] we:[&_[data-slot=checkbox-indicator]>svg]:size-3",
         className
       )}
       {...props}

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as React from "react";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 
 export interface WindowPosition {
   x: number;
@@ -254,7 +255,7 @@ export function useWindowDrag(options: UseWindowDragOptions = {}): UseWindowDrag
   const latestRef = useRef(latestSnapshot);
 
   // 在布局阶段同步最新配置，避免事件回调里读到旧的 props 或回调函数
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     latestRef.current = latestSnapshot;
   });
 
@@ -447,13 +448,8 @@ export function useWindowDrag(options: UseWindowDragOptions = {}): UseWindowDrag
           minVisibleHeight: active.minVisibleHeight,
         });
 
-        const lastScheduled = active.pendingPosition ?? active.latestPosition;
-        if (nextPosition.x === lastScheduled.x && nextPosition.y === lastScheduled.y) {
-          return;
-        }
-
         if (!active.moved) {
-          // 首次移动超过阈值后，再锁定页面文字选中并尝试捕获指针
+          // 首次移动超过阈值后，再锁定页面文字选中并尝试捕获指针（即便贴边被限制住也要进入拖动态）
           active.moved = true;
           active.lockedUserSelect = lockBodyUserSelect();
           if (active.captureTarget) {
@@ -465,6 +461,11 @@ export function useWindowDrag(options: UseWindowDragOptions = {}): UseWindowDrag
             }
           }
           setIsDragging(true);
+        }
+
+        const lastScheduled = active.pendingPosition ?? active.latestPosition;
+        if (nextPosition.x === lastScheduled.x && nextPosition.y === lastScheduled.y) {
+          return;
         }
 
         active.pendingPosition = nextPosition;

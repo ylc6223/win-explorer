@@ -5,6 +5,7 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { useIsomorphicLayoutEffect } from "@/hooks/use-isomorphic-layout-effect";
 import { cn } from "@/lib/utils";
 import { ChevronRightRegular } from "@fluentui/react-icons";
 import * as React from "react";
@@ -74,8 +75,7 @@ export function WinBreadcrumb({
 
   // items 变化时清空旧宽度缓存并重置折叠数，确保改名或切路径后按最新文案完整重测
   const itemsSignature = items.map((item) => getSegmentCacheKey(item)).join("\u0001");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 依赖序列化签名即可在条目内容变化时准确复位。
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     segmentWidthsRef.current.clear();
     setAutoHiddenCount(0);
   }, [itemsSignature]);
@@ -135,12 +135,11 @@ export function WinBreadcrumb({
     setAutoHiddenCount(Math.max(0, items.length - visibleCount));
   }, [items, maxVisibleItems]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 折叠复位回 0 重新渲染全量段后需立刻补测自然宽度。
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     computeAutoHidden();
   }, [computeAutoHidden, autoHiddenCount]);
 
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const container = listContainerRef.current;
     if (!container || maxVisibleItems !== undefined || typeof ResizeObserver === "undefined") {
       return;

@@ -89,7 +89,7 @@ export function WindowCaptionButtons({
         aria-label="关闭"
         title="关闭"
         onClick={onClose}
-        className="we:h-8 we:w-[46px] we:rounded-none we:text-we-primary we:hover:bg-[#c42b1c] we:hover:text-white we:active:bg-[#b32619] we:active:text-white we:dark:hover:bg-[#c42b1c] we:dark:hover:text-white"
+        className="we:h-8 we:w-[46px] we:rounded-none we:text-we-primary we:hover:bg-we-critical we:hover:text-white we:active:bg-[#b32619] we:active:text-white we:dark:hover:bg-we-critical we:dark:hover:text-white"
       >
         <CloseGlyph />
       </WinButton>
