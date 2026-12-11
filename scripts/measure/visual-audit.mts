@@ -424,7 +424,7 @@ async function prepareCaseInteraction(
   if (filename === "08-new-menu.png") {
     // 复现点击命令栏“新建”按钮弹出下拉菜单
     await explorer.getByRole("button", { name: "新建" }).click();
-    await explorer.locator('[data-slot="win-dropdown-menu-content"]').waitFor();
+    await page.locator('[data-slot="win-dropdown-menu-content"]').waitFor();
     return async () => {
       await page.keyboard.press("Escape");
     };
@@ -433,7 +433,7 @@ async function prepareCaseInteraction(
   if (filename === "09-context-menu.png" || filename === "dark-09-context-menu.png") {
     // 复现右键点击“说明.txt”弹出 Win11 上下文菜单
     await detailsRow("/WE-Test/说明.txt").click({ button: "right" });
-    await explorer.locator('[data-slot="win-context-menu-content"]').waitFor();
+    await page.locator('[data-slot="win-context-menu-content"]').waitFor();
     return async () => {
       await page.keyboard.press("Escape");
     };
