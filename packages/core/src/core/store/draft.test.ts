@@ -8,20 +8,12 @@ import type { Draft } from "./draft.js";
 function draft(items: FileItem[], listings: Record<string, string[]>): Draft {
   const entries: Record<string, FileItem> = {};
   for (const item of items) entries[item.path] = item;
-  return createDraft(
-    {
-      entries,
-      directories: Object.fromEntries(
-        Object.entries(listings).map(([path, paths]) => [
-          path,
-          { status: "loaded" as const, paths },
-        ])
-      ),
-    },
-    new Set(),
-    new Set(),
-    null
-  );
+  return createDraft({
+    entries,
+    directories: Object.fromEntries(
+      Object.entries(listings).map(([path, paths]) => [path, { status: "loaded" as const, paths }])
+    ),
+  });
 }
 
 const tree = () =>

@@ -1037,6 +1037,14 @@ describe("FileExplorer M2 第三批：焦点框区分、拖拽框选、键盘导
 
     // 3. 实例 A 主内容区按 Ctrl+A，不影响实例 B
     const contentA = instanceA.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+    const editor = document.createElement("div");
+    editor.setAttribute("contenteditable", "true");
+    const text = editor.appendChild(document.createElement("span"));
+    contentA.appendChild(editor);
+    expect(fireEvent.keyDown(text, { key: "a", ctrlKey: true })).toBe(true);
+    expect(instanceA.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(0);
+    editor.remove();
+
     contentA.focus();
     fireEvent.keyDown(contentA, { key: "a", ctrlKey: true });
     expect(instanceA.querySelectorAll('tbody tr[data-selected="true"]')).toHaveLength(4);

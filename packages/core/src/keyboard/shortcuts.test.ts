@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_SHORTCUTS, isEditableTarget, matchShortcut, mergeShortcuts } from "./shortcuts.js";
+import { DEFAULT_SHORTCUTS, matchShortcut, mergeShortcuts } from "./shortcuts.js";
 
 const key = (
   k: string,
@@ -52,17 +52,5 @@ describe("mergeShortcuts", () => {
     expect(merged.copy).toEqual(DEFAULT_SHORTCUTS.copy);
     const off = mergeShortcuts(false);
     expect(Object.values(off).every((v) => v.length === 0)).toBe(true);
-  });
-});
-
-describe("isEditableTarget", () => {
-  it("detects inputs and contenteditable", () => {
-    expect(isEditableTarget(null)).toBe(false);
-    const input = {
-      closest: (sel: string) => (sel.includes("input") ? {} : null),
-    };
-    expect(isEditableTarget(input as unknown as EventTarget)).toBe(true);
-    const div = { closest: () => null };
-    expect(isEditableTarget(div as unknown as EventTarget)).toBe(false);
   });
 });

@@ -490,6 +490,37 @@ describe("selectors", () => {
 });
 
 describe("locations", () => {
+  it("切换位置后，先前的重命名只更新原位置的缓存", async () => {
+    const a = createControlledAdapter();
+    const b = createControlledAdapter();
+    const store = createFinderStore({
+      locations: [
+        { id: "a", name: "A", adapter: a.adapter },
+        { id: "b", name: "B", adapter: b.adapter },
+      ],
+    });
+    a.resolveNext("list", listing(file("/a.txt")));
+    await flush();
+    store.getState().selectSingle("/a.txt");
+    const rename = store.getState().rename("/a.txt", "b.txt");
+
+    const switching = store.getState().setLocation("b");
+    b.resolveNext("list", listing(file("/a.txt")));
+    await switching;
+    store.getState().selectSingle("/a.txt");
+    store.getState().startEditing("/a.txt");
+
+    a.resolveNext("move", file("/b.txt"));
+    await rename;
+    const state = store.getState();
+    expect(state.cache.a?.directories["/"]?.paths).toEqual(["/b.txt"]);
+    expect(state.cache.b?.directories["/"]?.paths).toEqual(["/a.txt"]);
+    expect([...state.selectedPaths]).toEqual(["/a.txt"]);
+    expect(state.anchorPath).toBe("/a.txt");
+    expect(state.focusedPath).toBe("/a.txt");
+    expect(state.editingPath).toBe("/a.txt");
+  });
+
   it("switches location and keeps per-location caches and history", async () => {
     const a = createControlledAdapter();
     const b = createControlledAdapter({ methods: ["list"] });

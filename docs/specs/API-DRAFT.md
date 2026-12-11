@@ -7,6 +7,8 @@
 
 ## 一、核心类型约定
 
+`@win-explorer/core` 提供默认快捷键和按键匹配函数。`<FileExplorer />` 负责识别输入框和可编辑区域，让这些区域保留原生键盘行为。
+
 ```ts
 import type {
   FileItem,

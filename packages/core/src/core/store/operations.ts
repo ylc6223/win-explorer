@@ -116,29 +116,17 @@ export function createOperationActions(
     }
 
     set((s) => {
-      const draft = createDraft(
-        cacheFor(s, locationId),
-        s.selectedPaths,
-        s.expandedPaths,
-        s.editingPath,
-        s.anchorPath,
-        s.focusedPath
-      );
+      const isCurrentLocation = s.currentLocationId === locationId;
+      const draft = createDraft(cacheFor(s, locationId), isCurrentLocation ? s : undefined);
       spec.apply(fulfilled, draft);
+      const { entries, directories, ...view } = draft;
       const { [id]: _done, ...pendingOperations } = s.pendingOperations;
       return {
         cache: {
           ...s.cache,
-          [locationId]: {
-            entries: draft.entries,
-            directories: draft.directories,
-          },
+          [locationId]: { entries, directories },
         },
-        selectedPaths: draft.selectedPaths,
-        anchorPath: draft.anchorPath,
-        focusedPath: draft.focusedPath,
-        expandedPaths: draft.expandedPaths,
-        editingPath: draft.editingPath,
+        ...(isCurrentLocation ? view : {}),
         pendingOperations,
         lastError: result.failed[0]?.error ?? s.lastError,
       };

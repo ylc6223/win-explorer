@@ -1,6 +1,6 @@
 import { closestIn, dirname, isSameOrAncestor, rebasePath } from "../path.js";
 import type { FileItem } from "../types.js";
-import type { DirectoryState, LocationCache } from "./state.js";
+import type { DirectoryState, FinderState, LocationCache } from "./state.js";
 
 /**
  * 文件写操作可能修改到的那部分状态的可变工作副本。
@@ -26,20 +26,19 @@ export interface Draft {
 /** 基于当前位置缓存与 UI 交互状态创建一份可变草稿 */
 export function createDraft(
   cache: LocationCache,
-  selectedPaths: ReadonlySet<string>,
-  expandedPaths: ReadonlySet<string>,
-  editingPath: string | null,
-  anchorPath: string | null = null,
-  focusedPath: string | null = null
+  view?: Pick<
+    FinderState,
+    "selectedPaths" | "expandedPaths" | "editingPath" | "anchorPath" | "focusedPath"
+  >
 ): Draft {
   return {
     entries: { ...cache.entries },
     directories: { ...cache.directories },
-    selectedPaths: new Set(selectedPaths),
-    anchorPath,
-    focusedPath,
-    expandedPaths: new Set(expandedPaths),
-    editingPath,
+    selectedPaths: new Set(view?.selectedPaths),
+    anchorPath: view?.anchorPath ?? null,
+    focusedPath: view?.focusedPath ?? null,
+    expandedPaths: new Set(view?.expandedPaths),
+    editingPath: view?.editingPath ?? null,
   };
 }
 

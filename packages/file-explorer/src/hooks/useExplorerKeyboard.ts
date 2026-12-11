@@ -3,13 +3,22 @@ import {
   type FileItem,
   type FinderStoreApi,
   dirname,
-  isEditableTarget,
   isRoot,
   matchShortcut,
   mergeShortcuts,
 } from "@win-explorer/core";
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useCallback } from "react";
 import type { ExplorerViewMode } from "../context";
+
+/** 判断事件目标是否处于可编辑输入元素内（`input`、`textarea`、`select` 或 `contenteditable`） */
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!target || typeof (target as Element).closest !== "function") return false;
+  const element = target as Element;
+  return (
+    element.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']") !==
+    null
+  );
+}
 
 /** M2 阶段仅启用“选中与目录导航”相关快捷键，编辑类快捷键（Delete/F2/Ctrl+C/X/V）留待 M3 */
 const M2_SHORTCUTS = mergeShortcuts({

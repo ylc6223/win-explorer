@@ -94,13 +94,3 @@ export function matchShortcut(
   }
   return null;
 }
-
-/** 判断事件目标是否处于可编辑输入元素内（`input`、`textarea`、`select` 或 `contenteditable`） */
-export function isEditableTarget(target: EventTarget | null): boolean {
-  if (!target || typeof (target as Element).closest !== "function") return false;
-  const element = target as Element;
-  return (
-    element.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']") !==
-    null
-  );
-}

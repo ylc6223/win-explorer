@@ -17,7 +17,6 @@ export {
 } from "./actions/actions.js";
 export {
   DEFAULT_SHORTCUTS,
-  isEditableTarget,
   matchShortcut,
   mergeShortcuts,
   type KeyboardEventLike,
