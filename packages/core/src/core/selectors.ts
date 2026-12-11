@@ -7,50 +7,58 @@ import type { FileItem, Location, SortDescriptor } from "./types.js";
 
 const EMPTY_ITEMS: FileItem[] = [];
 
+/** 获取当前激活的挂载位置 */
 export const selectLocation = (state: FinderState): Location | undefined =>
   state.locations.find((l) => l.id === state.currentLocationId);
 
+/** 获取指定路径（默认为当前目录）的目录缓存状态 */
 export const selectDirectory = (
   state: FinderState,
   path: string = state.currentPath
 ): DirectoryState | undefined => cacheFor(state).directories[path];
 
+/** 判断指定路径（默认为当前目录）是否处于加载中 */
 export const selectIsLoading = (state: FinderState, path: string = state.currentPath): boolean =>
   selectDirectory(state, path)?.status === "loading";
 
+/** 获取指定路径（默认为当前目录）最近一次加载的错误信息 */
 export const selectDirectoryError = (
   state: FinderState,
   path: string = state.currentPath
 ): FinderError | null => selectDirectory(state, path)?.error ?? null;
 
+/** 判断是否可以后退 */
 export const selectCanGoBack = (state: FinderState): boolean => state.history.index > 0;
 
+/** 判断是否可以前进 */
 export const selectCanGoForward = (state: FinderState): boolean =>
   state.history.index < state.history.entries.length - 1;
 
+/** 判断是否可以返回上级目录 */
 export const selectCanGoUp = (state: FinderState): boolean => !isRoot(state.currentPath);
 
-/** True when the directory listing is paginated and has another page. */
+/** 判断目录是否分页且存在尚未加载的下一页 */
 export const selectHasMore = (state: FinderState, path: string = state.currentPath): boolean => {
   const dir = selectDirectory(state, path);
   if (!dir?.cursor) return false;
   return dir.status !== "loading";
 };
 
+/** 根据路径从缓存中查询单个条目 */
 export const selectItem = (state: FinderState, path: string): FileItem | undefined =>
   cacheFor(state).entries[path];
 
 /**
- * Selectors that return arrays must be referentially stable for a given
- * input, otherwise `useSyncExternalStore` (via `useFinder`) re-renders
- * forever. These caches key on the identity of the inputs they read.
+ * 返回数组的 selector 必须对相同输入保持引用稳定，
+ * 否则在配合 `useSyncExternalStore`（如 React 订阅）使用时会触发无限重渲染。
+ * 以下缓存以读取的输入对象引用作为键。
  */
 const childrenCache = new WeakMap<
   DirectoryState,
   { entries: Record<string, FileItem>; items: FileItem[] }
 >();
 
-/** Raw (unsorted, unfiltered) children of a directory from the cache. */
+/** 从缓存中获取指定目录的原始子项列表（未排序、未过滤） */
 export const selectChildren = (state: FinderState, path: string): FileItem[] => {
   const cache = cacheFor(state);
   const dir = cache.directories[path];
@@ -71,6 +79,7 @@ const selectedCache = new WeakMap<
   { entries: Record<string, FileItem>; items: FileItem[] }
 >();
 
+/** 获取当前选中的所有有效条目列表 */
 export const selectSelectedItems = (state: FinderState): FileItem[] => {
   const cache = cacheFor(state);
   const cached = selectedCache.get(state.selectedPaths);
@@ -84,6 +93,7 @@ export const selectSelectedItems = (state: FinderState): FileItem[] => {
   return items;
 };
 
+/** 当前选中项的统计摘要 */
 export interface SelectionSummary {
   /** 当前选中条目总数（仅统计缓存中有效存在的条目） */
   count: number;
@@ -136,6 +146,7 @@ export const selectSelectionSummary = (state: FinderState): SelectionSummary => 
   return summary;
 };
 
+/** 判断指定路径当前是否处于进行中的文件操作里（如删除、移动、上传等） */
 export const selectIsPending = (state: FinderState, path: string): boolean => {
   for (const op of Object.values(state.pendingOperations)) {
     if (op.paths.includes(path)) return true;
@@ -143,18 +154,24 @@ export const selectIsPending = (state: FinderState, path: string): boolean => {
   return false;
 };
 
+/** 路径面包屑节点 */
 export interface Breadcrumb {
-  /** Same as `path`; react-aria collections key on `id`. */
+  /** 与 `path` 相同，便于集合组件作为唯一键使用 */
   id: string;
+  /** 该节点对应的完整规范路径 */
   path: string;
+  /** 该层级的显示名称（根目录为空字符串） */
   name: string;
+  /** 是否为根目录节点 */
   isRoot: boolean;
+  /** 是否为当前所在目录 */
   isCurrent: boolean;
 }
 
 const MAX_BREADCRUMB_CACHE = 256;
 const breadcrumbCache = new Map<string, Breadcrumb[]>();
 
+/** 将指定路径（默认为当前目录）拆分为面包屑导航数组，带定长 LRU 缓存 */
 export const selectBreadcrumbs = (
   state: FinderState,
   path: string = state.currentPath
@@ -187,13 +204,15 @@ export const selectBreadcrumbs = (
   return crumbs;
 };
 
-// ---- sorting / filtering --------------------------------------------------
+// ---- 排序与过滤 -----------------------------------------------------------
 
+/** 支持自然数字顺序且大小写不敏感的名称比较器 */
 const collator = new Intl.Collator(undefined, {
   numeric: true,
   sensitivity: "base",
 });
 
+/** 按排序规则比较两个文件/目录条目的先后顺序 */
 export function compareItems(
   a: FileItem,
   b: FileItem,
@@ -223,7 +242,7 @@ export function compareItems(
       break;
     }
     default: {
-      // `sort.column` is exhaustive above; fall back to the name tiebreak below.
+      // 上述分支已穷尽 `sort.column`，兜底按下方名称规则决定顺序
       result = 0;
       break;
     }
@@ -232,6 +251,7 @@ export function compareItems(
   return sort.direction === "ascending" ? result : -result;
 }
 
+/** 返回按指定规则排序后的新条目数组（不修改原数组） */
 export function sortItems(
   items: FileItem[],
   sort: SortDescriptor,
@@ -240,6 +260,7 @@ export function sortItems(
   return [...items].sort((a, b) => compareItems(a, b, sort, foldersFirst));
 }
 
+/** 浅比较两个数组的长度与每个元素引用是否一致 */
 function shallowArrayEqual<T>(a: readonly T[], b: readonly T[]): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
@@ -249,9 +270,9 @@ function shallowArrayEqual<T>(a: readonly T[], b: readonly T[]): boolean {
 }
 
 /**
- * Create a memoized selector for the sorted, filtered items of a directory.
- * One instance per subscriber: it returns the same array reference until the
- * underlying items, sort, hidden flag or query actually change.
+ * 创建一个带记忆化的可见条目 selector，用于获取目录经过滤与排序后的条目列表。
+ * 每个订阅者应持有独立实例：在底层条目、排序规则、隐藏文件开关或搜索词未变化前，
+ * 始终返回相同的数组引用。
  */
 export function createVisibleItemsSelector() {
   let lastItems: FileItem[] = [];
@@ -286,10 +307,12 @@ export function createVisibleItemsSelector() {
   };
 }
 
+/** 生成排序描述符的字符串缓存键 */
 function sortKey(sort: SortDescriptor) {
   return `${sort.column}:${sort.direction}`;
 }
 
+/** 获取路径对应的显示名称（`basename` 的语义别名） */
 export function nameOf(path: string): string {
   return basename(path);
 }

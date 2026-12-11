@@ -1,3 +1,4 @@
+/** 常见文件扩展名（小写、不含点号）到中文类型显示名称的映射表 */
 export const fileTypeLabels: ReadonlyMap<string, string> = new Map([
   ["txt", "文本文档"],
   ["md", "Markdown 文件"],

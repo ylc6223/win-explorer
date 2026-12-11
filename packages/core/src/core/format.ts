@@ -1,5 +1,7 @@
+/** 文件大小单位列表（以 1024 为进制） */
 const UNITS = ["B", "KB", "MB", "GB", "TB", "PB"];
 
+/** 将字节数格式化为人类可读的文件大小字符串（如 `"1.5 MB"`） */
 export function formatFileSize(
   bytes?: number,
   options: { decimals?: number; fallback?: string } = {}
@@ -16,14 +18,16 @@ export function formatFileSize(
   return `${value.toFixed(decimals)} ${UNITS[unit]}`;
 }
 
+/** 默认日期时间格式化配置 */
 const DEFAULT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
   dateStyle: "medium",
   timeStyle: "short",
 };
 
-// `Intl.DateTimeFormat` construction costs ~1ms; lists render thousands of dates.
+// 构造 `Intl.DateTimeFormat` 耗时约 1ms，列表可能渲染数千条日期，因此按配置缓存实例
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
+/** 获取或创建对应语言环境与格式配置的日期格式化器 */
 function formatterFor(
   locale: string | undefined,
   format: Intl.DateTimeFormatOptions
@@ -37,6 +41,7 @@ function formatterFor(
   return formatter;
 }
 
+/** 将 Unix 毫秒时间戳格式化为本地化日期时间字符串 */
 export function formatDate(
   epochMs?: number,
   options: {

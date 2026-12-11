@@ -1,3 +1,4 @@
+/** 文件系统统一错误码 */
 export type FinderErrorCode =
   | "not_found"
   | "exists"
@@ -6,8 +7,11 @@ export type FinderErrorCode =
   | "aborted"
   | "unknown";
 
+/** 文件管理器标准错误类，附带错误码与关联路径 */
 export class FinderError extends Error {
+  /** 结构化错误码 */
   readonly code: FinderErrorCode;
+  /** 触发错误的路径（可选） */
   readonly path: string | undefined;
 
   constructor(
@@ -21,11 +25,13 @@ export class FinderError extends Error {
     this.path = options.path;
   }
 
+  /** 判断某个错误是否为 `FinderError`，可选进一步校验指定错误码 */
   static is(error: unknown, code?: FinderErrorCode): error is FinderError {
     return error instanceof FinderError && (code === undefined || error.code === code);
   }
 }
 
+/** 常见 DOMException 及云存储（如 AWS SDK / S3）错误名到 `FinderErrorCode` 的映射表 */
 const DOM_EXCEPTION_CODES: Record<string, FinderErrorCode> = {
   AbortError: "aborted",
   NotFoundError: "not_found",
@@ -34,7 +40,7 @@ const DOM_EXCEPTION_CODES: Record<string, FinderErrorCode> = {
   TypeMismatchError: "not_found",
   InvalidModificationError: "exists",
   NoModificationAllowedError: "permission",
-  // AWS SDK / S3
+  // AWS SDK / S3 常见错误名
   NotFound: "not_found",
   NoSuchKey: "not_found",
   NoSuchBucket: "not_found",
@@ -42,7 +48,7 @@ const DOM_EXCEPTION_CODES: Record<string, FinderErrorCode> = {
   Forbidden: "permission",
 };
 
-/** Normalize any thrown value into a `FinderError`. */
+/** 将任意抛出的异常标准化为 `FinderError` */
 export function toFinderError(error: unknown, path?: string): FinderError {
   if (error instanceof FinderError) {
     return error;
@@ -54,13 +60,14 @@ export function toFinderError(error: unknown, path?: string): FinderError {
   return new FinderError("unknown", String(error), { path, cause: error });
 }
 
+/** 若取消信号已触发，立即抛出 `aborted` 类型的 `FinderError` */
 export function throwIfAborted(signal?: AbortSignal, path?: string): void {
   if (signal?.aborted) {
     throw new FinderError("aborted", "Operation aborted", { path });
   }
 }
 
-/** `instanceof Error` fails across realms (jsdom DOMException), so duck-type. */
+/** 跨 realm 环境（如 jsdom 中的 DOMException）下 `instanceof Error` 可能失效，故采用鸭子类型判断 */
 function isErrorLike(value: unknown): value is { name: string; message: string } {
   return (
     typeof value === "object" &&

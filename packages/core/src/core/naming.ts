@@ -1,4 +1,4 @@
-/** Split "archive.tar.gz" into { stem: "archive.tar", ext: ".gz" }. Dotfiles have no extension. */
+/** 将文件名拆分为主名与扩展名（如 `"archive.tar.gz"` -> `{ stem: "archive.tar", ext: ".gz" }`）；以点开头的隐藏文件视为无扩展名 */
 export function splitExtension(name: string): { stem: string; ext: string } {
   const index = name.lastIndexOf(".");
   if (index <= 0) return { stem: name, ext: "" };
@@ -6,8 +6,9 @@ export function splitExtension(name: string): { stem: string; ext: string } {
 }
 
 /**
- * Return `name` if it is not taken, otherwise "name (1).ext", "name (2).ext", ...
- * `taken` may contain full paths or bare names; only the last segment is compared.
+ * 在已有名称集合中生成一个不冲突的文件名：
+ * 若 `name` 未被占用则直接返回，否则依次尝试 `"name (1).ext"`、`"name (2).ext"`……
+ * `taken` 可包含完整路径或纯文件名，比较时仅取最后一段名称。
  */
 export function uniqueName(name: string, taken: Iterable<string>): string {
   const names = new Set<string>();
@@ -23,13 +24,15 @@ export function uniqueName(name: string, taken: Iterable<string>): string {
   }
 }
 
+/** 判断文件名是否为隐藏文件（POSIX 约定：以 `.` 开头） */
 export function isHiddenName(name: string): boolean {
   return name.startsWith(".");
 }
 
+/** 禁止出现在文件名中的路径分隔符正则 */
 const INVALID_NAME = /[/\\]/u;
 
-/** Returns an error message, or null when the name is acceptable. */
+/** 校验文件名合法性：合法时返回 `null`，否则返回错误提示信息 */
 export function validateName(name: string): string | null {
   if (name.length === 0) return "Name cannot be empty";
   if (name === "." || name === "..") return "Name is reserved";
