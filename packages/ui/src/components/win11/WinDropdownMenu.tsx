@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { ChevronRightRegular } from "@fluentui/react-icons";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type * as React from "react";
-import { useWinPortalContainer } from "./WinPortalContext";
+import { useWinPortalContext } from "./WinPortalContext";
 
 export const WinDropdownMenu = DropdownMenu;
 export const WinDropdownMenuTrigger = DropdownMenuTrigger;
@@ -30,21 +30,24 @@ export function WinDropdownMenuContent({
   sideOffset = 4,
   align = "start",
   collisionPadding = 8,
+  collisionBoundary,
   portalContainer,
   ...props
 }: WinDropdownMenuContentProps) {
-  const defaultContainer = useWinPortalContainer();
+  const { container: defaultContainer, theme } = useWinPortalContext();
   const container = portalContainer !== undefined ? portalContainer : defaultContainer;
 
   return (
     <DropdownMenuPortal container={container ?? undefined}>
       <DropdownMenuPrimitive.Content
         data-slot="win-dropdown-menu-content"
+        data-theme={theme}
         sideOffset={sideOffset}
         align={align}
         collisionPadding={collisionPadding}
+        collisionBoundary={collisionBoundary ?? container ?? undefined}
         className={cn(
-          "we:z-50 we:max-h-(--radix-dropdown-menu-content-available-height) we:min-w-[168px] we:overflow-x-hidden we:overflow-y-auto we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-flyout we:p-(--we-menu-padding) we:text-we-primary we:shadow-we-flyout we:backdrop-blur-xl we:outline-none we:select-none",
+          "we-root we:pointer-events-auto we:z-50 we:max-h-(--radix-dropdown-menu-content-available-height) we:min-w-[168px] we:overflow-x-hidden we:overflow-y-auto we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-flyout we:p-(--we-menu-padding) we:text-we-primary we:shadow-we-flyout we:backdrop-blur-xl we:outline-none we:select-none",
           "we:data-[state=open]:animate-in we:data-[state=open]:fade-in-0 we:data-[state=open]:zoom-in-95",
           "we:data-[state=closed]:animate-out we:data-[state=closed]:fade-out-0 we:data-[state=closed]:zoom-out-95",
           className
@@ -180,20 +183,23 @@ export function WinDropdownMenuSubContent({
   className,
   sideOffset = 2,
   collisionPadding = 8,
+  collisionBoundary,
   portalContainer,
   ...props
 }: WinDropdownMenuSubContentProps) {
-  const defaultContainer = useWinPortalContainer();
+  const { container: defaultContainer, theme } = useWinPortalContext();
   const container = portalContainer !== undefined ? portalContainer : defaultContainer;
 
   return (
     <DropdownMenuPortal container={container ?? undefined}>
       <DropdownMenuPrimitive.SubContent
         data-slot="win-dropdown-menu-sub-content"
+        data-theme={theme}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
+        collisionBoundary={collisionBoundary ?? container ?? undefined}
         className={cn(
-          "we:z-50 we:min-w-[160px] we:overflow-hidden we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-flyout we:p-(--we-menu-padding) we:text-we-primary we:shadow-we-flyout we:backdrop-blur-xl we:outline-none we:select-none",
+          "we-root we:pointer-events-auto we:z-50 we:min-w-[160px] we:overflow-hidden we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-flyout we:p-(--we-menu-padding) we:text-we-primary we:shadow-we-flyout we:backdrop-blur-xl we:outline-none we:select-none",
           "we:data-[state=open]:animate-in we:data-[state=open]:fade-in-0 we:data-[state=open]:zoom-in-95",
           "we:data-[state=closed]:animate-out we:data-[state=closed]:fade-out-0 we:data-[state=closed]:zoom-out-95",
           className

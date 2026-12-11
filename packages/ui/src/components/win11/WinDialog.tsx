@@ -2,7 +2,7 @@ import { Dialog, DialogClose, DialogPortal, DialogTrigger } from "@/components/u
 import { cn } from "@/lib/utils";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type * as React from "react";
-import { useWinPortalContainer } from "./WinPortalContext";
+import { useWinPortalContext } from "./WinPortalContext";
 
 export const WinDialog = Dialog;
 export const WinDialogTrigger = DialogTrigger;
@@ -21,23 +21,25 @@ export function WinDialogContent({
   portalContainer,
   ...props
 }: WinDialogContentProps) {
-  const defaultContainer = useWinPortalContainer();
+  const { container: defaultContainer, theme } = useWinPortalContext();
   const container = portalContainer !== undefined ? portalContainer : defaultContainer;
 
   return (
     <DialogPortal container={container ?? undefined}>
       <DialogPrimitive.Overlay
         data-slot="win-dialog-overlay"
+        data-theme={theme}
         className={cn(
-          "we:fixed we:inset-0 we:z-50 we:bg-we-smoke",
+          "we-root we:fixed we:inset-0 we:z-50 we:bg-we-smoke",
           "we:data-[state=open]:animate-in we:data-[state=open]:fade-in-0",
           "we:data-[state=closed]:animate-out we:data-[state=closed]:fade-out-0"
         )}
       />
       <DialogPrimitive.Content
         data-slot="win-dialog-content"
+        data-theme={theme}
         className={cn(
-          "we:fixed we:top-1/2 we:left-1/2 we:z-50 we:w-[min(440px,calc(100%-2rem))] we:-translate-x-1/2 we:-translate-y-1/2 we:overflow-hidden we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-elevated we:text-we-primary we:shadow-we-dialog we:outline-none",
+          "we-root we:pointer-events-auto we:fixed we:top-1/2 we:left-1/2 we:z-50 we:w-[min(440px,calc(100%-2rem))] we:-translate-x-1/2 we:-translate-y-1/2 we:overflow-hidden we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-elevated we:text-we-primary we:shadow-we-dialog we:outline-none",
           "we:data-[state=open]:animate-in we:data-[state=open]:fade-in-0 we:data-[state=open]:zoom-in-95",
           "we:data-[state=closed]:animate-out we:data-[state=closed]:fade-out-0 we:data-[state=closed]:zoom-out-95",
           className

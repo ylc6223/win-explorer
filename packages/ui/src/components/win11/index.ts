@@ -58,9 +58,11 @@ export {
 } from "./WinDropdownMenu";
 export { WinInput, type WinInputProps } from "./WinInput";
 export {
+  type WinPortalContextValue,
   WinPortalProvider,
   type WinPortalProviderProps,
   useWinPortalContainer,
+  useWinPortalContext,
 } from "./WinPortalContext";
 export {
   WinToastViewport,
