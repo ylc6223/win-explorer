@@ -8,19 +8,26 @@ import { cancelSearch } from "./search.js";
 import { EMPTY_SEARCH } from "./state.js";
 import type { HistoryEntry } from "./state.js";
 
+/** 导航与挂载位置管理动作接口 */
 export interface NavigationActions {
+  /** 导航到指定目录（可选切换位置或以替换模式更新历史栈） */
   navigate(path: string, opts?: { locationId?: string; replace?: boolean }): Promise<void>;
+  /** 后退到上一个历史记录 */
   goBack(): Promise<void>;
+  /** 前进到下一个历史记录 */
   goForward(): Promise<void>;
-  /** Reload the current directory. Never touches history or selection. */
+  /** 强制重新加载当前目录，不影响导航历史与当前选区 */
   refresh(): Promise<void>;
+  /** 切换到指定挂载位置并进入其根路径 */
   setLocation(locationId: string): Promise<void>;
-  /** Replace the location list (e.g. when provider props change). */
+  /** 整体替换挂载位置列表（例如外部 Provider 属性变更时同步） */
   setLocations(locations: Location[]): Promise<void>;
 }
 
+/** 内部访问模式：压栈、替换当前记录或回放历史记录 */
 type VisitMode = "push" | "replace" | "replay";
 
+/** 订阅当前位置适配器的文件变更监听（会先自动取消旧订阅） */
 export function subscribeWatch(get: GetState, ctx: StoreContext, cache: CacheActions): void {
   ctx.watchUnsub?.();
   ctx.watchUnsub = undefined;
@@ -32,8 +39,7 @@ export function subscribeWatch(get: GetState, ctx: StoreContext, cache: CacheAct
     const current = get();
     if (current.currentLocationId !== locationId) return;
     const path = normalizePath(event.path);
-    // An in-flight operation will patch the cache itself; reloading now would
-    // commit a listing before the operation remaps selection/expansion.
+    // 有写操作在途时，操作结束会自行修补缓存；此时立即重载可能先于选中态/展开态重定向提交旧数据
     if (Object.keys(current.pendingOperations).length > 0) {
       ctx.deferredInvalidations.add(path);
       return;
@@ -42,6 +48,7 @@ export function subscribeWatch(get: GetState, ctx: StoreContext, cache: CacheAct
   });
 }
 
+/** 创建导航与挂载位置动作集合 */
 export function createNavigationActions(
   set: SetState,
   get: GetState,
@@ -136,7 +143,7 @@ export function createNavigationActions(
           entries.length === 0 ? "push" : "replace"
         );
       }
-      // Same location id but possibly a different adapter instance: refresh.
+      // 位置 ID 未变但适配器实例已更换：清空该位置缓存并重新加载
       const current = locationOf(state);
       const next = locations.find((l) => l.id === current.id);
       if (next && next.adapter !== current.adapter) {

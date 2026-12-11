@@ -10,47 +10,67 @@ import { createDraft, insertEntry, isCircular, moveSubtrees, removeSubtrees } fr
 import type { Draft } from "./draft.js";
 import type { FinderState, OperationType } from "./state.js";
 
+/** 文件读写与变更操作动作接口 */
 export interface OperationActions {
+  /** 创建新文件（默认在当前目录自动生成不冲突的名称） */
   createFile(opts?: { parent?: string; name?: string; content?: Blob | string }): Promise<FileItem>;
+  /** 创建新文件夹（默认在当前目录自动生成不冲突的名称） */
   createDirectory(opts?: { parent?: string; name?: string }): Promise<FileItem>;
+  /** 重命名单个文件或文件夹 */
   rename(path: string, newName: string): Promise<FileItem>;
+  /** 批量移动条目到目标目录 */
   move(paths: string[], toDir: string): Promise<OperationResult>;
+  /** 批量复制条目到目标目录（重名自动追加序号） */
   copy(paths: string[], toDir: string): Promise<OperationResult>;
+  /** 批量删除条目 */
   deleteItems(paths: string[]): Promise<OperationResult>;
+  /** 写入文件内容（创建或覆盖） */
   writeFile(path: string, data: Blob | string): Promise<FileItem>;
+  /** 批量上传浏览器 File 对象到目标目录（默认当前目录） */
   upload(files: File[], toDir?: string): Promise<OperationResult>;
+  /** 读取文件内容为 Blob */
   readFile(path: string, opts?: RequestOptions): Promise<Blob>;
+  /** 清除最近一次记录的全局错误 */
   clearError(): void;
 }
 
+/** 单条成功完成的任务结果 */
 interface Fulfilled<T> {
   target: string;
   value: T;
 }
 
+/** 通用文件操作执行管线描述 */
 interface OperationSpec<T> {
+  /** 操作类型 */
   type: OperationType;
+  /** 执行该操作所需的适配器能力 */
   capability: CapabilityName;
+  /** 目标路径列表 */
   targets: string[];
-  /** Resolve to `undefined` to skip the adapter call (success with no cache patch). */
+  /** 执行单条适配器调用；返回 `undefined` 表示跳过调用（视为成功且不修补缓存） */
   run: (target: string, signal: AbortSignal) => Promise<T | undefined> | undefined;
-  /** Patch the cache with every successful result at once. */
+  /** 将所有成功结果一次性应用到缓存草稿 */
   apply: (fulfilled: Fulfilled<T>[], draft: Draft) => void;
-  /** Directories whose listings changed and should be revalidated. */
+  /** 返回内容受到影响、需要重新校验的目录路径列表 */
   affected: (fulfilled: Fulfilled<T>[]) => string[];
 }
 
+/** 获取缓存中指定目录下已有的子项名称列表 */
 function namesIn(state: FinderState, dir: string): string[] {
   return (cacheFor(state).directories[dir]?.paths ?? []).map(basename);
 }
 
+/** 将所有成功返回的新条目批量写入草稿 */
 const insertAll = (fulfilled: Fulfilled<FileItem>[], draft: Draft) => {
   for (const { value } of fulfilled) insertEntry(draft, value);
 };
 
+/** 提取所有成功条目的父目录路径列表 */
 const parentsOf = (fulfilled: Fulfilled<FileItem>[]) =>
   fulfilled.map(({ value }) => dirname(value.path));
 
+/** 创建文件读写与变更操作动作集合 */
 export function createOperationActions(
   set: SetState,
   get: GetState,
@@ -145,7 +165,7 @@ export function createOperationActions(
     return result;
   }
 
-  /** Run a single-target operation and return its item, throwing on failure. */
+  /** 执行单目标操作并返回生成的条目，失败时直接抛出错误 */
   async function single(spec: OperationSpec<FileItem>): Promise<FileItem> {
     let produced: FileItem | undefined;
     const result = await runOperation<FileItem>({
@@ -223,7 +243,7 @@ export function createOperationActions(
         capability: "move",
         targets: paths.map(normalizePath),
         run: (from, signal): Promise<FileItem | undefined> | undefined => {
-          // Already in the destination: nothing for the adapter to do.
+          // 已经在目标目录中，无需调用适配器
           if (dirname(from) === dest) return undefined;
           if (isCircular(from, dest)) {
             return Promise.reject(

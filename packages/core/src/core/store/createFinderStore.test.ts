@@ -68,7 +68,7 @@ describe("navigation history (B1/B2)", () => {
 
     await t.store.getState().goBack();
     expect(t.state().currentPath).toBe("/");
-    expect(t.c.pending("list")).toHaveLength(0); // cached, no refetch
+    expect(t.c.pending("list")).toHaveLength(0); // 命中缓存，不重复请求
     expect(selectCanGoForward(t.state())).toBe(true);
     expect(selectCanGoBack(t.state())).toBe(false);
 
@@ -221,7 +221,7 @@ describe("directory cache (B3)", () => {
     await t.loadRoot();
     t.store.getState().setSelection(["/notes.txt"]);
     const rename = t.store.getState().rename("/notes.txt", "renamed.txt");
-    t.c.emitChange("/"); // adapter notices its own mutation
+    t.c.emitChange("/"); // 适配器监听到了自身触发的变更
     expect(t.c.pending("list")).toHaveLength(0);
     t.c.resolveNext("move", file("/renamed.txt"));
     await rename;

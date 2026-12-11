@@ -3,13 +3,19 @@ import { normalizePath } from "../path.js";
 import type { GetState, OperationResult, SetState } from "./context.js";
 import type { OperationActions } from "./operations.js";
 
+/** 内部剪贴板相关动作接口 */
 export interface ClipboardActions {
+  /** 将指定路径以“复制”模式写入剪贴板 */
   copyToClipboard(paths: string[]): void;
+  /** 将指定路径以“剪切”模式写入剪贴板 */
   cutToClipboard(paths: string[]): void;
+  /** 将剪贴板中的条目粘贴到目标目录（默认为当前目录） */
   paste(toDir?: string): Promise<OperationResult>;
+  /** 清空剪贴板 */
   clearClipboard(): void;
 }
 
+/** 创建剪贴板动作集合 */
 export function createClipboardActions(
   set: SetState,
   get: GetState,

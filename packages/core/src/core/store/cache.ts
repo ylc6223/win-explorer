@@ -5,15 +5,17 @@ import { adapterFor, cacheFor, inflightKey } from "./context.js";
 import type { GetState, SetState, StoreContext } from "./context.js";
 import type { DirectoryState, FinderState, LocationCache } from "./state.js";
 
+/** 目录缓存加载与失效管理动作接口 */
 export interface CacheActions {
-  /** Load a directory listing into the cache (deduped, superseding, race-safe). */
+  /** 加载目录列表并写入缓存（内置去重、过期丢弃与并发竞态保护） */
   loadDirectory(path: string, opts?: { force?: boolean }): Promise<void>;
-  /** Fetch the next page of a paginated directory. */
+  /** 拉取分页目录的下一页内容 */
   loadMore(path: string): Promise<void>;
-  /** Mark directories stale and reload the ones currently on screen. */
+  /** 将指定目录标记为过期，并立即重新加载当前可见或已展开的目录 */
   invalidate(paths: string[]): void;
 }
 
+/** 局部更新指定位置下某个目录的缓存状态 */
 export function patchDirectory(
   set: SetState,
   locationId: string,
@@ -41,7 +43,7 @@ export function patchDirectory(
   });
 }
 
-/** Merge a listing into the cache, pruning entries that vanished. */
+/** 将新拉取的目录列表合并到缓存中，并清理已消失的子条目及其子树 */
 export function commitListing(
   state: FinderState,
   locationId: string,
@@ -89,7 +91,7 @@ export function commitListing(
   return patch;
 }
 
-/** Drop cached entries and directory listings that live under a removed path. */
+/** 从缓存中剔除已删除路径及其下属所有条目和目录记录 */
 function pruneRemoved(
   removed: Set<string>,
   entries: Record<string, FileItem>,
@@ -103,7 +105,7 @@ function pruneRemoved(
   }
 }
 
-/** Forget selection, expansion and editing state that points at vanished entries. */
+/** 清理指向已消失条目的选中态、展开态、焦点与重命名编辑态 */
 function reconcileUiState(
   state: FinderState,
   path: string,
@@ -138,6 +140,7 @@ function reconcileUiState(
   }
 }
 
+/** 创建目录缓存动作集合 */
 export function createCacheActions(set: SetState, get: GetState, ctx: StoreContext): CacheActions {
   const load = (
     locationId: string,
@@ -167,8 +170,7 @@ export function createCacheActions(set: SetState, get: GetState, ctx: StoreConte
           cursor: opts.cursor,
         });
         if (!isCurrent()) return;
-        // A reload of a paginated directory re-fetches as many pages as were
-        // loaded before, so the user does not lose their place.
+        // 重新加载分页目录时，按之前已加载的页数连续拉取，避免刷新后丢失浏览位置
         let pages = 1;
         const target = opts.cursor ? 1 : (opts.previousPages ?? 1);
         while (pages < target && result.cursor) {

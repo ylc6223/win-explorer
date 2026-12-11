@@ -1,22 +1,29 @@
 import { createVisibleItemsSelector } from "../selectors.js";
 import type { GetState, SetState } from "./context.js";
 
+/** 显式设置选区时的可选参数 */
 export interface SetSelectionOptions {
+  /** 指定新的 Shift 连选起点路径 */
   anchorPath?: string | null;
+  /** 指定新的键盘焦点路径 */
   focusedPath?: string | null;
 }
 
+/** 清空选区时的可选参数 */
 export interface ClearSelectionOptions {
   /** 为 true 时保留当前键盘焦点项，仅清空选中集合与连选起点 */
   preserveFocus?: boolean;
 }
 
+/** 区间连选时的可选参数 */
 export interface SelectRangeOptions {
   /** 为 true 时保留已有选中项并在其上追加区间（对应 Ctrl+Shift） */
   additive?: boolean;
 }
 
+/** 选区与焦点管理动作接口 */
 export interface SelectionActions {
+  /** 直接替换选中路径集合，并按需同步连选起点与焦点项 */
   setSelection(paths: Iterable<string>, opts?: SetSelectionOptions): void;
   /** 单击单选：仅选中该项，并同步设置连选起点与焦点项 */
   selectSingle(path: string): void;
@@ -26,11 +33,13 @@ export interface SelectionActions {
   selectRange(path: string, opts?: SelectRangeOptions): void;
   /** 仅更新键盘焦点项，不修改当前选中集合与连选起点 */
   setFocusedPath(path: string | null): void;
+  /** 清空当前选区 */
   clearSelection(opts?: ClearSelectionOptions): void;
   /** 选中当前目录中全部可见项 */
   selectAll(): void;
 }
 
+/** 创建选区与焦点管理动作集合 */
 export function createSelectionActions(set: SetState, get: GetState): SelectionActions {
   const visible = createVisibleItemsSelector();
   return {

@@ -37,7 +37,7 @@ describe("insertEntry", () => {
     insertEntry(d, file("/a/new.txt"));
     insertEntry(d, file("/a/new.txt"));
     expect(d.directories["/a"]?.paths).toEqual(["/a/b", "/a/x.txt", "/a/new.txt"]);
-    insertEntry(d, file("/unknown/y.txt")); // parent not loaded: entry only
+    insertEntry(d, file("/unknown/y.txt")); // 父目录未加载时仅写入条目缓存
     expect(d.entries["/unknown/y.txt"]).toBeDefined();
     expect(d.directories["/unknown"]).toBeUndefined();
   });

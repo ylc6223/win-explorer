@@ -24,6 +24,7 @@ import type { TreeActions } from "./tree.js";
 import { createEditingActions, createViewActions } from "./view.js";
 import type { EditingActions, ViewActions } from "./view.js";
 
+/** Store 对外暴露的所有动作集合 */
 export type FinderActions = NavigationActions &
   CacheActions &
   SelectionActions &
@@ -34,8 +35,10 @@ export type FinderActions = NavigationActions &
   ClipboardActions &
   OperationActions;
 
+/** 完整的文件管理器 Store 类型（状态 + 动作） */
 export type FinderStore = FinderState & FinderActions;
 
+/** 扩展了生命周期控制方法（`start` / `destroy`）的 Zustand Store API */
 export interface FinderStoreApi extends StoreApi<FinderStore> {
   /** 启动适配器监听并确保当前目录开始加载（幂等，可与 UI 副作用对称配合） */
   start(): void;
@@ -43,31 +46,41 @@ export interface FinderStoreApi extends StoreApi<FinderStore> {
   destroy(): void;
 }
 
+/** 创建 `FinderStore` 时的配置选项 */
 export interface FinderStoreOptions extends StoreCallbacks {
-  /** Shorthand for a single location with id "default". */
+  /** 单挂载位置的简写配置（自动生成 id 为 `"default"` 的位置） */
   adapter?: FileSystemAdapter;
+  /** 多挂载位置列表（与 `adapter` 二选一） */
   locations?: Location[];
+  /** 初始激活的位置 ID */
   initialLocationId?: string;
+  /** 初始打开的目录路径 */
   initialPath?: string;
+  /** 初始排序规则 */
   sort?: SortDescriptor;
+  /** 初始是否显示隐藏文件 */
   showHidden?: boolean;
+  /** 初始是否文件夹置顶 */
   foldersFirst?: boolean;
+  /** 自定义隐藏文件判断函数 */
   isHidden?: (item: FileItem) => boolean;
-  /** Max concurrent adapter calls per multi-item operation. Default 4. */
+  /** 批量操作时单个操作允许的最大并发适配器调用数，默认为 4 */
   concurrency?: number;
-  /** Debounce for `adapter.search`. Default 250ms. */
+  /** `adapter.search` 远程搜索的防抖延迟（毫秒），默认为 250 */
   searchDebounceMs?: number;
-  /** Load the initial directory immediately. Default true. */
+  /** 是否在创建时立即加载初始目录，默认为 true */
   autoLoad?: boolean;
   /** 是否在创建时立即订阅 adapter.watch，默认 true；设为 false 时由 start() 启动监听 */
   autoWatch?: boolean;
   /** 调用 destroy() 时是否一并调用 adapter.dispose()，默认 true；由外部管理适配器生命周期时可设为 false */
   disposeAdapter?: boolean;
+  /** 自定义 Store 实例唯一标识 */
   finderId?: string;
 }
 
 export type { OperationEvent, OperationResult } from "./context.js";
 
+/** 创建独立的文件管理器 Zustand Store 实例（无全局单例，支持多实例隔离） */
 export function createFinderStore(options: FinderStoreOptions = {}): FinderStoreApi {
   const locations: Location[] =
     options.locations ??

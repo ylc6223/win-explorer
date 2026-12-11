@@ -3,12 +3,15 @@ import { adapterFor, cacheFor } from "./context.js";
 import type { GetState, SetState, StoreContext } from "./context.js";
 import { EMPTY_SEARCH } from "./state.js";
 
+/** 搜索相关动作接口 */
 export interface SearchActions {
+  /** 更新搜索关键词（若适配器支持远程搜索则防抖触发，否则仅作本地过滤） */
   setQuery(query: string): void;
+  /** 清空搜索关键词并取消进行中的搜索请求 */
   clearSearch(): void;
 }
 
-/** Cancel any pending debounce timer and in-flight adapter search. */
+/** 取消所有待执行的搜索防抖定时器及在途适配器搜索请求 */
 export function cancelSearch(ctx: StoreContext): void {
   if (ctx.search.timer !== undefined) clearTimeout(ctx.search.timer);
   ctx.search.timer = undefined;
@@ -16,6 +19,7 @@ export function cancelSearch(ctx: StoreContext): void {
   ctx.search.controller = undefined;
 }
 
+/** 创建搜索动作集合 */
 export function createSearchActions(
   set: SetState,
   get: GetState,

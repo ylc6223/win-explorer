@@ -4,49 +4,71 @@ import type { FinderError } from "../errors.js";
 import type { FileSystemAdapter, Location, Unsubscribe } from "../types.js";
 import type { FinderState, LocationCache, OperationType } from "./state.js";
 
+/** 批量文件操作的汇总结果 */
 export interface OperationResult {
+  /** 操作成功的路径列表（例如创建、移动或复制后的目标路径） */
   ok: string[];
+  /** 操作失败的条目及对应错误 */
   failed: { path: string; error: FinderError }[];
 }
 
+/** 文件操作完成后的通知事件载荷 */
 export interface OperationEvent {
+  /** 操作类型 */
   type: OperationType;
+  /** 发生操作的挂载位置 ID */
   locationId: string;
+  /** 原始目标路径列表 */
   targets: string[];
+  /** 操作汇总结果 */
   result: OperationResult;
 }
 
+/** Store 生命周期与事件回调 */
 export interface StoreCallbacks {
+  /** 发生非中止类错误时触发 */
   onError?: (error: FinderError) => void;
+  /** 文件写操作完成时触发 */
   onOperation?: (event: OperationEvent) => void;
 }
 
+/** 经过默认值填充后的 Store 内部运行配置 */
 export interface ResolvedOptions extends StoreCallbacks {
+  /** 批量文件操作的最大并发数 */
   concurrency: number;
+  /** 远程搜索的防抖延迟（毫秒） */
   searchDebounceMs: number;
 }
 
+/** 记录某个目录正在进行的加载请求，用于去重与取消竞态 */
 interface Inflight {
   controller: AbortController;
   seq: number;
   promise: Promise<void>;
 }
 
-/** Mutable, closure-private bookkeeping that must never live in React-visible state. */
+/** 仅在闭包内部维护的可变运行时上下文，不暴露给外部响应式状态 */
 export interface StoreContext {
+  /** 按 `locationId:path` 索引的在途目录加载请求 */
   inflight: Map<string, Inflight>;
+  /** 目录请求递增序号，用于丢弃过期响应 */
   seq: number;
+  /** 文件写操作递增序号，用于生成 `pendingOperations` 键 */
   opSeq: number;
+  /** 搜索防抖定时器与在途取消控制器 */
   search: {
     timer?: ReturnType<typeof setTimeout>;
     controller?: AbortController;
   };
+  /** 当前位置的 `adapter.watch` 取消订阅函数 */
   watchUnsub?: Unsubscribe;
-  /** Watch events received while an operation is pending; flushed when it settles. */
+  /** 有写操作正在进行时收到的 watch 变更路径，待操作结束后统一刷新 */
   deferredInvalidations: Set<string>;
+  /** Store 运行配置 */
   options: ResolvedOptions;
 }
 
+/** 创建一份新的 Store 内部运行时上下文 */
 export function createStoreContext(options: ResolvedOptions): StoreContext {
   return {
     inflight: new Map(),
@@ -58,13 +80,17 @@ export function createStoreContext(options: ResolvedOptions): StoreContext {
   };
 }
 
+/** Zustand `setState` 类型别名 */
 export type SetState = StoreApi<FinderState>["setState"];
+/** Zustand `getState` 类型别名 */
 export type GetState = StoreApi<FinderState>["getState"];
 
+/** 生成在途目录请求的唯一键 */
 export function inflightKey(locationId: string, path: string): string {
   return `${locationId}:${path}`;
 }
 
+/** 根据 ID 查找挂载位置，不存在时抛出异常 */
 export function locationOf(
   state: FinderState,
   locationId: string = state.currentLocationId
@@ -76,10 +102,12 @@ export function locationOf(
   return location;
 }
 
+/** 获取指定位置对应的文件系统适配器 */
 export function adapterFor(state: FinderState, locationId?: string): FileSystemAdapter {
   return locationOf(state, locationId).adapter;
 }
 
+/** 获取指定位置的本地缓存对象（尚未初始化时返回空壳对象） */
 export function cacheFor(
   state: FinderState,
   locationId: string = state.currentLocationId

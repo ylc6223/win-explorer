@@ -3,20 +3,27 @@ import type { FileItem } from "../types.js";
 import type { DirectoryState, LocationCache } from "./state.js";
 
 /**
- * Mutable working copy of the parts of state an operation may patch. All
- * helpers are pure functions over this draft so they can be unit-tested
- * without a store.
+ * 文件写操作可能修改到的那部分状态的可变工作副本。
+ * 所有辅助函数均为操作该草稿对象的纯逻辑，便于在不启动完整 Store 的情况下进行单元测试。
  */
 export interface Draft {
+  /** 条目缓存浅拷贝 */
   entries: Record<string, FileItem>;
+  /** 目录缓存浅拷贝 */
   directories: Record<string, DirectoryState>;
+  /** 选中路径集合拷贝 */
   selectedPaths: Set<string>;
+  /** Shift 连选起点路径 */
   anchorPath: string | null;
+  /** 当前键盘焦点路径 */
   focusedPath: string | null;
+  /** 已展开目录集合拷贝 */
   expandedPaths: Set<string>;
+  /** 当前重命名编辑态路径 */
   editingPath: string | null;
 }
 
+/** 基于当前位置缓存与 UI 交互状态创建一份可变草稿 */
 export function createDraft(
   cache: LocationCache,
   selectedPaths: ReadonlySet<string>,
@@ -36,7 +43,7 @@ export function createDraft(
   };
 }
 
-/** Add or replace an entry and register it in its parent's listing if that is loaded. */
+/** 新增或覆盖一个条目，并在其父目录已加载时将其路径登记到父目录列表中 */
 export function insertEntry(draft: Draft, item: FileItem): void {
   draft.entries[item.path] = item;
   const parent = dirname(item.path);
@@ -47,8 +54,8 @@ export function insertEntry(draft: Draft, item: FileItem): void {
 }
 
 /**
- * Remove every entry, directory listing, selection and expansion under any of
- * `roots` (inclusive). One pass over the cache: O(entries * depth).
+ * 递归移除 `roots` 及其子树下的所有条目缓存、目录记录、选中态与展开态。
+ * 单次遍历完成，复杂度为 O(entries * depth)。
  */
 export function removeSubtrees(draft: Draft, roots: Iterable<string>): void {
   const removed = new Set(roots);
@@ -96,9 +103,9 @@ export function removeSubtrees(draft: Draft, roots: Iterable<string>): void {
 }
 
 /**
- * Rebase every cached path under each `from` to its new location. `moves`
- * maps old path -> the adapter's returned item at the new path. Selection and
- * expansion follow the moved items. One pass: O(entries * depth).
+ * 将每个移动源路径 `from` 及其子树下的所有缓存路径重定向到新路径。
+ * `moves` 映射 `旧路径 -> 适配器返回的新条目`；选中态与展开态会自动跟随迁移。
+ * 单次遍历完成，复杂度为 O(entries * depth)。
  */
 export function moveSubtrees(draft: Draft, moves: ReadonlyMap<string, FileItem>): void {
   if (moves.size === 0) return;
@@ -156,7 +163,7 @@ export function moveSubtrees(draft: Draft, moves: ReadonlyMap<string, FileItem>)
   }
 }
 
-/** True when moving/copying `source` into `targetDir` would nest it inside itself. */
+/** 判断将 `source` 移动或复制到 `targetDir` 是否会造成自身嵌套自身的循环 */
 export function isCircular(source: string, targetDir: string): boolean {
   return isSameOrAncestor(source, targetDir);
 }
