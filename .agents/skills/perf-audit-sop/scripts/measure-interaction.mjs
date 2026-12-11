@@ -260,6 +260,9 @@ async function measureMarquee(page, cdp, label, viewportSelector) {
 
   const startX = box.x + box.width - 28;
   const startY = box.y + 42;
+  const targetLeftX = box.x + 120;
+  const spanX = Math.max(240, startX - targetLeftX);
+  const spanY = Math.min(420, box.height - 80);
   await page.mouse.move(startX, startY);
   await page.mouse.down();
 
@@ -267,8 +270,8 @@ async function measureMarquee(page, cdp, label, viewportSelector) {
   while (Date.now() - t0 < 3000) {
     const progress = ((Date.now() - t0) % 1500) / 1500;
     const wave = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
-    const x = startX - wave * Math.min(480, box.width - 80);
-    const y = startY + wave * Math.min(360, box.height - 80);
+    const x = startX - wave * spanX;
+    const y = startY + wave * spanY;
     await page.mouse.move(x, y);
     await new Promise((r) => setTimeout(r, 8));
   }
@@ -298,11 +301,13 @@ async function measureHighFreqMarquee(page, cdp, label, viewportSelector) {
   const before = toMetricMap((await cdp.send("Performance.getMetrics")).metrics);
   const startX = box.x + box.width - 28;
   const startY = box.y + 42;
+  const spanX = Math.max(240, startX - (box.x + 120));
+  const spanY = Math.min(420, box.height - 80);
   await page.mouse.move(startX, startY);
   await page.mouse.down();
 
   const raw = await page.evaluate(
-    async ({ sx, sy, w, h }) => {
+    async ({ sx, sy, dx, dy }) => {
       const deltas = [];
       let running = true;
       let last = performance.now();
@@ -328,8 +333,8 @@ async function measureHighFreqMarquee(page, cdp, label, viewportSelector) {
           for (let k = 0; k < 2; k++) {
             const progress = ((elapsed + k * 4) % 1500) / 1500;
             const wave = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
-            const x = sx - wave * Math.min(480, w - 80);
-            const y = sy + wave * Math.min(360, h - 80);
+            const x = sx - wave * dx;
+            const y = sy + wave * dy;
             window.dispatchEvent(
               new PointerEvent("pointermove", {
                 bubbles: true,
@@ -347,7 +352,7 @@ async function measureHighFreqMarquee(page, cdp, label, viewportSelector) {
       running = false;
       return { deltas, events };
     },
-    { sx: startX, sy: startY, w: box.width, h: box.height }
+    { sx: startX, sy: startY, dx: spanX, dy: spanY }
   );
 
   await page.mouse.up();
