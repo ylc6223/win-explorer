@@ -11,14 +11,15 @@ export function readOnlyAdapter(adapter: FileSystemAdapter): FileSystemAdapter {
   const view: FileSystemAdapter = {
     list: (path, opts) => adapter.list(path, opts),
   };
-  if (adapter.stat) view.stat = (path, opts) => adapter.stat?.(path, opts) as never;
-  if (adapter.readFile) view.readFile = (path, opts) => adapter.readFile?.(path, opts) as never;
-  if (adapter.getDownloadUrl) {
-    view.getDownloadUrl = (path, opts) => adapter.getDownloadUrl?.(path, opts) as never;
+  const { stat, readFile, getDownloadUrl, search, watch, dispose } = adapter;
+  if (stat) view.stat = (path, opts) => stat.call(adapter, path, opts);
+  if (readFile) view.readFile = (path, opts) => readFile.call(adapter, path, opts);
+  if (getDownloadUrl) {
+    view.getDownloadUrl = (path, opts) => getDownloadUrl.call(adapter, path, opts);
   }
-  if (adapter.search) view.search = (query, opts) => adapter.search?.(query, opts) as never;
-  if (adapter.watch) view.watch = (cb) => adapter.watch?.(cb) as never;
-  if (adapter.dispose) view.dispose = () => adapter.dispose?.();
+  if (search) view.search = (query, opts) => search.call(adapter, query, opts);
+  if (watch) view.watch = (cb) => watch.call(adapter, cb);
+  if (dispose) view.dispose = () => dispose.call(adapter);
   return view;
 }
 

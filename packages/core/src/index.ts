@@ -5,7 +5,7 @@
  * 内存适配器请从 `@win-explorer/core/memory` 子路径按需导入。
  */
 
-export const CORE_VERSION = "0.1.0";
+export const CORE_VERSION = "0.0.1";
 
 // ---- Actions 与快捷键 -----------------------------------------------------
 export {

@@ -2,7 +2,7 @@ import type { StoreApi } from "zustand/vanilla";
 
 import type { FinderError } from "../errors.js";
 import type { FileSystemAdapter, Location, Unsubscribe } from "../types.js";
-import type { FinderState, LocationCache, OperationType } from "./state.js";
+import { EMPTY_CACHE, type FinderState, type LocationCache, type OperationType } from "./state.js";
 
 /** 批量文件操作的汇总结果 */
 export interface OperationResult {
@@ -112,5 +112,5 @@ export function cacheFor(
   state: FinderState,
   locationId: string = state.currentLocationId
 ): LocationCache {
-  return state.cache[locationId] ?? { entries: {}, directories: {} };
+  return state.cache[locationId] ?? EMPTY_CACHE;
 }

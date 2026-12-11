@@ -7,7 +7,7 @@ export function formatFileSize(
   options: { decimals?: number; fallback?: string } = {}
 ): string {
   const { decimals = 1, fallback = "-" } = options;
-  if (bytes === undefined || !Number.isFinite(bytes)) return fallback;
+  if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0) return fallback;
   if (bytes < 1024) return `${bytes} B`;
   let value = bytes;
   let unit = 0;

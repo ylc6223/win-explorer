@@ -5,7 +5,7 @@ import { MemoryAdapter } from "./memory.js";
 
 describe("@win-explorer/core 集成校验", () => {
   it("应正确导出核心版本号且主入口不包含内存适配器", () => {
-    expect(CORE_VERSION).toBe("0.1.0");
+    expect(CORE_VERSION).toBe("0.0.1");
     expect("MemoryAdapter" in coreMain).toBe(false);
     expect("VirtualFS" in coreMain).toBe(false);
   });
