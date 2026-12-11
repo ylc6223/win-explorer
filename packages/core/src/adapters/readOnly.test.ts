@@ -23,7 +23,7 @@ describe("readOnlyAdapter", () => {
     });
     expect((await ro.list("/")).items.map((i) => i.name)).toEqual(["a.txt"]);
     await expect((await ro.readFile?.("/a.txt"))?.text()).resolves.toBe("hi");
-    // The underlying adapter still works.
+    // 底层原始适配器本身不受影响，仍可正常写入
     await inner.createFile("/b.txt");
     expect((await ro.list("/")).items).toHaveLength(2);
   });

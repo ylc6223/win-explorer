@@ -3,20 +3,22 @@ import { describe, expect, it } from "vitest";
 import { FinderError } from "../../core/errors.js";
 import type { FileItem, FileSystemAdapter } from "../../core/types.js";
 
+/** 适配器契约测试套件配置 */
 export interface AdapterContractOptions {
   /**
-   * Create a fresh adapter whose root contains exactly:
-   *   /docs/            (directory)
-   *   /docs/readme.md   (file, content "hello")
-   *   /docs/nested/     (directory)
-   *   /docs/nested/deep.txt (file)
-   *   /notes.txt        (file)
+   * 创建一个全新的适配器实例，其根目录下应恰好包含以下初始结构：
+   *   /docs/                （目录）
+   *   /docs/readme.md       （文件，内容为 "hello"）
+   *   /docs/nested/         （目录）
+   *   /docs/nested/deep.txt （文件）
+   *   /notes.txt            （文件）
    */
   create: () => FileSystemAdapter | Promise<FileSystemAdapter>;
-  /** Called after each test. */
+  /** 每个用例执行完毕后的清理回调 */
   destroy?: (adapter: FileSystemAdapter) => void | Promise<void>;
 }
 
+/** 适配器契约测试标准种子目录树 */
 export const CONTRACT_SEED = {
   docs: {
     "readme.md": "hello",
@@ -25,6 +27,7 @@ export const CONTRACT_SEED = {
   "notes.txt": "notes",
 };
 
+/** 沿分页游标拉取指定目录下的全部条目 */
 async function listAll(adapter: FileSystemAdapter, path: string): Promise<FileItem[]> {
   const items: FileItem[] = [];
   let cursor: string | undefined;
@@ -36,12 +39,12 @@ async function listAll(adapter: FileSystemAdapter, path: string): Promise<FileIt
   return items;
 }
 
+/** 提取并按字典序排列条目名称列表，便于断言比较 */
 const names = (items: FileItem[]) => items.map((i) => i.name).sort();
 
 /**
- * The `FinderError` code `promise` rejected with, for `expect(...).toBe(code)`.
- * A non-`FinderError` rejection is returned as-is and a resolution reports
- * `"<resolved>"`, so either shows up in the failure message.
+ * 提取 Promise 被拒绝时的 `FinderError` 错误码，供 `expect(...).toBe(code)` 使用。
+ * 若拒绝的不是 `FinderError` 则原样返回；若意外 resolve 则返回 `"<resolved>"`，方便在失败信息中定位。
  */
 async function rejectionCode(promise: Promise<unknown>): Promise<unknown> {
   try {
@@ -53,8 +56,8 @@ async function rejectionCode(promise: Promise<unknown>): Promise<unknown> {
 }
 
 /**
- * Conformance suite for `FileSystemAdapter` implementations. Sections for
- * optional methods are skipped when the adapter does not implement them.
+ * `FileSystemAdapter` 一致性契约测试套件。
+ * 当适配器未实现某个可选方法时，对应的测试段会自动跳过。
  */
 export function describeAdapterContract(name: string, options: AdapterContractOptions): void {
   describe(`${name} adapter contract`, () => {

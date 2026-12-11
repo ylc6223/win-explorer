@@ -1,15 +1,14 @@
 import type { SeedTree } from "../memory/virtualFs.js";
 
-/** The subset of `FileSystemWritableFileStream` the adapter uses. */
+/** 适配器实际使用的 `FileSystemWritableFileStream` 最小子集接口 */
 export interface FakeWritable {
   write: (chunk: BlobPart) => Promise<void>;
   close: () => Promise<void>;
 }
 
 /**
- * In-memory stand-ins for the File System Access API handles, close enough
- * to run the adapter contract in node. Errors use the same DOMException names
- * as browsers.
+ * File System Access API 文件句柄的内存模拟实现，
+ * 行为与错误名（`DOMException`）尽量对齐浏览器规范，便于在 Node 环境下运行契约测试。
  */
 export class FakeFileHandle {
   readonly kind = "file" as const;
@@ -45,13 +44,15 @@ export class FakeFileHandle {
   }
 }
 
+/** 模拟目录句柄的配置选项 */
 export interface FakeDirectoryOptions {
-  /** Implement the (Chromium) `move()` on file handles. */
+  /** 是否在文件句柄上提供 Chromium 扩展的 `move()` 方法 */
   supportsMove?: boolean;
-  /** What `queryPermission` returns. */
+  /** `queryPermission` / `requestPermission` 返回的权限状态 */
   permission?: PermissionState;
 }
 
+/** File System Access API 目录句柄的内存模拟实现 */
 export class FakeDirectoryHandle {
   readonly kind = "directory" as const;
   readonly children: Map<string, FakeFileHandle | FakeDirectoryHandle> = new Map<
@@ -147,7 +148,7 @@ export class FakeDirectoryHandle {
   }
 }
 
-/** Build a fake directory tree from the same seed shape `MemoryAdapter` uses. */
+/** 使用与 `MemoryAdapter` 相同的 `SeedTree` 结构构造模拟目录句柄树 */
 export function fakeDirectoryFromSeed(
   seed: SeedTree,
   options: FakeDirectoryOptions = {},

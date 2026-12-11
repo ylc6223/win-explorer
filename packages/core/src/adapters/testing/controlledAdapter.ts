@@ -1,23 +1,33 @@
 import { FinderError } from "../../core/errors.js";
 import type { FileItem, FileSystemAdapter, ListResult } from "../../core/types.js";
 
+/** 被可控适配器捕获的单次调用记录 */
 export interface ControlledCall {
+  /** 调用的适配器方法名 */
   method: string;
+  /** 传入的实参列表 */
   args: unknown[];
+  /** 请求携带的取消信号（若有） */
   signal: AbortSignal | undefined;
+  /** 手动以成功值结束该次调用 */
   resolve: (value: unknown) => void;
+  /** 手动以错误拒绝该次调用 */
   reject: (error: Error) => void;
 }
 
+/** 可控测试适配器句柄 */
 export interface ControlledAdapter {
+  /** 供 Store 使用的适配器实例 */
   adapter: FileSystemAdapter;
+  /** 历史上被调用过的所有记录 */
   calls: ControlledCall[];
-  /** Calls not yet settled. */
+  /** 获取尚未结束（未 resolve/reject）的调用列表 */
   pending(method?: string): ControlledCall[];
-  /** Resolve the oldest pending call for `method`. */
+  /** 以成功值结束指定方法最早的一条在途调用 */
   resolveNext(method: string, value?: unknown): ControlledCall;
+  /** 以错误拒绝指定方法最早的一条在途调用 */
   rejectNext(method: string, error: Error): ControlledCall;
-  /** Emit a watch event to subscribers. */
+  /** 向所有 `watch` 订阅者广播一条目录变更事件 */
   emitChange(path: string): void;
 }
 
@@ -35,8 +45,8 @@ const METHODS = [
 ] as const;
 
 /**
- * An adapter whose every call returns a promise you settle by hand, so tests
- * can resolve responses out of order and assert abort behavior.
+ * 创建一个可控测试适配器：每次方法调用都返回由测试代码手动决议的 Promise，
+ * 便于模拟乱序响应、并发竞态与 `AbortSignal` 取消行为。
  */
 export function createControlledAdapter(
   options: { methods?: readonly string[]; watch?: boolean } = {}
@@ -111,6 +121,7 @@ export function createControlledAdapter(
   };
 }
 
+/** 构造测试用文件条目 */
 export const file = (path: string, extra: Partial<FileItem> = {}): FileItem => ({
   path,
   name: path.slice(path.lastIndexOf("/") + 1),
@@ -118,6 +129,7 @@ export const file = (path: string, extra: Partial<FileItem> = {}): FileItem => (
   ...extra,
 });
 
+/** 构造测试用目录条目 */
 export const dir = (path: string, extra: Partial<FileItem> = {}): FileItem => ({
   path,
   name: path.slice(path.lastIndexOf("/") + 1),
@@ -125,9 +137,10 @@ export const dir = (path: string, extra: Partial<FileItem> = {}): FileItem => ({
   ...extra,
 });
 
+/** 构造测试用目录列表返回结果 */
 export const listing = (...items: FileItem[]): ListResult => ({ items });
 
-/** Let pending microtasks run. */
+/** 等待当前待处理的微任务队列执行完毕 */
 export const flush = (): Promise<void> =>
   new Promise((resolve) => {
     setTimeout(resolve, 0);

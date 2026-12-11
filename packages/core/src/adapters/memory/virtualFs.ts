@@ -9,33 +9,40 @@ import {
 } from "../../core/path.js";
 import type { FileItem, Unsubscribe } from "../../core/types.js";
 
-/** Nested object literal used to seed a VirtualFS: strings are file contents, objects are directories. */
+/** 用于初始化 `VirtualFS` 的嵌套对象字面量：字符串表示文件内容，嵌套对象表示子目录 */
 export interface SeedTree {
   [name: string]: string | SeedTree;
 }
 
+/** `VirtualFS` 可序列化的快照结构 */
 export interface VfsSnapshot {
+  /** 快照格式版本号 */
   v: 1;
+  /** 除根目录外的所有节点及其可选文本内容 */
   nodes: { item: FileItem; content?: string }[];
 }
 
+/** 内部存储的单个文件系统节点 */
 interface VfsNode {
   item: FileItem;
   content?: string;
 }
 
+/** `VirtualFS` 构造配置 */
 export interface VirtualFSOptions {
+  /** 初始目录树数据 */
   seed?: SeedTree;
+  /** 从既有快照恢复数据（优先级高于 `seed`） */
   snapshot?: VfsSnapshot;
-  /** Clock used for timestamps (tests). */
+  /** 自定义时钟函数（主要用于单元测试固定时间戳） */
   now?: () => number;
 }
 
 const encoder = new TextEncoder();
 
 /**
- * Synchronous in-memory filesystem with a parent -> children index, so lookups
- * never rely on string-prefix matching. Throws `FinderError`s.
+ * 同步内存虚拟文件系统。
+ * 内部维护 `父目录 -> 子项名称集合` 索引，避免路径查询依赖字符串前缀扫描；所有错误均抛出 `FinderError`。
  */
 export class VirtualFS {
   private readonly nodes = new Map<string, VfsNode>();
@@ -53,6 +60,7 @@ export class VirtualFS {
     }
   }
 
+  /** 从 JSON 字符串反序列化恢复 `VirtualFS` 实例 */
   static fromJSON(
     json: string,
     options: Omit<VirtualFSOptions, "snapshot" | "seed"> = {}
@@ -64,6 +72,7 @@ export class VirtualFS {
     return new VirtualFS({ ...options, snapshot });
   }
 
+  /** 导出当前文件系统状态为可序列化快照 */
   toJSON(): VfsSnapshot {
     const nodes: VfsSnapshot["nodes"] = [];
     for (const [path, node] of this.nodes) {
@@ -77,6 +86,7 @@ export class VirtualFS {
     return { v: 1, nodes };
   }
 
+  /** 订阅目录变更事件（回调参数为发生变化的目录路径） */
   subscribe(listener: (dirPath: string) => void): Unsubscribe {
     this.listeners.add(listener);
     return () => {
@@ -253,7 +263,7 @@ export class VirtualFS {
     return results;
   }
 
-  // ---- internals ---------------------------------------------------------
+  // ---- 内部辅助方法 -------------------------------------------------------
 
   private seed(base: string, tree: SeedTree) {
     for (const [name, value] of Object.entries(tree)) {
@@ -363,7 +373,7 @@ export class VirtualFS {
     this.children.get(dirname(path))?.delete(node.item.name);
   }
 
-  /** Depth-first list of `root` and all its descendants (children before parents for safe deletion). */
+  /** 后序深度优先遍历 `root` 及其所有后代路径（子项先于父项，便于安全删除） */
   private subtree(root: string): string[] {
     const result: string[] = [];
     const visit = (path: string) => {
