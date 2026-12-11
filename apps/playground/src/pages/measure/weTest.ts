@@ -77,15 +77,75 @@ function getEntry(path: string, signal?: AbortSignal): FileItem {
   return item;
 }
 
-/** 只提供对比所需的文件元数据。无需分配与样本文件等大的内容。 */
+/** 提供对比所需的文件元数据，并支持轻量内存写操作以演示 M3 新建/改名/右键菜单等交互。 */
 export const weTestAdapter: FileSystemAdapter = {
   async list(path, opts) {
     if (getEntry(path, opts?.signal).kind !== "directory") {
       throw new FinderError("not_found", "此路径不是文件夹。", { path });
     }
-    return { items: entries.filter((item) => item.path !== path && dirname(item.path) === path) };
+    return {
+      items: [...entriesByPath.values()].filter(
+        (item) => item.path !== path && dirname(item.path) === path
+      ),
+    };
   },
   async stat(path, opts) {
     return getEntry(path, opts?.signal);
+  },
+  async createDirectory(path, opts) {
+    throwIfAborted(opts?.signal, path);
+    if (entriesByPath.has(path)) {
+      throw new FinderError("exists", "同名文件夹已存在。", { path });
+    }
+    const item: FileItem = {
+      path,
+      name: basename(path),
+      kind: "directory",
+      hasChildren: false,
+      ...dates,
+    };
+    entriesByPath.set(path, item);
+    return item;
+  },
+  async createFile(path, opts) {
+    throwIfAborted(opts?.signal, path);
+    if (entriesByPath.has(path)) {
+      throw new FinderError("exists", "同名文件已存在。", { path });
+    }
+    const item: FileItem = {
+      path,
+      name: basename(path),
+      kind: "file",
+      size: 0,
+      ...dates,
+    };
+    entriesByPath.set(path, item);
+    return item;
+  },
+  async move(from, to, opts) {
+    throwIfAborted(opts?.signal, from);
+    const existing = getEntry(from, opts?.signal);
+    if (entriesByPath.has(to)) {
+      throw new FinderError("exists", "目标路径已存在。", { path: to });
+    }
+    const moved: FileItem = { ...existing, path: to, name: basename(to) };
+    entriesByPath.delete(from);
+    entriesByPath.set(to, moved);
+    return moved;
+  },
+  async copy(from, to, opts) {
+    throwIfAborted(opts?.signal, from);
+    const existing = getEntry(from, opts?.signal);
+    if (entriesByPath.has(to)) {
+      throw new FinderError("exists", "目标路径已存在。", { path: to });
+    }
+    const copied: FileItem = { ...existing, path: to, name: basename(to) };
+    entriesByPath.set(to, copied);
+    return copied;
+  },
+  async delete(path, opts) {
+    throwIfAborted(opts?.signal, path);
+    getEntry(path, opts?.signal);
+    entriesByPath.delete(path);
   },
 };

@@ -72,10 +72,7 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
   }, []);
 
   const handleSelectionChange = useCallback((tabId: string, items: FileItem[]) => {
-    console.log(
-      `[ExplorerPage] onSelectionChange (${tabId})：${items.length} 项`,
-      items.map((item) => item.path)
-    );
+    console.log(`[ExplorerPage] onSelectionChange (${tabId})：${items.length} 项`);
   }, []);
 
   const handleAddTab = useCallback(() => {
