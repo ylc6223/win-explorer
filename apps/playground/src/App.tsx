@@ -1,5 +1,6 @@
 import type { MaterialPreset, ThemePreset } from "@win-explorer/ui";
 import { useEffect, useState } from "react";
+import { FpsMeter } from "./components/FpsMeter";
 import { HomePage } from "./pages/HomePage";
 import { DEMO_ROUTES, navigateTo, readHashPath } from "./routes";
 
@@ -66,6 +67,7 @@ export function App() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <FpsMeter />
           <button
             type="button"
             onClick={() => setTheme(theme === "win11-light" ? "win11-dark" : "win11-light")}
