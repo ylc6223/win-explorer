@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { splitExtension, uniqueName, validateName } from "./naming.js";
+import { splitExtension, uniqueName, validateName, validateWindowsName } from "./naming.js";
 
 describe("splitExtension", () => {
   it("handles dotfiles and multi-dot names", () => {
@@ -28,5 +28,18 @@ describe("validateName", () => {
     expect(validateName("a/b")).not.toBeNull();
     expect(validateName("..")).not.toBeNull();
     expect(validateName(" a")).not.toBeNull();
+  });
+});
+
+describe("validateWindowsName", () => {
+  it("validates Windows illegal characters and trailing dots", () => {
+    expect(validateWindowsName("工作汇报.docx")).toBeNull();
+    expect(validateWindowsName("")).not.toBeNull();
+    expect(validateWindowsName("a:b.txt")).not.toBeNull();
+    expect(validateWindowsName("a?b.txt")).not.toBeNull();
+    expect(validateWindowsName("a*b.txt")).not.toBeNull();
+    expect(validateWindowsName("a<b.txt")).not.toBeNull();
+    expect(validateWindowsName("notes.")).not.toBeNull();
+    expect(validateWindowsName(" notes")).not.toBeNull();
   });
 });

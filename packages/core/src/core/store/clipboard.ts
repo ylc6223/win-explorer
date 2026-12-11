@@ -1,7 +1,7 @@
 import { FinderError } from "../errors.js";
 import { normalizePath } from "../path.js";
 import type { GetState, OperationResult, SetState } from "./context.js";
-import type { OperationActions } from "./operations.js";
+import type { OperationActions, TransferOptions } from "./operations.js";
 
 /** 内部剪贴板相关动作接口 */
 export interface ClipboardActions {
@@ -10,7 +10,7 @@ export interface ClipboardActions {
   /** 将指定路径以“剪切”模式写入剪贴板 */
   cutToClipboard(paths: string[]): void;
   /** 将剪贴板中的条目粘贴到目标目录（默认为当前目录） */
-  paste(toDir?: string): Promise<OperationResult>;
+  paste(toDir?: string, opts?: TransferOptions): Promise<OperationResult>;
   /** 清空剪贴板 */
   clearClipboard(): void;
 }
@@ -40,7 +40,7 @@ export function createClipboardActions(
     clearClipboard: () => {
       set({ clipboard: null });
     },
-    paste: async (toDir) => {
+    paste: async (toDir, opts) => {
       const state = get();
       const clipboard = state.clipboard;
       const dest = normalizePath(toDir ?? state.currentPath);
@@ -51,9 +51,9 @@ export function createClipboardActions(
         throw new FinderError("unsupported", "Pasting between locations is not supported");
       }
       if (clipboard.mode === "copy") {
-        return ops.copy(clipboard.paths, dest);
+        return ops.copy(clipboard.paths, dest, opts);
       }
-      const result = await ops.move(clipboard.paths, dest);
+      const result = await ops.move(clipboard.paths, dest, opts);
       if (result.failed.length === 0) set({ clipboard: null });
       return result;
     },

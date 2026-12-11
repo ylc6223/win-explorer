@@ -48,6 +48,18 @@ export function actionTargets(state: FinderState, ctx: ActionContext): string[] 
 const entry = (state: FinderState, path: string) =>
   state.cache[state.currentLocationId]?.entries[path];
 
+/** 检查条目是否允许重命名（缺省视为允许） */
+const canRenameItem = (state: FinderState, path: string): boolean =>
+  entry(state, path)?.permissions?.canRename !== false;
+
+/** 检查条目是否允许删除或移出（缺省视为允许） */
+const canDeleteItem = (state: FinderState, path: string): boolean =>
+  entry(state, path)?.permissions?.canDelete !== false;
+
+/** 检查目录是否允许写入（缺省视为允许） */
+const canWriteDir = (state: FinderState, dirPath: string): boolean =>
+  entry(state, dirPath)?.permissions?.canWrite !== false;
+
 /** 所有内置标准动作的注册表 */
 export const finderActions: Record<FinderActionName, FinderActionDef> = {
   back: {
@@ -87,7 +99,7 @@ export const finderActions: Record<FinderActionName, FinderActionDef> = {
     },
   },
   newFile: {
-    isEnabled: (s) => s.capabilities.createFile,
+    isEnabled: (s) => s.capabilities.createFile && canWriteDir(s, s.currentPath),
     run: async (store) => {
       const item = await store.getState().createFile();
       store.getState().setSelection([item.path]);
@@ -95,7 +107,7 @@ export const finderActions: Record<FinderActionName, FinderActionDef> = {
     },
   },
   newFolder: {
-    isEnabled: (s) => s.capabilities.createDirectory,
+    isEnabled: (s) => s.capabilities.createDirectory && canWriteDir(s, s.currentPath),
     run: async (store) => {
       const item = await store.getState().createDirectory();
       store.getState().setSelection([item.path]);
@@ -103,14 +115,22 @@ export const finderActions: Record<FinderActionName, FinderActionDef> = {
     },
   },
   rename: {
-    isEnabled: (s, _c, ctx) => s.capabilities.move && actionTargets(s, ctx).length === 1,
+    isEnabled: (s, _c, ctx) => {
+      if (!s.capabilities.move) return false;
+      const targets = actionTargets(s, ctx);
+      return targets.length === 1 && canRenameItem(s, targets[0] as string);
+    },
     run: (store, _c, ctx) => {
       const path = actionTargets(store.getState(), ctx)[0];
       if (path) store.getState().startEditing(path);
     },
   },
   delete: {
-    isEnabled: (s, _c, ctx) => s.capabilities.delete && actionTargets(s, ctx).length > 0,
+    isEnabled: (s, _c, ctx) => {
+      if (!s.capabilities.delete) return false;
+      const targets = actionTargets(s, ctx);
+      return targets.length > 0 && targets.every((path) => canDeleteItem(s, path));
+    },
     run: (store, _c, ctx) => store.getState().deleteItems(actionTargets(store.getState(), ctx)),
   },
   copy: {
@@ -120,16 +140,25 @@ export const finderActions: Record<FinderActionName, FinderActionDef> = {
     },
   },
   cut: {
-    isEnabled: (s, _c, ctx) => s.capabilities.move && actionTargets(s, ctx).length > 0,
+    isEnabled: (s, _c, ctx) => {
+      if (!s.capabilities.move) return false;
+      const targets = actionTargets(s, ctx);
+      return targets.length > 0 && targets.every((path) => canDeleteItem(s, path));
+    },
     run: (store, _c, ctx) => {
       store.getState().cutToClipboard(actionTargets(store.getState(), ctx));
     },
   },
   paste: {
-    isEnabled: (s) => {
+    isEnabled: (s, _c, ctx) => {
       const clipboard = s.clipboard;
       if (!clipboard || clipboard.paths.length === 0) return false;
-      return clipboard.mode === "copy" ? s.capabilities.copy : s.capabilities.move;
+      if (clipboard.locationId !== s.currentLocationId) return false;
+      const hasCap = clipboard.mode === "copy" ? s.capabilities.copy : s.capabilities.move;
+      if (!hasCap) return false;
+      const target = ctx.targetPath ? entry(s, ctx.targetPath) : undefined;
+      const dest = target?.kind === "directory" ? target.path : s.currentPath;
+      return canWriteDir(s, dest);
     },
     run: (store, _c, ctx) => {
       const state = store.getState();

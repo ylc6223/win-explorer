@@ -32,11 +32,27 @@ export function isHiddenName(name: string): boolean {
 /** 禁止出现在文件名中的路径分隔符正则 */
 const INVALID_NAME = /[/\\]/u;
 
+/** Windows 保留非法字符正则（含控制字符 0x00~0x1f） */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: 需要拦截 ASCII 控制字符作为非法文件名。
+const INVALID_WINDOWS_NAME = /[<>:"/\\|?*\x00-\x1f]/u;
+
 /** 校验文件名合法性：合法时返回 `null`，否则返回错误提示信息 */
 export function validateName(name: string): string | null {
   if (name.length === 0) return "Name cannot be empty";
   if (name === "." || name === "..") return "Name is reserved";
   if (INVALID_NAME.test(name)) return "Name cannot contain slashes";
   if (name.trim() !== name) return "Name cannot start or end with whitespace";
+  return null;
+}
+
+/** 校验 Windows 风格文件名合法性：合法返回 `null`，否则返回面向用户的简体中文提示 */
+export function validateWindowsName(name: string): string | null {
+  if (name.length === 0) return "名称不能为空";
+  if (name === "." || name === "..") return "不能使用系统保留名称";
+  if (INVALID_WINDOWS_NAME.test(name)) {
+    return '名称不能包含下列任何字符：\\ / : * ? " < > |';
+  }
+  if (name.trim() !== name) return "名称不能以空格开头或结尾";
+  if (name.endsWith(".")) return "名称不能以句点结尾";
   return null;
 }

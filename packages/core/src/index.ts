@@ -38,7 +38,13 @@ export { mapWithConcurrency } from "./core/concurrency.js";
 export { FinderError, type FinderErrorCode, throwIfAborted, toFinderError } from "./core/errors.js";
 export { formatItemType } from "./core/fileType.js";
 export { formatDate, formatFileSize } from "./core/format.js";
-export { isHiddenName, splitExtension, uniqueName, validateName } from "./core/naming.js";
+export {
+  isHiddenName,
+  splitExtension,
+  uniqueName,
+  validateName,
+  validateWindowsName,
+} from "./core/naming.js";
 export {
   ancestorsOf,
   basename,
@@ -85,6 +91,7 @@ export {
   type OperationEvent,
   type OperationResult,
 } from "./core/store/createFinderStore.js";
+export type { ConflictResolution, TransferOptions } from "./core/store/operations.js";
 export type {
   ClearSelectionOptions,
   SelectionActions,

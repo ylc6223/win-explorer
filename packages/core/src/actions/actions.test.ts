@@ -65,6 +65,87 @@ describe("finderActions.isEnabled", () => {
     const { store, config } = await setup({ selectionMode: "single" });
     expect(finderActions.selectAll.isEnabled(store.getState(), config, {})).toBe(false);
   });
+
+  it("respects item-level permissions for rename, delete, cut and paste", async () => {
+    const base = new MemoryAdapter({
+      seed: {
+        docs: { "a.md": "a" },
+        "locked.txt": "locked",
+      },
+    });
+    const store = createFinderStore({
+      adapter: {
+        list: async (path, opts) => {
+          const res = await base.list(path, opts);
+          return {
+            ...res,
+            items: res.items.map((item) => {
+              if (item.path === "/locked.txt") {
+                return { ...item, permissions: { canRename: false, canDelete: false } };
+              }
+              if (item.path === "/docs") {
+                return { ...item, permissions: { canWrite: false } };
+              }
+              return item;
+            }),
+          };
+        },
+        copy: base.copy.bind(base),
+        move: base.move.bind(base),
+        delete: base.delete.bind(base),
+        createDirectory: base.createDirectory.bind(base),
+        createFile: base.createFile.bind(base),
+      },
+    });
+    await flush();
+    const config = DEFAULT_CONFIG;
+    const s = () => store.getState();
+
+    s().setSelection(["/locked.txt"]);
+    expect(finderActions.rename.isEnabled(s(), config, {})).toBe(false);
+    expect(finderActions.delete.isEnabled(s(), config, {})).toBe(false);
+    expect(finderActions.cut.isEnabled(s(), config, {})).toBe(false);
+    expect(finderActions.copy.isEnabled(s(), config, {})).toBe(true);
+
+    s().copyToClipboard(["/locked.txt"]);
+    expect(finderActions.paste.isEnabled(s(), config, {})).toBe(true);
+    expect(finderActions.paste.isEnabled(s(), config, { targetPath: "/docs" })).toBe(false);
+  });
+});
+
+describe("paste conflict resolution", () => {
+  it("supports replace, skip and rename on cross-directory copy and move", async () => {
+    const adapter = new MemoryAdapter({
+      seed: {
+        "a.txt": "new-content",
+        target: { "a.txt": "old-content" },
+      },
+    });
+    const store = createFinderStore({ adapter });
+    await flush();
+    await store.getState().loadDirectory("/target");
+
+    // 1. skip：目标保持旧内容
+    store.getState().copyToClipboard(["/a.txt"]);
+    await store.getState().paste("/target", { conflictResolution: "skip" });
+    expect(await (await adapter.readFile("/target/a.txt")).text()).toBe("old-content");
+
+    // 2. rename：保留两者并生成副本
+    await store.getState().paste("/target", { conflictResolution: "rename" });
+    expect(await (await adapter.readFile("/target/a (1).txt")).text()).toBe("new-content");
+
+    // 3. replace：覆盖目标内容
+    await store.getState().paste("/target", { conflictResolution: "replace" });
+    expect(await (await adapter.readFile("/target/a.txt")).text()).toBe("new-content");
+
+    // 4. move + replace：源被移除且目标更新
+    await adapter.writeFile("/a.txt", "moved-content");
+    await store.getState().refresh();
+    store.getState().cutToClipboard(["/a.txt"]);
+    await store.getState().paste("/target", { conflictResolution: "replace" });
+    expect(await (await adapter.readFile("/target/a.txt")).text()).toBe("moved-content");
+    expect((await adapter.list("/")).items.some((i) => i.path === "/a.txt")).toBe(false);
+  });
 });
 
 describe("finderActions.run", () => {

@@ -16,6 +16,17 @@ import { createDraft, insertEntry, isCircular, moveSubtrees, removeSubtrees } fr
 import type { Draft } from "./draft.js";
 import type { FinderState, OperationType } from "./state.js";
 
+/** 移动或复制遇到同名目标时的处理策略 */
+export type ConflictResolution = "replace" | "skip" | "rename";
+
+/** 移动或复制操作的冲突处理配置 */
+export interface TransferOptions {
+  /** 默认冲突处理策略（copy 未指定时为 "rename"；move 未指定时交由适配器直接处理） */
+  conflictResolution?: ConflictResolution;
+  /** 按源路径单独指定的冲突处理策略（优先级高于 conflictResolution） */
+  conflicts?: Readonly<Record<string, ConflictResolution>>;
+}
+
 /** 文件读写与变更操作动作接口 */
 export interface OperationActions {
   /** 创建新文件（默认在当前目录自动生成不冲突的名称） */
@@ -25,9 +36,9 @@ export interface OperationActions {
   /** 重命名单个文件或文件夹 */
   rename(path: string, newName: string): Promise<FileItem>;
   /** 批量移动条目到目标目录 */
-  move(paths: string[], toDir: string): Promise<OperationResult>;
-  /** 批量复制条目到目标目录（重名自动追加序号） */
-  copy(paths: string[], toDir: string): Promise<OperationResult>;
+  move(paths: string[], toDir: string, opts?: TransferOptions): Promise<OperationResult>;
+  /** 批量复制条目到目标目录（默认重名自动追加序号，也支持通过 opts 指定替换或跳过） */
+  copy(paths: string[], toDir: string, opts?: TransferOptions): Promise<OperationResult>;
   /** 批量删除条目 */
   deleteItems(paths: string[]): Promise<OperationResult>;
   /** 写入文件内容（创建或覆盖） */
@@ -252,27 +263,54 @@ export function createOperationActions(
       });
     },
 
-    move: (paths, toDir) => {
+    move: (paths, toDir, opts) => {
       const dest = normalizePath(toDir);
+      const taken = new Set(namesIn(get(), dest));
+      const replacedTargets = new Set<string>();
       return runOperation<FileItem>({
         type: "move",
         capability: "move",
         targets: paths.map(normalizePath),
-        run: (from, signal, adapter): Promise<FileItem | undefined> | undefined => {
+        run: async (from, signal, adapter): Promise<FileItem | undefined> => {
           // 已经在目标目录中，无需调用适配器
           if (dirname(from) === dest) return undefined;
           if (isCircular(from, dest)) {
-            return Promise.reject(
-              new FinderError("unknown", `Cannot move ${from} into itself`, {
-                path: from,
-              })
-            );
+            throw new FinderError("unknown", `Cannot move ${from} into itself`, {
+              path: from,
+            });
           }
-          return adapter.move?.(from, joinPath(dest, basename(from)), {
-            signal,
-          });
+          const base = basename(from);
+          const defaultTarget = joinPath(dest, base);
+          const resolution = opts?.conflicts?.[from] ?? opts?.conflictResolution;
+          if (taken.has(base) && resolution) {
+            if (resolution === "skip") return undefined;
+            if (resolution === "rename") {
+              const nextName = uniqueName(base, taken);
+              taken.add(nextName);
+              return adapter.move?.(from, joinPath(dest, nextName), { signal });
+            }
+            if (resolution === "replace") {
+              if (!adapter.delete) {
+                throw new FinderError(
+                  "unsupported",
+                  "The current adapter cannot replace existing items",
+                  {
+                    path: defaultTarget,
+                  }
+                );
+              }
+              await adapter.delete(defaultTarget, { signal });
+              replacedTargets.add(defaultTarget);
+              return adapter.move?.(from, defaultTarget, { signal });
+            }
+          }
+          taken.add(base);
+          return adapter.move?.(from, defaultTarget, { signal });
         },
         apply: (fulfilled, draft) => {
+          if (replacedTargets.size > 0) {
+            removeSubtrees(draft, replacedTargets);
+          }
           moveSubtrees(draft, new Map(fulfilled.map((f) => [f.target, f.value])));
         },
         affected: (fulfilled) => [
@@ -282,28 +320,58 @@ export function createOperationActions(
       });
     },
 
-    copy: (paths, toDir) => {
+    copy: (paths, toDir, opts) => {
       const dest = normalizePath(toDir);
       const taken = new Set(namesIn(get(), dest));
+      const replacedTargets = new Set<string>();
       return runOperation<FileItem>({
         type: "copy",
         capability: "copy",
         targets: paths.map(normalizePath),
-        run: (from, signal, adapter) => {
+        run: async (from, signal, adapter): Promise<FileItem | undefined> => {
           if (isCircular(from, dest)) {
-            return Promise.reject(
-              new FinderError("unknown", `Cannot copy ${from} into itself`, {
-                path: from,
-              })
-            );
+            throw new FinderError("unknown", `Cannot copy ${from} into itself`, {
+              path: from,
+            });
           }
-          const name = uniqueName(basename(from), taken);
-          taken.add(name);
-          return adapter.copy?.(from, joinPath(dest, name), {
-            signal,
-          });
+          const base = basename(from);
+          const defaultTarget = joinPath(dest, base);
+          // 同目录复制始终生成副本，避免覆盖或误删源文件自身
+          const isSameDir = dirname(from) === dest;
+          const resolution = isSameDir
+            ? "rename"
+            : (opts?.conflicts?.[from] ?? opts?.conflictResolution ?? "rename");
+
+          if (taken.has(base)) {
+            if (resolution === "skip") return undefined;
+            if (resolution === "replace") {
+              if (!adapter.delete) {
+                throw new FinderError(
+                  "unsupported",
+                  "The current adapter cannot replace existing items",
+                  {
+                    path: defaultTarget,
+                  }
+                );
+              }
+              await adapter.delete(defaultTarget, { signal });
+              replacedTargets.add(defaultTarget);
+              return adapter.copy?.(from, defaultTarget, { signal });
+            }
+            const nextName = uniqueName(base, taken);
+            taken.add(nextName);
+            return adapter.copy?.(from, joinPath(dest, nextName), { signal });
+          }
+
+          taken.add(base);
+          return adapter.copy?.(from, defaultTarget, { signal });
         },
-        apply: insertAll,
+        apply: (fulfilled, draft) => {
+          if (replacedTargets.size > 0) {
+            removeSubtrees(draft, replacedTargets);
+          }
+          insertAll(fulfilled, draft);
+        },
         affected: (fulfilled) => (fulfilled.length > 0 ? [dest] : []),
       });
     },
