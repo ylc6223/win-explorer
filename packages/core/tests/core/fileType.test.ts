@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dir, file } from "../adapters/testing/controlledAdapter.js";
-import { formatItemType } from "./fileType.js";
+import { formatItemType } from "../../src/core/fileType.js";
+import { dir, file } from "../helpers/controlledAdapter.js";
 
 describe("文件类型名称", () => {
   it.each([

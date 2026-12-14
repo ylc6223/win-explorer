@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  createControlledAdapter,
-  dir,
-  file,
-  flush,
-  listing,
-} from "../../adapters/testing/controlledAdapter.js";
-import { FinderError } from "../errors.js";
+import { FinderError } from "../../../src/core/errors.js";
 import {
   createVisibleItemsSelector,
   selectCanGoBack,
   selectCanGoForward,
   selectChildren,
   selectDirectory,
-} from "../selectors.js";
-import { createFinderStore } from "./createFinderStore.js";
-import type { FinderStoreOptions } from "./createFinderStore.js";
+} from "../../../src/core/selectors.js";
+import { createFinderStore } from "../../../src/core/store/createFinderStore.js";
+import type { FinderStoreOptions } from "../../../src/core/store/createFinderStore.js";
+import {
+  createControlledAdapter,
+  dir,
+  file,
+  flush,
+  listing,
+} from "../../helpers/controlledAdapter.js";
 
 function setup(options: Partial<FinderStoreOptions> & { methods?: readonly string[] } = {}) {
   const { methods, ...rest } = options;

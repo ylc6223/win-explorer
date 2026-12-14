@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { createFinderStore } from "../../../src/core/store/createFinderStore.js";
 import {
   createControlledAdapter,
   dir,
   file,
   flush,
   listing,
-} from "../../adapters/testing/controlledAdapter.js";
-import { createFinderStore } from "./createFinderStore.js";
+} from "../../helpers/controlledAdapter.js";
 
 async function setupWithItems(
   items = [dir("/a-dir"), file("/b.txt"), file("/c.txt"), file("/d.txt"), file("/.hidden")]

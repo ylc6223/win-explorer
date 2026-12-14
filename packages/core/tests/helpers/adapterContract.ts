@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { FinderError } from "../../core/errors.js";
-import type { FileItem, FileSystemAdapter } from "../../core/types.js";
+import { FinderError } from "../../src/core/errors.js";
+import type { FileItem, FileSystemAdapter } from "../../src/core/types.js";
 
 /** 适配器契约测试套件配置 */
 export interface AdapterContractOptions {

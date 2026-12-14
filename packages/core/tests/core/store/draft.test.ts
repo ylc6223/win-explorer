@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { dir, file } from "../../adapters/testing/controlledAdapter.js";
-import type { FileItem } from "../types.js";
-import { createDraft, insertEntry, isCircular, moveSubtrees, removeSubtrees } from "./draft.js";
-import type { Draft } from "./draft.js";
+import {
+  createDraft,
+  insertEntry,
+  isCircular,
+  moveSubtrees,
+  removeSubtrees,
+} from "../../../src/core/store/draft.js";
+import type { Draft } from "../../../src/core/store/draft.js";
+import type { FileItem } from "../../../src/core/types.js";
+import { dir, file } from "../../helpers/controlledAdapter.js";
 
 function draft(items: FileItem[], listings: Record<string, string[]>): Draft {
   const entries: Record<string, FileItem> = {};

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatFileSize } from "./format.js";
+import { formatDate, formatFileSize } from "../../src/core/format.js";
 
 describe("formatFileSize", () => {
   it("formats units", () => {

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { MemoryAdapter } from "../adapters/memory/memoryAdapter.js";
-import { DEFAULT_CONFIG } from "../core/config.js";
-import type { FinderConfig } from "../core/config.js";
-import { createFinderStore } from "../core/store/createFinderStore.js";
-import { actionTargets, finderActions } from "./actions.js";
+import { actionTargets, finderActions } from "../../src/actions/actions.js";
+import { MemoryAdapter } from "../../src/adapters/memory/memoryAdapter.js";
+import { DEFAULT_CONFIG } from "../../src/core/config.js";
+import type { FinderConfig } from "../../src/core/config.js";
+import { createFinderStore } from "../../src/core/store/createFinderStore.js";
 
 const flush = () =>
   new Promise<void>((resolve) => {

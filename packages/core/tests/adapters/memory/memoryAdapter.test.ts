@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { FinderError } from "../../core/errors.js";
-import { CONTRACT_SEED, describeAdapterContract } from "../testing/adapterContract.js";
-import { MemoryAdapter } from "./memoryAdapter.js";
-import type { MemoryPersistence } from "./memoryAdapter.js";
-import { createSessionStorageAdapter } from "./persist.js";
-import { VirtualFS } from "./virtualFs.js";
+import { MemoryAdapter } from "../../../src/adapters/memory/memoryAdapter.js";
+import type { MemoryPersistence } from "../../../src/adapters/memory/memoryAdapter.js";
+import { createSessionStorageAdapter } from "../../../src/adapters/memory/persist.js";
+import { VirtualFS } from "../../../src/adapters/memory/virtualFs.js";
+import { FinderError } from "../../../src/core/errors.js";
+import { CONTRACT_SEED, describeAdapterContract } from "../../helpers/adapterContract.js";
 
 describeAdapterContract("MemoryAdapter", {
   create: () => new MemoryAdapter({ seed: CONTRACT_SEED }),

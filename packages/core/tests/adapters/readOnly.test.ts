@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { getCapabilities } from "../core/capabilities.js";
-import { MemoryAdapter } from "./memory/memoryAdapter.js";
-import { createLocalStorageAdapter, createStorageAdapter } from "./memory/persist.js";
-import { readOnlyAdapter } from "./readOnly.js";
+import { MemoryAdapter } from "../../src/adapters/memory/memoryAdapter.js";
+import {
+  createLocalStorageAdapter,
+  createStorageAdapter,
+} from "../../src/adapters/memory/persist.js";
+import { readOnlyAdapter } from "../../src/adapters/readOnly.js";
+import { getCapabilities } from "../../src/core/capabilities.js";
 
 describe("readOnlyAdapter", () => {
   it("exposes only non-mutating methods and forwards calls", async () => {

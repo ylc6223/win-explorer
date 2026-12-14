@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_SHORTCUTS, matchShortcut, mergeShortcuts } from "./shortcuts.js";
+import { DEFAULT_SHORTCUTS, matchShortcut, mergeShortcuts } from "../../src/keyboard/shortcuts.js";
 
 const key = (
   k: string,

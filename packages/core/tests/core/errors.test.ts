@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FinderError, throwIfAborted, toFinderError } from "./errors.js";
+import { FinderError, throwIfAborted, toFinderError } from "../../src/core/errors.js";
 
 describe("toFinderError", () => {
   it("passes FinderError through", () => {

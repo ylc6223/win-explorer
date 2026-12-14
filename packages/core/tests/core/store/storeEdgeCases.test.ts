@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { MemoryAdapter } from "../../adapters/memory/memoryAdapter.js";
+import { MemoryAdapter } from "../../../src/adapters/memory/memoryAdapter.js";
+import { FinderError } from "../../../src/core/errors.js";
+import { createVisibleItemsSelector, selectChildren } from "../../../src/core/selectors.js";
+import { createFinderStore } from "../../../src/core/store/createFinderStore.js";
 import {
   createControlledAdapter,
   dir,
   file,
   flush,
   listing,
-} from "../../adapters/testing/controlledAdapter.js";
-import { FinderError } from "../errors.js";
-import { createVisibleItemsSelector, selectChildren } from "../selectors.js";
-import { createFinderStore } from "./createFinderStore.js";
+} from "../../helpers/controlledAdapter.js";
 
 describe("store edge cases", () => {
   it("requires an adapter or locations", () => {

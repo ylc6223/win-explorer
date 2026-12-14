@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mapWithConcurrency } from "./concurrency.js";
+import { mapWithConcurrency } from "../../src/core/concurrency.js";
 
 describe("mapWithConcurrency", () => {
   it("caps in-flight work and preserves order", async () => {

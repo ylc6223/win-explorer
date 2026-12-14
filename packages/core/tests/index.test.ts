@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import * as coreMain from "./index.js";
-import { CORE_VERSION, FinderError, createFinderStore, selectChildren } from "./index.js";
-import { MemoryAdapter } from "./memory.js";
+import * as coreMain from "../src/index.js";
+import { CORE_VERSION, FinderError, createFinderStore, selectChildren } from "../src/index.js";
+import { MemoryAdapter } from "../src/memory.js";
 
 describe("@win-explorer/core 集成校验", () => {
   it("应正确导出核心版本号且主入口不包含内存适配器", () => {

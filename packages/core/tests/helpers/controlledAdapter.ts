@@ -1,5 +1,5 @@
-import { FinderError } from "../../core/errors.js";
-import type { FileItem, FileSystemAdapter, ListResult } from "../../core/types.js";
+import { FinderError } from "../../src/core/errors.js";
+import type { FileItem, FileSystemAdapter, ListResult } from "../../src/core/types.js";
 
 /** 被可控适配器捕获的单次调用记录 */
 export interface ControlledCall {

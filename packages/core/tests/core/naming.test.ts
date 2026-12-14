@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { splitExtension, uniqueName, validateName, validateWindowsName } from "./naming.js";
+import {
+  splitExtension,
+  uniqueName,
+  validateName,
+  validateWindowsName,
+} from "../../src/core/naming.js";
 
 describe("splitExtension", () => {
   it("handles dotfiles and multi-dot names", () => {

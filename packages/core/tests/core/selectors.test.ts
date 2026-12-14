@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MemoryAdapter } from "../adapters/memory/memoryAdapter.js";
-import { dir, file } from "../adapters/testing/controlledAdapter.js";
+import { MemoryAdapter } from "../../src/adapters/memory/memoryAdapter.js";
 import {
   compareItems,
   selectBreadcrumbs,
@@ -11,8 +10,9 @@ import {
   selectSelectedItems,
   selectSelectionSummary,
   sortItems,
-} from "./selectors.js";
-import { createFinderStore } from "./store/createFinderStore.js";
+} from "../../src/core/selectors.js";
+import { createFinderStore } from "../../src/core/store/createFinderStore.js";
+import { dir, file } from "../helpers/controlledAdapter.js";
 
 const flush = () =>
   new Promise<void>((resolve) => {

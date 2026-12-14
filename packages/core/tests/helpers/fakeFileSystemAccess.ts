@@ -1,4 +1,4 @@
-import type { SeedTree } from "../memory/virtualFs.js";
+import type { SeedTree } from "../../src/adapters/memory/virtualFs.js";
 
 /** 适配器实际使用的 `FileSystemWritableFileStream` 最小子集接口 */
 export interface FakeWritable {

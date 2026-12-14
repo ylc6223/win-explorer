@@ -9,7 +9,7 @@ import {
   normalizePath,
   pathDepth,
   rebasePath,
-} from "./path.js";
+} from "../../src/core/path.js";
 
 describe("normalizePath", () => {
   it("normalizes slashes, dots and empties", () => {
