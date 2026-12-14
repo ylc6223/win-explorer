@@ -4,8 +4,8 @@ import type { FileItem, FileSystemAdapter, ListResult } from "@win-explorer/core
 import { FinderError } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as FileExplorerModule from "./index";
-import { type ExplorerViewMode, FileExplorer } from "./index";
+import * as FileExplorerModule from "../src/index";
+import { type ExplorerViewMode, FileExplorer } from "../src/index";
 
 afterEach(() => {
   cleanup();

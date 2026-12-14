@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { readOnlyAdapter } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { afterEach, describe, expect, it } from "vitest";
-import { FileExplorer } from "./index";
+import { FileExplorer } from "../src/index";
 
 afterEach(() => {
   cleanup();

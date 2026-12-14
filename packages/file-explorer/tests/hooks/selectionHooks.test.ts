@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getNextNavigationIndex } from "./useExplorerKeyboard";
-import { computeMarqueeSelection, rectsIntersect } from "./useMarqueeSelection";
+import { getNextNavigationIndex } from "../../src/hooks/useExplorerKeyboard";
+import { computeMarqueeSelection, rectsIntersect } from "../../src/hooks/useMarqueeSelection";
 
 describe("useMarqueeSelection 纯函数计算", () => {
   it("rectsIntersect 准确判断两个矩形是否相交", () => {

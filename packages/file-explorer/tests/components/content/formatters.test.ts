@@ -1,7 +1,11 @@
 import type { FileItem } from "@win-explorer/core";
 import { describe, expect, it } from "vitest";
-import { getNextSortDescriptor } from "./DetailsView";
-import { formatItemModifiedAt, formatItemSize, formatSelectionSize } from "./formatters";
+import { getNextSortDescriptor } from "../../../src/components/content/DetailsView";
+import {
+  formatItemModifiedAt,
+  formatItemSize,
+  formatSelectionSize,
+} from "../../../src/components/content/formatters";
 
 describe("formatters", () => {
   it("leaves folder size empty and formats file size with units", () => {

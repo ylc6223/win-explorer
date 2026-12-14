@@ -8,7 +8,7 @@ import {
   useFinderStore,
   useFinderStoreApi,
   useFinderViewMode,
-} from "./index";
+} from "../../src/context/index";
 
 function createSpyAdapter() {
   const list = vi.fn().mockResolvedValue({ items: [] });
