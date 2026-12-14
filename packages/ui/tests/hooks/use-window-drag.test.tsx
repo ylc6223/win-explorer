@@ -2,7 +2,11 @@
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type UseWindowDragOptions, type WindowPosition, useWindowDrag } from "./use-window-drag";
+import {
+  type UseWindowDragOptions,
+  type WindowPosition,
+  useWindowDrag,
+} from "../../src/hooks/use-window-drag";
 
 let rafQueue = new Map<number, FrameRequestCallback>();
 let nextRafId = 1;

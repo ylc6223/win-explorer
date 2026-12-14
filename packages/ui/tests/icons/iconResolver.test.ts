@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { resolveFileIconUrl } from "./FileIcon";
-import { resolveFileIconCategory } from "./category";
+import { resolveFileIconUrl } from "../../src/icons/FileIcon";
+import { resolveFileIconCategory } from "../../src/icons/category";
 
 describe("resolveFileIconCategory", () => {
   it("识别根目录、系统特色目录和普通文件夹", () => {

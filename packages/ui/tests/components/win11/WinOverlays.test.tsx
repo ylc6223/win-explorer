@@ -2,15 +2,20 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WinDialog, WinDialogBody, WinDialogContent, WinDialogTitle } from "./WinDialog";
+import {
+  WinDialog,
+  WinDialogBody,
+  WinDialogContent,
+  WinDialogTitle,
+} from "../../../src/components/win11/WinDialog";
 import {
   WinDropdownMenu,
   WinDropdownMenuContent,
   WinDropdownMenuItem,
   WinDropdownMenuTrigger,
-} from "./WinDropdownMenu";
-import { WinPortalProvider } from "./WinPortalContext";
-import { WinToastViewport } from "./WinToast";
+} from "../../../src/components/win11/WinDropdownMenu";
+import { WinPortalProvider } from "../../../src/components/win11/WinPortalContext";
+import { WinToastViewport } from "../../../src/components/win11/WinToast";
 
 afterEach(() => {
   cleanup();

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WinButton } from "./WinButton";
-import { WinCheckbox } from "./WinCheckbox";
-import { WinDivider } from "./WinDivider";
-import { WinInput } from "./WinInput";
+import { WinButton } from "../../../src/components/win11/WinButton";
+import { WinCheckbox } from "../../../src/components/win11/WinCheckbox";
+import { WinDivider } from "../../../src/components/win11/WinDivider";
+import { WinInput } from "../../../src/components/win11/WinInput";
 
 afterEach(() => {
   cleanup();

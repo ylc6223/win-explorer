@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WinWindowFrame, type WinWindowTabItem } from "./index";
+import {
+  WinWindowFrame,
+  type WinWindowTabItem,
+} from "../../../../src/components/win11/win-window-frame/index";
 
 afterEach(() => {
   cleanup();

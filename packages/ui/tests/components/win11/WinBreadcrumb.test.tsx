@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WinBreadcrumb, type WinBreadcrumbItem } from "./WinBreadcrumb";
+import { WinBreadcrumb, type WinBreadcrumbItem } from "../../../src/components/win11/WinBreadcrumb";
 
 afterEach(() => {
   cleanup();
