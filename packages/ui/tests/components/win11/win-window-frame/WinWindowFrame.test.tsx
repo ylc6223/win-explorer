@@ -5,6 +5,7 @@ import {
   WinWindowFrame,
   type WinWindowTabItem,
 } from "../../../../src/components/win11/win-window-frame/index";
+import { calculateMinimizeOffset } from "../../../../src/components/win11/win-window-frame/useWindowMinimizeMotion";
 
 afterEach(() => {
   cleanup();
@@ -166,5 +167,58 @@ describe("WinWindowFrame 封装层行为", () => {
 
     expect(onTitleBarPointerDown).toHaveBeenCalledTimes(1);
     expect(onTitleBarDoubleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("支持最小化状态与还原：保留内部内容并同步无障碍与不可交互属性", () => {
+    const { container, rerender } = render(
+      <WinWindowFrame title="文件资源管理器" minimized={false} onResizePointerDown={vi.fn()}>
+        <div data-testid="preserved-body">内容保留</div>
+      </WinWindowFrame>
+    );
+
+    const frame = container.querySelector('[data-slot="win-window-frame"]') as HTMLElement;
+    expect(frame.getAttribute("data-minimized")).toBeNull();
+    expect(frame.getAttribute("aria-hidden")).toBeNull();
+    expect(
+      container.querySelector('[data-slot="win-window-resize-handle"][data-direction="se"]')
+    ).not.toBeNull();
+
+    rerender(
+      <WinWindowFrame title="文件资源管理器" minimized onResizePointerDown={vi.fn()}>
+        <div data-testid="preserved-body">内容保留</div>
+      </WinWindowFrame>
+    );
+
+    expect(frame.getAttribute("data-minimized")).toBe("true");
+    expect(frame.getAttribute("aria-hidden")).toBe("true");
+    expect(frame.hasAttribute("inert")).toBe(true);
+    expect(
+      container.querySelector('[data-slot="win-window-resize-handle"][data-direction="se"]')
+    ).toBeNull();
+    expect(within(container).getByTestId("preserved-body").textContent).toBe("内容保留");
+
+    rerender(
+      <WinWindowFrame title="文件资源管理器" minimized={false} onResizePointerDown={vi.fn()}>
+        <div data-testid="preserved-body">内容保留</div>
+      </WinWindowFrame>
+    );
+
+    expect(frame.getAttribute("data-minimized")).toBeNull();
+    expect(frame.getAttribute("aria-hidden")).toBeNull();
+    expect(frame.hasAttribute("inert")).toBe(false);
+  });
+
+  it("calculateMinimizeOffset 准确计算到目标图标中心的位移，并在无目标时回退向下收起", () => {
+    expect(
+      calculateMinimizeOffset(
+        { left: 100, top: 80, width: 800, height: 600 },
+        { left: 600, top: 900, width: 40, height: 40 }
+      )
+    ).toEqual({ x: 120, y: 540 });
+
+    expect(calculateMinimizeOffset({ left: 100, top: 80, width: 800, height: 600 }, null)).toEqual({
+      x: 0,
+      y: 210,
+    });
   });
 });

@@ -1,10 +1,12 @@
 import { useThemeTransitionGuard } from "@/hooks/use-theme-transition-guard";
 import type { WindowResizeHandler } from "@/hooks/use-window-resize";
 import { cn } from "@/lib/utils";
+import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 import * as React from "react";
 import { WindowCaptionButtons } from "./WindowCaptionButtons";
 import { WindowResizeHandles } from "./WindowResizeHandles";
 import { type WinWindowTabItem, WindowTabBar } from "./WindowTabBar";
+import { useWindowMinimizeMotion } from "./useWindowMinimizeMotion";
 
 const INTERACTIVE_TITLEBAR_SELECTOR =
   'button, [role="button"], [role="tab"], [data-slot="win-window-tab"], a, input, textarea, select, [contenteditable="true"], [data-no-drag]';
@@ -38,6 +40,10 @@ export interface WinWindowFrameProps extends Omit<React.ComponentPropsWithoutRef
   showCaptionButtons?: boolean;
   /** 是否处于最大化状态（切换最大化/还原字形并收起外框圆角与投影） */
   maximized?: boolean;
+  /** 是否处于最小化状态（向目标落点缩放淡出并保留内部状态） */
+  minimized?: boolean;
+  /** 最小化收起的目标落点元素（如任务栏图标）；未传时默认向窗口下方收起 */
+  minimizeTargetRef?: React.RefObject<HTMLElement | null>;
   /** 点击最小化按钮回调 */
   onMinimize?: () => void;
   /** 点击最大化/还原按钮回调 */
@@ -81,6 +87,8 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
       showAddTab,
       showCaptionButtons = true,
       maximized = false,
+      minimized = false,
+      minimizeTargetRef,
       onMinimize,
       onMaximizeToggle,
       onClose,
@@ -112,6 +120,13 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
 
     useThemeTransitionGuard(internalRef, theme, material);
 
+    const { animate, transition, isHiddenAfterMinimize, handleAnimationComplete } =
+      useWindowMinimizeMotion({
+        frameRef: internalRef,
+        minimized,
+        targetRef: minimizeTargetRef,
+      });
+
     const hasTabs = Boolean(tabs && tabs.length > 0);
     const resolvedActiveTabId = hasTabs
       ? (tabs?.find((tab) => tab.id === activeTabId)?.id ?? tabs?.[0]?.id ?? "")
@@ -119,7 +134,7 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
     const shouldShowAddTab = showAddTab ?? Boolean(onTabAdd);
     const isStandaloneRoot = theme !== undefined || material !== undefined;
     const showWindowElevation = elevated && !maximized;
-    const resizable = onResizePointerDown && !maximized;
+    const resizable = onResizePointerDown && !maximized && !minimized;
 
     const handleTitleBarPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
       if (!onTitleBarPointerDown) {
@@ -148,78 +163,101 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
         data-theme={theme}
         data-material={material}
         data-maximized={maximized ? "true" : undefined}
+        data-minimized={minimized ? "true" : undefined}
+        aria-hidden={minimized || undefined}
+        inert={minimized || undefined}
         className={cn(
-          isStandaloneRoot && "we-root",
-          resizable && "we:relative",
-          "we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:bg-we-canvas we:text-we-primary",
-          showWindowElevation &&
-            "we:rounded-we-overlay we:border we:border-we-window-border we:shadow-we-dialog",
+          isStandaloneRoot && "we-root we:bg-transparent!",
+          "we:flex we:h-full we:w-full we:flex-col",
+          minimized && "we:pointer-events-none",
           className
         )}
         {...props}
       >
-        {/* 顶部系统标题栏 / 标签栏（40px，贴合 Windows 11 24H2 实测高度） */}
-        <div
-          data-slot="win-window-titlebar"
-          onPointerDown={onTitleBarPointerDown ? handleTitleBarPointerDown : undefined}
-          onDoubleClick={onTitleBarDoubleClick ? handleTitleBarDoubleClick : undefined}
-          className={cn(
-            "we:flex we:h-[40px] we:shrink-0 we:select-none we:items-stretch we:justify-between",
-            onTitleBarPointerDown && "we:touch-none"
-          )}
-          style={{ background: "var(--we-window-chrome-bg)" }}
-        >
-          {hasTabs && tabs ? (
-            <WindowTabBar
-              tabs={tabs}
-              activeTabId={resolvedActiveTabId}
-              ariaLabel={typeof title === "string" ? `${title}标签栏` : "窗口标签栏"}
-              showAddTab={shouldShowAddTab}
-              onTabChange={onTabChange}
-              onTabClose={onTabClose}
-              onTabAdd={onTabAdd}
-            />
-          ) : (
-            <div className="we:flex we:min-w-0 we:flex-1 we:items-center we:gap-2.5 we:px-3.5">
-              {icon && (
-                <span className="we:flex we:size-4 we:shrink-0 we:items-center we:justify-center">
-                  {icon}
-                </span>
+        <MotionConfig reducedMotion="user">
+          <LazyMotion features={domAnimation}>
+            <m.div
+              data-slot="win-window-surface"
+              initial={false}
+              animate={animate}
+              transition={transition}
+              onAnimationComplete={handleAnimationComplete}
+              style={{
+                visibility: isHiddenAfterMinimize ? "hidden" : "visible",
+                willChange: minimized ? "transform, opacity" : undefined,
+              }}
+              className={cn(
+                resizable && "we:relative",
+                "we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:bg-we-canvas we:text-we-primary",
+                showWindowElevation &&
+                  "we:rounded-we-overlay we:border we:border-we-window-border we:shadow-we-dialog"
               )}
-              {title && (
-                <span className="we:truncate we:text-(length:--we-font-caption) we:font-normal we:text-we-primary">
-                  {title}
-                </span>
-              )}
-            </div>
-          )}
+            >
+              {/* 顶部系统标题栏 / 标签栏（40px，贴合 Windows 11 24H2 实测高度） */}
+              <div
+                data-slot="win-window-titlebar"
+                onPointerDown={onTitleBarPointerDown ? handleTitleBarPointerDown : undefined}
+                onDoubleClick={onTitleBarDoubleClick ? handleTitleBarDoubleClick : undefined}
+                className={cn(
+                  "we:flex we:h-[40px] we:shrink-0 we:select-none we:items-stretch we:justify-between",
+                  onTitleBarPointerDown && "we:touch-none"
+                )}
+                style={{ background: "var(--we-window-chrome-bg)" }}
+              >
+                {hasTabs && tabs ? (
+                  <WindowTabBar
+                    tabs={tabs}
+                    activeTabId={resolvedActiveTabId}
+                    ariaLabel={typeof title === "string" ? `${title}标签栏` : "窗口标签栏"}
+                    showAddTab={shouldShowAddTab}
+                    onTabChange={onTabChange}
+                    onTabClose={onTabClose}
+                    onTabAdd={onTabAdd}
+                  />
+                ) : (
+                  <div className="we:flex we:min-w-0 we:flex-1 we:items-center we:gap-2.5 we:px-3.5">
+                    {icon && (
+                      <span className="we:flex we:size-4 we:shrink-0 we:items-center we:justify-center">
+                        {icon}
+                      </span>
+                    )}
+                    {title && (
+                      <span className="we:truncate we:text-(length:--we-font-caption) we:font-normal we:text-we-primary">
+                        {title}
+                      </span>
+                    )}
+                  </div>
+                )}
 
-          <div className="we:flex we:shrink-0 we:items-stretch">
-            {titleBarExtra && (
-              <div className="we:flex we:items-center we:px-2">{titleBarExtra}</div>
-            )}
+                <div className="we:flex we:shrink-0 we:items-stretch">
+                  {titleBarExtra && (
+                    <div className="we:flex we:items-center we:px-2">{titleBarExtra}</div>
+                  )}
 
-            {showCaptionButtons && (
-              <WindowCaptionButtons
-                maximized={maximized}
-                onMinimize={onMinimize}
-                onMaximizeToggle={onMaximizeToggle}
-                onClose={onClose}
-              />
-            )}
-          </div>
-        </div>
+                  {showCaptionButtons && (
+                    <WindowCaptionButtons
+                      maximized={maximized}
+                      onMinimize={onMinimize}
+                      onMaximizeToggle={onMaximizeToggle}
+                      onClose={onClose}
+                    />
+                  )}
+                </div>
+              </div>
 
-        {/* 将内容的层级限制在主体内，避免固定表头等元素挡住边缘感应区。 */}
-        <div
-          className={cn(
-            "we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col we:overflow-hidden",
-            resizable && "we:isolate"
-          )}
-        >
-          {children}
-        </div>
-        {resizable && <WindowResizeHandles onResizePointerDown={onResizePointerDown} />}
+              {/* 将内容的层级限制在主体内，避免固定表头等元素挡住边缘感应区。 */}
+              <div
+                className={cn(
+                  "we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col we:overflow-hidden",
+                  resizable && "we:isolate"
+                )}
+              >
+                {children}
+              </div>
+              {resizable && <WindowResizeHandles onResizePointerDown={onResizePointerDown} />}
+            </m.div>
+          </LazyMotion>
+        </MotionConfig>
       </div>
     );
   }
