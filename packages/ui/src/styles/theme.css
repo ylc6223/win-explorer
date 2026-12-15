@@ -14,7 +14,8 @@
 
 @source "../";
 
-.we-root {
+@layer base {
+  .we-root {
   /* =========================================================================
    * Win11 浅色主题完整令牌（对照 Common_themeresources_any.xaml Light 字典）
    * ========================================================================= */
@@ -293,10 +294,11 @@
   --we-window-tab-active-bg: var(--we-bg-canvas);
 }
 
-.we-root *,
-.we-root *::before,
-.we-root *::after {
-  box-sizing: border-box;
+  .we-root *,
+  .we-root *::before,
+  .we-root *::after {
+    box-sizing: border-box;
+  }
 }
 
 /* Win11 标志性微立体控件边框（浅色底边略深，深色顶边略亮） */
