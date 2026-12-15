@@ -386,4 +386,119 @@ describe("M4 导航与搜索交互对照 E2E（目录树、侧栏调宽、地址
     await page.setViewportSize({ width: 1440, height: 900 });
     await commandBar.locator('button[title="查看"]').waitFor();
   });
+
+  it("WIN-01：八方向拉伸固定对边，移动后最大化再还原保留原位置和大小", async () => {
+    const frame = page.locator('[data-slot="win-window-frame"]');
+    const grip = (direction) => frame.locator(`[data-direction="${direction}"]`);
+    const initial = await frame.boundingBox();
+    assert.ok(initial);
+    assert.equal(initial.width, 1280);
+    assert.equal(initial.height, 800);
+
+    for (const direction of ["n", "s", "w", "e", "nw", "se", "ne", "sw"]) {
+      const before = await frame.boundingBox();
+      const handle = await grip(direction).boundingBox();
+      assert.ok(before && handle, `缺少 ${direction} 感应区`);
+      const x = handle.x + handle.width / 2;
+      const y = handle.y + handle.height / 2;
+      const dx = direction.includes("w") ? 24 : -24;
+      const dy = direction.includes("n") ? 18 : -18;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y + dy, { steps: 3 });
+      await page.mouse.up();
+      assert.deepEqual(
+        await frame.boundingBox(),
+        {
+          x: before.x + (direction.includes("w") ? 24 : 0),
+          y: before.y + (direction.includes("n") ? 18 : 0),
+          width: before.width - (/[ew]/.test(direction) ? 24 : 0),
+          height: before.height - (/[ns]/.test(direction) ? 18 : 0),
+        },
+        `${direction} 拉伸方向或固定边错误`
+      );
+    }
+
+    const beforeMove = await frame.boundingBox();
+    assert.ok(beforeMove);
+    const x = beforeMove.x + beforeMove.width / 2;
+    const y = beforeMove.y + 20;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 45, y + 32, { steps: 4 });
+    await page.mouse.up();
+    const moved = { ...beforeMove, x: beforeMove.x - 45, y: beforeMove.y + 32 };
+    assert.deepEqual(await frame.boundingBox(), moved);
+    await frame.getByRole("button", { name: "最大化" }).click();
+    assert.equal(await frame.locator('[data-slot="win-window-resize-handle"]').count(), 0);
+    await frame.getByRole("button", { name: "向下还原" }).click();
+    assert.deepEqual(await frame.boundingBox(), moved);
+    assert.equal(await frame.locator('[data-slot="win-window-resize-handle"]').count(), 8);
+  });
+
+  it("WIN-02：拉到最小尺寸时实时收纳命令，Esc 取消后松手不再改变窗口", async () => {
+    const frame = page.locator('[data-slot="win-window-frame"]');
+    const start = await frame.boundingBox();
+    assert.ok(start);
+    await page.mouse.move(start.x + 6, start.y + 6);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 910, start.y + 550, { steps: 8 });
+    const more = frame.getByRole("button", { name: "查看更多" });
+    await frame.locator('button[title="查看"]').waitFor({ state: "detached" });
+    assert.ok(await more.isEnabled());
+    assert.deepEqual(await frame.boundingBox(), {
+      x: start.x + start.width - 500,
+      y: start.y + start.height - 320,
+      width: 500,
+      height: 320,
+    });
+    await page.keyboard.press("Escape");
+    await page.mouse.move(start.x + 600, start.y + 400);
+    await page.mouse.up();
+    await frame.locator('button[title="查看"]').waitFor();
+    assert.deepEqual(await frame.boundingBox(), start);
+  });
+
+  it("WIN-03：小桌面上调整另一条边，桌面恢复后仍满足最小宽高", async () => {
+    const frame = page.locator('[data-slot="win-window-frame"]');
+    const waitForSize = (axis, minimum, small) =>
+      page.waitForFunction(
+        ({ axis, minimum, small }) => {
+          const el = document.querySelector('[data-slot="win-window-frame"]');
+          if (!el) return false;
+          const size = el.getBoundingClientRect()[axis];
+          return small ? size < minimum : size >= minimum;
+        },
+        { axis, minimum, small }
+      );
+    for (const { viewport, direction, axis, minimum } of [
+      { viewport: { width: 480, height: 780 }, direction: "s", axis: "width", minimum: 500 },
+      { viewport: { width: 900, height: 340 }, direction: "e", axis: "height", minimum: 320 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await waitForSize(axis, minimum, true);
+      const before = await frame.boundingBox();
+      const grip = await frame.locator(`[data-direction="${direction}"]`).boundingBox();
+      assert.ok(before && grip);
+      const x = grip.x + grip.width / 2;
+      // 从表头所在高度拖动右边，确保固定表头不会挡住拉伸感应区。
+      const row = direction === "e" ? await frame.locator("thead").boundingBox() : grip;
+      assert.ok(row);
+      const y = row.y + row.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + (direction === "e" ? 48 : 0), y - (direction === "s" ? 48 : 0));
+      await page.mouse.up();
+      const adjusted = await frame.boundingBox();
+      assert.ok(adjusted);
+      const other = axis === "width" ? "height" : "width";
+      assert.equal(adjusted[other], before[other] + (direction === "e" ? 48 : -48));
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await waitForSize(axis, minimum, false);
+      const restored = await frame.boundingBox();
+      assert.ok(restored);
+      assert.equal(restored[axis], minimum);
+      assert.equal(restored[other], adjusted[other]);
+    }
+  });
 });

@@ -114,6 +114,8 @@ interface ActiveDragSession {
 }
 
 const DEFAULT_POSITION: WindowPosition = { x: 0, y: 0 };
+export const MIN_VISIBLE_WINDOW_WIDTH = 80;
+export const MIN_VISIBLE_WINDOW_HEIGHT = 40;
 const DEFAULT_IGNORE_SELECTOR = "button, input, textarea, select, a, [data-no-drag]";
 
 // 用计数管理 body.userSelect，避免多个窗口同时拖动时互相覆盖或提前恢复
@@ -224,8 +226,8 @@ export function useWindowDrag(options: UseWindowDragOptions = {}): UseWindowDrag
     disabled = false,
     windowRef,
     bounds = "viewport",
-    minVisibleWidth = 80,
-    minVisibleHeight = 40,
+    minVisibleWidth = MIN_VISIBLE_WINDOW_WIDTH,
+    minVisibleHeight = MIN_VISIBLE_WINDOW_HEIGHT,
     dragThreshold = 3,
     ignoreSelector = DEFAULT_IGNORE_SELECTOR,
   } = options;

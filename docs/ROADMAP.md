@@ -92,6 +92,7 @@
 | M2 能选中 | 已完成 | 鼠标点选、框选、键盘移动的手感和 Windows 一样 | P1-5、P2-2 | [M2-selection.md](plans/M2-selection.md) | [M2-selection.md](acceptance/M2-selection.md) |
 | M3 能操作 | 已完成 | 右键菜单、命令栏、改名、新建、删除、复制粘贴都能用 | P1-3、P1-4、P1-6、P2-1 | [M3-operations.md](plans/M3-operations.md) | [M3-operations.md](acceptance/M3-operations.md) |
 | M4 导航完整 | 已完成 | 目录树、地址栏输入、面包屑下拉、搜索、窄屏都到位 | P1-1、P1-2 | [M4-navigation.md](plans/M4-navigation.md) | [M4-navigation.md](acceptance/M4-navigation.md) |
+| M4.1 窗口交互与自适应 | 进行中 | 拖动窗口边角调整大小，完善窄屏导航、侧栏和取消框选的行为 | 补充 | [M4.1-window-resize.md](plans/M4.1-window-resize.md) | [M4.1-window-resize.md](acceptance/M4.1-window-resize.md) |
 | M5 可嵌入业务 | 未开始 | 业务方能定制和接管，不写死任何业务 | P2-4 + 补充 | 待开工创建 | 待开工创建 |
 | M6 进阶功能 | 未开始 | 拖拽、上传、大目录、列宽调整等 | P2-3 + 补充 | 待开工创建 | 待开工创建 |
 

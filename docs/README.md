@@ -39,6 +39,8 @@
 | M1 能浏览 | [plans/M1-browsing.md](./plans/M1-browsing.md) | [acceptance/M1-browsing.md](./acceptance/M1-browsing.md) |
 | M2 能选中 | [plans/M2-selection.md](./plans/M2-selection.md) | [acceptance/M2-selection.md](./acceptance/M2-selection.md) |
 | M3 能操作 | [plans/M3-operations.md](./plans/M3-operations.md) | [acceptance/M3-operations.md](./acceptance/M3-operations.md) |
+| M4 导航完整 | [plans/M4-navigation.md](./plans/M4-navigation.md) | [acceptance/M4-navigation.md](./acceptance/M4-navigation.md) |
+| M4.1 窗口交互与自适应 | [plans/M4.1-window-resize.md](./plans/M4.1-window-resize.md) | [acceptance/M4.1-window-resize.md](./acceptance/M4.1-window-resize.md) |
 
 ### `specs/`（长期规范与契约）
 
@@ -48,6 +50,7 @@
 - [CORE-CACHE-SYNC.md](./specs/CORE-CACHE-SYNC.md)：核心引擎缓存同步与多盘隔离机制。
 - [CORE-UPSTREAM-DIFF.md](./specs/CORE-UPSTREAM-DIFF.md)：`@win-explorer/core` 上游实现与本地扩展对照表。
 - [INTERACTION-CHECKLIST.md](./specs/INTERACTION-CHECKLIST.md)：与 Windows 11 资源管理器的交互对照清单。
+- [WINDOW-FRAME.md](./specs/WINDOW-FRAME.md) 介绍如何让窗口支持移动、拉伸和还原。
 - [VISUAL-BASELINE-GUIDE.md](./specs/VISUAL-BASELINE-GUIDE.md)：视觉参照物分层、验收边界与补图指南。
 - [EXPLORER-PERFORMANCE.md](./specs/EXPLORER-PERFORMANCE.md)：文件管理器流畅度验收清单。
 

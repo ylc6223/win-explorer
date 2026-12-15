@@ -1,6 +1,8 @@
+import type { WindowResizeHandler } from "@/hooks/use-window-resize";
 import { cn } from "@/lib/utils";
 import * as React from "react";
 import { WindowCaptionButtons } from "./WindowCaptionButtons";
+import { WindowResizeHandles } from "./WindowResizeHandles";
 import { type WinWindowTabItem, WindowTabBar } from "./WindowTabBar";
 
 const INTERACTIVE_TITLEBAR_SELECTOR =
@@ -43,6 +45,8 @@ export interface WinWindowFrameProps extends Omit<React.ComponentPropsWithoutRef
   onClose?: () => void;
   /** 标题栏空白区指针按下回调（自动过滤页签、按钮与交互控件，适合配合 useWindowDrag 实现拖动） */
   onTitleBarPointerDown?: (event: React.PointerEvent<HTMLDivElement>) => void;
+  /** 传入后启用四边和四角的拉伸感应区，最大化时自动隐藏。 */
+  onResizePointerDown?: WindowResizeHandler;
   /** 标题栏空白区双击回调（自动过滤页签、按钮与交互控件，适合绑定最大化/还原） */
   onTitleBarDoubleClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
   /** 标题栏/标签栏右侧、窗口控制按钮左侧的附加插槽 */
@@ -80,6 +84,7 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
       onMaximizeToggle,
       onClose,
       onTitleBarPointerDown,
+      onResizePointerDown,
       onTitleBarDoubleClick,
       titleBarExtra,
       theme,
@@ -98,6 +103,7 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
     const shouldShowAddTab = showAddTab ?? Boolean(onTabAdd);
     const isStandaloneRoot = theme !== undefined || material !== undefined;
     const showWindowElevation = elevated && !maximized;
+    const resizable = onResizePointerDown && !maximized;
 
     const handleTitleBarPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
       if (!onTitleBarPointerDown) {
@@ -128,6 +134,7 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
         data-maximized={maximized ? "true" : undefined}
         className={cn(
           isStandaloneRoot && "we-root",
+          resizable && "we:relative",
           "we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:bg-we-canvas we:text-we-primary",
           showWindowElevation &&
             "we:rounded-we-overlay we:border we:border-we-window-border we:shadow-we-dialog",
@@ -187,10 +194,16 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
           </div>
         </div>
 
-        {/* 窗口主体内容插槽 */}
-        <div className="we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col we:overflow-hidden">
+        {/* 将内容的层级限制在主体内，避免固定表头等元素挡住边缘感应区。 */}
+        <div
+          className={cn(
+            "we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col we:overflow-hidden",
+            resizable && "we:isolate"
+          )}
+        >
           {children}
         </div>
+        {resizable && <WindowResizeHandles onResizePointerDown={onResizePointerDown} />}
       </div>
     );
   }

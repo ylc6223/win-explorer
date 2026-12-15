@@ -6,6 +6,14 @@ export {
   type WindowDragBounds,
   type WindowPosition,
 } from "./hooks/use-window-drag";
+export {
+  type UseWindowResizeOptions,
+  type WindowRect,
+  type WindowResizeDirection,
+  type WindowResizeHandler,
+  type WindowSize,
+  useWindowResize,
+} from "./hooks/use-window-resize";
 export * from "./icons";
 export { cn } from "./lib/utils";
 
