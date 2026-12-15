@@ -16,10 +16,17 @@ export interface DeleteConfirmDialogProps {
   onCancel: () => void;
   /** 用户确认删除 */
   onConfirm: () => void;
+  /** 弹窗关闭时将焦点归还给调用方 */
+  onCloseAutoFocus?: () => void;
 }
 
 /** Windows 11 风格删除确认弹窗 */
-export function DeleteConfirmDialog({ items, onCancel, onConfirm }: DeleteConfirmDialogProps) {
+export function DeleteConfirmDialog({
+  items,
+  onCancel,
+  onConfirm,
+  onCloseAutoFocus,
+}: DeleteConfirmDialogProps) {
   const open = Boolean(items && items.length > 0);
   const count = items?.length ?? 0;
   const first = items?.[0];
@@ -40,7 +47,12 @@ export function DeleteConfirmDialog({ items, onCancel, onConfirm }: DeleteConfir
         if (!nextOpen) onCancel();
       }}
     >
-      <WinDialogContent onCloseAutoFocus={(event) => event.preventDefault()}>
+      <WinDialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          onCloseAutoFocus?.();
+        }}
+      >
         <WinDialogBody>
           <WinDialogTitle>{title}</WinDialogTitle>
           <WinDialogDescription>{description}</WinDialogDescription>

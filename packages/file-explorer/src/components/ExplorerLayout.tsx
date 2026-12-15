@@ -45,36 +45,17 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
     dismissToast,
   } = useExplorerOperations();
 
-  const restoreContentFocus = useCallback(() => {
-    requestAnimationFrame(() => {
-      layoutRef.current
-        ?.querySelector<HTMLElement>('[data-slot="explorer-content"]')
-        ?.focus({ preventScroll: true });
-    });
+  const focusContentImmediately = useCallback(() => {
+    layoutRef.current
+      ?.querySelector<HTMLElement>('[data-slot="explorer-content"]')
+      ?.focus({ preventScroll: true });
   }, []);
 
-  const handleConfirmDelete = useCallback(() => {
-    confirmDeleteDialog();
-    restoreContentFocus();
-  }, [confirmDeleteDialog, restoreContentFocus]);
-
-  const handleCancelDelete = useCallback(() => {
-    cancelDeleteDialog();
-    restoreContentFocus();
-  }, [cancelDeleteDialog, restoreContentFocus]);
-
-  const handleResolveConflict = useCallback(
-    (resolution: Parameters<typeof resolveConflictDialog>[0]) => {
-      resolveConflictDialog(resolution);
-      restoreContentFocus();
-    },
-    [resolveConflictDialog, restoreContentFocus]
-  );
-
-  const handleCancelConflict = useCallback(() => {
-    cancelConflictDialog();
-    restoreContentFocus();
-  }, [cancelConflictDialog, restoreContentFocus]);
+  const restoreContentFocus = useCallback(() => {
+    requestAnimationFrame(() => {
+      focusContentImmediately();
+    });
+  }, [focusContentImmediately]);
   const { activeStore, onFocusCapture, onBlurCapture, onPointerDownCapture, onKeyDownCapture } =
     useExplorerActive(layoutRef);
   const currentActive = activeStore.getSnapshot();
@@ -176,13 +157,15 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
 
         <DeleteConfirmDialog
           items={deleteDialogItems}
-          onConfirm={handleConfirmDelete}
-          onCancel={handleCancelDelete}
+          onConfirm={confirmDeleteDialog}
+          onCancel={cancelDeleteDialog}
+          onCloseAutoFocus={focusContentImmediately}
         />
         <ConflictResolutionDialog
           request={conflictRequest}
-          onResolve={handleResolveConflict}
-          onCancel={handleCancelConflict}
+          onResolve={resolveConflictDialog}
+          onCancel={cancelConflictDialog}
+          onCloseAutoFocus={focusContentImmediately}
         />
         <WinToastViewport items={toasts} onDismiss={dismissToast} />
       </div>

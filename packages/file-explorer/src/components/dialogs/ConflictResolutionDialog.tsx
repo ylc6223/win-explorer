@@ -23,6 +23,8 @@ export interface ConflictResolutionDialogProps {
   onResolve: (resolution: ConflictResolution) => void;
   /** 用户取消本次粘贴 */
   onCancel: () => void;
+  /** 弹窗关闭时将焦点归还给调用方 */
+  onCloseAutoFocus?: () => void;
 }
 
 /** Windows 11 风格粘贴同名冲突处理弹窗（替换 / 跳过 / 保留两者） */
@@ -30,6 +32,7 @@ export function ConflictResolutionDialog({
   request,
   onResolve,
   onCancel,
+  onCloseAutoFocus,
 }: ConflictResolutionDialogProps) {
   const open = Boolean(request && request.conflictNames.length > 0);
   const count = request?.conflictNames.length ?? 0;
@@ -48,7 +51,12 @@ export function ConflictResolutionDialog({
         if (!nextOpen) onCancel();
       }}
     >
-      <WinDialogContent onCloseAutoFocus={(event) => event.preventDefault()}>
+      <WinDialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          onCloseAutoFocus?.();
+        }}
+      >
         <WinDialogBody>
           <WinDialogTitle>替换或跳过文件</WinDialogTitle>
           <WinDialogDescription>{description}</WinDialogDescription>

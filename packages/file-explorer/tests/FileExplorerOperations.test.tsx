@@ -62,6 +62,7 @@ describe("FileExplorer M3 操作闭环", () => {
     await waitFor(() => {
       expect(screen.queryByText("删除文件")).toBeNull();
     });
+    expect(document.activeElement).toBe(content);
     expect(screen.getByText("report.docx")).toBeTruthy();
 
     // 再次按 Delete 并确认删除
