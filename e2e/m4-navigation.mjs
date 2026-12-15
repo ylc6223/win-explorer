@@ -1,0 +1,389 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, beforeEach, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const BASE_URL = process.env.EXPLORER_E2E_URL ?? "http://127.0.0.1:5178";
+const EXPLORER_URL = new URL("#/explorer", BASE_URL).href;
+const COMPARE_URL = new URL("#/compare", BASE_URL).href;
+
+async function isServerAlive(url) {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(1500) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function ensurePreviewServer(baseUrl) {
+  if (await isServerAlive(baseUrl)) {
+    return null;
+  }
+  const parsed = new URL(baseUrl);
+  const port = parsed.port || "5178";
+  const host = parsed.hostname || "127.0.0.1";
+  const distIndex = join(root, "apps", "playground", "dist", "index.html");
+  if (!existsSync(distIndex)) {
+    throw new Error(
+      `未检测到运行中的 Playground 服务 (${baseUrl})，且尚未构建 apps/playground/dist。请先运行 pnpm build。`
+    );
+  }
+
+  const child = spawn(
+    "pnpm",
+    [
+      "--filter",
+      "@win-explorer/playground",
+      "exec",
+      "vite",
+      "preview",
+      "--host",
+      host,
+      "--port",
+      port,
+      "--strictPort",
+    ],
+    {
+      cwd: root,
+      stdio: ["ignore", "pipe", "pipe"],
+    }
+  );
+
+  let stderr = "";
+  child.stderr?.on("data", (chunk) => {
+    stderr += String(chunk);
+  });
+
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) {
+      throw new Error(`临时预览服务启动失败（退出码 ${child.exitCode}）：${stderr.trim()}`);
+    }
+    if (await isServerAlive(baseUrl)) {
+      return async () => {
+        child.kill("SIGTERM");
+        await new Promise((resolve) => {
+          const timer = setTimeout(() => {
+            child.kill("SIGKILL");
+            resolve();
+          }, 3000);
+          child.once("exit", () => {
+            clearTimeout(timer);
+            resolve();
+          });
+        });
+      };
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+
+  child.kill("SIGKILL");
+  throw new Error(`等待临时预览服务就绪超时 (${baseUrl})：${stderr.trim()}`);
+}
+
+async function launchBrowser() {
+  const requestedChannel = process.env.EXPLORER_E2E_CHANNEL;
+  try {
+    return await chromium.launch({ channel: requestedChannel });
+  } catch (error) {
+    if (
+      !requestedChannel &&
+      error instanceof Error &&
+      error.message.includes("Executable doesn't exist")
+    ) {
+      return await chromium.launch({ channel: "chrome" });
+    }
+    throw error;
+  }
+}
+
+describe("M4 导航与搜索交互对照 E2E（目录树、侧栏调宽、地址栏编辑、面包屑下拉、搜索、窄屏溢出）", () => {
+  let stopServer = null;
+  let browser = null;
+  let context = null;
+  let page = null;
+
+  const explorer = () => page.locator(".we-explorer:visible").first();
+  const sidebar = () => explorer().locator('[data-slot="sidebar-nav"]');
+  const treeItem = (path) => sidebar().locator(`[role="treeitem"][data-tree-path="${path}"]`);
+  const rowByName = (name) =>
+    explorer().locator('table[aria-label="文件列表"] tbody tr', { hasText: name }).first();
+
+  before(async () => {
+    stopServer = await ensurePreviewServer(BASE_URL);
+    browser = await launchBrowser();
+  });
+
+  after(async () => {
+    await context?.close();
+    await browser?.close();
+    await stopServer?.();
+  });
+
+  beforeEach(async () => {
+    await context?.close();
+    context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: "reduce",
+    });
+    page = await context.newPage();
+    await page.goto(EXPLORER_URL, { waitUntil: "networkidle" });
+    await explorer().locator('table[aria-label="文件列表"] tbody tr').first().waitFor();
+  });
+
+  it("NAV-01/02/03/04：左侧目录树默认展开根目录、点击箭头懒加载不改当前路径、深层导航自动展开与键盘导航", async () => {
+    // 1. 根目录默认展开，只列出文件夹不列出普通文件
+    await treeItem("/").waitFor();
+    assert.equal(await treeItem("/").getAttribute("aria-expanded"), "true");
+    assert.equal(await treeItem("/").getAttribute("aria-selected"), "true");
+    await treeItem("/文档").waitFor();
+    assert.equal(await treeItem("/示例01-季度复盘报告.docx").count(), 0);
+
+    // 2. 点击“文档”的展开箭头，懒加载并显示“历史归档”，但不改变当前路径
+    await sidebar().getByRole("button", { name: "展开 文档" }).click();
+    await treeItem("/文档/历史归档").waitFor();
+    assert.equal(await treeItem("/").getAttribute("aria-selected"), "true");
+    await rowByName("示例01-季度复盘报告.docx").waitFor();
+
+    // 3. 点击“历史归档”行，切换主视图并高亮该节点
+    await treeItem("/文档/历史归档").locator("> div").first().click();
+    await rowByName("v0.1需求草案.md").waitFor();
+    assert.equal(await treeItem("/文档/历史归档").getAttribute("aria-selected"), "true");
+
+    // 4. 回到根目录后，从主视图双击进入 /图片/截图，左侧目录树自动展开祖先并高亮
+    await treeItem("/").locator("> div").first().click();
+    await rowByName("图片").dblclick();
+    await rowByName("截图").dblclick();
+    await rowByName("目录树效果.png").waitFor();
+    await treeItem("/图片/截图").waitFor();
+    assert.equal(await treeItem("/图片").getAttribute("aria-expanded"), "true");
+    assert.equal(await treeItem("/图片/截图").getAttribute("aria-selected"), "true");
+
+    // 5. 侧栏键盘导航：ArrowLeft 返回父级“图片”，Home 回到根目录“此电脑”
+    await sidebar().focus();
+    await page.keyboard.press("ArrowLeft");
+    await rowByName("Win11浅色壁纸.png").waitFor();
+    assert.equal(await treeItem("/图片").getAttribute("aria-selected"), "true");
+
+    await page.keyboard.press("Home");
+    await rowByName("示例01-季度复盘报告.docx").waitFor();
+    assert.equal(await treeItem("/").getAttribute("aria-selected"), "true");
+  });
+
+  it("NAV-05：侧栏右边缘拖拽调宽受最小边界约束，双击分隔线恢复默认宽度", async () => {
+    const resizer = explorer().locator('[data-slot="sidebar-resizer"]');
+    const initialBox = await sidebar().boundingBox();
+    const resizerBox = await resizer.boundingBox();
+    assert.ok(initialBox && resizerBox);
+
+    const startX = resizerBox.x + resizerBox.width / 2;
+    const startY = resizerBox.y + resizerBox.height / 2;
+
+    // 向右拖动 100px
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX + 100, startY, { steps: 6 });
+    await page.mouse.up();
+
+    const widenedBox = await sidebar().boundingBox();
+    assert.ok(widenedBox);
+    assert.ok(
+      widenedBox.width >= initialBox.width + 80,
+      `预期侧栏加宽约 100px，实际从 ${initialBox.width} 变为 ${widenedBox.width}`
+    );
+
+    // 大幅向左拖动，断言不会小于最小宽度 120px
+    const nextResizerBox = await resizer.boundingBox();
+    assert.ok(nextResizerBox);
+    await page.mouse.move(nextResizerBox.x + nextResizerBox.width / 2, startY);
+    await page.mouse.down();
+    await page.mouse.move(nextResizerBox.x - 260, startY, { steps: 6 });
+    await page.mouse.up();
+
+    const minBox = await sidebar().boundingBox();
+    assert.ok(minBox);
+    assert.ok(
+      minBox.width >= 119 && minBox.width <= 125,
+      `预期侧栏受最小宽度 120px 约束，实际为 ${minBox.width}`
+    );
+
+    // 双击分隔线恢复默认宽度 154px
+    await resizer.dblclick();
+    const resetBox = await sidebar().boundingBox();
+    assert.ok(resetBox);
+    assert.ok(
+      Math.abs(resetBox.width - initialBox.width) <= 2,
+      `预期双击恢复默认宽度 ${initialBox.width}，实际为 ${resetBox.width}`
+    );
+  });
+
+  it("NAV-06/07/08：地址栏编辑态支持空白点击与快捷键，支持路径校验、反斜杠规范化与 Esc 取消", async () => {
+    // 1. 点击地址栏右侧空白区进入编辑态
+    const nav = explorer().getByRole("navigation", { name: "地址栏" });
+    const navBox = await nav.boundingBox();
+    assert.ok(navBox);
+    await page.mouse.click(navBox.x + navBox.width - 24, navBox.y + navBox.height / 2);
+
+    const input = explorer().getByRole("textbox", { name: "地址栏路径输入" });
+    await input.waitFor();
+    assert.equal(await input.inputValue(), "/");
+
+    // 2. 输入不存在路径按 Enter，保留输入与焦点并弹出容器内错误轻提示
+    await input.fill("/不存在的路径");
+    await input.press("Enter");
+    await explorer().locator('[data-slot="win-toast-item"]').waitFor();
+    assert.equal(await input.inputValue(), "/不存在的路径");
+    await rowByName("示例01-季度复盘报告.docx").waitFor();
+
+    // 3. 输入带反斜杠的有效路径按 Enter，规范化并跳转
+    await input.fill("\\文档\\历史归档");
+    await input.press("Enter");
+    await input.waitFor({ state: "detached" });
+    await rowByName("v0.1需求草案.md").waitFor();
+
+    // 4. Alt+D 再次进入编辑态，按 Esc 取消并恢复面包屑
+    await explorer().locator('[data-slot="explorer-content"]').focus();
+    await page.keyboard.press("Alt+d");
+    await input.waitFor();
+    assert.equal(await input.inputValue(), "/文档/历史归档");
+    await input.press("Escape");
+    await input.waitFor({ state: "detached" });
+    await nav.waitFor();
+  });
+
+  it("NAV-09/10：面包屑 > 箭头下拉展示子目录并加粗当前分支，深层路径支持 ... 溢出菜单跳转", async () => {
+    // 1. 先进入 /文档/历史归档
+    await rowByName("文档").dblclick();
+    await rowByName("历史归档").dblclick();
+    await rowByName("v0.1需求草案.md").waitFor();
+
+    // 2. 点击“此电脑”后的 > 箭头，验证“文档”加粗并可直接跳转“图片”
+    await explorer().getByRole("button", { name: "展开 此电脑" }).click();
+    const docsMenuItem = page.getByRole("menuitem", { name: "文档" });
+    await docsMenuItem.waitFor();
+    assert.ok(
+      (await docsMenuItem.getAttribute("class"))?.includes("we:font-semibold"),
+      "当前路径所在的分支项应加粗显示"
+    );
+    await page.getByRole("menuitem", { name: "图片" }).click();
+    await rowByName("Win11浅色壁纸.png").waitFor();
+
+    // 3. 在对比页深层目录（5 层）测试 ... 溢出菜单跳转
+    await page.goto(COMPARE_URL, { waitUntil: "networkidle" });
+    await page.locator("#compare-reference").selectOption("07-breadcrumb-dropdown.png");
+    const compareExplorer = page.locator(".compare-canvas .we-explorer").first();
+    await compareExplorer.getByText("此文件夹为空。").waitFor();
+
+    const overflowBtn = compareExplorer.getByRole("button", { name: "更多路径" });
+    if ((await overflowBtn.count()) > 0) {
+      await overflowBtn.click();
+      const rootMenuItem = page.getByRole("menuitem", { name: "此电脑" });
+      await rootMenuItem.waitFor();
+      await rootMenuItem.click();
+      await compareExplorer
+        .locator('table[aria-label="文件列表"] tbody tr', { hasText: "WE-Test" })
+        .waitFor();
+    } else {
+      // 未触发折叠时验证 2026 的 > 下拉仍可展开并跳转
+      await compareExplorer.getByRole("button", { name: "展开 2026" }).click();
+      await page.getByRole("menuitem", { name: "设计稿" }).click();
+      await compareExplorer
+        .locator('table[aria-label="文件列表"] tbody tr', { hasText: "终版" })
+        .waitFor();
+    }
+  });
+
+  it("NAV-11/12：顶部搜索框支持 Ctrl/Cmd+F 聚焦、防抖搜索、无结果提示、Esc 清空与切换目录自动退出", async () => {
+    const searchInput = explorer().getByRole("textbox", { name: "搜索" });
+    await explorer().locator('[data-slot="explorer-content"]').focus();
+
+    // 1. Ctrl/Cmd+F 聚焦搜索框
+    await page.keyboard.press("ControlOrMeta+f");
+    assert.equal(await searchInput.evaluate((el) => document.activeElement === el), true);
+
+    // 2. 输入关键词防抖搜索，显示匹配文件并同步状态栏
+    await searchInput.fill("季度预算");
+    await rowByName("季度预算表.xlsx").waitFor();
+    await explorer().locator("footer").getByText("1 个项目").waitFor();
+
+    // 3. 输入无匹配关键词，显示空结果文案
+    await searchInput.fill("完全不存在的关键字xyz999");
+    await explorer().getByText("没有与搜索条件匹配的项。").waitFor();
+
+    // 4. 按 Esc 清空搜索并恢复根目录列表
+    await searchInput.press("Escape");
+    assert.equal(await searchInput.inputValue(), "");
+    await rowByName("示例01-季度复盘报告.docx").waitFor();
+
+    // 5. 再次搜索后点击目录树切换目录，搜索自动清空
+    await searchInput.fill("季度预算");
+    await rowByName("季度预算表.xlsx").waitFor();
+    await treeItem("/图片").locator("> div").first().click();
+    await rowByName("Win11浅色壁纸.png").waitFor();
+    assert.equal(await searchInput.inputValue(), "");
+  });
+
+  it("NAV-14：窄容器下命令栏自动收纳进 ... 更多菜单且操作可用，拉宽后自动还原", async () => {
+    // 将视口收窄到 620px，确保命令栏放不下全部按钮
+    await page.setViewportSize({ width: 620, height: 780 });
+
+    const commandBar = explorer().locator('[data-slot="command-bar"]');
+    const moreBtn = commandBar.getByRole("button", { name: "查看更多" });
+
+    // 等待溢出收纳生效：“查看”按钮不再直接挂在命令栏中，“查看更多”变为可用
+    await page.waitForFunction(() => {
+      const bar = document.querySelector('.we-explorer [data-slot="command-bar"]');
+      if (!bar) return false;
+      const viewBtn = bar.querySelector('button[title="查看"]');
+      const overflowBtn = bar.querySelector('button[aria-label="查看更多"]');
+      return !viewBtn && overflowBtn && !overflowBtn.hasAttribute("disabled");
+    });
+
+    // 验证导航栏和命令栏均无横向溢出
+    const overflowMetrics = await explorer().evaluate((el) => {
+      const bar = el.querySelector('[data-slot="command-bar"]');
+      const navRow = bar?.previousElementSibling;
+      return {
+        commandOverflow: bar ? bar.scrollWidth - bar.clientWidth : 0,
+        navOverflow: navRow ? navRow.scrollWidth - navRow.clientWidth : 0,
+      };
+    });
+    assert.ok(
+      overflowMetrics.commandOverflow <= 1,
+      `命令栏不应横向溢出: ${overflowMetrics.commandOverflow}`
+    );
+    assert.ok(
+      overflowMetrics.navOverflow <= 1,
+      `导航栏不应横向溢出: ${overflowMetrics.navOverflow}`
+    );
+
+    // 点击“查看更多”并通过收纳的“查看”子菜单切换为大图标视图
+    await moreBtn.click();
+    const viewSubTrigger = page.getByRole("menuitem", { name: "查看" });
+    await viewSubTrigger.waitFor();
+    await viewSubTrigger.hover();
+    const largeIconsItem = page.getByRole("menuitemradio", { name: "大图标" });
+    await largeIconsItem.waitFor();
+    const largeIconsBox = await largeIconsItem.boundingBox();
+    assert.ok(largeIconsBox);
+    await page.mouse.move(
+      largeIconsBox.x + largeIconsBox.width / 2,
+      largeIconsBox.y + largeIconsBox.height / 2,
+      { steps: 5 }
+    );
+    await page.mouse.click(
+      largeIconsBox.x + largeIconsBox.width / 2,
+      largeIconsBox.y + largeIconsBox.height / 2
+    );
+    await explorer().locator('ul[data-slot="large-icons-list"]').waitFor();
+
+    // 将视口恢复宽屏，确认“查看”按钮自动还原回命令栏
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await commandBar.locator('button[title="查看"]').waitFor();
+  });
+});

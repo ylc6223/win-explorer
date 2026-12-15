@@ -425,8 +425,9 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     if ((await searchInput.count()) > 0) {
       await searchInput.click();
       await page.keyboard.type("abc");
-      await page.keyboard.press("Control+a");
+      await page.keyboard.press("ControlOrMeta+a");
       await page.keyboard.press("Backspace");
+      assert.equal(await searchInput.inputValue(), "");
       assert.deepEqual(await getSelectedPaths(explorer), ["/文档"]);
     }
 
