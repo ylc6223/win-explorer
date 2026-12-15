@@ -2,6 +2,7 @@ import { WinToastViewport, cn } from "@win-explorer/ui";
 import { type ReactNode, useCallback, useRef } from "react";
 import { useExplorerOperations } from "../context/ExplorerOperationsContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
+import { DEFAULT_SIDEBAR_WIDTH, useSidebarResize } from "../hooks/useSidebarResize";
 import { CommandBar } from "./command-bar/CommandBar";
 import { ExplorerContent } from "./content/ExplorerContent";
 import { ConflictResolutionDialog } from "./dialogs/ConflictResolutionDialog";
@@ -66,6 +67,8 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const { activeStore, onFocusCapture, onBlurCapture, onPointerDownCapture, onKeyDownCapture } =
     useExplorerActive(layoutRef);
   const currentActive = activeStore.getSnapshot();
+  const { sidebarWidth, isResizing, handlePointerDown, handleDoubleClick } =
+    useSidebarResize(layoutRef);
 
   return (
     <ExplorerActiveContext.Provider value={activeStore}>
@@ -88,7 +91,33 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
         </header>
 
         <div className="we:flex we:min-h-0 we:flex-1 we:overflow-hidden">
-          <SidebarNav />
+          <SidebarNav width={sidebarWidth} />
+          {/* biome-ignore lint/a11y/useSemanticElements: 可拖拽窗口分隔线需要垂直语义并包裹指示线，按 WAI-ARIA Window Splitter 规范使用 div[role="separator"] */}
+          <div
+            role="separator"
+            tabIndex={0}
+            aria-orientation="vertical"
+            aria-label="调整导航窗格宽度"
+            aria-valuenow={sidebarWidth ?? DEFAULT_SIDEBAR_WIDTH}
+            data-slot="sidebar-resizer"
+            data-resizing={isResizing ? "true" : "false"}
+            onPointerDown={handlePointerDown}
+            onDoubleClick={handleDoubleClick}
+            className={cn(
+              "we:group we:relative we:z-10 we:-mx-[2px] we:w-1 we:shrink-0 we:cursor-col-resize we:select-none we:outline-none",
+              isResizing && "we:bg-we-accent/25"
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "we:pointer-events-none we:absolute we:inset-y-0 we:left-1/2 we:w-px we:-translate-x-1/2 we:transition-colors we:duration-150",
+                isResizing
+                  ? "we:bg-we-accent"
+                  : "we:bg-transparent we:group-hover:bg-we-border-control-strong"
+              )}
+            />
+          </div>
           <main
             className={cn(
               "we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col we:bg-we-content",

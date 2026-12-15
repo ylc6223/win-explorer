@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 // @vitest-environment jsdom
 import { readOnlyAdapter } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
@@ -80,9 +80,9 @@ describe("FileExplorer M3 操作闭环", () => {
   it("支持剪切半透明反馈与跨目录粘贴同名冲突处理（替换）", async () => {
     const adapter = createTestAdapter();
     render(<FileExplorer adapter={adapter} />);
-    const notesRow = (await screen.findByText("notes.txt")).closest("tr") as HTMLElement;
-    const docsRow = (await screen.findByText("docs")).closest("tr") as HTMLElement;
     const content = document.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+    const notesRow = (await within(content).findByText("notes.txt")).closest("tr") as HTMLElement;
+    const docsRow = (await within(content).findByText("docs")).closest("tr") as HTMLElement;
 
     fireEvent.click(notesRow);
     fireEvent.keyDown(content, { key: "x", ctrlKey: true });

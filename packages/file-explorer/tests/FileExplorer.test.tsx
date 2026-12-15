@@ -303,8 +303,10 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
     const listSpy = vi.spyOn(adapter, "list");
     const { container } = render(<FileExplorer adapter={adapter} />);
 
+    const content = container.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+
     await waitFor(() => {
-      expect(within(container).getByText("文档")).toBeTruthy();
+      expect(within(content).getByText("文档")).toBeTruthy();
     });
 
     const backBtn = within(container).getByRole("button", { name: "后退" }) as HTMLButtonElement;
@@ -321,7 +323,7 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
     // 依次进入 /文档 -> /文档/历史归档
     fireEvent.doubleClick(container.querySelector('tbody tr[data-path="/文档"]') as Element);
     await waitFor(() => {
-      expect(within(container).getByText("历史归档")).toBeTruthy();
+      expect(within(content).getByText("历史归档")).toBeTruthy();
     });
     expect(backBtn.disabled).toBe(false);
     expect(forwardBtn.disabled).toBe(true);
@@ -355,7 +357,7 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
     });
     fireEvent.click(upBtn);
     await waitFor(() => {
-      expect(within(container).getByText("空文件夹")).toBeTruthy();
+      expect(within(content).getByText("空文件夹")).toBeTruthy();
     });
     expect(upBtn.disabled).toBe(true);
 
@@ -410,23 +412,25 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
     fireEvent.click(currentCrumbBtn);
     expect(backBtn.disabled).toBe(true);
 
+    const content = container.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+
     // 点击上级目录“二级目录”直接跳转并压入历史
     fireEvent.click(within(addressNav).getByRole("button", { name: "二级目录" }));
     await waitFor(() => {
-      expect(within(container).getByText("三级目录")).toBeTruthy();
+      expect(within(content).getByText("三级目录")).toBeTruthy();
     });
     expect(backBtn.disabled).toBe(false);
 
     // 点后退可回到刚才的六级目录
     fireEvent.click(backBtn);
     await waitFor(() => {
-      expect(within(container).getByText("深层文件.txt")).toBeTruthy();
+      expect(within(content).getByText("深层文件.txt")).toBeTruthy();
     });
 
     // 点击根目录“此电脑”直接跳回 /
     fireEvent.click(within(addressNav).getByRole("button", { name: "此电脑" }));
     await waitFor(() => {
-      expect(within(container).getByText("一级目录")).toBeTruthy();
+      expect(within(content).getByText("一级目录")).toBeTruthy();
     });
 
     // 深路径下搜索框保持 shrink-0，地址栏基于 Breadcrumb 基础组件限制溢出截断
@@ -480,8 +484,9 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
         { path: "/快目录", name: "快目录", kind: "directory" },
       ],
     });
+    const content = container.querySelector('[data-slot="explorer-content"]') as HTMLElement;
     await waitFor(() => {
-      expect(within(container).getByText("慢目录")).toBeTruthy();
+      expect(within(content).getByText("慢目录")).toBeTruthy();
     });
 
     // 先进入“慢目录”，未返回时内容区展示加载中
@@ -496,7 +501,7 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
     const addressNav = within(container).getByRole("navigation", { name: "地址栏" });
     fireEvent.click(within(addressNav).getByRole("button", { name: "此电脑" }));
     await waitFor(() => {
-      expect(within(container).getByText("快目录")).toBeTruthy();
+      expect(within(content).getByText("快目录")).toBeTruthy();
     });
     fireEvent.doubleClick(container.querySelector('tbody tr[data-path="/快目录"]') as Element);
     const fastReq = pending[2];
