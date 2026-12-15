@@ -33,8 +33,8 @@ function fitWindow(bounds: WindowSize, saved: SavedWindow | null): WindowRect {
   };
 }
 
-/** 标题栏移动和边角拉伸共用桌面坐标，最大化期间保留普通窗口的位置和尺寸。 */
-export function useExplorerWindow(maximized: boolean) {
+/** 标题栏移动和边角拉伸共用桌面坐标，最大化与最小化期间保留普通窗口的位置和尺寸。 */
+export function useExplorerWindow(maximized: boolean, minimized = false) {
   const desktopRef = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState<WindowSize>({ width: 0, height: 0 });
@@ -56,11 +56,11 @@ export function useExplorerWindow(maximized: boolean) {
     bounds,
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
-    disabled: maximized,
+    disabled: maximized || minimized,
     onResizeEnd: (next) => setSaved({ rect: next, desktop: bounds }),
   });
   const { onTitleBarPointerDown, isDragging } = useWindowDrag({
-    disabled: maximized || resizeRect !== null,
+    disabled: maximized || minimized || resizeRect !== null,
     windowRef,
     bounds: desktopRef,
     position: rect,
