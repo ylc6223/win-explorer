@@ -293,7 +293,8 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     await page.mouse.up();
     assert.deepEqual(await getSelectedPaths(explorer), paths.slice(1, 5));
 
-    // MRQ-06 拖动过程中按 Esc 取消并恢复拖动前选中状态
+    // MRQ-06 拖动过程中按 Esc 取消：覆盖立即松手、延迟松手、容器外松手及下一次空白单击
+    // 1) 立即松手仍保留原选择
     await page.mouse.move(startX, row4Box.y + row4Box.height + 20);
     await page.mouse.down();
     await page.mouse.move(endX, row4Box.y + row4Box.height + 100, { steps: 8 });
@@ -301,6 +302,29 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     await page.keyboard.press("Escape");
     await page.mouse.up();
     assert.deepEqual(await getSelectedPaths(explorer), paths.slice(1, 5));
+
+    // 2) 延迟 150ms 后在空白处松手，仍保留原选择
+    await page.mouse.move(startX, row4Box.y + row4Box.height + 20);
+    await page.mouse.down();
+    await page.mouse.move(endX, row4Box.y + row4Box.height + 100, { steps: 8 });
+    await explorer.locator('[data-slot="marquee"]').waitFor();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    assert.deepEqual(await getSelectedPaths(explorer), paths.slice(1, 5));
+
+    // 3) 取消后移出容器再松手，随后单击空白应清空选择
+    await page.mouse.move(startX, row4Box.y + row4Box.height + 20);
+    await page.mouse.down();
+    await page.mouse.move(endX, row4Box.y + row4Box.height + 100, { steps: 8 });
+    await explorer.locator('[data-slot="marquee"]').waitFor();
+    await page.keyboard.press("Escape");
+    await page.mouse.move(10, 10);
+    await page.mouse.up();
+    assert.deepEqual(await getSelectedPaths(explorer), paths.slice(1, 5));
+
+    await page.mouse.click(startX, row4Box.y + row4Box.height + 20);
+    assert.deepEqual(await getSelectedPaths(explorer), []);
 
     // MRQ-05 向下拖出视口触发自动滚动
     const beforeScrollTop = await viewport.evaluate((el) => el.scrollTop);
@@ -361,6 +385,24 @@ describe("M2 选择模型、拖拽框选与键盘导航 E2E", () => {
     await secondTile.hover();
     await secondTile.locator('button[role="checkbox"]').click();
     assert.deepEqual(await getSelectedPaths(explorer), [paths[0], paths[1]]);
+
+    // MRQ-06 大图标视图：按 Esc 取消框选后延迟松手仍保留原选择，下一次空白单击取消选择
+    const largeVp = await explorer.locator('[data-slot="large-icons-viewport"]').boundingBox();
+    const firstTileBox = await explorer.locator(`li[data-path="${paths[0]}"]`).boundingBox();
+    assert.ok(largeVp && firstTileBox);
+    const blankX = largeVp.x + largeVp.width - 14;
+    const blankY = firstTileBox.y + 12;
+    await page.mouse.move(blankX, blankY);
+    await page.mouse.down();
+    await page.mouse.move(firstTileBox.x + 20, firstTileBox.y + 80, { steps: 8 });
+    await explorer.locator('[data-slot="marquee"]').waitFor();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    assert.deepEqual(await getSelectedPaths(explorer), [paths[0], paths[1]]);
+
+    await page.mouse.click(blankX, blankY);
+    assert.deepEqual(await getSelectedPaths(explorer), []);
   });
 
   it("键盘导航与目录快捷键：方向键、Shift 连选、Ctrl+方向键+Space、Home/End、Ctrl+A、Esc、Enter/Backspace/Alt", async () => {

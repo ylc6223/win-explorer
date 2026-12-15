@@ -191,12 +191,26 @@ export function useMarqueeSelection({
   const moveRafIdRef = useRef<number | null>(null);
   const hasPendingMoveRef = useRef(false);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
+  const cleanupPendingReleaseRef = useRef<(() => void) | null>(null);
 
   const clearJustDraggedTimer = useCallback(() => {
     if (justDraggedTimerRef.current !== null) {
       clearTimeout(justDraggedTimerRef.current);
       justDraggedTimerRef.current = null;
     }
+  }, []);
+
+  const scheduleJustDraggedReset = useCallback(() => {
+    clearJustDraggedTimer();
+    justDraggedTimerRef.current = setTimeout(() => {
+      justDraggedRef.current = false;
+      justDraggedTimerRef.current = null;
+    }, 0);
+  }, [clearJustDraggedTimer]);
+
+  const clearPendingRelease = useCallback(() => {
+    cleanupPendingReleaseRef.current?.();
+    cleanupPendingReleaseRef.current = null;
   }, []);
 
   const measureTopInset = useCallback(
@@ -325,7 +339,7 @@ export function useMarqueeSelection({
   );
 
   const endSession = useCallback(
-    (restoreSnapshot: boolean) => {
+    (restoreSnapshot: boolean, waitForPointerRelease = false) => {
       const session = sessionRef.current;
       const flushFinalMove = !restoreSnapshot && hasPendingMoveRef.current && session?.active;
       cancelPendingMoveFrame();
@@ -340,12 +354,42 @@ export function useMarqueeSelection({
 
       if (session?.active) {
         justDraggedRef.current = true;
-        // 指针拖到容器外松手时不会派发容器 click，延迟一轮事件循环自动复位，避免误吞下一次空白单击
+        clearPendingRelease();
         clearJustDraggedTimer();
-        justDraggedTimerRef.current = setTimeout(() => {
-          justDraggedRef.current = false;
-          justDraggedTimerRef.current = null;
-        }, 0);
+
+        if (waitForPointerRelease) {
+          // 按 Esc 取消时指针仍处于按下状态：保持抑制标记直到该指针松开，
+          // 再推迟一轮事件循环复位，既能吞掉延迟松手产生的 click，又不会在容器外松手时误吞下一次空白单击
+          const cancelledPointerId = session.pointerId;
+          const finishPendingRelease = (event?: Event) => {
+            if (
+              event &&
+              "pointerId" in event &&
+              (event as PointerEvent).pointerId !== cancelledPointerId
+            ) {
+              return;
+            }
+            clearPendingRelease();
+            if (event?.type === "blur") {
+              justDraggedRef.current = false;
+              clearJustDraggedTimer();
+              return;
+            }
+            scheduleJustDraggedReset();
+          };
+          window.addEventListener("pointerup", finishPendingRelease);
+          window.addEventListener("pointercancel", finishPendingRelease);
+          window.addEventListener("blur", finishPendingRelease);
+          cleanupPendingReleaseRef.current = () => {
+            window.removeEventListener("pointerup", finishPendingRelease);
+            window.removeEventListener("pointercancel", finishPendingRelease);
+            window.removeEventListener("blur", finishPendingRelease);
+          };
+        } else {
+          // 指针拖到容器外松手时不会派发容器 click，延迟一轮事件循环自动复位，避免误吞下一次空白单击
+          scheduleJustDraggedReset();
+        }
+
         if (restoreSnapshot) {
           storeApi.getState().setSelection(session.initialSelection, {
             anchorPath: session.initialAnchor,
@@ -358,6 +402,8 @@ export function useMarqueeSelection({
     [
       cancelPendingMoveFrame,
       clearJustDraggedTimer,
+      clearPendingRelease,
+      scheduleJustDraggedReset,
       setMarqueeRect,
       stopAutoScroll,
       storeApi,
@@ -414,18 +460,24 @@ export function useMarqueeSelection({
     return () => {
       cancelPendingMoveFrame();
       stopAutoScroll();
+      clearPendingRelease();
       clearJustDraggedTimer();
       cleanupListenersRef.current?.();
       cleanupListenersRef.current = null;
       sessionRef.current = null;
     };
-  }, [cancelPendingMoveFrame, clearJustDraggedTimer, stopAutoScroll]);
+  }, [cancelPendingMoveFrame, clearJustDraggedTimer, clearPendingRelease, stopAutoScroll]);
 
   const onPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
       if (event.button !== 0) return;
       // 已有活动框选会话时忽略新的指针按下，防止多触控点覆盖清理函数造成监听器泄漏
       if (sessionRef.current) return;
+      // 收到新的左键按下说明上一轮按压已结束（即便上次在窗口外松手未收到 pointerup），立即清理残留抑制标记
+      clearPendingRelease();
+      clearJustDraggedTimer();
+      justDraggedRef.current = false;
+
       const container = containerRef.current;
       const target = event.target as HTMLElement | null;
       if (!container || !target) return;
@@ -443,8 +495,6 @@ export function useMarqueeSelection({
         return;
       }
 
-      clearJustDraggedTimer();
-      justDraggedRef.current = false;
       onFocusContent?.();
 
       const state = storeApi.getState();
@@ -553,7 +603,7 @@ export function useMarqueeSelection({
         if (!current?.active) return;
         keyEvent.preventDefault();
         keyEvent.stopPropagation();
-        endSession(true);
+        endSession(true, true);
       };
 
       window.addEventListener("pointermove", handlePointerMove);
@@ -572,6 +622,7 @@ export function useMarqueeSelection({
     },
     [
       clearJustDraggedTimer,
+      clearPendingRelease,
       containerRef,
       endSession,
       ignoreSelector,
@@ -585,11 +636,12 @@ export function useMarqueeSelection({
   );
 
   const consumeJustDragged = useCallback(() => {
+    clearPendingRelease();
     clearJustDraggedTimer();
     if (!justDraggedRef.current) return false;
     justDraggedRef.current = false;
     return true;
-  }, [clearJustDraggedTimer]);
+  }, [clearJustDraggedTimer, clearPendingRelease]);
 
   return {
     marqueeStore: marqueeStoreRef.current,
