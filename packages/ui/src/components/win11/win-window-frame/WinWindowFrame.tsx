@@ -1,3 +1,4 @@
+import { useThemeTransitionGuard } from "@/hooks/use-theme-transition-guard";
 import type { WindowResizeHandler } from "@/hooks/use-window-resize";
 import { cn } from "@/lib/utils";
 import * as React from "react";
@@ -96,6 +97,21 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
     },
     ref
   ) {
+    const internalRef = React.useRef<HTMLDivElement | null>(null);
+    const setFrameRef = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        internalRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref]
+    );
+
+    useThemeTransitionGuard(internalRef, theme, material);
+
     const hasTabs = Boolean(tabs && tabs.length > 0);
     const resolvedActiveTabId = hasTabs
       ? (tabs?.find((tab) => tab.id === activeTabId)?.id ?? tabs?.[0]?.id ?? "")
@@ -127,7 +143,7 @@ export const WinWindowFrame = React.forwardRef<HTMLDivElement, WinWindowFramePro
 
     return (
       <div
-        ref={ref}
+        ref={setFrameRef}
         data-slot="win-window-frame"
         data-theme={theme}
         data-material={material}

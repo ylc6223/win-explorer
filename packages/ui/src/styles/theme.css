@@ -294,6 +294,14 @@
   --we-window-tab-active-bg: var(--we-bg-canvas);
 }
 
+/* 主题或材质切换的当前帧禁用子树过渡，让控件颜色与底板同步到位 */
+.we-root[data-theme-switching="true"],
+.we-root[data-theme-switching="true"] *,
+.we-root[data-theme-switching="true"] *::before,
+.we-root[data-theme-switching="true"] *::after {
+  transition: none !important;
+}
+
   .we-root *,
   .we-root *::before,
   .we-root *::after {

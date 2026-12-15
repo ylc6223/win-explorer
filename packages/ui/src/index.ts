@@ -1,4 +1,5 @@
 export { useIsMobile } from "./hooks/use-mobile";
+export { useThemeTransitionGuard } from "./hooks/use-theme-transition-guard";
 export {
   useWindowDrag,
   type UseWindowDragOptions,
