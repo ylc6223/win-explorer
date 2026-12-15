@@ -105,9 +105,9 @@ export interface FileSystemAdapter {
   createFile?(path: string, opts?: CreateFileOptions): Promise<FileItem>;
   /** 删除文件或目录（目录需支持递归删除） */
   delete?(path: string, opts?: RequestOptions): Promise<void>;
-  /** 移动或重命名文件/目录 */
+  /** 移动或重命名文件/目录；若目标路径已存在，必须抛出 `exists` 错误，禁止静默覆盖 */
   move?(from: string, to: string, opts?: RequestOptions): Promise<FileItem>;
-  /** 复制文件或目录 */
+  /** 复制文件或目录；若目标路径已存在，必须抛出 `exists` 错误，禁止静默覆盖 */
   copy?(from: string, to: string, opts?: RequestOptions): Promise<FileItem>;
   /** 读取文件内容为 Blob */
   readFile?(path: string, opts?: RequestOptions): Promise<Blob>;

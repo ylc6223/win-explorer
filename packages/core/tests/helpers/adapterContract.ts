@@ -182,6 +182,10 @@ export function describeAdapterContract(name: string, options: AdapterContractOp
           );
         }
         await expect(rejectionCode(adapter.copy("/docs", "/docs/inner"))).resolves.toBe("unknown");
+        await expect(rejectionCode(adapter.copy("/notes.txt", "/docs"))).resolves.toBe("exists");
+        await expect(rejectionCode(adapter.copy("/notes.txt", "/docs/readme.md"))).resolves.toBe(
+          "exists"
+        );
       }));
 
     it("deletes recursively", () =>

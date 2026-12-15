@@ -73,7 +73,9 @@ export interface FileSystemAdapter {
   createDirectory?(path: string, opts?: RequestOptions): Promise<FileItem>;
   createFile?(path: string, opts?: { content?: Blob | string; signal?: AbortSignal }): Promise<FileItem>;
   delete?(path: string, opts?: RequestOptions): Promise<void>;
+  /** 移动或重命名文件/目录；若目标路径已存在，必须抛出 `exists` 错误，禁止静默覆盖 */
   move?(from: string, to: string, opts?: RequestOptions): Promise<FileItem>;
+  /** 复制文件或目录；若目标路径已存在，必须抛出 `exists` 错误，禁止静默覆盖 */
   copy?(from: string, to: string, opts?: RequestOptions): Promise<FileItem>;
   readFile?(path: string, opts?: RequestOptions): Promise<Blob>;
   writeFile?(path: string, data: Blob | string, opts?: RequestOptions): Promise<FileItem>;
@@ -130,6 +132,8 @@ const restAdapter: FileSystemAdapter = {
 ```
 
 重命名或移动文件时，Store 调用适配器并更新操作所属挂载位置的缓存。如果用户仍在该位置，选区和焦点会随文件路径更新。如果用户已经从 A 盘切到 B 盘，A 盘的改名完成后，B 盘保留自己的选区、焦点和编辑状态。
+
+当批量移动或复制遇到同名目标且采用 `replace` 策略时，Store 不会先删旧文件再写入，而是先把旧目标改名备份到同目录，再执行写入：写入成功后再删除备份；写入失败时自动将备份改回原名（若回滚也失败，错误信息会携带备份路径，保证原文件内容可找回）。同一批次内若出现多个源路径指向同一个目标文件名，仅首项生效，后续同名项会直接返回 `exists` 错误，不会覆盖或误删本批刚写入的条目。因此自定义适配器必须保证 `move` / `copy` 遇到已存在目标时抛出 `exists` 错误，不可静默覆盖。
 
 ---
 
