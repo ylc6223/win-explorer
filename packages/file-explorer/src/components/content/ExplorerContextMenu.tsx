@@ -332,7 +332,7 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
         <div
           data-slot="explorer-context-area"
           onContextMenuCapture={handleContextMenuCapture}
-          className="we:flex we:min-h-0 we:flex-1 we:flex-col"
+          className="we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col"
         >
           {children}
         </div>

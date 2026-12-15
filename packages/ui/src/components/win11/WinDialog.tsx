@@ -39,7 +39,7 @@ export function WinDialogContent({
         data-slot="win-dialog-content"
         data-theme={theme}
         className={cn(
-          "we-root we:pointer-events-auto we:fixed we:top-1/2 we:left-1/2 we:z-50 we:w-[min(440px,calc(100%-2rem))] we:-translate-x-1/2 we:-translate-y-1/2 we:overflow-hidden we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-elevated we:text-we-primary we:shadow-we-dialog we:outline-none",
+          "we-root we:pointer-events-auto we:fixed we:top-1/2 we:left-1/2 we:z-50 we:flex we:max-h-[calc(100%-2rem)] we:w-[min(440px,calc(100%-2rem))] we:-translate-x-1/2 we:-translate-y-1/2 we:flex-col we:overflow-hidden we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-elevated we:text-we-primary we:shadow-we-dialog we:outline-none",
           "we:data-[state=open]:animate-in we:data-[state=open]:fade-in-0 we:data-[state=open]:zoom-in-95",
           "we:data-[state=closed]:animate-out we:data-[state=closed]:fade-out-0 we:data-[state=closed]:zoom-out-95",
           className
@@ -57,7 +57,10 @@ export function WinDialogBody({ className, ...props }: React.ComponentProps<"div
   return (
     <div
       data-slot="win-dialog-body"
-      className={cn("we:flex we:flex-col we:gap-3 we:px-6 we:pt-5 we:pb-5", className)}
+      className={cn(
+        "we-scroll we:flex we:min-h-0 we:flex-1 we:flex-col we:gap-3 we:overflow-y-auto we:px-6 we:pt-5 we:pb-5",
+        className
+      )}
       {...props}
     />
   );

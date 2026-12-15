@@ -138,7 +138,7 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
     // 大图标视图无表头，空目录或无搜索匹配时直接在内容区顶部居中提示
     body =
       items.length === 0 ? (
-        <div className="we:flex we:flex-1 we:justify-center we:pt-6">
+        <div className="we:flex we:flex-1 we:justify-center we:px-4 we:pt-6 we:text-center">
           <output className="we:text-(length:--we-font-body-compact) we:text-we-secondary">
             {emptyText}
           </output>
@@ -173,7 +173,7 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
       // biome-ignore lint/a11y/noNoninteractiveTabindex: 主内容区容器需要可聚焦以按实例隔离键盘导航与快捷键。
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="we:flex we:min-h-0 we:flex-1 we:flex-col we:outline-none"
+      className="we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col we:outline-none"
     >
       <ExplorerContextMenu items={items} onActivateItem={handleActivateItem}>
         {body}

@@ -543,4 +543,185 @@ describe("M4 导航与搜索交互对照 E2E（目录树、侧栏调宽、地址
       assert.equal(restored[other], adjusted[other]);
     }
   });
+
+  it("WIN-04：拉宽侧栏再缩窄窗口时自动保护文件区，拉宽窗口后恢复原设定宽度", async () => {
+    const frame = page.locator('[data-slot="win-window-frame"]');
+    const resizer = explorer().locator('[data-slot="sidebar-resizer"]');
+
+    const initialResizer = await resizer.boundingBox();
+    assert.ok(initialResizer);
+    const rStartX = initialResizer.x + initialResizer.width / 2;
+    const rStartY = initialResizer.y + initialResizer.height / 2;
+
+    // 1. 在 1280px 宽窗口下把侧栏拉宽约 220px
+    await page.mouse.move(rStartX, rStartY);
+    await page.mouse.down();
+    await page.mouse.move(rStartX + 220, rStartY, { steps: 6 });
+    await page.mouse.up();
+    const widenedSidebar = await sidebar().boundingBox();
+    assert.ok(widenedSidebar && widenedSidebar.width >= 350);
+
+    // 2. 从右下角把窗口缩到最小 500x320，等待侧栏收紧到容器一半以内
+    const se = await frame.locator('[data-direction="se"]').boundingBox();
+    assert.ok(se);
+    await page.mouse.move(se.x + se.width / 2, se.y + se.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(se.x - 850, se.y - 550, { steps: 10 });
+    await page.mouse.up();
+
+    await page.waitForFunction(() => {
+      const side = document.querySelector('.we-explorer [data-slot="sidebar-nav"]');
+      const main = document.querySelector(".we-explorer main");
+      if (!side || !main) return false;
+      const sideW = side.getBoundingClientRect().width;
+      const mainW = main.getBoundingClientRect().width;
+      return sideW <= 252 && mainW >= 240;
+    });
+
+    // 确认 500x320 下文件区可正常双击进入子目录，且详细信息视图可横向滚动
+    const scrollable = await explorer()
+      .locator('[data-slot="details-viewport"]')
+      .evaluate((el) => el.scrollWidth > el.clientWidth);
+    assert.equal(scrollable, true);
+    await rowByName("文档").dblclick();
+    await rowByName("季度预算表.xlsx").waitFor();
+
+    // 3. 重新把窗口拉宽回 1280x800，确认侧栏恢复到原先拉宽后的宽度
+    const se2 = await frame.locator('[data-direction="se"]').boundingBox();
+    assert.ok(se2);
+    await page.mouse.move(se2.x + se2.width / 2, se2.y + se2.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(se2.x + 780, se2.y + 480, { steps: 10 });
+    await page.mouse.up();
+
+    await page.waitForFunction((expectedWidth) => {
+      const side = document.querySelector('.we-explorer [data-slot="sidebar-nav"]');
+      return side ? Math.abs(side.getBoundingClientRect().width - expectedWidth) <= 2 : false;
+    }, widenedSidebar.width);
+
+    // 4. 再次缩到 500x320 后从受限宽度往左缩窄 50px，拉宽后应保持新设置的宽度
+    const se3 = await frame.locator('[data-direction="se"]').boundingBox();
+    assert.ok(se3);
+    await page.mouse.move(se3.x + se3.width / 2, se3.y + se3.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(se3.x - 850, se3.y - 550, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForFunction(() => {
+      const side = document.querySelector('.we-explorer [data-slot="sidebar-nav"]');
+      return side ? side.getBoundingClientRect().width <= 252 : false;
+    });
+
+    const narrowResizer = await resizer.boundingBox();
+    assert.ok(narrowResizer);
+    const nrX = narrowResizer.x + narrowResizer.width / 2;
+    const nrY = narrowResizer.y + narrowResizer.height / 2;
+    await page.mouse.move(nrX, nrY);
+    await page.mouse.down();
+    await page.mouse.move(nrX - 50, nrY, { steps: 4 });
+    await page.mouse.up();
+    const adjustedSidebar = await sidebar().boundingBox();
+    assert.ok(adjustedSidebar && adjustedSidebar.width >= 190 && adjustedSidebar.width <= 205);
+
+    const se4 = await frame.locator('[data-direction="se"]').boundingBox();
+    assert.ok(se4);
+    await page.mouse.move(se4.x + se4.width / 2, se4.y + se4.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(se4.x + 780, se4.y + 480, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForFunction((expectedWidth) => {
+      const side = document.querySelector('.we-explorer [data-slot="sidebar-nav"]');
+      return side ? Math.abs(side.getBoundingClientRect().width - expectedWidth) <= 2 : false;
+    }, adjustedSidebar.width);
+  });
+
+  it("WIN-05：最小尺寸 500x320 下搜索、命令栏、状态栏、两种视图与右键浮层均可用且无溢出", async () => {
+    const frame = page.locator('[data-slot="win-window-frame"]');
+    const se = await frame.locator('[data-direction="se"]').boundingBox();
+    assert.ok(se);
+    await page.mouse.move(se.x + se.width / 2, se.y + se.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(se.x - 850, se.y - 550, { steps: 10 });
+    await page.mouse.up();
+
+    // 等待命令栏收纳生效
+    await frame.locator('button[title="查看"]').waitFor({ state: "detached" });
+
+    // 1. 全选后核查导航栏、命令栏、状态栏无横向溢出，状态栏保持单行且视图按钮完整可见
+    await explorer().locator('[data-slot="explorer-content"]').focus();
+    await page.keyboard.press("ControlOrMeta+a");
+    const layoutMetrics = await explorer().evaluate((el) => {
+      const header = el.querySelector("header");
+      const navRow = header?.children[0];
+      const cmdBar = el.querySelector('[data-slot="command-bar"]');
+      const footer = el.querySelector("footer");
+      const footerRect = footer?.getBoundingClientRect();
+      const footerButtons = Array.from(footer?.querySelectorAll("button") ?? []).map((b) =>
+        b.getBoundingClientRect()
+      );
+      return {
+        navOverflow: navRow ? navRow.scrollWidth - navRow.clientWidth : -1,
+        cmdOverflow: cmdBar ? cmdBar.scrollWidth - cmdBar.clientWidth : -1,
+        footerOverflow: footer ? footer.scrollWidth - footer.clientWidth : -1,
+        footerHeight: footerRect?.height ?? 0,
+        footerButtonsVisible:
+          Boolean(footerRect) &&
+          footerButtons.length === 2 &&
+          footerButtons.every(
+            (b) => b.left >= footerRect.left && b.right <= footerRect.right + 1 && b.width >= 20
+          ),
+      };
+    });
+    assert.ok(layoutMetrics.navOverflow <= 1, `导航栏溢出: ${layoutMetrics.navOverflow}`);
+    assert.ok(layoutMetrics.cmdOverflow <= 1, `命令栏溢出: ${layoutMetrics.cmdOverflow}`);
+    assert.ok(layoutMetrics.footerOverflow <= 1, `状态栏溢出: ${layoutMetrics.footerOverflow}`);
+    assert.ok(layoutMetrics.footerHeight <= 28, `状态栏不应折行: ${layoutMetrics.footerHeight}`);
+    assert.equal(layoutMetrics.footerButtonsVisible, true);
+
+    // 2. 搜索框输入与清空在窄窗口下正常可用
+    const searchInput = explorer().getByRole("textbox", { name: "搜索" });
+    await searchInput.fill("季度预算");
+    await rowByName("季度预算表.xlsx").waitFor();
+    await explorer().getByRole("button", { name: "清空搜索" }).click();
+    await rowByName("示例01-季度复盘报告.docx").waitFor();
+
+    // 3. 命令栏“查看更多”与二级子菜单在窄矮窗口内可见且可点击
+    await explorer().getByRole("button", { name: "查看更多" }).click();
+    await page.getByRole("menuitem", { name: "排序" }).hover();
+    const sortByDate = page.getByRole("menuitemradio", { name: "修改日期" });
+    await sortByDate.waitFor();
+    const subBox = await page.locator('[data-slot="win-dropdown-menu-sub-content"]').boundingBox();
+    assert.ok(subBox && subBox.x >= 0 && subBox.y >= 0 && subBox.y + subBox.height <= 900);
+    await sortByDate.click();
+
+    // 4. 通过状态栏切换大图标视图，确认无横向溢出，并测试空白处右键菜单与二级子菜单
+    await explorer().locator("footer").getByRole("button", { name: "大图标" }).click();
+    await explorer().locator('ul[data-slot="large-icons-list"]').waitFor();
+    const largeOverflowX = await explorer()
+      .locator('[data-slot="large-icons-viewport"]')
+      .evaluate((el) => el.scrollWidth - el.clientWidth);
+    assert.ok(largeOverflowX <= 1, `大图标视图不应横向溢出: ${largeOverflowX}`);
+
+    // 进入文件较少的“图片”目录验证空白处右键菜单及切换回详细信息视图
+    await treeItem("/图片").locator("> div").first().click();
+    await explorer().locator('ul[data-slot="large-icons-list"] li').first().waitFor();
+    const largeVp = await explorer().locator('[data-slot="large-icons-viewport"]').boundingBox();
+    assert.ok(largeVp);
+    await page.mouse.click(largeVp.x + largeVp.width - 12, largeVp.y + largeVp.height - 12, {
+      button: "right",
+    });
+    const ctxBox = await page.locator('[data-slot="win-context-menu-content"]').boundingBox();
+    assert.ok(ctxBox && ctxBox.x >= 0 && ctxBox.y >= 0 && ctxBox.y + ctxBox.height <= 900);
+    await page.getByRole("menuitem", { name: "查看" }).hover();
+    await page.getByRole("menuitemradio", { name: "详细信息" }).click();
+    await explorer().locator('table[aria-label="文件列表"]').waitFor();
+
+    // 5. 拉宽窗口回 1280x800 后，命令栏按钮恢复
+    const se2 = await frame.locator('[data-direction="se"]').boundingBox();
+    assert.ok(se2);
+    await page.mouse.move(se2.x + se2.width / 2, se2.y + se2.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(se2.x + 780, se2.y + 480, { steps: 10 });
+    await page.mouse.up();
+    await frame.locator('button[title="查看"]').waitFor();
+  });
 });

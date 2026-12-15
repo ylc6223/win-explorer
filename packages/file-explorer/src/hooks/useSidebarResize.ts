@@ -3,6 +3,7 @@ import {
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -25,8 +26,10 @@ export function clampSidebarWidth(rawWidth: number, containerWidth?: number): nu
 }
 
 export interface UseSidebarResizeResult {
-  /** 当前自定义宽度（px）；undefined 表示使用默认 CSS 变量宽度 */
+  /** 当前实际渲染宽度（px）；undefined 表示使用默认 CSS 变量宽度 */
   sidebarWidth: number | undefined;
+  /** 当前容器允许的最大侧栏宽度（px） */
+  maxSidebarWidth: number;
   /** 是否正在拖动调整 */
   isResizing: boolean;
   /** 绑定在分隔线上的 pointerdown 处理函数 */
@@ -37,16 +40,33 @@ export interface UseSidebarResizeResult {
 
 /**
  * 左侧导航窗格拖拽调宽 Hook：
- * - 按住分隔线左右拖动实时更新宽度，自动受最小/最大宽度约束
+ * - 记住用户主动拖出的目标宽度，容器变窄时自动按可用空间收紧以保留文件区，容器拉宽后恢复
  * - 双击分隔线复位默认宽度
- * - 组件卸载时自动清理 window 指针监听
+ * - 组件卸载、指针取消或窗口失焦时自动清理 window 监听
  */
 export function useSidebarResize(
   containerRef: RefObject<HTMLElement | null>
 ): UseSidebarResizeResult {
-  const [sidebarWidth, setSidebarWidth] = useState<number | undefined>(undefined);
+  const [preferredWidth, setPreferredWidth] = useState<number | undefined>(undefined);
+  const [containerWidth, setContainerWidth] = useState<number | undefined>(undefined);
   const [isResizing, setIsResizing] = useState(false);
   const cleanupRef = useRef<(() => void) | null>(null);
+
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const next = el.clientWidth;
+      setContainerWidth(next > 0 ? next : undefined);
+    };
+    measure();
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [containerRef]);
 
   useEffect(() => {
     return () => {
@@ -54,6 +74,19 @@ export function useSidebarResize(
       cleanupRef.current = null;
     };
   }, []);
+
+  const maxSidebarWidth = clampSidebarWidth(MAX_SIDEBAR_WIDTH, containerWidth);
+  const effectiveDefault =
+    containerWidth !== undefined
+      ? clampSidebarWidth(DEFAULT_SIDEBAR_WIDTH, containerWidth)
+      : DEFAULT_SIDEBAR_WIDTH;
+
+  const sidebarWidth =
+    preferredWidth !== undefined
+      ? clampSidebarWidth(preferredWidth, containerWidth)
+      : effectiveDefault < DEFAULT_SIDEBAR_WIDTH
+        ? effectiveDefault
+        : undefined;
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -75,14 +108,17 @@ export function useSidebarResize(
 
       const handlePointerMove = (moveEvent: PointerEvent) => {
         const deltaX = moveEvent.clientX - startX;
-        const containerWidth = containerRef.current?.clientWidth;
-        setSidebarWidth(clampSidebarWidth(startWidth + deltaX, containerWidth));
+        const latestContainerWidth = containerRef.current?.clientWidth;
+        const nextContainerWidth =
+          latestContainerWidth && latestContainerWidth > 0 ? latestContainerWidth : undefined;
+        setPreferredWidth(clampSidebarWidth(startWidth + deltaX, nextContainerWidth));
       };
 
       const stopResize = () => {
         window.removeEventListener("pointermove", handlePointerMove);
         window.removeEventListener("pointerup", stopResize);
         window.removeEventListener("pointercancel", stopResize);
+        window.removeEventListener("blur", stopResize);
         cleanupRef.current = null;
         setIsResizing(false);
       };
@@ -90,17 +126,19 @@ export function useSidebarResize(
       window.addEventListener("pointermove", handlePointerMove);
       window.addEventListener("pointerup", stopResize);
       window.addEventListener("pointercancel", stopResize);
+      window.addEventListener("blur", stopResize);
       cleanupRef.current = stopResize;
     },
     [containerRef, sidebarWidth]
   );
 
   const handleDoubleClick = useCallback(() => {
-    setSidebarWidth(undefined);
+    setPreferredWidth(undefined);
   }, []);
 
   return {
     sidebarWidth,
+    maxSidebarWidth,
     isResizing,
     handlePointerDown,
     handleDoubleClick,

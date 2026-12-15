@@ -93,7 +93,7 @@ export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: N
       <AddressBar
         ref={addressBarRef}
         onRestoreFocus={onRestoreFocus}
-        className="we:me-(--we-explorer-address-search-gap) we:min-w-[80px]"
+        className="we:me-(--we-explorer-address-search-gap) we:min-w-0"
       />
 
       {/* 外部适配器驱动的搜索框（不支持 search 时自动禁用置灰） */}

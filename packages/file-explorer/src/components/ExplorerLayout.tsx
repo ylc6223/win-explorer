@@ -3,7 +3,11 @@ import { type KeyboardEvent, type ReactNode, useCallback, useRef } from "react";
 import { useFinderStoreApi } from "../context";
 import { useExplorerOperations } from "../context/ExplorerOperationsContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
-import { DEFAULT_SIDEBAR_WIDTH, useSidebarResize } from "../hooks/useSidebarResize";
+import {
+  DEFAULT_SIDEBAR_WIDTH,
+  MIN_SIDEBAR_WIDTH,
+  useSidebarResize,
+} from "../hooks/useSidebarResize";
 import { CommandBar } from "./command-bar/CommandBar";
 import { ExplorerContent } from "./content/ExplorerContent";
 import { ConflictResolutionDialog } from "./dialogs/ConflictResolutionDialog";
@@ -74,7 +78,7 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const { activeStore, onFocusCapture, onBlurCapture, onPointerDownCapture, onKeyDownCapture } =
     useExplorerActive(layoutRef);
   const currentActive = activeStore.getSnapshot();
-  const { sidebarWidth, isResizing, handlePointerDown, handleDoubleClick } =
+  const { sidebarWidth, maxSidebarWidth, isResizing, handlePointerDown, handleDoubleClick } =
     useSidebarResize(layoutRef);
 
   // 组件实例级快捷键（仅在组件根容器内生效，绝不监听 window）：
@@ -136,6 +140,8 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
             tabIndex={0}
             aria-orientation="vertical"
             aria-label="调整导航窗格宽度"
+            aria-valuemin={MIN_SIDEBAR_WIDTH}
+            aria-valuemax={maxSidebarWidth}
             aria-valuenow={sidebarWidth ?? DEFAULT_SIDEBAR_WIDTH}
             data-slot="sidebar-resizer"
             data-resizing={isResizing ? "true" : "false"}

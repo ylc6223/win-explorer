@@ -43,21 +43,23 @@ export function StatusBar() {
     selectionSummary.totalSize !== null ? formatSelectionSize(selectionSummary.totalSize) : null;
 
   return (
-    <footer className="we:flex we:h-(--we-explorer-status-height) we:shrink-0 we:items-center we:justify-between we:border-t we:border-we-border-divider we:bg-(--we-explorer-status-bg) we:ps-(--we-explorer-status-text-inset) we:pe-(--we-explorer-status-view-button-inset) we:text-[12px] we:text-we-secondary">
-      <div className="we:flex we:items-center we:gap-(--we-explorer-status-segment-gap)">
-        <span>{statusText}</span>
+    <footer className="we:flex we:h-(--we-explorer-status-height) we:shrink-0 we:items-center we:justify-between we:gap-2 we:overflow-hidden we:border-t we:border-we-border-divider we:bg-(--we-explorer-status-bg) we:ps-(--we-explorer-status-text-inset) we:pe-(--we-explorer-status-view-button-inset) we:text-[12px] we:text-we-secondary">
+      <div className="we:flex we:min-w-0 we:flex-1 we:items-center we:gap-(--we-explorer-status-segment-gap) we:overflow-hidden we:whitespace-nowrap">
+        <span className="we:shrink-0">{statusText}</span>
         {selectionLabel && (
           <>
-            <WinDivider orientation="vertical" className="we:h-3" />
-            <span className="we:flex we:items-center we:gap-2">
-              <span>{selectionLabel}</span>
-              {selectionSizeText && <span className="we:tabular-nums">{selectionSizeText}</span>}
+            <WinDivider orientation="vertical" className="we:h-3 we:shrink-0" />
+            <span className="we:flex we:min-w-0 we:items-center we:gap-2">
+              <span className="we:truncate">{selectionLabel}</span>
+              {selectionSizeText && (
+                <span className="we:shrink-0 we:tabular-nums">{selectionSizeText}</span>
+              )}
             </span>
           </>
         )}
       </div>
 
-      <div className="we:flex we:items-center">
+      <div className="we:flex we:shrink-0 we:items-center">
         <WinButton
           variant={isDetails ? "selected" : "subtle"}
           size="icon-xs"

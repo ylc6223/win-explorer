@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { StrictMode } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getAncestorPaths } from "../src/components/sidebar/SidebarNav";
 import {
   DEFAULT_SIDEBAR_WIDTH,
@@ -14,6 +14,7 @@ import { FileExplorer } from "../src/index";
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 function createNestedAdapter() {
@@ -169,6 +170,105 @@ describe("M4 第一批：左侧多级目录树与侧栏拖拽调宽", () => {
     // 双击分隔线恢复默认宽度（清除内联 width，交回 CSS 令牌）
     fireEvent.doubleClick(resizer);
     expect(sidebar?.style.width).toBe("");
+  });
+
+  it("容器变窄时按可用空间收紧侧栏并保留用户设定宽度，拉宽后自动恢复", async () => {
+    let layoutWidth = 1000;
+    const observerCallbacks: Array<() => void> = [];
+
+    class MockResizeObserver {
+      private readonly cb: () => void;
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = () => cb([], this as unknown as ResizeObserver);
+        observerCallbacks.push(this.cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {
+        const idx = observerCallbacks.indexOf(this.cb);
+        if (idx >= 0) observerCallbacks.splice(idx, 1);
+      }
+    }
+
+    vi.stubGlobal("ResizeObserver", MockResizeObserver);
+    const origClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        if (this.hasAttribute("data-active")) {
+          return layoutWidth;
+        }
+        return origClientWidth?.get ? origClientWidth.get.call(this) : 0;
+      },
+    });
+
+    const notifyResize = (nextWidth: number) => {
+      layoutWidth = nextWidth;
+      act(() => {
+        for (const cb of [...observerCallbacks]) cb();
+      });
+    };
+
+    try {
+      const adapter = createNestedAdapter();
+      const { container } = render(<FileExplorer adapter={adapter} />);
+
+      const sidebar = container.querySelector<HTMLElement>('[data-slot="sidebar-nav"]');
+      const resizer = within(container).getByRole("separator", { name: "调整导航窗格宽度" });
+      expect(sidebar).toBeTruthy();
+
+      // 1. 未自定义宽度时，极窄容器也会收紧默认宽度，拉宽后重新交回默认 CSS 令牌
+      expect(sidebar?.style.width).toBe("");
+      notifyResize(260);
+      expect(sidebar?.style.width).toBe("130px");
+      notifyResize(1000);
+      expect(sidebar?.style.width).toBe("");
+
+      // 2. 在 1000px 容器下拉宽侧栏到 374px（154 + 220）
+      fireEvent.pointerDown(resizer, { button: 0, clientX: 154 });
+      fireEvent.pointerMove(window, { clientX: 374 });
+      fireEvent.pointerUp(window);
+      expect(sidebar?.style.width).toBe("374px");
+
+      // 3. 容器缩到 500px 时，侧栏自动收紧到 250px（容器一半），同步更新无障碍属性
+      notifyResize(500);
+      expect(sidebar?.style.width).toBe("250px");
+      expect(resizer.getAttribute("aria-valuenow")).toBe("250");
+      expect(resizer.getAttribute("aria-valuemax")).toBe("250");
+
+      // 4. 在受限状态下仅点击分隔线未拖动，不应覆盖先前记忆的 374px
+      fireEvent.pointerDown(resizer, { button: 0, clientX: 250 });
+      fireEvent.pointerUp(window);
+
+      // 5. 容器先拉宽到 700px（限制为 350px），再拉宽回 1000px，恢复到 374px
+      notifyResize(700);
+      expect(sidebar?.style.width).toBe("350px");
+      notifyResize(1000);
+      expect(sidebar?.style.width).toBe("374px");
+
+      // 6. 再次缩到 500px（实际 250px）后向左拖动 50px，应以当前 250px 为起点更新为 200px
+      notifyResize(500);
+      expect(sidebar?.style.width).toBe("250px");
+      fireEvent.pointerDown(resizer, { button: 0, clientX: 250 });
+      fireEvent.pointerMove(window, { clientX: 200 });
+      fireEvent.pointerUp(window);
+      expect(sidebar?.style.width).toBe("200px");
+
+      // 拉宽回 1000px 后保留用户最新设置的 200px
+      notifyResize(1000);
+      expect(sidebar?.style.width).toBe("200px");
+
+      // 双击分隔线清除自定义宽度
+      fireEvent.doubleClick(resizer);
+      expect(sidebar?.style.width).toBe("");
+    } finally {
+      if (origClientWidth) {
+        Object.defineProperty(HTMLElement.prototype, "clientWidth", origClientWidth);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
+      }
+      vi.unstubAllGlobals();
+    }
   });
 
   it("支持侧栏键盘导航：上下切换、右键展开/进入子节点、左键折叠/回父级、Home/End 跳转", async () => {
