@@ -300,6 +300,16 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
   const handleContextMenuCapture = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
       const target = event.target as HTMLElement | null;
+      // 在重命名输入框等可编辑控件内点右键时，阻止触发文件右键菜单，保留浏览器原生文本菜单
+      if (
+        target &&
+        (target.isContentEditable ||
+          Boolean(target.closest("input, textarea, [contenteditable='true']")))
+      ) {
+        event.stopPropagation();
+        return;
+      }
+
       const itemEl = target?.closest<HTMLElement>("[data-path]");
       const path = itemEl?.dataset.path ?? null;
 

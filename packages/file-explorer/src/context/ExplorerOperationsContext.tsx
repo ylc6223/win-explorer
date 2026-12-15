@@ -196,7 +196,7 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       const nextName = uniqueName("新建文件夹", names);
       const item = await state.createDirectory({ name: nextName });
       const latest = storeApi.getState();
-      latest.setSelection([item.path]);
+      latest.selectSingle(item.path);
       latest.startEditing(item.path);
     } catch (error) {
       notify("error", `新建文件夹失败：${getErrorMessage(error, "请稍后重试")}`);
@@ -211,7 +211,7 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       const nextName = uniqueName("新建 文本文档.txt", names);
       const item = await state.createFile({ name: nextName, content: "" });
       const latest = storeApi.getState();
-      latest.setSelection([item.path]);
+      latest.selectSingle(item.path);
       latest.startEditing(item.path);
     } catch (error) {
       notify("error", `新建文本文档失败：${getErrorMessage(error, "请稍后重试")}`);
@@ -259,7 +259,7 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       try {
         const renamed = await state.rename(path, nextName);
         storeApi.getState().stopEditing();
-        storeApi.getState().setSelection([renamed.path]);
+        storeApi.getState().selectSingle(renamed.path);
         return { ok: true };
       } catch (error) {
         const message = getErrorMessage(error, "重命名失败");

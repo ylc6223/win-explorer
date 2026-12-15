@@ -120,4 +120,63 @@ describe("FileExplorer M3 操作闭环", () => {
       false
     );
   });
+
+  it("重命名时中文输入法合成期间按回车不提前提交，合成结束后回车才提交", async () => {
+    render(<FileExplorer adapter={createTestAdapter()} />);
+    const row = (await screen.findByText("report.docx")).closest("tr") as HTMLElement;
+    const content = document.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+
+    fireEvent.click(row);
+    fireEvent.keyDown(content, { key: "F2" });
+    const input = (await screen.findByRole("textbox", { name: "重命名" })) as HTMLInputElement;
+
+    // 模拟中文拼音合成中按回车上屏，不应提交改名
+    fireEvent.compositionStart(input);
+    fireEvent.change(input, { target: { value: "baogao" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.getByRole("textbox", { name: "重命名" })).toBeTruthy();
+
+    // 结束合成并输入最终中文名称后按回车，应正常提交
+    fireEvent.compositionEnd(input);
+    fireEvent.change(input, { target: { value: "报告.docx" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(await screen.findByText("报告.docx")).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "重命名" })).toBeNull();
+  });
+
+  it("重命名输入框内点击右键放行原生菜单，不弹出文件右键菜单", async () => {
+    render(<FileExplorer adapter={createTestAdapter()} />);
+    const row = (await screen.findByText("report.docx")).closest("tr") as HTMLElement;
+    const content = document.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+
+    fireEvent.click(row);
+    fireEvent.keyDown(content, { key: "F2" });
+    const input = (await screen.findByRole("textbox", { name: "重命名" })) as HTMLInputElement;
+
+    const notPrevented = fireEvent.contextMenu(input);
+    expect(notPrevented).toBe(true);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("重命名完成后键盘焦点同步到新条目，按方向键不会跳回旧位置", async () => {
+    render(<FileExplorer adapter={createTestAdapter()} />);
+    const notesRow = (await screen.findByText("notes.txt")).closest("tr") as HTMLElement;
+    const content = document.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+
+    // 选中第 2 项 notes.txt（列表顺序：docs, notes.txt, report.docx）
+    fireEvent.click(notesRow);
+    fireEvent.keyDown(content, { key: "F2" });
+    const input = (await screen.findByRole("textbox", { name: "重命名" })) as HTMLInputElement;
+
+    // 改名为 zzz.txt，此时它在列表末尾（顺序：docs, report.docx, zzz.txt）
+    fireEvent.change(input, { target: { value: "zzz.txt" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await screen.findByText("zzz.txt");
+
+    // 按向上键应移动到紧邻的 report.docx，而不是从旧焦点位置跳走
+    fireEvent.keyDown(content, { key: "ArrowUp" });
+    const reportRow = screen.getByText("report.docx").closest("tr") as HTMLElement;
+    expect(reportRow.getAttribute("aria-selected")).toBe("true");
+  });
 });

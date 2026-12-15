@@ -37,8 +37,17 @@ export function InlineRenameInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
   const cancelledRef = useRef(false);
+  const composingRef = useRef(false);
+  const mountedRef = useRef(true);
   const [value, setValue] = useState(item.name);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -54,13 +63,16 @@ export function InlineRenameInput({
     submittingRef.current = true;
     const result = await commitRename(item.path, value);
     submittingRef.current = false;
+    if (!mountedRef.current || cancelledRef.current) return;
     if (result.ok) {
       onFinish?.();
     } else {
       setError(result.error ?? "名称无效");
       // 保持编辑态并重新聚焦输入框，方便用户继续修改
       requestAnimationFrame(() => {
-        inputRef.current?.focus();
+        if (mountedRef.current) {
+          inputRef.current?.focus();
+        }
       });
     }
   }, [commitRename, item.path, onFinish, value]);
@@ -74,6 +86,10 @@ export function InlineRenameInput({
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
       event.stopPropagation();
+      // 中文等输入法合成选词期间，按回车是上屏确认而非提交改名
+      if (event.nativeEvent.isComposing || composingRef.current || event.keyCode === 229) {
+        return;
+      }
       if (event.key === "Enter") {
         event.preventDefault();
         void handleSubmit();
@@ -106,6 +122,12 @@ export function InlineRenameInput({
         onChange={(event) => {
           setValue(event.target.value);
           if (error) setError(null);
+        }}
+        onCompositionStart={() => {
+          composingRef.current = true;
+        }}
+        onCompositionEnd={() => {
+          composingRef.current = false;
         }}
         onKeyDown={handleKeyDown}
         onBlur={() => {
