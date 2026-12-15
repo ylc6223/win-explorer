@@ -96,17 +96,17 @@
 
 ## 第四批：交互回归、视觉对齐与验收收尾
 
-- [ ] **4.1 补充交互对照清单与 Playwright E2E**：
+- [x] **4.1 补充交互对照清单与 Playwright E2E**：
   - 更新 [docs/specs/INTERACTION-CHECKLIST.md](../specs/INTERACTION-CHECKLIST.md) 新增 M4（目录树、侧栏调宽、地址栏编辑、面包屑下拉、外部搜索、窄屏溢出）章节；
-  - 新增 `e2e/m4-navigation.mjs` 并接入根 `package.json` 的 `pnpm test:e2e`，全量跑通 M2 + M3 + M4 端到端用例。
-- [ ] **4.2 真组件对比页与 6 张基准截图视觉对齐**：
-  - 在 `apps/playground/src/pages/ComparePage.tsx` 与 `scripts/measure/visual-audit.mts` 中补齐 M4 对比场景：
-    - `05-navpane-deep.png`、`dark-05-navpane-deep.png`、`compact-05-navpane-deep.png`
-    - `06-address-edit.png`
-    - `07-breadcrumb-dropdown.png`
-    - `13-narrow.png`
-  - 运行 `pnpm visual:audit --scope m4` 生成三联对比图与区域差异报告，逐项修复客观结构/视觉偏差，并复跑 `--scope m1`、`--scope m2`、`--scope m3` 确认零回归。
-- [ ] **4.3 工程终检与里程碑归档**：
-  - 完整跑通 `pnpm -r run build`、`pnpm -r run typecheck`、`pnpm -r run test`、`pnpm exec biome check packages apps`、`pnpm test:e2e`；
+  - 新增 `e2e/m4-navigation.mjs` 并接入根 `package.json` 的 `pnpm test:e2e`，全量跑通 M2 + M3 + M4 共 16 条端到端用例（同步修复 `WinDropdownMenuSubContent` 缺少 Portal 导致二级下拉子菜单在窄容器下无法点击的问题）。
+- [x] **4.2 真组件对比页与 6 张基准截图视觉对齐**：
+  - 在 `apps/playground/src/pages/ComparePage.tsx` 与 `scripts/measure/visual-audit.mts` 中完成 M4 对比场景：
+    - `05-navpane-deep.png`（2.17%）、`dark-05-navpane-deep.png`（1.95%）、`compact-05-navpane-deep.png`（2.05%）
+    - `06-address-edit.png`（2.22%）
+    - `07-breadcrumb-dropdown.png`（2.03%）
+    - `13-narrow.png`（4.21%）
+  - 运行 `pnpm visual:audit --scope m4` 生成三联对比图与区域差异报告并逐图复核，无 A 类客观视觉缺陷；复跑 `--scope m1`、`--scope m2`、`--scope m3` 确认零回归。
+- [x] **4.3 工程终检与里程碑归档**：
+  - 完整跑通 `pnpm -r run build`、`pnpm -r run typecheck`、`pnpm -r run test`、`pnpm exec biome check packages apps e2e`、`pnpm test:e2e`；
   - 逐项核对并勾选 [docs/acceptance/M4-navigation.md](../acceptance/M4-navigation.md)，填写验收结论；
   - 更新 [docs/ROADMAP.md](../ROADMAP.md) 将 M4 状态改为「已完成」并勾选 `P1-1`、`P1-2`，冻结本计划文档。

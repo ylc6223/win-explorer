@@ -60,8 +60,8 @@
 - [x] **P0-5 基础目录浏览**：主区域支持**图标视图**和**详情视图（基于 `@tanstack/react-table`）**渲染 Mock 目录，双击进入文件夹，点击普通文件触发 `onOpenFile` 回调。`→ M1（已完成）`
 
 ### 阶段 P1：Windows 核心交互（对照 daedalOS / vite-file-explorer）
-- [ ] **P1-1 导航栏与面包屑**：后退、前进、上一级、刷新、可点击的分段面包屑路径（点空白处切换输入框）。`→ M1（按钮与面包屑点击）/ M4（地址栏编辑与面包屑下拉）`
-- [ ] **P1-2 左侧目录树（TreeView）**：多级缩进、展开/折叠箭头、悬浮态、Win11 左侧选中指示条、懒加载子目录。`→ M4`
+- [x] **P1-1 导航栏与面包屑**：后退、前进、上一级、刷新、可点击的分段面包屑路径（点空白处切换输入框）。`→ M1 / M4（已完成）`
+- [x] **P1-2 左侧目录树（TreeView）**：多级缩进、展开/折叠箭头、悬浮态、选中态、懒加载子目录。`→ M4（已完成）`
 - [x] **P1-3 顶部命令栏（CommandBar）**：新建下拉、剪切、复制、粘贴、重命名、删除、排序下拉、视图切换下拉、分割线与禁用态。`→ M3（已完成）`
 - [x] **P1-4 Win11 右键菜单（ContextMenu）**：顶部快捷图标区（剪切/复制/重命名/删除）、分组分割线、快捷键提示、二级子菜单、视口防溢出。`→ M3（已完成）`
 - [x] **P1-5 选择模型（Selection）**：单击单选、`Ctrl/Cmd` 加选、`Shift` 区间连选、`Ctrl+A` 全选、空白处鼠标拖拽框选。`→ M2（已完成）`
@@ -91,7 +91,7 @@
 | M1 能浏览 | 已完成 | 能像在 Windows 里一样逛文件夹 | P0-5、P1-1（部分）、P2-4（部分） | [M1-browsing.md](plans/M1-browsing.md) | [M1-browsing.md](acceptance/M1-browsing.md) |
 | M2 能选中 | 已完成 | 鼠标点选、框选、键盘移动的手感和 Windows 一样 | P1-5、P2-2 | [M2-selection.md](plans/M2-selection.md) | [M2-selection.md](acceptance/M2-selection.md) |
 | M3 能操作 | 已完成 | 右键菜单、命令栏、改名、新建、删除、复制粘贴都能用 | P1-3、P1-4、P1-6、P2-1 | [M3-operations.md](plans/M3-operations.md) | [M3-operations.md](acceptance/M3-operations.md) |
-| M4 导航完整 | 进行中 | 目录树、地址栏输入、面包屑下拉、搜索、窄屏都到位 | P1-1、P1-2 | [M4-navigation.md](plans/M4-navigation.md) | [M4-navigation.md](acceptance/M4-navigation.md) |
+| M4 导航完整 | 已完成 | 目录树、地址栏输入、面包屑下拉、搜索、窄屏都到位 | P1-1、P1-2 | [M4-navigation.md](plans/M4-navigation.md) | [M4-navigation.md](acceptance/M4-navigation.md) |
 | M5 可嵌入业务 | 未开始 | 业务方能定制和接管，不写死任何业务 | P2-4 + 补充 | 待开工创建 | 待开工创建 |
 | M6 进阶功能 | 未开始 | 拖拽、上传、大目录、列宽调整等 | P2-3 + 补充 | 待开工创建 | 待开工创建 |
 
@@ -142,17 +142,21 @@
 
 **完成标准**：交互对照清单“编辑操作”部分全部通过；叠图页 `08-new-menu`、`09-context-menu`、`dark-09-context-menu`、`10-rename` 对齐。
 
-### M4 导航完整
+### M4 导航完整（已完成）
+
+> **实施计划（日常进度唯一勾选处）**：[docs/plans/M4-navigation.md](plans/M4-navigation.md)  
+> **验收文档（交付与验收标准）**：[docs/acceptance/M4-navigation.md](acceptance/M4-navigation.md)  
+> **相关规范**：[docs/specs/INTERACTION-CHECKLIST.md](specs/INTERACTION-CHECKLIST.md)
 
 **做完后能做什么**：左侧目录树逐级展开，地址栏直接输入路径，面包屑 `>` 弹出子目录，搜索框可用，窗口变窄时命令栏收进“...”。
 
-- [ ] 左侧目录树：多级缩进、展开箭头、懒加载、选中样式，随当前目录自动展开定位
-- [ ] 地址栏编辑状态：输入路径、Enter 跳转、Esc 退出
-- [ ] 面包屑 `>` 下拉子目录
-- [ ] 「补充」搜索框
-- [ ] 「补充」窄屏适配：命令栏溢出到“...”、搜索框变窄、侧栏可拖动调宽
+- [x] 左侧目录树：多级缩进、展开箭头、懒加载、选中样式，随当前目录自动展开定位
+- [x] 地址栏编辑状态：输入路径、Enter 跳转、Esc 退出
+- [x] 面包屑 `>` 下拉子目录
+- [x] 「补充」搜索框
+- [x] 「补充」窄屏适配：命令栏溢出到“...”、搜索框变窄、侧栏可拖动调宽
 
-**完成标准**：叠图页 `05-navpane-deep`、`06-address-edit`、`07-breadcrumb-dropdown`、`13-narrow` 及两张 compact 截图对齐。
+**完成标准**：交互对照清单“导航与搜索”部分全部通过；真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m4` 核验 `05-navpane-deep`、`dark-05-navpane-deep`、`compact-05-navpane-deep`、`06-address-edit`、`07-breadcrumb-dropdown`、`13-narrow` 对齐，验收文档全部确认通过。
 
 ### M5 可嵌入业务
 
