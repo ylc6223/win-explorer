@@ -231,4 +231,61 @@ describe("WinBreadcrumb 封装层行为", () => {
       layout.restore();
     }
   });
+
+  it("点击面包屑空白区域触发 onBackgroundClick，点击路径按钮或分隔箭头时不触发", () => {
+    const onItemClick = vi.fn();
+    const onSeparatorClick = vi.fn();
+    const onBackgroundClick = vi.fn();
+
+    const { container } = render(
+      <WinBreadcrumb
+        items={sampleItems}
+        onItemClick={onItemClick}
+        onSeparatorClick={onSeparatorClick}
+        onBackgroundClick={onBackgroundClick}
+      />
+    );
+
+    const nav = within(container).getByRole("navigation", { name: "面包屑导航" });
+
+    fireEvent.click(within(nav).getByRole("button", { name: "文档" }));
+    expect(onItemClick).toHaveBeenCalledTimes(1);
+    expect(onBackgroundClick).not.toHaveBeenCalled();
+
+    fireEvent.click(within(nav).getByRole("button", { name: "展开 文档" }));
+    expect(onSeparatorClick).toHaveBeenCalledTimes(1);
+    expect(onBackgroundClick).not.toHaveBeenCalled();
+
+    fireEvent.click(within(nav).getByRole("button", { name: "终版" }));
+    expect(onBackgroundClick).not.toHaveBeenCalled();
+
+    fireEvent.click(nav);
+    expect(onBackgroundClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("支持通过 renderSeparator 与 renderOverflow 自定义包装分隔箭头与溢出按钮", () => {
+    const { container } = render(
+      <WinBreadcrumb
+        items={sampleItems}
+        maxVisibleItems={2}
+        renderSeparator={(item, _index, defaultBtn) => (
+          <span data-testid={`sep-${item.id}`}>{defaultBtn}</span>
+        )}
+        renderOverflow={(hiddenItems, defaultBtn) => (
+          <span data-testid="overflow-wrapper" data-hidden-count={hiddenItems.length}>
+            {defaultBtn}
+          </span>
+        )}
+      />
+    );
+
+    const nav = within(container).getByRole("navigation", { name: "面包屑导航" });
+    expect(within(nav).getByTestId("sep-/docs/2026")).toBeTruthy();
+    expect(within(nav).queryByTestId("sep-/docs/2026/final")).toBeNull();
+    expect(within(nav).getByRole("button", { name: "展开 2026" })).toBeTruthy();
+
+    const wrapper = within(nav).getByTestId("overflow-wrapper");
+    expect(wrapper.getAttribute("data-hidden-count")).toBe("2");
+    expect(within(nav).getByRole("button", { name: "更多路径" })).toBeTruthy();
+  });
 });

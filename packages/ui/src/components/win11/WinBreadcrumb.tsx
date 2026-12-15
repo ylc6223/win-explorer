@@ -32,8 +32,21 @@ export interface WinBreadcrumbProps
   onItemClick?: (item: WinBreadcrumbItem, index: number) => void;
   /** 点击某项后的分隔箭头时触发（提供时将箭头渲染为可交互按钮） */
   onSeparatorClick?: (item: WinBreadcrumbItem, index: number) => void;
+  /** 自定义渲染某项后的分隔箭头（如包裹 WinDropdownMenuTrigger）；未传时沿用默认箭头按钮 */
+  renderSeparator?: (
+    item: WinBreadcrumbItem,
+    index: number,
+    defaultButton: React.ReactNode
+  ) => React.ReactNode;
   /** 点击深路径溢出折叠“...”按钮时触发 */
   onOverflowClick?: (hiddenItems: readonly WinBreadcrumbItem[]) => void;
+  /** 自定义渲染深路径溢出折叠“...”按钮（如包裹 WinDropdownMenuTrigger） */
+  renderOverflow?: (
+    hiddenItems: readonly WinBreadcrumbItem[],
+    defaultButton: React.ReactNode
+  ) => React.ReactNode;
+  /** 点击面包屑右侧空白区域（非路径按钮、分隔箭头与溢出按钮）时触发 */
+  onBackgroundClick?: () => void;
   /** 显式限制最多展示的末尾段数；未传时按容器宽度自动计算折叠 */
   maxVisibleItems?: number;
   /** 是否在末尾项之后继续渲染分隔箭头（默认 false） */
@@ -60,11 +73,15 @@ export function WinBreadcrumb({
   leading,
   onItemClick,
   onSeparatorClick,
+  renderSeparator,
   onOverflowClick,
+  renderOverflow,
+  onBackgroundClick,
   maxVisibleItems,
   showTrailingSeparator = false,
   overflowLabel = "更多路径",
   className,
+  onClick,
   "aria-label": ariaLabel = "面包屑导航",
   ...props
 }: WinBreadcrumbProps) {
@@ -164,9 +181,38 @@ export function WinBreadcrumb({
     onItemClick?.(item, originalIndex);
   };
 
+  const handleContainerClick = (event: React.MouseEvent<HTMLElement>) => {
+    onClick?.(event);
+    if (!onBackgroundClick || event.defaultPrevented) return;
+    const target = event.target;
+    // 忽略来自 Radix Portal 下拉菜单等的 React 合成事件冒泡
+    if (!(target instanceof Node) || !event.currentTarget.contains(target)) {
+      return;
+    }
+    if (target instanceof Element && target.closest('button, [role="button"], a')) {
+      return;
+    }
+    onBackgroundClick();
+  };
+
+  const defaultOverflowButton =
+    hiddenItems.length > 0 ? (
+      <WinButton
+        variant="subtle"
+        size="icon-xs"
+        aria-label={overflowLabel}
+        title={hiddenItems.map((item) => item.label).join(" > ")}
+        onClick={onOverflowClick ? () => onOverflowClick(hiddenItems) : undefined}
+        className="we:h-(--we-breadcrumb-item-height) we:w-(--we-breadcrumb-ellipsis-width) we:p-0 we:text-we-primary we:data-[state=open]:bg-we-subtle-active"
+      >
+        <BreadcrumbEllipsis className="we:h-(--we-breadcrumb-item-height) we:w-(--we-breadcrumb-ellipsis-width)" />
+      </WinButton>
+    ) : null;
+
   return (
     <Breadcrumb
       aria-label={ariaLabel}
+      onClick={handleContainerClick}
       className={cn(
         "we:flex we:h-(--we-breadcrumb-height) we:min-w-0 we:flex-1 we:items-center we:overflow-hidden we:rounded-we-control we:border we:border-we-border-control we:bg-we-control we:px-(--we-breadcrumb-padding-inline) we:transition-colors we:duration-150 we:hover:bg-we-control-hover",
         className
@@ -183,16 +229,9 @@ export function WinBreadcrumb({
         <BreadcrumbList className="we:m-0 we:flex we:min-w-0 we:flex-1 we:flex-nowrap we:items-center we:gap-0 we:overflow-hidden we:p-0 we:text-(length:--we-font-body) we:leading-(--we-leading-body) we:text-we-primary we:sm:gap-0">
           {hiddenItems.length > 0 && (
             <BreadcrumbItem className="we:shrink-0 we:gap-0">
-              <WinButton
-                variant="subtle"
-                size="icon-xs"
-                aria-label={overflowLabel}
-                title={hiddenItems.map((item) => item.label).join(" > ")}
-                onClick={onOverflowClick ? () => onOverflowClick(hiddenItems) : undefined}
-                className="we:h-(--we-breadcrumb-item-height) we:w-(--we-breadcrumb-ellipsis-width) we:p-0 we:text-we-primary"
-              >
-                <BreadcrumbEllipsis className="we:h-(--we-breadcrumb-item-height) we:w-(--we-breadcrumb-ellipsis-width)" />
-              </WinButton>
+              {renderOverflow
+                ? renderOverflow(hiddenItems, defaultOverflowButton)
+                : defaultOverflowButton}
             </BreadcrumbItem>
           )}
 
@@ -201,6 +240,19 @@ export function WinBreadcrumb({
             const isLast = originalIndex === items.length - 1;
             const isCurrent = item.isCurrent ?? isLast;
             const showSeparator = !isLast || showTrailingSeparator;
+            const interactiveSeparator = Boolean(onSeparatorClick || renderSeparator);
+
+            const defaultSeparatorButton = interactiveSeparator ? (
+              <WinButton
+                variant="subtle"
+                size="icon-xs"
+                aria-label={`展开 ${item.label}`}
+                onClick={onSeparatorClick ? () => onSeparatorClick(item, originalIndex) : undefined}
+                className="we:group we:size-(--we-breadcrumb-chevron-size) we:text-we-tertiary we:data-[state=open]:bg-we-subtle-active"
+              >
+                <ChevronRightRegular className="we:size-3 we:transition-transform we:duration-150 we:group-data-[state=open]:rotate-90" />
+              </WinButton>
+            ) : null;
 
             return (
               <React.Fragment key={item.id}>
@@ -223,20 +275,14 @@ export function WinBreadcrumb({
 
                 {showSeparator && (
                   <BreadcrumbSeparator
-                    role={onSeparatorClick ? undefined : "presentation"}
-                    aria-hidden={onSeparatorClick ? undefined : true}
+                    role={interactiveSeparator ? undefined : "presentation"}
+                    aria-hidden={interactiveSeparator ? undefined : true}
                     className="we:flex we:size-(--we-breadcrumb-chevron-size) we:shrink-0 we:items-center we:justify-center we:[&>svg]:size-3"
                   >
-                    {onSeparatorClick ? (
-                      <WinButton
-                        variant="subtle"
-                        size="icon-xs"
-                        aria-label={`展开 ${item.label}`}
-                        onClick={() => onSeparatorClick(item, originalIndex)}
-                        className="we:size-(--we-breadcrumb-chevron-size) we:text-we-tertiary"
-                      >
-                        <ChevronRightRegular className="we:size-3" />
-                      </WinButton>
+                    {renderSeparator ? (
+                      renderSeparator(item, originalIndex, defaultSeparatorButton)
+                    ) : interactiveSeparator ? (
+                      defaultSeparatorButton
                     ) : (
                       <ChevronRightRegular className="we:size-3 we:text-we-tertiary" />
                     )}
