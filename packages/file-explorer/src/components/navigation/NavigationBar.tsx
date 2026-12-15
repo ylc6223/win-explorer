@@ -3,41 +3,38 @@ import {
   ArrowLeftRegular,
   ArrowRightRegular,
   ArrowUpRegular,
-  SearchRegular,
 } from "@fluentui/react-icons";
 import {
   dirname,
   isRoot,
-  selectBreadcrumbs,
   selectCanGoBack,
   selectCanGoForward,
   selectCanGoUp,
 } from "@win-explorer/core";
-import { WinButton, WinInput } from "@win-explorer/ui";
+import { WinButton } from "@win-explorer/ui";
 import { type Ref, useCallback } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
 import { AddressBar, type AddressBarHandle } from "./AddressBar";
+import { SearchBox, type SearchBoxHandle } from "./SearchBox";
 
 export interface NavigationBarProps {
   /** 地址栏命令式句柄（用于 Alt+D / Ctrl+L 触发编辑态） */
   addressBarRef?: Ref<AddressBarHandle>;
-  /** 退出地址栏编辑态时将焦点交回主内容区 */
+  /** 搜索框命令式句柄（用于 Ctrl/Cmd+F 触发聚焦） */
+  searchBoxRef?: Ref<SearchBoxHandle>;
+  /** 退出地址栏编辑态或清空搜索时将焦点交回主内容区 */
   onRestoreFocus?: () => void;
 }
 
 /**
  * 顶部导航与地址栏：
- * 导航按钮组（后退/前进/上一级/刷新）+ Win11 地址栏（面包屑/路径编辑）+ 搜索框。
+ * 导航按钮组（后退/前进/上一级/刷新）+ Win11 地址栏（面包屑/路径编辑）+ 外部驱动搜索框。
  */
-export function NavigationBar({ addressBarRef, onRestoreFocus }: NavigationBarProps) {
+export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: NavigationBarProps) {
   const storeApi = useFinderStoreApi();
-  const breadcrumbs = useFinderStore((s) => selectBreadcrumbs(s));
   const canGoBack = useFinderStore(selectCanGoBack);
   const canGoForward = useFinderStore(selectCanGoForward);
   const canGoUp = useFinderStore(selectCanGoUp);
-
-  const lastCrumb = breadcrumbs[breadcrumbs.length - 1];
-  const currentFolderName = lastCrumb && !lastCrumb.isRoot ? lastCrumb.name : "此电脑";
 
   const handleBack = useCallback(() => {
     void storeApi.getState().goBack();
@@ -58,7 +55,7 @@ export function NavigationBar({ addressBarRef, onRestoreFocus }: NavigationBarPr
   }, [storeApi]);
 
   return (
-    <div className="we:flex we:h-(--we-explorer-navigation-height) we:items-center we:border-b we:border-we-border-divider we:px-(--we-explorer-navigation-inset)">
+    <div className="we:flex we:h-(--we-explorer-navigation-height) we:min-w-0 we:items-center we:border-b we:border-we-border-divider we:px-(--we-explorer-navigation-inset)">
       <div className="we:me-(--we-explorer-address-leading-gap) we:flex we:shrink-0 we:items-center we:gap-(--we-explorer-navigation-button-gap)">
         <WinButton
           size="icon"
@@ -96,18 +93,11 @@ export function NavigationBar({ addressBarRef, onRestoreFocus }: NavigationBarPr
       <AddressBar
         ref={addressBarRef}
         onRestoreFocus={onRestoreFocus}
-        className="we:me-(--we-explorer-address-search-gap)"
+        className="we:me-(--we-explorer-address-search-gap) we:min-w-[80px]"
       />
 
-      {/* 搜索框（目前仅展示静态外观，放大镜位于右侧并采用柔和描边以对齐 Windows 11） */}
-      <WinInput
-        readOnly
-        tabIndex={-1}
-        aria-label="搜索"
-        placeholder={`在 ${currentFolderName} 中搜索`}
-        trailingSlot={<SearchRegular className="we:size-3.5 we:text-we-tertiary" />}
-        wrapperClassName="we-explorer-search we:min-w-0 we:shrink-0 we:border-we-border-control"
-      />
+      {/* 外部适配器驱动的搜索框（不支持 search 时自动禁用置灰） */}
+      <SearchBox ref={searchBoxRef} onRestoreFocus={onRestoreFocus} />
     </div>
   );
 }

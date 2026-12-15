@@ -1,5 +1,6 @@
 import { WinToastViewport, cn } from "@win-explorer/ui";
 import { type KeyboardEvent, type ReactNode, useCallback, useRef } from "react";
+import { useFinderStoreApi } from "../context";
 import { useExplorerOperations } from "../context/ExplorerOperationsContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
 import { DEFAULT_SIDEBAR_WIDTH, useSidebarResize } from "../hooks/useSidebarResize";
@@ -9,6 +10,7 @@ import { ConflictResolutionDialog } from "./dialogs/ConflictResolutionDialog";
 import { DeleteConfirmDialog } from "./dialogs/DeleteConfirmDialog";
 import type { AddressBarHandle } from "./navigation/AddressBar";
 import { NavigationBar } from "./navigation/NavigationBar";
+import type { SearchBoxHandle } from "./navigation/SearchBox";
 import { SidebarNav } from "./sidebar/SidebarNav";
 import { StatusBar } from "./status-bar/StatusBar";
 
@@ -24,6 +26,8 @@ export interface ExplorerLayoutProps {
 export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const layoutRef = useRef<HTMLDivElement>(null);
   const addressBarRef = useRef<AddressBarHandle>(null);
+  const searchBoxRef = useRef<SearchBoxHandle>(null);
+  const storeApi = useFinderStoreApi();
   const hasCustomChildren = children !== undefined;
   const {
     hasOpenDialog,
@@ -73,7 +77,8 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const { sidebarWidth, isResizing, handlePointerDown, handleDoubleClick } =
     useSidebarResize(layoutRef);
 
-  // 组件实例级全局快捷键（仅在组件根容器内生效，绝不监听 window）：Alt+D / Ctrl(Cmd)+L 切入地址栏编辑
+  // 组件实例级快捷键（仅在组件根容器内生效，绝不监听 window）：
+  // Alt+D / Ctrl(Cmd)+L 切入地址栏编辑，Ctrl(Cmd)+F 聚焦搜索框（仅当数据源支持搜索时）
   const handleRootKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
       if (hasOpenDialog) return;
@@ -85,9 +90,17 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
       if (isAltD || isModL) {
         event.preventDefault();
         addressBarRef.current?.enterEditMode();
+        return;
+      }
+
+      const isModF =
+        (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key === "f";
+      if (isModF && storeApi.getState().capabilities.search) {
+        event.preventDefault();
+        searchBoxRef.current?.focusSearchInput();
       }
     },
-    [hasOpenDialog]
+    [hasOpenDialog, storeApi]
   );
 
   return (
@@ -107,7 +120,11 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
           className="we:shrink-0 we:border-b we:border-we-border-divider"
           style={{ background: "var(--we-bg-chrome)" }}
         >
-          <NavigationBar addressBarRef={addressBarRef} onRestoreFocus={restoreContentFocus} />
+          <NavigationBar
+            addressBarRef={addressBarRef}
+            searchBoxRef={searchBoxRef}
+            onRestoreFocus={restoreContentFocus}
+          />
           <CommandBar />
         </header>
 

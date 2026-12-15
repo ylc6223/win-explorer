@@ -18,10 +18,20 @@ export function StatusBar() {
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
   const items = useFinderStore((s) => selectVisibleItems(s, s.currentPath));
   const isLoading = useFinderStore((s) => selectIsLoading(s));
+  const canSearch = useFinderStore((s) => s.capabilities.search);
+  const searchStatus = useFinderStore((s) => s.search.status);
+  const searchQuery = useFinderStore((s) => s.search.query);
   const selectionSummary = useFinderStore(selectSelectionSummary);
   const [viewMode, setViewMode] = useFinderViewMode();
   const isDetails = viewMode === "details";
   const isLargeIcons = viewMode === "large-icons";
+  const isSearching = canSearch && searchQuery.trim().length > 0 && searchStatus === "searching";
+
+  const statusText = isSearching
+    ? "正在搜索..."
+    : isLoading
+      ? "正在加载..."
+      : `${items.length} 个项目`;
 
   const selectionLabel =
     selectionSummary.count === 1
@@ -35,7 +45,7 @@ export function StatusBar() {
   return (
     <footer className="we:flex we:h-(--we-explorer-status-height) we:shrink-0 we:items-center we:justify-between we:border-t we:border-we-border-divider we:bg-(--we-explorer-status-bg) we:ps-(--we-explorer-status-text-inset) we:pe-(--we-explorer-status-view-button-inset) we:text-[12px] we:text-we-secondary">
       <div className="we:flex we:items-center we:gap-(--we-explorer-status-segment-gap)">
-        <span>{isLoading ? "正在加载..." : `${items.length} 个项目`}</span>
+        <span>{statusText}</span>
         {selectionLabel && (
           <>
             <WinDivider orientation="vertical" className="we:h-3" />

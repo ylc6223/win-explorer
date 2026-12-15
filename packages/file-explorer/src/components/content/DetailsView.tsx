@@ -116,6 +116,8 @@ export interface DetailsViewProps {
   onFocusContent?: () => void;
   /** 双击某一行（文件夹或文件）时触发 */
   onActivateItem?: (item: FileItem) => void;
+  /** 空列表时的提示文案（默认“此文件夹为空。”） */
+  emptyText?: string;
 }
 
 type SelectAllState = "none" | "partial" | "all";
@@ -351,6 +353,7 @@ export function DetailsView({
   showFocusRing = false,
   onFocusContent,
   onActivateItem,
+  emptyText = "此文件夹为空。",
 }: DetailsViewProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const storeApi = useFinderStoreApi();
@@ -509,11 +512,11 @@ export function DetailsView({
         </tbody>
       </table>
 
-      {/* 空目录时保留顶部表头，按 Windows 11 实测基准在表头下方全宽居中展示提示 */}
+      {/* 空目录或无搜索匹配时保留顶部表头，按 Windows 11 实测基准在表头下方全宽居中展示提示 */}
       {rows.length === 0 && (
         <div className="we:sticky we:left-0 we:mt-[6px] we:flex we:h-[35px] we:w-full we:items-center we:justify-center">
           <output className="we:text-(length:--we-font-body-compact) we:text-we-secondary">
-            此文件夹为空。
+            {emptyText}
           </output>
         </div>
       )}
