@@ -6,50 +6,7 @@
 
 ## 一、模块组织结构
 
-```mermaid
-flowchart TD
-    Root["@win-explorer/core（主入口 src/index.ts）"]
-    MemEntry["@win-explorer/core/memory（子入口 src/memory.ts）"]
-
-    subgraph StoreLayer["状态与缓存引擎（src/core/store/）"]
-        Store["createFinderStore（按实例创建，无全局单例）"]
-        StateCtx["state.ts / context.ts（状态树与按盘运行时上下文）"]
-        CacheNav["cache.ts / navigation.ts（目录缓存、分页与历史栈）"]
-        OpsDraft["operations.ts / draft.ts（文件读写管线与缓存草稿）"]
-        SelectTree["selection.ts / tree.ts / view.ts / search.ts / clipboard.ts"]
-        Store --> StateCtx
-        Store --> CacheNav
-        Store --> OpsDraft
-        Store --> SelectTree
-    end
-
-    subgraph CoreUtils["协议与纯工具（src/core/）"]
-        Types["types.ts / capabilities.ts / errors.ts（FileSystemAdapter 协议）"]
-        Selectors["selectors.ts（排序过滤、面包屑与选中统计）"]
-        PureUtils["path.ts / naming.ts / format.ts / fileType.ts / concurrency.ts"]
-    end
-
-    subgraph ActionLayer["动作与快捷键"]
-        Actions["src/actions/actions.ts（标准动作注册表）"]
-        Shortcuts["src/keyboard/shortcuts.ts（快捷键匹配）"]
-    end
-
-    subgraph AdapterLayer["适配器层（src/adapters/）"]
-        ReadOnly["readOnly.ts（只读适配器包装器）"]
-        Memory["memory/（VirtualFS、MemoryAdapter、浏览器存储持久化）"]
-    end
-
-    Root --> Store
-    Root --> CoreUtils
-    Root --> ActionLayer
-    Root --> ReadOnly
-    MemEntry --> Memory
-
-    StoreLayer --> CoreUtils
-    ActionLayer --> Store
-    Memory -.实现.-> Types
-    ReadOnly -.包装.-> Types
-```
+![@win-explorer/core 模块分层架构图](./architecture.svg)
 
 > **为什么把内存适配器拆成 `@win-explorer/core/memory` 子入口？**
 > 业务项目对接真实后端时，只需要实现 `FileSystemAdapter` 接口，不会把演示用的内存文件系统打包进生产产物。
@@ -124,5 +81,6 @@ pnpm --filter @win-explorer/core test        # 运行全部 Vitest 单元测试
 
 ## 五、相关设计文档
 
+- 使用与 API 速查手册（免翻源码查状态、动作与 Selector）：[packages/core/API.md](API.md)
 - 适配器接口协议与接入示例：[docs/specs/ADAPTER-SPEC.md](../../docs/specs/ADAPTER-SPEC.md)
 - 缓存同步与多盘隔离机制详解：[docs/specs/CORE-CACHE-SYNC.md](../../docs/specs/CORE-CACHE-SYNC.md)

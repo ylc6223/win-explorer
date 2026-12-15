@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="@win-explorer/core 模块分层架构图">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .layer-label {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        fill: #262626;
+        text-anchor: middle;
+      }
+      .group-title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        fill: #1f2937;
+        text-anchor: middle;
+      }
+      .card-title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 12.5px;
+        font-weight: 600;
+        fill: #111827;
+        text-anchor: middle;
+      }
+      .card-sub {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+        font-size: 11px;
+        fill: #526071;
+        text-anchor: middle;
+      }
+      .card { fill: #ffffff; stroke-width: 1.2; rx: 7; ry: 7; }
+
+      .entry-group { fill: #ebf3fe; stroke: #7aa3e5; stroke-width: 1.5; rx: 10; ry: 10; }
+      .entry-card { stroke: #9bb8ea; }
+
+      .api-group { fill: #fef5df; stroke: #d7b25f; stroke-width: 1.5; rx: 10; ry: 10; }
+      .api-card { stroke: #e0c178; }
+
+      .store-group { fill: #f0e9fe; stroke: #9d81dc; stroke-width: 1.5; rx: 10; ry: 10; }
+      .store-card { stroke: #b49de6; }
+
+      .base-group { fill: #dce4f7; stroke: #7c90c9; stroke-width: 1.5; rx: 10; ry: 10; }
+      .base-card { stroke: #9aaad6; }
+    </style>
+  </defs>
+
+  <!-- 白色画布底板，保证深色/浅色主题下均清晰可读 -->
+  <rect class="bg" x="0" y="0" width="960" height="560" rx="12" ry="12" />
+
+  <!-- ==================== 1. 入口层 ==================== -->
+  <text class="layer-label" x="66" y="68">入口层</text>
+
+  <rect class="entry-group" x="132" y="20" width="464" height="86" />
+  <text class="group-title" x="364" y="42">主入口 · @win-explorer/core</text>
+  <rect class="card entry-card" x="146" y="54" width="436" height="40" />
+  <text class="card-title" x="364" y="72">Store / Selectors / Actions / 快捷键 / 协议与纯工具</text>
+  <text class="card-sub" x="364" y="87">src/index.ts</text>
+
+  <rect class="entry-group" x="610" y="20" width="330" height="86" />
+  <text class="group-title" x="775" y="42">子入口 · @win-explorer/core/memory</text>
+  <rect class="card entry-card" x="624" y="54" width="302" height="40" />
+  <text class="card-title" x="775" y="72">内存适配器与持久化（按需导入）</text>
+  <text class="card-sub" x="775" y="87">src/memory.ts</text>
+
+  <!-- ==================== 2. 交互与查询层 ==================== -->
+  <text class="layer-label" x="66" y="170">交互与</text>
+  <text class="layer-label" x="66" y="190">查询层</text>
+
+  <rect class="api-group" x="132" y="124" width="260" height="96" />
+  <text class="group-title" x="262" y="147">标准动作 · actions</text>
+  <rect class="card api-card" x="144" y="159" width="114" height="48" />
+  <text class="card-title" x="201" y="180">finderActions</text>
+  <text class="card-sub" x="201" y="196">15 个内置动作</text>
+  <rect class="card api-card" x="266" y="159" width="114" height="48" />
+  <text class="card-title" x="323" y="180">可用性判定</text>
+  <text class="card-sub" x="323" y="196">权限与能力校验</text>
+
+  <rect class="api-group" x="406" y="124" width="260" height="96" />
+  <text class="group-title" x="536" y="147">快捷键 · shortcuts</text>
+  <rect class="card api-card" x="418" y="159" width="114" height="48" />
+  <text class="card-title" x="475" y="180">默认映射表</text>
+  <text class="card-sub" x="475" y="196">Win / macOS</text>
+  <rect class="card api-card" x="540" y="159" width="114" height="48" />
+  <text class="card-title" x="597" y="180">按键匹配</text>
+  <text class="card-sub" x="597" y="196">matchShortcut</text>
+
+  <rect class="api-group" x="680" y="124" width="260" height="96" />
+  <text class="group-title" x="810" y="147">派生查询 · selectors</text>
+  <rect class="card api-card" x="692" y="159" width="114" height="48" />
+  <text class="card-title" x="749" y="180">可见列表</text>
+  <text class="card-sub" x="749" y="196">排序与搜索过滤</text>
+  <rect class="card api-card" x="814" y="159" width="114" height="48" />
+  <text class="card-title" x="871" y="180">状态摘要</text>
+  <text class="card-sub" x="871" y="196">面包屑与选区统计</text>
+
+  <!-- ==================== 3. 状态引擎层 ==================== -->
+  <text class="layer-label" x="66" y="305">状态</text>
+  <text class="layer-label" x="66" y="325">引擎层</text>
+
+  <rect class="store-group" x="132" y="238" width="808" height="144" />
+  <text class="group-title" x="536" y="262">createFinderStore（zustand/vanilla · 按实例隔离状态与多盘缓存）</text>
+
+  <!-- 第一行 -->
+  <rect class="card store-card" x="146" y="276" width="186" height="44" />
+  <text class="card-title" x="239" y="295">导航与历史栈</text>
+  <text class="card-sub" x="239" y="311">navigation.ts</text>
+
+  <rect class="card store-card" x="344" y="276" width="186" height="44" />
+  <text class="card-title" x="437" y="295">目录缓存与分页</text>
+  <text class="card-sub" x="437" y="311">cache.ts</text>
+
+  <rect class="card store-card" x="542" y="276" width="186" height="44" />
+  <text class="card-title" x="635" y="295">文件读写与冲突</text>
+  <text class="card-sub" x="635" y="311">operations.ts</text>
+
+  <rect class="card store-card" x="740" y="276" width="186" height="44" />
+  <text class="card-title" x="833" y="295">缓存草稿与同步</text>
+  <text class="card-sub" x="833" y="311">draft.ts</text>
+
+  <!-- 第二行 -->
+  <rect class="card store-card" x="146" y="328" width="186" height="44" />
+  <text class="card-title" x="239" y="347">选区与键盘焦点</text>
+  <text class="card-sub" x="239" y="363">selection.ts</text>
+
+  <rect class="card store-card" x="344" y="328" width="186" height="44" />
+  <text class="card-title" x="437" y="347">内部剪贴板</text>
+  <text class="card-sub" x="437" y="363">clipboard.ts</text>
+
+  <rect class="card store-card" x="542" y="328" width="186" height="44" />
+  <text class="card-title" x="635" y="347">本地与远程搜索</text>
+  <text class="card-sub" x="635" y="363">search.ts</text>
+
+  <rect class="card store-card" x="740" y="328" width="186" height="44" />
+  <text class="card-title" x="833" y="347">目录树与视图选项</text>
+  <text class="card-sub" x="833" y="363">tree.ts / view.ts</text>
+
+  <!-- ==================== 4. 协议与底座层 ==================== -->
+  <text class="layer-label" x="66" y="465">协议与</text>
+  <text class="layer-label" x="66" y="485">底座层</text>
+
+  <rect class="base-group" x="132" y="400" width="504" height="140" />
+  <text class="group-title" x="384" y="424">核心协议与纯工具 · src/core/</text>
+
+  <rect class="card base-card" x="146" y="438" width="232" height="42" />
+  <text class="card-title" x="262" y="456">FileSystemAdapter 协议</text>
+  <text class="card-sub" x="262" y="471">types.ts</text>
+
+  <rect class="card base-card" x="390" y="438" width="232" height="42" />
+  <text class="card-title" x="506" y="456">能力探测与错误码</text>
+  <text class="card-sub" x="506" y="471">capabilities.ts / errors.ts</text>
+
+  <rect class="card base-card" x="146" y="488" width="232" height="42" />
+  <text class="card-title" x="262" y="506">路径与命名校验</text>
+  <text class="card-sub" x="262" y="521">path.ts / naming.ts</text>
+
+  <rect class="card base-card" x="390" y="488" width="232" height="42" />
+  <text class="card-title" x="506" y="506">格式化与并发控制</text>
+  <text class="card-sub" x="506" y="521">format / fileType / concurrency</text>
+
+  <rect class="base-group" x="650" y="400" width="290" height="140" />
+  <text class="group-title" x="795" y="424">内置适配器 · src/adapters/</text>
+
+  <rect class="card base-card" x="664" y="438" width="262" height="42" />
+  <text class="card-title" x="795" y="456">readOnlyAdapter</text>
+  <text class="card-sub" x="795" y="471">只读包装器 · readOnly.ts</text>
+
+  <rect class="card base-card" x="664" y="488" width="262" height="42" />
+  <text class="card-title" x="795" y="506">MemoryAdapter + VirtualFS</text>
+  <text class="card-sub" x="795" y="521">内存沙箱与浏览器存储持久化</text>
+</svg>
