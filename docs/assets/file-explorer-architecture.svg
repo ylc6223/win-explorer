@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 680" width="980" height="680" role="img" aria-label="@win-explorer/file-explorer 分层架构图">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .layer-label {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 14.5px;
+        font-weight: 600;
+        fill: #262626;
+        text-anchor: middle;
+      }
+      .group-title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        fill: #1f2937;
+        text-anchor: middle;
+      }
+      .card-title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        fill: #111827;
+        text-anchor: middle;
+      }
+      .card-sub {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+        font-size: 10.5px;
+        fill: #526071;
+        text-anchor: middle;
+      }
+      .card { fill: #ffffff; stroke-width: 1.2; rx: 7; ry: 7; }
+
+      .entry-group { fill: #ebf3fe; stroke: #7aa3e5; stroke-width: 1.5; rx: 10; ry: 10; }
+      .entry-card { stroke: #9bb8ea; }
+
+      .ui-group { fill: #fef5df; stroke: #d7b25f; stroke-width: 1.5; rx: 10; ry: 10; }
+      .ui-card { stroke: #e0c178; }
+
+      .state-group { fill: #f0e9fe; stroke: #9d81dc; stroke-width: 1.5; rx: 10; ry: 10; }
+      .state-card { stroke: #b49de6; }
+
+      .dep-group { fill: #eaf7ed; stroke: #6bb57c; stroke-width: 1.5; rx: 10; ry: 10; }
+      .dep-card { stroke: #8cc99a; }
+    </style>
+  </defs>
+
+  <!-- 白色画布底板，保证深色/浅色主题下均清晰可读 -->
+  <rect class="bg" x="0" y="0" width="980" height="680" rx="12" ry="12" />
+
+  <!-- ==================== 1. 入口与隔离层 ==================== -->
+  <text class="layer-label" x="62" y="60">入口与</text>
+  <text class="layer-label" x="62" y="80">隔离层</text>
+
+  <rect class="entry-group" x="124" y="20" width="408" height="92" />
+  <text class="group-title" x="328" y="43">对外入口 · @win-explorer/file-explorer</text>
+  <rect class="card entry-card" x="138" y="54" width="380" height="46" />
+  <text class="card-title" x="328" y="73">&lt;FileExplorer /&gt; 根组件（多实例独立隔离）</text>
+  <text class="card-sub" x="328" y="89">src/index.tsx · 接收 adapter / viewMode / theme / 回调</text>
+
+  <rect class="entry-group" x="546" y="20" width="414" height="92" />
+  <text class="group-title" x="753" y="43">样式与浮层隔离</text>
+  <rect class="card entry-card" x="560" y="54" width="188" height="46" />
+  <text class="card-title" x="654" y="73">.we-root 与 data-* 属性</text>
+  <text class="card-sub" x="654" y="89">theme / material / density</text>
+  <rect class="card entry-card" x="758" y="54" width="188" height="46" />
+  <text class="card-title" x="852" y="73">WinPortalProvider</text>
+  <text class="card-sub" x="852" y="89">浮层挂载与主题继承</text>
+
+  <!-- ==================== 2. 界面与浮层层 ==================== -->
+  <text class="layer-label" x="62" y="206">界面与</text>
+  <text class="layer-label" x="62" y="226">浮层层</text>
+
+  <!-- 四区域框架 -->
+  <rect class="ui-group" x="124" y="130" width="254" height="168" />
+  <text class="group-title" x="251" y="153">四区域框架 · ExplorerLayout</text>
+  <rect class="card ui-card" x="136" y="166" width="110" height="50" />
+  <text class="card-title" x="191" y="187">NavigationBar</text>
+  <text class="card-sub" x="191" y="203">导航与面包屑</text>
+  <rect class="card ui-card" x="256" y="166" width="110" height="50" />
+  <text class="card-title" x="311" y="187">CommandBar</text>
+  <text class="card-sub" x="311" y="203">新建/编辑/排序</text>
+  <rect class="card ui-card" x="136" y="226" width="110" height="50" />
+  <text class="card-title" x="191" y="247">SidebarNav</text>
+  <text class="card-sub" x="191" y="263">左侧导航栏</text>
+  <rect class="card ui-card" x="256" y="226" width="110" height="50" />
+  <text class="card-title" x="311" y="247">StatusBar</text>
+  <text class="card-sub" x="311" y="263">统计与视图切换</text>
+
+  <!-- 主内容视图 -->
+  <rect class="ui-group" x="392" y="130" width="352" height="168" />
+  <text class="group-title" x="568" y="153">主内容视图 · content/</text>
+  <rect class="card ui-card" x="404" y="166" width="104" height="50" />
+  <text class="card-title" x="456" y="187">ExplorerContent</text>
+  <text class="card-sub" x="456" y="203">状态与视图分发</text>
+  <rect class="card ui-card" x="516" y="166" width="104" height="50" />
+  <text class="card-title" x="568" y="187">DetailsView</text>
+  <text class="card-sub" x="568" y="203">详细信息表格</text>
+  <rect class="card ui-card" x="628" y="166" width="104" height="50" />
+  <text class="card-title" x="680" y="187">LargeIconsView</text>
+  <text class="card-sub" x="680" y="203">大图标网格</text>
+  <rect class="card ui-card" x="404" y="226" width="104" height="50" />
+  <text class="card-title" x="456" y="247">ContextMenu</text>
+  <text class="card-sub" x="456" y="263">条目与空白右键</text>
+  <rect class="card ui-card" x="516" y="226" width="104" height="50" />
+  <text class="card-title" x="568" y="247">InlineRename</text>
+  <text class="card-sub" x="568" y="263">原地重命名输入</text>
+  <rect class="card ui-card" x="628" y="226" width="104" height="50" />
+  <text class="card-title" x="680" y="247">MarqueeOverlay</text>
+  <text class="card-sub" x="680" y="263">拖拽框选矩形</text>
+
+  <!-- 弹窗与反馈 -->
+  <rect class="ui-group" x="758" y="130" width="202" height="168" />
+  <text class="group-title" x="859" y="153">弹窗与反馈 · dialogs/</text>
+  <rect class="card ui-card" x="770" y="166" width="178" height="34" />
+  <text class="card-title" x="859" y="187">DeleteConfirmDialog</text>
+  <rect class="card ui-card" x="770" y="208" width="178" height="34" />
+  <text class="card-title" x="859" y="229">ConflictResolutionDialog</text>
+  <rect class="card ui-card" x="770" y="250" width="178" height="34" />
+  <text class="card-title" x="859" y="271">WinToastViewport</text>
+
+  <!-- ==================== 3. 状态与交互层 ==================== -->
+  <text class="layer-label" x="62" y="390">状态与</text>
+  <text class="layer-label" x="62" y="410">交互层</text>
+
+  <!-- 上下文编排 -->
+  <rect class="state-group" x="124" y="316" width="452" height="162" />
+  <text class="group-title" x="350" y="339">上下文编排 · context/（按变化频率拆分）</text>
+  <rect class="card state-card" x="136" y="352" width="208" height="50" />
+  <text class="card-title" x="240" y="373">FinderStoreContext</text>
+  <text class="card-sub" x="240" y="389">实例 Store 生命周期与按需订阅</text>
+  <rect class="card state-card" x="356" y="352" width="208" height="50" />
+  <text class="card-title" x="460" y="373">ExplorerOperationsContext</text>
+  <text class="card-sub" x="460" y="389">增删改查、弹窗队列与轻提示</text>
+  <rect class="card state-card" x="136" y="412" width="208" height="50" />
+  <text class="card-title" x="240" y="433">ExplorerViewContext</text>
+  <text class="card-sub" x="240" y="449">视图模式 viewMode（受控/非受控）</text>
+  <rect class="card state-card" x="356" y="412" width="208" height="50" />
+  <text class="card-title" x="460" y="433">ExplorerEventsContext</text>
+  <text class="card-sub" x="460" y="449">onOpenFile / onSelectionChange</text>
+
+  <!-- 交互 Hooks -->
+  <rect class="state-group" x="590" y="316" width="370" height="162" />
+  <text class="group-title" x="775" y="339">交互 Hooks · hooks/</text>
+  <rect class="card state-card" x="602" y="352" width="168" height="50" />
+  <text class="card-title" x="686" y="373">useExplorerActive</text>
+  <text class="card-sub" x="686" y="389">激活态与键盘焦点管理</text>
+  <rect class="card state-card" x="780" y="352" width="168" height="50" />
+  <text class="card-title" x="864" y="373">useExplorerKeyboard</text>
+  <text class="card-sub" x="864" y="389">方向键与快捷键调度</text>
+  <rect class="card state-card" x="602" y="412" width="168" height="50" />
+  <text class="card-title" x="686" y="433">useMarqueeSelection</text>
+  <text class="card-sub" x="686" y="449">拖拽框选与自动滚动</text>
+  <rect class="card state-card" x="780" y="412" width="168" height="50" />
+  <text class="card-title" x="864" y="433">useSlowRenameClick</text>
+  <text class="card-sub" x="864" y="449">慢速二次单击改名</text>
+
+  <!-- ==================== 4. 底层依赖层 ==================== -->
+  <text class="layer-label" x="62" y="570">底层</text>
+  <text class="layer-label" x="62" y="590">依赖层</text>
+
+  <!-- core -->
+  <rect class="dep-group" x="124" y="496" width="346" height="162" />
+  <text class="group-title" x="297" y="519">@win-explorer/core（纯 TS 引擎）</text>
+  <rect class="card dep-card" x="136" y="532" width="156" height="50" />
+  <text class="card-title" x="214" y="553">createFinderStore</text>
+  <text class="card-sub" x="214" y="569">目录缓存、历史与剪贴板</text>
+  <rect class="card dep-card" x="302" y="532" width="156" height="50" />
+  <text class="card-title" x="380" y="553">finderActions</text>
+  <text class="card-sub" x="380" y="569">能力探测与快捷键匹配</text>
+  <rect class="card dep-card" x="136" y="592" width="156" height="50" />
+  <text class="card-title" x="214" y="613">selectors / naming</text>
+  <text class="card-sub" x="214" y="629">排序计算与命名校验</text>
+  <rect class="card dep-card" x="302" y="592" width="156" height="50" />
+  <text class="card-title" x="380" y="613">FileSystemAdapter</text>
+  <text class="card-sub" x="380" y="629">外部传入的数据源协议</text>
+
+  <!-- ui -->
+  <rect class="dep-group" x="484" y="496" width="310" height="162" />
+  <text class="group-title" x="639" y="519">@win-explorer/ui（Win11 UI Kit）</text>
+  <rect class="card dep-card" x="496" y="532" width="138" height="50" />
+  <text class="card-title" x="565" y="553">基础控件</text>
+  <text class="card-sub" x="565" y="569">WinButton / Input</text>
+  <rect class="card dep-card" x="644" y="532" width="138" height="50" />
+  <text class="card-title" x="713" y="553">WinBreadcrumb</text>
+  <text class="card-sub" x="713" y="569">分段路径导航</text>
+  <rect class="card dep-card" x="496" y="592" width="138" height="50" />
+  <text class="card-title" x="565" y="613">浮层与弹窗</text>
+  <text class="card-sub" x="565" y="629">Dialog / Menu / Toast</text>
+  <rect class="card dep-card" x="644" y="592" width="138" height="50" />
+  <text class="card-title" x="713" y="613">FileIcon 与主题</text>
+  <text class="card-sub" x="713" y="629">26 个图标与 CSS 变量</text>
+
+  <!-- 第三方库 -->
+  <rect class="dep-group" x="808" y="496" width="152" height="162" />
+  <text class="group-title" x="884" y="519">表格与图标</text>
+  <rect class="card dep-card" x="820" y="532" width="128" height="50" />
+  <text class="card-title" x="884" y="553">TanStack Table</text>
+  <text class="card-sub" x="884" y="569">列定义与表格渲染</text>
+  <rect class="card dep-card" x="820" y="592" width="128" height="50" />
+  <text class="card-title" x="884" y="613">Fluent Icons</text>
+  <text class="card-sub" x="884" y="629">界面操作图标</text>
+</svg>
