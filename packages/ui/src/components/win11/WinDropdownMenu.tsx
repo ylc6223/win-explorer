@@ -12,7 +12,12 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type * as React from "react";
 import { useWinPortalContext } from "./WinPortalContext";
 
-export const WinDropdownMenu = DropdownMenu;
+export function WinDropdownMenu({
+  modal = false,
+  ...props
+}: React.ComponentProps<typeof DropdownMenu>) {
+  return <DropdownMenu modal={modal} {...props} />;
+}
 export const WinDropdownMenuTrigger = DropdownMenuTrigger;
 export const WinDropdownMenuGroup = DropdownMenuGroup;
 export const WinDropdownMenuSub = DropdownMenuSub;
@@ -191,20 +196,22 @@ export function WinDropdownMenuSubContent({
   const container = portalContainer !== undefined ? portalContainer : defaultContainer;
 
   return (
-    <DropdownMenuPrimitive.SubContent
-      data-slot="win-dropdown-menu-sub-content"
-      data-theme={theme}
-      sideOffset={sideOffset}
-      collisionPadding={collisionPadding}
-      collisionBoundary={collisionBoundary ?? container ?? undefined}
-      className={cn(
-        "we-root we:pointer-events-auto we:z-50 we:min-w-[160px] we:overflow-hidden we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-flyout we:p-(--we-menu-padding) we:text-we-primary we:shadow-we-flyout we:backdrop-blur-xl we:outline-none we:select-none",
-        "we:data-[state=open]:animate-in we:data-[state=open]:fade-in-0 we:data-[state=open]:zoom-in-95",
-        "we:data-[state=closed]:animate-out we:data-[state=closed]:fade-out-0 we:data-[state=closed]:zoom-out-95",
-        className
-      )}
-      {...props}
-    />
+    <DropdownMenuPortal container={container ?? undefined}>
+      <DropdownMenuPrimitive.SubContent
+        data-slot="win-dropdown-menu-sub-content"
+        data-theme={theme}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
+        collisionBoundary={collisionBoundary ?? container ?? undefined}
+        className={cn(
+          "we-root we:pointer-events-auto we:z-50 we:min-w-[160px] we:overflow-hidden we:rounded-we-overlay we:border we:border-we-border-flyout we:bg-we-flyout we:p-(--we-menu-padding) we:text-we-primary we:shadow-we-flyout we:backdrop-blur-xl we:outline-none we:select-none",
+          "we:data-[state=open]:animate-in we:data-[state=open]:fade-in-0 we:data-[state=open]:zoom-in-95",
+          "we:data-[state=closed]:animate-out we:data-[state=closed]:fade-out-0 we:data-[state=closed]:zoom-out-95",
+          className
+        )}
+        {...props}
+      />
+    </DropdownMenuPortal>
   );
 }
 
