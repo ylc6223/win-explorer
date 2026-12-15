@@ -148,4 +148,16 @@ export const weTestAdapter: FileSystemAdapter = {
     getEntry(path, opts?.signal);
     entriesByPath.delete(path);
   },
+  async search(query, opts) {
+    throwIfAborted(opts?.signal, opts?.path);
+    const needle = query.trim().toLowerCase();
+    if (!needle) return [];
+    const scope = opts?.path ?? "/";
+    const prefix = scope === "/" ? "/" : `${scope}/`;
+    return [...entriesByPath.values()].filter((item) => {
+      if (item.path === scope) return false;
+      const inScope = scope === "/" ? item.path.startsWith("/") : item.path.startsWith(prefix);
+      return inScope && item.name.toLowerCase().includes(needle);
+    });
+  },
 };
