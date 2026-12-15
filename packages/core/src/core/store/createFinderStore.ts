@@ -40,9 +40,9 @@ export type FinderStore = FinderState & FinderActions;
 
 /** 扩展了生命周期控制方法（`start` / `destroy`）的 Zustand Store API */
 export interface FinderStoreApi extends StoreApi<FinderStore> {
-  /** 启动适配器监听并确保当前目录开始加载（幂等，可与 UI 副作用对称配合） */
+  /** 启动适配器监听并确保当前目录开始加载（可重复调用，方便与 React 挂载副作用配合） */
   start(): void;
-  /** 中止在途请求、取消监听，并按 disposeAdapter 配置决定是否释放适配器 */
+  /** 中止进行中的请求、取消文件监听，并按 disposeAdapter 配置决定是否释放适配器 */
   destroy(): void;
 }
 
@@ -80,8 +80,18 @@ export interface FinderStoreOptions extends StoreCallbacks {
 
 export type { OperationEvent, OperationResult } from "./context.js";
 
-/** 创建独立的文件管理器 Zustand Store 实例（无全局单例，支持多实例隔离） */
+/**
+ * 创建独立的文件管理器 Zustand Store 实例（无全局单例，支持多个窗口相互隔离）。
+ *
+ * 这里相当于整个 store 的“总装入口”，依次完成 5 件事：
+ * 1. 整理数据源（单个 adapter 或多个 locations）
+ * 2. 创建内部运行上下文 ctx（存放请求控制器、定时器等无需触发界面刷新的对象）
+ * 3. 把初始状态和 9 组按功能拆分的动作合并进同一个 Zustand store
+ * 4. 探测当前适配器支持的能力，并按配置自动开启文件监听和加载初始目录
+ * 5. 挂载 start / destroy 生命周期方法后返回
+ */
 export function createFinderStore(options: FinderStoreOptions = {}): FinderStoreApi {
+  // 1. 整理挂载位置：如果只传了单个 adapter，就自动包装成 id 为 "default" 的位置
   const locations: Location[] =
     options.locations ??
     (options.adapter ? [{ id: "default", name: "Files", adapter: options.adapter }] : []);
@@ -89,6 +99,8 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
     throw new Error("createFinderStore requires an adapter or locations");
   }
 
+  // 2. 创建内部运行上下文：存放进行中的请求、搜索防抖定时器、监听器取消函数等，
+  //    这些对象不需要驱动界面重新渲染，放在普通闭包对象里即可
   const ctx = createStoreContext({
     concurrency: options.concurrency ?? 4,
     searchDebounceMs: options.searchDebounceMs ?? 250,
@@ -96,24 +108,41 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
     onOperation: options.onOperation,
   });
 
+  // 3. 创建纯 JS 的 Zustand store，并把初始状态与各个功能模块的方法拼装在一起
   const store = createStore<FinderStore>()((set, get) => {
+    // 先创建被其他模块依赖的基础动作组：
+    // - navigation、operations、tree 都需要读写目录缓存（cache）
+    // - clipboard 执行粘贴时需要调用 operations 里的复制/移动方法
     const cache = createCacheActions(set, get, ctx);
     const navigation = createNavigationActions(set, get, ctx, cache);
     const operations = createOperationActions(set, get, ctx, cache);
+
     return {
+      // 初始状态字段（当前路径、缓存、选区、历史记录、排序等）
       ...createInitialState({ ...options, locations }),
+      // 目录加载、分页与缓存刷新
       ...cache,
+      // 目录跳转、前进/后退、刷新、切换盘符
       ...navigation,
+      // 新建、重命名、移动、复制、删除、写入、上传等文件写操作
       ...operations,
+      // 单选、多选、Shift 区间连选、键盘焦点
       ...createSelectionActions(set, get),
+      // 左侧目录树的展开与折叠
       ...createTreeActions(set, get, cache),
+      // 行内重命名编辑态的开启与关闭
       ...createEditingActions(set),
+      // 排序规则、显示隐藏文件、文件夹置顶等视图设置
       ...createViewActions(set),
+      // 搜索关键词更新、防抖远程搜索与取消搜索
       ...createSearchActions(set, get, ctx),
+      // 复制、剪切、粘贴与清空剪贴板
       ...createClipboardActions(set, get, operations),
     };
   });
 
+  // 4. 根据初始激活位置的适配器，探测它支持哪些能力（例如能否删除、重命名、搜索），
+  //    写入 capabilities 后，界面层可以据此决定哪些按钮可用或禁用
   const initial = store.getState();
   store.setState({
     capabilities: getCapabilities(
@@ -121,26 +150,38 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
         ?.adapter as FileSystemAdapter
     ),
   });
+
+  // 提供手动启动入口：当外部关闭 autoLoad / autoWatch 时，可在组件挂载后再调用 start()
   const start = () => {
     subscribeWatch(store.getState, ctx, store.getState());
     void store.getState().loadDirectory(store.getState().currentPath);
   };
 
+  // 默认在创建 store 时自动订阅文件变更监听
   if (options.autoWatch !== false) {
     subscribeWatch(store.getState, ctx, store.getState());
   }
 
+  // 默认在创建 store 时自动加载初始目录
   if (options.autoLoad !== false) {
     void store.getState().loadDirectory(initial.currentPath);
   }
 
+  // 5. 销毁清理：窗口关闭或组件卸载时调用，防止请求残留和内存泄漏
   const destroy = () => {
+    // 中止所有尚未完成的目录加载请求
     for (const inflight of ctx.inflight.values()) inflight.controller.abort();
     ctx.inflight.clear();
+
+    // 清除搜索防抖定时器，并中止正在进行的搜索请求
     if (ctx.search.timer !== undefined) clearTimeout(ctx.search.timer);
     ctx.search.controller?.abort();
+
+    // 取消当前位置的适配器文件监听
     ctx.watchUnsub?.();
     ctx.watchUnsub = undefined;
+
+    // 默认一并释放所有挂载位置的适配器资源（由外部托管适配器生命周期时可传 disposeAdapter: false）
     if (options.disposeAdapter !== false) {
       for (const location of store.getState().locations) {
         location.adapter.dispose?.();
@@ -148,5 +189,6 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
     }
   };
 
+  // 将 start 和 destroy 挂到 Zustand store 实例上一起返回
   return Object.assign(store, { start, destroy });
 }

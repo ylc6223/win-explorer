@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 780" width="1120" height="780" role="img" aria-label="core/store 与 adapter 分层架构图">
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .layer-label {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 20px;
+        font-weight: 500;
+        fill: #1F2329;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+      .group-title {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        fill: #1F2329;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+      .card-text {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        fill: #2B2F36;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+      .card-sub {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 11px;
+        font-weight: 400;
+        fill: #646A73;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+      .blue-box { fill: #EDF4FC; stroke: #6C93D6; stroke-width: 1.5; rx: 8; ry: 8; }
+      .blue-card { fill: #FFFFFF; stroke: #6C93D6; stroke-width: 1.3; rx: 6; ry: 6; }
+
+      .yellow-box { fill: #FCF3DC; stroke: #D8B04C; stroke-width: 1.5; rx: 8; ry: 8; }
+      .yellow-card { fill: #FFFFFF; stroke: #D8B04C; stroke-width: 1.3; rx: 6; ry: 6; }
+
+      .purple-box { fill: #EFEAFA; stroke: #9A7AD6; stroke-width: 1.5; rx: 8; ry: 8; }
+      .purple-card { fill: #FFFFFF; stroke: #9A7AD6; stroke-width: 1.3; rx: 6; ry: 6; }
+
+      .indigo-box { fill: #DAE2F3; stroke: #687CB5; stroke-width: 1.5; rx: 8; ry: 8; }
+      .indigo-card { fill: #FFFFFF; stroke: #687CB5; stroke-width: 1.3; rx: 6; ry: 6; }
+      .cyl-body { fill: #FFFFFF; stroke: #687CB5; stroke-width: 1.4; }
+    </style>
+  </defs>
+
+  <!-- 画布背景 -->
+  <rect class="bg" x="0" y="0" width="1120" height="780" />
+
+  <!-- ==================== 第 1 层：展示层 ==================== -->
+  <text class="layer-label" x="62" y="94">展示层</text>
+
+  <!-- 顶部通栏 -->
+  <rect class="blue-box" x="130" y="24" width="960" height="46" />
+  <text class="group-title" x="610" y="48">React 业务界面（@win-explorer/file-explorer）</text>
+
+  <!-- 下部容器 -->
+  <rect class="blue-box" x="130" y="80" width="960" height="84" />
+  <text class="group-title" x="610" y="99">通过 FinderProvider 与 Hooks 订阅状态、调用动作</text>
+
+  <rect class="blue-card" x="146" y="114" width="220" height="36" />
+  <text class="card-text" x="256" y="133">地址栏 / 导航栏</text>
+
+  <rect class="blue-card" x="382" y="114" width="220" height="36" />
+  <text class="card-text" x="492" y="133">命令栏 / 右键菜单</text>
+
+  <rect class="blue-card" x="618" y="114" width="220" height="36" />
+  <text class="card-text" x="728" y="133">左侧目录树</text>
+
+  <rect class="blue-card" x="854" y="114" width="220" height="36" />
+  <text class="card-text" x="964" y="133">文件列表 / 网格与状态栏</text>
+
+  <!-- ==================== 第 2 层：状态层 ==================== -->
+  <text class="layer-label" x="62" y="274">状态层</text>
+
+  <!-- 卡片 1：总装与生命周期 -->
+  <rect class="yellow-box" x="130" y="192" width="310" height="164" />
+  <text class="group-title" x="285" y="216">总装入口（createFinderStore.ts）</text>
+
+  <rect class="yellow-card" x="146" y="236" width="134" height="46" />
+  <text class="card-text" x="213" y="253">createFinderStore</text>
+  <text class="card-sub" x="213" y="270">创建独立实例</text>
+
+  <rect class="yellow-card" x="290" y="236" width="134" height="46" />
+  <text class="card-text" x="357" y="253">capabilities</text>
+  <text class="card-sub" x="357" y="270">探测适配器能力</text>
+
+  <rect class="yellow-card" x="146" y="294" width="134" height="46" />
+  <text class="card-text" x="213" y="311">start()</text>
+  <text class="card-sub" x="213" y="328">开启监听并加载</text>
+
+  <rect class="yellow-card" x="290" y="294" width="134" height="46" />
+  <text class="card-text" x="357" y="311">destroy()</text>
+  <text class="card-sub" x="357" y="328">中止请求与释放</text>
+
+  <!-- 卡片 2：响应式状态树 -->
+  <rect class="yellow-box" x="454" y="192" width="312" height="164" />
+  <text class="group-title" x="610" y="216">响应式状态树（state.ts）</text>
+
+  <rect class="yellow-card" x="470" y="236" width="135" height="46" />
+  <text class="card-text" x="537.5" y="253">currentPath / history</text>
+  <text class="card-sub" x="537.5" y="270">当前路径与历史栈</text>
+
+  <rect class="yellow-card" x="615" y="236" width="135" height="46" />
+  <text class="card-text" x="682.5" y="253">cache 缓存字典</text>
+  <text class="card-sub" x="682.5" y="270">按盘隔离的目录条目</text>
+
+  <rect class="yellow-card" x="470" y="294" width="135" height="46" />
+  <text class="card-text" x="537.5" y="311">选区 / 焦点 / 展开</text>
+  <text class="card-sub" x="537.5" y="328">selected / expanded</text>
+
+  <rect class="yellow-card" x="615" y="294" width="135" height="46" />
+  <text class="card-text" x="682.5" y="311">搜索 / 剪贴板 / 视图</text>
+  <text class="card-sub" x="682.5" y="328">search / clipboard / sort</text>
+
+  <!-- 卡片 3：内部运行上下文 -->
+  <rect class="yellow-box" x="780" y="192" width="310" height="164" />
+  <text class="group-title" x="935" y="216">内部运行上下文（context.ts）</text>
+
+  <rect class="yellow-card" x="796" y="236" width="134" height="46" />
+  <text class="card-text" x="863" y="253">inflight</text>
+  <text class="card-sub" x="863" y="270">加载请求去重与取消</text>
+
+  <rect class="yellow-card" x="940" y="236" width="134" height="46" />
+  <text class="card-text" x="1007" y="253">search 控制器</text>
+  <text class="card-sub" x="1007" y="270">防抖定时器与中止</text>
+
+  <rect class="yellow-card" x="796" y="294" width="134" height="46" />
+  <text class="card-text" x="863" y="311">watchUnsub</text>
+  <text class="card-sub" x="863" y="328">取消文件变更监听</text>
+
+  <rect class="yellow-card" x="940" y="294" width="134" height="46" />
+  <text class="card-text" x="1007" y="311">延迟刷新队列</text>
+  <text class="card-sub" x="1007" y="328">写操作完成后统一刷新</text>
+
+  <!-- ==================== 第 3 层：动作层 ==================== -->
+  <text class="layer-label" x="62" y="466">动作层</text>
+
+  <!-- 卡片 1：核心异步动作 -->
+  <rect class="purple-box" x="130" y="384" width="368" height="164" />
+  <text class="group-title" x="314" y="408">核心异步与缓存动作</text>
+
+  <rect class="purple-card" x="146" y="428" width="163" height="46" />
+  <text class="card-text" x="227.5" y="445">cache.ts</text>
+  <text class="card-sub" x="227.5" y="462">目录加载 / 分页 / 失效</text>
+
+  <rect class="purple-card" x="319" y="428" width="163" height="46" />
+  <text class="card-text" x="400.5" y="445">navigation.ts</text>
+  <text class="card-sub" x="400.5" y="462">跳转 / 前进后退 / 切盘</text>
+
+  <rect class="purple-card" x="146" y="486" width="163" height="46" />
+  <text class="card-text" x="227.5" y="503">operations.ts</text>
+  <text class="card-sub" x="227.5" y="520">新建 / 重命名 / 删改查</text>
+
+  <rect class="purple-card" x="319" y="486" width="163" height="46" />
+  <text class="card-text" x="400.5" y="503">draft.ts</text>
+  <text class="card-sub" x="400.5" y="520">缓存与选区草稿纯函数</text>
+
+  <!-- 卡片 2：界面交互动作 -->
+  <rect class="purple-box" x="512" y="384" width="320" height="164" />
+  <text class="group-title" x="672" y="408">界面交互动作</text>
+
+  <rect class="purple-card" x="528" y="428" width="139" height="46" />
+  <text class="card-text" x="597.5" y="445">selection.ts</text>
+  <text class="card-sub" x="597.5" y="462">单选 / 多选 / Shift 连选</text>
+
+  <rect class="purple-card" x="677" y="428" width="139" height="46" />
+  <text class="card-text" x="746.5" y="445">tree.ts</text>
+  <text class="card-sub" x="746.5" y="462">目录树展开与折叠</text>
+
+  <rect class="purple-card" x="528" y="486" width="288" height="46" />
+  <text class="card-text" x="672" y="503">view.ts</text>
+  <text class="card-sub" x="672" y="520">排序规则 / 显示隐藏文件 / 文件夹置顶 / 行内重命名</text>
+
+  <!-- 卡片 3：快捷能力动作 -->
+  <rect class="purple-box" x="846" y="384" width="244" height="164" />
+  <text class="group-title" x="968" y="408">快捷能力动作</text>
+
+  <rect class="purple-card" x="862" y="428" width="212" height="46" />
+  <text class="card-text" x="968" y="445">clipboard.ts</text>
+  <text class="card-sub" x="968" y="462">复制 / 剪切 / 粘贴（转交 operations）</text>
+
+  <rect class="purple-card" x="862" y="486" width="212" height="46" />
+  <text class="card-text" x="968" y="503">search.ts</text>
+  <text class="card-sub" x="968" y="520">本地过滤与远程防抖搜索</text>
+
+  <!-- ==================== 第 4 层：适配层 ==================== -->
+  <text class="layer-label" x="62" y="666">适配层</text>
+
+  <!-- 左框：统一接口协议 -->
+  <rect class="indigo-box" x="130" y="576" width="606" height="180" />
+  <text class="group-title" x="433" y="600">统一适配器接口（FileSystemAdapter）</text>
+
+  <rect class="indigo-card" x="148" y="620" width="280" height="36" />
+  <text class="card-text" x="288" y="639">list() 列出目录（必选）</text>
+
+  <rect class="indigo-card" x="438" y="620" width="280" height="36" />
+  <text class="card-text" x="578" y="639">createFile / createDirectory 新建</text>
+
+  <rect class="indigo-card" x="148" y="664" width="280" height="36" />
+  <text class="card-text" x="288" y="683">move() 移动或重命名 / copy() 复制</text>
+
+  <rect class="indigo-card" x="438" y="664" width="280" height="36" />
+  <text class="card-text" x="578" y="683">delete() 删除 / stat() 元数据</text>
+
+  <rect class="indigo-card" x="148" y="708" width="280" height="36" />
+  <text class="card-text" x="288" y="727">readFile / writeFile 读写内容</text>
+
+  <rect class="indigo-card" x="438" y="708" width="280" height="36" />
+  <text class="card-text" x="578" y="727">search() 搜索 / watch() 变更推送</text>
+
+  <!-- 右框：可插拔数据源（圆柱体图标） -->
+  <rect class="indigo-box" x="750" y="576" width="340" height="180" />
+  <text class="group-title" x="920" y="600">可插拔数据源（Locations）</text>
+
+  <!-- 圆柱 1：Memory -->
+  <g transform="translate(776, 636)">
+    <path class="cyl-body" d="M 0,14 L 0,80 A 42,14 0 0,0 84,80 L 84,14 Z" />
+    <ellipse class="cyl-body" cx="42" cy="14" rx="42" ry="14" />
+    <text class="card-text" x="42" y="48">Memory</text>
+    <text class="card-sub" x="42" y="66">内存演示</text>
+  </g>
+
+  <!-- 圆柱 2：HTTP API -->
+  <g transform="translate(878, 636)">
+    <path class="cyl-body" d="M 0,14 L 0,80 A 42,14 0 0,0 84,80 L 84,14 Z" />
+    <ellipse class="cyl-body" cx="42" cy="14" rx="42" ry="14" />
+    <text class="card-text" x="42" y="48">HTTP API</text>
+    <text class="card-sub" x="42" y="66">后端服务</text>
+  </g>
+
+  <!-- 圆柱 3：OSS / 本地 -->
+  <g transform="translate(980, 636)">
+    <path class="cyl-body" d="M 0,14 L 0,80 A 42,14 0 0,0 84,80 L 84,14 Z" />
+    <ellipse class="cyl-body" cx="42" cy="14" rx="42" ry="14" />
+    <text class="card-text" x="42" y="48">OSS / 本地</text>
+    <text class="card-sub" x="42" y="66">对象与磁盘</text>
+  </g>
+</svg>
