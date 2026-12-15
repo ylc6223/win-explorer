@@ -1,4 +1,5 @@
 import type { FileItem } from "@win-explorer/core";
+import { MemoryAdapter, type SeedTree } from "@win-explorer/core/memory";
 import { FileExplorer } from "@win-explorer/file-explorer";
 import { FileIcon, WinButton, WinWindowFrame, type WinWindowTabItem } from "@win-explorer/ui";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -20,6 +21,16 @@ interface ExplorerTabEntry {
 }
 
 const INITIAL_TABS: ExplorerTabEntry[] = [{ id: "tab-1", title: "此电脑", initialPath: "/" }];
+
+function createPerformanceAdapter(size: number) {
+  const files: SeedTree = Object.fromEntries(
+    Array.from({ length: size - 1 }, (_, index) => [
+      `文件-${String(index).padStart(4, "0")}.txt`,
+      "示例内容",
+    ])
+  );
+  return new MemoryAdapter({ seed: { ...files, 样本目录: files } });
+}
 
 const NEW_TAB_PRESETS: ReadonlyArray<{ title: string; initialPath: string }> = [
   { title: "文档", initialPath: "/文档" },
@@ -43,7 +54,13 @@ function formatBytes(size?: number): string {
 }
 
 export function ExplorerPage({ theme, material }: DemoPageProps) {
-  const adapter = useMemo(() => createWin11DemoAdapter(), []);
+  const requestedSize = new URLSearchParams(window.location.search).get("perf-items");
+  const datasetSize =
+    requestedSize === "60" || requestedSize === "1000" ? Number(requestedSize) : null;
+  const adapter = useMemo(
+    () => (datasetSize ? createPerformanceAdapter(datasetSize) : createWin11DemoAdapter()),
+    [datasetSize]
+  );
   const [lastOpened, setLastOpened] = useState<OpenedFileRecord | null>(null);
   const [maximized, setMaximized] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -68,18 +85,18 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
 
   const handleAddTab = useCallback(() => {
     const seq = nextTabSeqRef.current++;
-    const preset = NEW_TAB_PRESETS[(seq - 2) % NEW_TAB_PRESETS.length] ?? {
-      title: "此电脑",
-      initialPath: "/",
-    };
+    const preset = datasetSize
+      ? { title: "样本目录", initialPath: "/样本目录" }
+      : NEW_TAB_PRESETS[(seq - 2) % NEW_TAB_PRESETS.length];
+
     const nextTab: ExplorerTabEntry = {
       id: `tab-${seq}`,
-      title: preset.title,
-      initialPath: preset.initialPath,
+      title: preset?.title ?? "此电脑",
+      initialPath: preset?.initialPath ?? "/",
     };
     setTabs((prev) => [...prev, nextTab]);
     setActiveTabId(nextTab.id);
-  }, []);
+  }, [datasetSize]);
 
   const handleCloseTab = useCallback((tabId: string) => {
     setTabs((prev) => {
@@ -168,7 +185,9 @@ export function ExplorerPage({ theme, material }: DemoPageProps) {
                 theme={theme}
                 material={material}
                 onOpenFile={handleOpenFile}
-                onSelectionChange={(items) => handleSelectionChange(tab.id, items)}
+                onSelectionChange={
+                  datasetSize ? undefined : (items) => handleSelectionChange(tab.id, items)
+                }
               />
             </div>
           ))}

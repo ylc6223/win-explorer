@@ -21,6 +21,9 @@ export function App() {
 
   const activeRoute = DEMO_ROUTES.find((route) => route.path === currentPath);
   const ActiveComponent = activeRoute?.component;
+  const performanceSize = new URLSearchParams(window.location.search).get("perf-items");
+  const isPerformanceRun =
+    currentPath === "/explorer" && (performanceSize === "60" || performanceSize === "1000");
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
@@ -67,7 +70,7 @@ export function App() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <FpsMeter />
+          {!isPerformanceRun && <FpsMeter />}
           <button
             type="button"
             onClick={() => setTheme(theme === "win11-light" ? "win11-dark" : "win11-light")}
