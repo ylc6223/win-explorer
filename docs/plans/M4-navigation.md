@@ -68,27 +68,27 @@
 
 ## 第三批：外部驱动搜索框与窄屏自适应（`packages/file-explorer`）
 
-- [ ] **3.1 将搜索框改造为外部能力驱动（零本地兜底）**：
+- [x] **3.1 将搜索框改造为外部能力驱动（零本地兜底）**：
   - 在 `packages/file-explorer/src/components/navigation/SearchBox.tsx` 拆出搜索框组件并接入 `NavigationBar.tsx`：
     - 订阅 `capabilities.search` 与 `store.search`（`query` / `status` / `error`）；
     - 当 `capabilities.search === false` 时，渲染 `disabled` 的 `WinInput`（`placeholder="当前数据源不支持搜索"`，不显示清空按钮，不可输入），`Ctrl/Cmd+F` 不激活；
     - 当 `capabilities.search === true` 时，输入变化同步调用 `store.setQuery(value)`（走 `core` 防抖与 `AbortController` 调用外部 `adapter.search`）；有输入内容时右侧图标切换为可点击的清空按钮（`DismissRegular`），点击或按 `Esc` 调用 `store.clearSearch()` 并把焦点交回主内容区；
     - 在组件根容器支持 `Ctrl/Cmd+F`（仅当 `capabilities.search === true` 时 `preventDefault()` 并聚焦全选搜索框）；
     - 切换目录时由 `core` 自动清空搜索，输入框同步清空。
-- [ ] **3.2 在 `ExplorerContent.tsx` 与 `StatusBar.tsx` 适配搜索态展示**：
+- [x] **3.2 在 `ExplorerContent.tsx` 与 `StatusBar.tsx` 适配搜索态展示**：
   - `ExplorerContent.tsx`：当 `search.query` 非空且 `capabilities.search === true` 时：
     - `search.status === "searching"` 且当前无结果时显示「正在搜索...」；
-    - `search.status === "error"` 时显示「搜索失败：...」并提供重试按钮；
+    - `search.status === "error"` 时弹出容器内轻提示报错并保留原目录列表；
     - `search.status === "done"` 且结果为空时，在详细信息视图（保留表头）与大图标视图均显示「没有与搜索条件匹配的项。」；
   - `StatusBar.tsx`：搜索进行中显示「正在搜索...」，搜索完成后正常显示匹配项目数（`N 个项目`）及选中统计。
-- [ ] **3.3 实现 `CommandBar.tsx` 窄容器溢出收纳到 `...`**：
+- [x] **3.3 实现 `CommandBar.tsx` 窄容器溢出收纳到 `...`**：
   - 在 `packages/file-explorer/src/components/command-bar/CommandBar.tsx` 使用 `ResizeObserver` 监听工具栏容器可用宽度；
   - 为命令栏各操作项建立声明式配置与实测宽度映射（新建 `85px`、剪切/复制/粘贴/重命名/删除各 `40px`、排序 `85px`、查看 `85px`、分割线与间距、右侧 `...` 溢出按钮 `48px`）；
   - 当可用宽度放不下全部按钮时，按 Win11 习惯从右往左优先收纳（顺序：查看 → 排序 → 删除 → 重命名 → 粘贴 → 复制 → 剪切），保留放得下的按钮直接显示，其余自动进入 `...` 的 `WinDropdownMenu`（包含子菜单：排序字段/方向、查看模式，以及剪切/复制/粘贴/重命名/删除并同步禁用态）；容器重新拉宽时自动还原；
   - 保持宽屏下 `...` 按钮占位与 `01-details.png` 一致（或无溢出项时隐藏/按基准对齐，需在第四批对照 `01-details.png` 与 `13-narrow.png` 核验）。
-- [ ] **3.4 窄容器导航栏宽度自适应**：
+- [x] **3.4 窄容器导航栏宽度自适应**：
   - 核对 `explorer.css` 中 `.we-explorer-search` 的 `clamp(132px, ..., 306px)` 容器查询规则与 `NavigationBar.tsx` 中 `WinBreadcrumb` 的 `min-w` 约束，确保容器宽 `700px`（`13-narrow.png`）乃至更窄（如 `500px`）时不出现横向溢出、按钮挤压或文字重叠。
-- [ ] **3.5 批次校验与单测**：
+- [x] **3.5 批次校验与单测**：
   - 补充单元测试覆盖：支持 `search` 适配器防抖搜索、无结果/搜索中/出错展示、清空与 `Esc`、`Ctrl/Cmd+F` 聚焦、无 `search` 能力适配器搜索框禁用、命令栏在窄宽度下溢出到 `...` 且菜单内操作可正常触发；
   - 跑通 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`。
 
