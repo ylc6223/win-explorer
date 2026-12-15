@@ -134,10 +134,10 @@
 .we-root.we-explorer .we-explorer-search {
   /*
    * 在 13-narrow.png 的 700px 和 01-details.png 的 1280px 两个窗口宽度之间插值。
-   * 0.3 来自 (306 - 132) / (1280 - 700)，容器更窄时可随剩余空间收缩。
+   * 0.3 来自 (306 - 132) / (1280 - 700)；容器比 550px 更窄时继续按 24cqi 收缩避免挤压地址栏。
    */
   inline-size: clamp(
-    var(--we-explorer-search-width-narrow),
+    min(var(--we-explorer-search-width-narrow), 24cqi),
     calc(
       var(--we-explorer-search-width-narrow) +
       (100cqi - var(--we-explorer-narrow-reference-width)) *
