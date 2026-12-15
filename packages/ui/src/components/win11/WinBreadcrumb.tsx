@@ -62,6 +62,19 @@ function getSegmentCacheKey(item: Pick<WinBreadcrumbItem, "id" | "label">): stri
   return `${item.id}\0${item.label}`;
 }
 
+function measureSegmentWidth(item: HTMLLIElement): number {
+  const button = item.querySelector("button");
+  const label = button?.querySelector("span");
+  if (!button || !label) return 0;
+
+  // 路径项可能被挤得比按钮的内边距还窄。保留按钮自身的宽度，补回文字被截掉的部分。
+  const width = button.offsetWidth + (label.scrollWidth - label.clientWidth);
+  const next = item.nextElementSibling;
+  return next instanceof HTMLElement && next.dataset.slot === "breadcrumb-separator"
+    ? width + next.offsetWidth
+    : width;
+}
+
 /**
  * Windows 11 风格面包屑地址栏（基于只读 shadcn Breadcrumb 基础组件与 WinButton 组合封装）。
  *
@@ -113,22 +126,20 @@ export function WinBreadcrumb({
     for (const node of itemNodes) {
       const cacheKey = node.dataset.weCrumbKey;
       if (!cacheKey) continue;
-      let width = node.offsetWidth;
-      const next = node.nextElementSibling;
-      if (next instanceof HTMLElement && next.dataset.slot === "breadcrumb-separator") {
-        width += next.offsetWidth;
-      }
+      const width = measureSegmentWidth(node);
       if (width > 0) {
         segmentWidthsRef.current.set(cacheKey, width);
       }
     }
 
     // 若还有未测过宽度的项，暂保持完整渲染等待测量
-    const widths = items.map((item) => segmentWidthsRef.current.get(getSegmentCacheKey(item)));
-    if (widths.some((w) => w === undefined)) return;
-
-    const numericWidths = widths as number[];
-    const totalWidth = numericWidths.reduce((sum, w) => sum + w, 0);
+    const widths: number[] = [];
+    for (const item of items) {
+      const width = segmentWidthsRef.current.get(getSegmentCacheKey(item));
+      if (width === undefined) return;
+      widths.push(width);
+    }
+    const totalWidth = widths.reduce((sum, w) => sum + w, 0);
     if (totalWidth <= availableWidth) {
       setAutoHiddenCount(0);
       return;
@@ -137,10 +148,10 @@ export function WinBreadcrumb({
     // 空间不足时预留 `...` 按钮宽度，从末尾往前保留尽可能多的段（至少保留当前最后一段）
     let used = OVERFLOW_BUTTON_WIDTH;
     let visibleCount = 1;
-    used += numericWidths[numericWidths.length - 1] ?? 0;
+    used += widths[widths.length - 1] ?? 0;
 
-    for (let i = numericWidths.length - 2; i >= 0; i--) {
-      const segWidth = numericWidths[i] ?? 0;
+    for (let i = widths.length - 2; i >= 0; i--) {
+      const segWidth = widths[i] ?? 0;
       if (used + segWidth <= availableWidth) {
         used += segWidth;
         visibleCount++;

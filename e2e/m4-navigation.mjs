@@ -256,7 +256,7 @@ describe("M4 导航与搜索交互对照 E2E（目录树、侧栏调宽、地址
     await nav.waitFor();
   });
 
-  it("NAV-09/10：面包屑 > 箭头下拉展示子目录并加粗当前分支，深层路径支持 ... 溢出菜单跳转", async () => {
+  it("NAV-09：面包屑箭头下拉展示子目录并加粗当前分支", async () => {
     // 1. 先进入 /文档/历史归档
     await rowByName("文档").dblclick();
     await rowByName("历史归档").dblclick();
@@ -273,29 +273,71 @@ describe("M4 导航与搜索交互对照 E2E（目录树、侧栏调宽、地址
     await page.getByRole("menuitem", { name: "图片" }).click();
     await rowByName("Win11浅色壁纸.png").waitFor();
 
-    // 3. 在对比页深层目录（5 层）测试 ... 溢出菜单跳转
+    // 宽窗口中也要能通过深层目录的箭头跳转。
     await page.goto(COMPARE_URL, { waitUntil: "networkidle" });
     await page.locator("#compare-reference").selectOption("07-breadcrumb-dropdown.png");
     const compareExplorer = page.locator(".compare-canvas .we-explorer").first();
     await compareExplorer.getByText("此文件夹为空。").waitFor();
 
-    const overflowBtn = compareExplorer.getByRole("button", { name: "更多路径" });
-    if ((await overflowBtn.count()) > 0) {
-      await overflowBtn.click();
-      const rootMenuItem = page.getByRole("menuitem", { name: "此电脑" });
-      await rootMenuItem.waitFor();
-      await rootMenuItem.click();
-      await compareExplorer
-        .locator('table[aria-label="文件列表"] tbody tr', { hasText: "WE-Test" })
-        .waitFor();
-    } else {
-      // 未触发折叠时验证 2026 的 > 下拉仍可展开并跳转
-      await compareExplorer.getByRole("button", { name: "展开 2026" }).click();
-      await page.getByRole("menuitem", { name: "设计稿" }).click();
-      await compareExplorer
-        .locator('table[aria-label="文件列表"] tbody tr', { hasText: "终版" })
-        .waitFor();
-    }
+    await compareExplorer.getByRole("button", { name: "展开 2026" }).click();
+    await page.getByRole("menuitem", { name: "设计稿" }).click();
+    await compareExplorer.locator("tbody tr", { hasText: "终版" }).waitFor();
+  });
+
+  it("NAV-10：在固定窄窗口进入五层目录，可以从更多路径跳回根目录", async () => {
+    await page.goto(COMPARE_URL, { waitUntil: "networkidle" });
+    await page.locator("#compare-reference").selectOption("13-narrow.png");
+    const host = page.locator(".compare-canvas .we-explorer").first();
+    await host.locator("tbody tr", { hasText: "项目资料" }).waitFor();
+    await host.locator('[data-slot="explorer-content"]').focus();
+    await page.keyboard.press("Alt+d");
+    const input = host.getByRole("textbox", { name: "地址栏路径输入" });
+    await input.fill("/WE-Test/项目资料/2026/设计稿/终版");
+    await input.press("Enter");
+    await host.getByText("此文件夹为空。").waitFor();
+
+    const nav = host.getByRole("navigation", { name: "地址栏" });
+    await nav.getByRole("button", { name: "终版", exact: true }).waitFor();
+    await nav.getByRole("button", { name: "更多路径" }).click();
+    await page.getByRole("menuitem", { name: "此电脑" }).click();
+    await host.locator("tbody tr", { hasText: "WE-Test" }).waitFor();
+  });
+
+  it("NAV-10：连续拉伸窗口时保留当前目录，拉宽后恢复完整路径", async () => {
+    const nav = explorer().getByRole("navigation", { name: "地址栏" });
+    const more = nav.getByRole("button", { name: "更多路径" });
+    const edge = await page.locator('[data-direction="e"]').boundingBox();
+    assert.ok(edge);
+    const x = edge.x + edge.width / 2;
+    const y = edge.y + edge.height / 2;
+    const drag = async (from, to) => {
+      await page.mouse.move(from, y);
+      await page.mouse.down();
+      await page.mouse.move(to, y, { steps: 12 });
+      await page.mouse.up();
+    };
+
+    await drag(x, x - 780);
+    await rowByName("文档").dblclick();
+    await rowByName("历史归档").dblclick();
+    await rowByName("v0.1需求草案.md").waitFor();
+    const current = nav.getByRole("button", { name: "历史归档", exact: true });
+    await more.waitFor();
+    assert.deepEqual(await nav.locator("[data-we-crumb-id]").allTextContents(), ["历史归档"]);
+    assert.ok(await current.locator("span").evaluate((el) => el.scrollWidth <= el.clientWidth));
+
+    await drag(x - 780, x);
+    await more.waitFor({ state: "detached" });
+    assert.deepEqual(await nav.locator("[data-we-crumb-id]").allTextContents(), [
+      "此电脑",
+      "文档",
+      "历史归档",
+    ]);
+    await drag(x, x - 780);
+    await more.click();
+    assert.deepEqual(await page.getByRole("menuitem").allTextContents(), ["此电脑", "文档"]);
+    await page.getByRole("menuitem", { name: "文档" }).click();
+    await rowByName("季度预算表.xlsx").waitFor();
   });
 
   it("NAV-11/12：顶部搜索框支持 Ctrl/Cmd+F 聚焦、防抖搜索、无结果提示、Esc 清空与切换目录自动退出", async () => {

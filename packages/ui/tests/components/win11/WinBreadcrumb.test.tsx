@@ -58,7 +58,7 @@ function setupLayoutMeasurementMock(options: {
   Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
     configurable: true,
     get(this: HTMLElement) {
-      if (this.dataset.weCrumbId !== undefined) {
+      if (this.parentElement?.dataset.weCrumbId !== undefined) {
         const text = this.textContent?.trim() ?? "";
         return options.widthByLabel[text] ?? 60;
       }
@@ -177,6 +177,43 @@ describe("WinBreadcrumb 封装层行为", () => {
       expect(within(nav).getByRole("button", { name: "文档" })).toBeTruthy();
       expect(within(nav).getByRole("button", { name: "2026" })).toBeTruthy();
       expect(within(nav).getByRole("button", { name: "终版" })).toBeTruthy();
+    } finally {
+      layout.restore();
+    }
+  });
+
+  it("文字被挤到不可见时仍按完整宽度折叠，空间刚好够用时恢复上级", () => {
+    const layout = setupLayoutMeasurementMock({
+      initialContainerWidth: 0,
+      widthByLabel: { 此电脑: 59, 文档: 45, 历史归档: 73 },
+    });
+    const items = [...sampleItems.slice(0, 2), { id: "/docs/archive", label: "历史归档" }];
+    try {
+      const { getByRole, queryByRole } = render(<WinBreadcrumb items={items} />);
+      // 模拟窄屏下文字的可见宽度。按钮左右内边距合计为 17px。
+      for (const [name, visible, full] of [
+        ["此电脑", 0, 42],
+        ["文档", 0, 28],
+        ["历史归档", 23, 56],
+      ] as const) {
+        const button = getByRole("button", { name });
+        const label = within(button).getByText(name);
+        Object.defineProperty(button, "offsetWidth", { value: visible + 17 });
+        Object.defineProperty(label, "clientWidth", { value: visible });
+        Object.defineProperty(label, "scrollWidth", { value: full });
+      }
+      layout.resize(122);
+      expect(getByRole("button", { name: "更多路径" }).title).toBe("此电脑 > 文档");
+      expect(getByRole("button", { name: "历史归档" })).toBeTruthy();
+      // 31 + 45 + 24 + 73 = 173，完整路径需要 225px。
+      layout.resize(172);
+      expect(queryByRole("button", { name: "文档" })).toBeNull();
+      layout.resize(173);
+      expect(getByRole("button", { name: "文档" })).toBeTruthy();
+      layout.resize(224);
+      expect(getByRole("button", { name: "更多路径" }).title).toBe("此电脑");
+      layout.resize(225);
+      expect(queryByRole("button", { name: "更多路径" })).toBeNull();
     } finally {
       layout.restore();
     }

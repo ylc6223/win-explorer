@@ -244,7 +244,7 @@ describe("M4 第二批：地址栏编辑态与面包屑下拉", () => {
     Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
       configurable: true,
       get(this: HTMLElement) {
-        if (this.dataset.weCrumbId !== undefined) return 80;
+        if (this.parentElement?.dataset.weCrumbId !== undefined) return 80;
         if (this.dataset.slot === "breadcrumb-separator") return 24;
         return origOffsetWidth?.get ? origOffsetWidth.get.call(this) : 0;
       },
@@ -258,6 +258,8 @@ describe("M4 第二批：地址栏编辑态与面包屑下拉", () => {
 
       const nav = await within(container).findByRole("navigation", { name: "地址栏" });
       const overflowBtn = await within(nav).findByRole("button", { name: "更多路径" });
+      expect(within(nav).getByRole("button", { name: "2026" })).toBeTruthy();
+      expect(within(nav).queryByRole("button", { name: "Reports" })).toBeNull();
       openRadixMenu(overflowBtn);
 
       const docsMenuItem = await screen.findByRole("menuitem", { name: "Documents" });
