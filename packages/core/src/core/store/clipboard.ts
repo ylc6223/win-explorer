@@ -54,7 +54,18 @@ export function createClipboardActions(
         return ops.copy(clipboard.paths, dest, opts);
       }
       const result = await ops.move(clipboard.paths, dest, opts);
-      if (result.failed.length === 0) set({ clipboard: null });
+      // 仅在剪贴板仍是本次粘贴发起时的那一份时才更新，避免异步期间误清空用户新触发的复制/剪切
+      if (get().clipboard === clipboard) {
+        if (result.failed.length === 0) {
+          set({ clipboard: null });
+        } else if (result.ok.length > 0) {
+          const failedPaths = new Set(result.failed.map((item) => normalizePath(item.path)));
+          const remaining = clipboard.paths.filter((path) => failedPaths.has(path));
+          set({
+            clipboard: remaining.length > 0 ? { ...clipboard, paths: remaining } : null,
+          });
+        }
+      }
       return result;
     },
   };

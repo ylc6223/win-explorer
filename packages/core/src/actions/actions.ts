@@ -102,7 +102,7 @@ export const finderActions: Record<FinderActionName, FinderActionDef> = {
     isEnabled: (s) => s.capabilities.createFile && canWriteDir(s, s.currentPath),
     run: async (store) => {
       const item = await store.getState().createFile();
-      store.getState().setSelection([item.path]);
+      store.getState().selectSingle(item.path);
       store.getState().startEditing(item.path);
     },
   },
@@ -110,7 +110,7 @@ export const finderActions: Record<FinderActionName, FinderActionDef> = {
     isEnabled: (s) => s.capabilities.createDirectory && canWriteDir(s, s.currentPath),
     run: async (store) => {
       const item = await store.getState().createDirectory();
-      store.getState().setSelection([item.path]);
+      store.getState().selectSingle(item.path);
       store.getState().startEditing(item.path);
     },
   },

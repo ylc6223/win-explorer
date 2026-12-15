@@ -164,12 +164,23 @@ describe("finderActions.run", () => {
     expect(opened).toEqual(["/notes.txt"]);
   });
 
-  it("newFolder creates, selects and starts editing", async () => {
+  it("newFolder and newFile create, select with focus sync and start editing", async () => {
     const { store, config } = await setup();
+    store.getState().selectSingle("/notes.txt");
+
     await finderActions.newFolder.run(store, config, {});
-    const state = store.getState();
-    expect(state.editingPath).toBe("/untitled folder");
-    expect([...state.selectedPaths]).toEqual(["/untitled folder"]);
+    const afterFolder = store.getState();
+    expect(afterFolder.editingPath).toBe("/untitled folder");
+    expect([...afterFolder.selectedPaths]).toEqual(["/untitled folder"]);
+    expect(afterFolder.focusedPath).toBe("/untitled folder");
+    expect(afterFolder.anchorPath).toBe("/untitled folder");
+
+    await finderActions.newFile.run(store, config, {});
+    const afterFile = store.getState();
+    expect(afterFile.editingPath).toBe("/untitled.txt");
+    expect([...afterFile.selectedPaths]).toEqual(["/untitled.txt"]);
+    expect(afterFile.focusedPath).toBe("/untitled.txt");
+    expect(afterFile.anchorPath).toBe("/untitled.txt");
   });
 
   it("loadMore follows the listing cursor", async () => {

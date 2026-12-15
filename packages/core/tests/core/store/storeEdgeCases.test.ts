@@ -78,6 +78,64 @@ describe("store edge cases", () => {
     await expect(store.getState().paste()).resolves.toEqual({ ok: [], failed: [] });
   });
 
+  it("cut paste retains only failed paths on partial failure", async () => {
+    const base = new MemoryAdapter({
+      seed: {
+        dest: {},
+        "ok.txt": "1",
+        "fail.txt": "2",
+      },
+    });
+    const store = createFinderStore({
+      adapter: {
+        list: base.list.bind(base),
+        move: async (from, to, opts) => {
+          if (from === "/fail.txt") {
+            throw new FinderError("permission", "denied", { path: from });
+          }
+          return base.move(from, to, opts);
+        },
+      },
+    });
+    await flush();
+    store.getState().cutToClipboard(["/ok.txt", "/fail.txt"]);
+    const result = await store.getState().paste("/dest");
+    expect(result.ok).toEqual(["/ok.txt"]);
+    expect(result.failed.map((f) => f.path)).toEqual(["/fail.txt"]);
+    expect(store.getState().clipboard).toEqual({
+      mode: "cut",
+      locationId: "default",
+      paths: ["/fail.txt"],
+    });
+  });
+
+  it("cut paste does not clear a newer clipboard created while paste is pending", async () => {
+    const c = createControlledAdapter();
+    const store = createFinderStore({ adapter: c.adapter });
+    c.resolveNext("list", listing(dir("/dest"), file("/a.txt"), file("/b.txt")));
+    await flush();
+
+    store.getState().cutToClipboard(["/a.txt"]);
+    const pendingPaste = store.getState().paste("/dest");
+
+    // 异步移动期间用户新复制了另一个文件
+    store.getState().copyToClipboard(["/b.txt"]);
+
+    c.resolveNext("move", file("/dest/a.txt"));
+    // 刷新受影响目录的 list
+    await flush();
+    while (c.pending("list").length > 0) {
+      c.resolveNext("list", listing());
+    }
+    await pendingPaste;
+
+    expect(store.getState().clipboard).toEqual({
+      mode: "copy",
+      locationId: "default",
+      paths: ["/b.txt"],
+    });
+  });
+
   it("search errors are surfaced and cleared", async () => {
     vi.useFakeTimers();
     try {
