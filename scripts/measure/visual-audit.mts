@@ -449,6 +449,29 @@ async function prepareCaseInteraction(
     };
   }
 
+  if (filename === "06-address-edit.png") {
+    // 复现点击地址栏右侧空白区进入路径编辑状态
+    const nav = explorer.getByRole("navigation", { name: "地址栏" });
+    const navBox = await nav.boundingBox();
+    if (!navBox) {
+      throw new Error("无法获取地址栏边界框以进入编辑状态。");
+    }
+    await page.mouse.click(navBox.x + navBox.width - 24, navBox.y + navBox.height / 2);
+    await explorer.getByRole("textbox", { name: "地址栏路径输入" }).waitFor();
+    return async () => {
+      await page.keyboard.press("Escape");
+    };
+  }
+
+  if (filename === "07-breadcrumb-dropdown.png") {
+    // 复现点击“2026”后的 > 箭头展开子目录菜单，等待菜单项加载完成
+    await explorer.getByRole("button", { name: "展开 2026" }).click();
+    await page.getByRole("menuitem", { name: "设计稿" }).waitFor();
+    return async () => {
+      await page.keyboard.press("Escape");
+    };
+  }
+
   return async () => {};
 }
 

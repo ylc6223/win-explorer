@@ -41,26 +41,26 @@
 
 ## 第二批：地址栏编辑态与面包屑 `>` / `...` 下拉（`packages/ui`、`packages/file-explorer`）
 
-- [ ] **2.1 增强 `WinBreadcrumb.tsx` 支持空白区点击与箭头激活态**：
+- [x] **2.1 增强 `WinBreadcrumb.tsx` 支持空白区点击与箭头激活态**：
   - 在 `packages/ui/src/components/win11/WinBreadcrumb.tsx` 增加两个可选 Props（保持向后兼容）：
     - `onBackgroundClick?: () => void`：点击面包屑右侧空白区域（非按钮、非分隔箭头）时触发，供上层切入地址栏编辑态；
     - `renderSeparator?: (item: WinBreadcrumbItem, index: number) => React.ReactNode` 或 `activeSeparatorId?: string`：方便上层直接用 `WinDropdownMenuTrigger` 包裹 `>` 箭头与 `...` 溢出按钮，保持 Radix 菜单的定位、键盘导航与焦点管理。
   - 在 `packages/ui` 补充 `WinBreadcrumb` 单测。
-- [ ] **2.2 实现地址栏编辑态与路径校验**：
+- [x] **2.2 实现地址栏编辑态与路径校验**：
   - 在 `packages/file-explorer/src/components/navigation/` 新增 `AddressBar.tsx`（从 `NavigationBar.tsx` 拆出，保持单文件职责清晰）：
     - **进入编辑态**：点击面包屑空白处，或通过快捷键 `Alt+D` / `Ctrl+L`（macOS 兼容 `Cmd+L`）触发；渲染 `WinInput`（带文件夹前缀图标、对齐 `06-address-edit.png` 的焦点边框与高度），挂载后自动 `focus()` + `select()` 全选当前路径；
     - **路径规范化与提交**：按 `Enter` 后去除首尾空格、将 `\` 转为 `/` 并调用 `normalizePath`；若等于 `currentPath` 直接退回面包屑；否则先校验目标路径是否为有效目录（优先查缓存中已知目录，未缓存时优先 `adapter.stat`，若适配器未实现 `stat` 则调用 `adapter.list(targetPath)` 验证），确认有效后再 `store.navigate(targetPath)` 并退出编辑；
     - **失败处理**：目标不存在、目标为文件而非目录或校验报错时，保留输入框文本与焦点，调用 `operations.showToast("找不到路径“...”，请检查拼写后重试", "error")`；
     - **取消编辑**：按 `Esc` 立即恢复面包屑并把焦点还给主内容区；输入框失焦（`onBlur`）时退回面包屑。
-- [ ] **2.3 实现面包屑 `>` 子目录与 `...` 溢出下拉菜单**：
+- [x] **2.3 实现面包屑 `>` 子目录与 `...` 溢出下拉菜单**：
   - 在 `AddressBar.tsx` 中，为每个面包屑节点后的 `>` 箭头接入 `WinDropdownMenu`（点击触发，展开时箭头旋转或高亮）：
     - 菜单打开时检查该路径是否已缓存，未缓存则调用 `store.loadDirectory(item.id)` 懒加载（加载中显示「正在加载...」）；
     - 仅列出 `kind === "directory"` 的子文件夹（按名称排序）；若子文件夹正好位于当前 `currentPath` 的路径链上，文字加粗高亮；点击任意子文件夹立即 `store.navigate(child.path)`；无子文件夹时显示禁用态「此文件夹为空」；
   - 为 `...` 溢出折叠按钮接入 `WinDropdownMenu`，列出所有被折叠的上级路径（含图标），点击直接跳转。
-- [ ] **2.4 接入地址栏与搜索快捷键**：
+- [x] **2.4 接入地址栏与搜索快捷键**：
   - 在 `ExplorerLayout.tsx`（组件根容器级 `onKeyDown`，而非仅内容区，保证焦点在侧栏或按钮上也能用，且严格按实例隔离不监听全局 `window`）监听 `Alt+D` / `Mod+L` 触发地址栏进入编辑态；
   - 确认 `useExplorerKeyboard.ts` 的 `isEditableTarget` 正确放行地址栏输入框的所有按键。
-- [ ] **2.5 批次校验与单测**：
+- [x] **2.5 批次校验与单测**：
   - 补充单元测试覆盖：点击空白区/`Alt+D`/`Ctrl+L` 进编辑态、全选文本、合法路径跳转、反斜杠规范化、无效路径保留输入并弹提示、`Esc`/失焦退出、点击 `>` 懒加载子文件夹并加粗当前分支、点击 `...` 跳转上级；
   - 跑通 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`。
 
