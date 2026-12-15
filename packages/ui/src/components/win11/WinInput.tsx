@@ -28,7 +28,7 @@ export function WinInput({
       className={cn(
         "we-control-elevation we:relative we:flex we:h-(--we-input-height) we:items-center we:gap-2 we:overflow-hidden we:rounded-we-control we:bg-we-control we:px-2.5 we:text-we-secondary we:transition-colors we:duration-150 we:hover:bg-we-control-hover",
         !readOnly &&
-          "we:focus-within:bg-we-elevated we:focus-within:shadow-[inset_0_calc(-1*var(--we-input-focus-line-width))_0_0_var(--we-accent)]",
+          "we:focus-within:bg-we-elevated we:focus-within:border-b-we-accent! we:focus-within:shadow-[inset_0_calc(-1*(var(--we-input-focus-line-width)-1px))_0_0_var(--we-accent)]",
         wrapperClassName
       )}
     >

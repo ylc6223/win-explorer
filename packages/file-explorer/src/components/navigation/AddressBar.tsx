@@ -382,7 +382,7 @@ export function AddressBar({ ref, onRestoreFocus, className }: AddressBarProps) 
           ) : undefined
         }
         wrapperClassName={cn(
-          "we:h-(--we-breadcrumb-height) we:min-w-0 we:flex-1 we:border-we-border-control we:ps-2.5 we:pe-1",
+          "we:h-(--we-breadcrumb-height) we:min-w-0 we:flex-1 we:ps-2.5 we:pe-1",
           className
         )}
       />
