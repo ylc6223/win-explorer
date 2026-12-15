@@ -169,4 +169,81 @@ describe("M4 第一批：左侧多级目录树与侧栏拖拽调宽", () => {
     fireEvent.doubleClick(resizer);
     expect(sidebar?.style.width).toBe("");
   });
+
+  it("支持侧栏键盘导航：上下切换、右键展开/进入子节点、左键折叠/回父级、Home/End 跳转", async () => {
+    const adapter = createNestedAdapter();
+    const { container } = render(<FileExplorer adapter={adapter} />);
+
+    const sidebar = container.querySelector('[data-slot="sidebar-nav"]') as HTMLElement;
+    const tree = within(container).getByRole("tree", { name: "目录树" });
+
+    await waitFor(() => {
+      expect(within(tree).getByText("项目资料")).toBeTruthy();
+      expect(within(tree).getByText("空目录")).toBeTruthy();
+    });
+
+    fireEvent.focus(sidebar);
+
+    // 初始在 "/"，按 ArrowDown 移动到第一个子文件夹（按名称排序：空目录、项目资料）
+    fireEvent.keyDown(sidebar, { key: "ArrowDown" });
+    await waitFor(() => {
+      expect(tree.querySelector('[data-tree-path="/空目录"]')?.getAttribute("aria-selected")).toBe(
+        "true"
+      );
+    });
+
+    // 再按 ArrowDown 移动到“项目资料”
+    fireEvent.keyDown(sidebar, { key: "ArrowDown" });
+    await waitFor(() => {
+      expect(
+        tree.querySelector('[data-tree-path="/项目资料"]')?.getAttribute("aria-selected")
+      ).toBe("true");
+    });
+
+    // 按 ArrowRight 展开“项目资料”（懒加载出 2026，仍停留在 /项目资料）
+    fireEvent.keyDown(sidebar, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(within(tree).getByText("2026")).toBeTruthy();
+    });
+    expect(tree.querySelector('[data-tree-path="/项目资料"]')?.getAttribute("aria-selected")).toBe(
+      "true"
+    );
+
+    // 再次按 ArrowRight 进入第一个子目录“2026”
+    fireEvent.keyDown(sidebar, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(
+        tree.querySelector('[data-tree-path="/项目资料/2026"]')?.getAttribute("aria-selected")
+      ).toBe("true");
+    });
+
+    // “2026”未展开时按 ArrowLeft 回到父级“项目资料”
+    fireEvent.keyDown(sidebar, { key: "ArrowLeft" });
+    await waitFor(() => {
+      expect(
+        tree.querySelector('[data-tree-path="/项目资料"]')?.getAttribute("aria-selected")
+      ).toBe("true");
+    });
+
+    // “项目资料”当前已展开，按 ArrowLeft 折叠它
+    fireEvent.keyDown(sidebar, { key: "ArrowLeft" });
+    await waitFor(() => {
+      expect(within(tree).queryByText("2026")).toBeNull();
+    });
+
+    // 按 Home 回到根节点“/”，按 End 跳到最后一个可见节点
+    fireEvent.keyDown(sidebar, { key: "Home" });
+    await waitFor(() => {
+      expect(tree.querySelector('[data-tree-path="/"]')?.getAttribute("aria-selected")).toBe(
+        "true"
+      );
+    });
+
+    fireEvent.keyDown(sidebar, { key: "End" });
+    await waitFor(() => {
+      expect(
+        tree.querySelector('[data-tree-path="/项目资料"]')?.getAttribute("aria-selected")
+      ).toBe("true");
+    });
+  });
 });
