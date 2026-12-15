@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { MemoryAdapter } from "@win-explorer/core/memory";
+import { StrictMode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { getAncestorPaths } from "../src/components/sidebar/SidebarNav";
 import {
@@ -244,6 +245,21 @@ describe("M4 第一批：左侧多级目录树与侧栏拖拽调宽", () => {
       expect(
         tree.querySelector('[data-tree-path="/项目资料"]')?.getAttribute("aria-selected")
       ).toBe("true");
+    });
+  });
+
+  it("在 React StrictMode 双重挂载下，深层目录树仍能正常展开并加载完成而不卡在加载中", async () => {
+    const adapter = createNestedAdapter();
+    const { container } = render(
+      <StrictMode>
+        <FileExplorer adapter={adapter} initialPath="/项目资料/2026/设计稿/终版" />
+      </StrictMode>
+    );
+
+    const tree = await within(container).findByRole("tree");
+    await waitFor(() => {
+      expect(within(tree).getByText("终版")).toBeTruthy();
+      expect(within(tree).queryByText("正在加载...")).toBeNull();
     });
   });
 });

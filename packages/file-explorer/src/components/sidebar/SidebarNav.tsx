@@ -1,4 +1,4 @@
-import { dirname, isRoot, normalizePath } from "@win-explorer/core";
+import { dirname, isRoot, normalizePath, selectDirectory } from "@win-explorer/core";
 import {
   type FocusEvent,
   type KeyboardEvent,
@@ -43,13 +43,22 @@ export function SidebarNav({ width }: SidebarNavProps) {
   const currentPath = useFinderStore((s) => s.currentPath);
   const [isSidebarFocused, setIsSidebarFocused] = useState(false);
 
-  // 确保根目录默认展开，且主视图进入深层路径时自动展开沿途祖先目录
+  // 确保根目录默认展开，且主视图进入深层路径时自动展开并加载沿途祖先目录
+  // （React StrictMode 双重挂载时会中止首次请求，因此对尚未加载完成的祖先也主动补一次 loadDirectory）
   useEffect(() => {
     const state = storeApi.getState();
     const requiredPaths = ["/", ...getAncestorPaths(currentPath)];
     const missing = requiredPaths.filter((p) => !state.expandedPaths.has(p));
-    if (missing.length === 0) return;
-    state.setExpanded([...state.expandedPaths, ...missing]);
+    if (missing.length > 0) {
+      state.setExpanded([...state.expandedPaths, ...missing]);
+    }
+    const latest = storeApi.getState();
+    for (const p of requiredPaths) {
+      const dir = selectDirectory(latest, p);
+      if (!dir || dir.status !== "loaded" || dir.stale) {
+        void latest.loadDirectory(p);
+      }
+    }
   }, [currentPath, storeApi]);
 
   const handleFocus = useCallback(() => {
