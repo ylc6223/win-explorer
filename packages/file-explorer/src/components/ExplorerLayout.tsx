@@ -1,5 +1,5 @@
 import { WinToastViewport, cn } from "@win-explorer/ui";
-import { type ReactNode, useCallback, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useCallback, useRef } from "react";
 import { useExplorerOperations } from "../context/ExplorerOperationsContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
 import { DEFAULT_SIDEBAR_WIDTH, useSidebarResize } from "../hooks/useSidebarResize";
@@ -7,6 +7,7 @@ import { CommandBar } from "./command-bar/CommandBar";
 import { ExplorerContent } from "./content/ExplorerContent";
 import { ConflictResolutionDialog } from "./dialogs/ConflictResolutionDialog";
 import { DeleteConfirmDialog } from "./dialogs/DeleteConfirmDialog";
+import type { AddressBarHandle } from "./navigation/AddressBar";
 import { NavigationBar } from "./navigation/NavigationBar";
 import { SidebarNav } from "./sidebar/SidebarNav";
 import { StatusBar } from "./status-bar/StatusBar";
@@ -22,8 +23,10 @@ export interface ExplorerLayoutProps {
  */
 export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const layoutRef = useRef<HTMLDivElement>(null);
+  const addressBarRef = useRef<AddressBarHandle>(null);
   const hasCustomChildren = children !== undefined;
   const {
+    hasOpenDialog,
     deleteDialogItems,
     confirmDeleteDialog,
     cancelDeleteDialog,
@@ -70,6 +73,23 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
   const { sidebarWidth, isResizing, handlePointerDown, handleDoubleClick } =
     useSidebarResize(layoutRef);
 
+  // 组件实例级全局快捷键（仅在组件根容器内生效，绝不监听 window）：Alt+D / Ctrl(Cmd)+L 切入地址栏编辑
+  const handleRootKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (hasOpenDialog) return;
+      const key = event.key.toLowerCase();
+      const isAltD =
+        event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && key === "d";
+      const isModL =
+        (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key === "l";
+      if (isAltD || isModL) {
+        event.preventDefault();
+        addressBarRef.current?.enterEditMode();
+      }
+    },
+    [hasOpenDialog]
+  );
+
   return (
     <ExplorerActiveContext.Provider value={activeStore}>
       <div
@@ -80,13 +100,14 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
         onBlurCapture={onBlurCapture}
         onPointerDownCapture={onPointerDownCapture}
         onKeyDownCapture={onKeyDownCapture}
+        onKeyDown={handleRootKeyDown}
         className="we:relative we:flex we:h-full we:w-full we:flex-col we:overflow-hidden we:select-none we:bg-we-canvas we:text-we-primary"
       >
         <header
           className="we:shrink-0 we:border-b we:border-we-border-divider"
           style={{ background: "var(--we-bg-chrome)" }}
         >
-          <NavigationBar />
+          <NavigationBar addressBarRef={addressBarRef} onRestoreFocus={restoreContentFocus} />
           <CommandBar />
         </header>
 

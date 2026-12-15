@@ -13,21 +13,23 @@ import {
   selectCanGoForward,
   selectCanGoUp,
 } from "@win-explorer/core";
-import {
-  FileIcon,
-  WinBreadcrumb,
-  type WinBreadcrumbItem,
-  WinButton,
-  WinInput,
-} from "@win-explorer/ui";
-import { useCallback, useMemo } from "react";
+import { WinButton, WinInput } from "@win-explorer/ui";
+import { type Ref, useCallback } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
+import { AddressBar, type AddressBarHandle } from "./AddressBar";
+
+export interface NavigationBarProps {
+  /** 地址栏命令式句柄（用于 Alt+D / Ctrl+L 触发编辑态） */
+  addressBarRef?: Ref<AddressBarHandle>;
+  /** 退出地址栏编辑态时将焦点交回主内容区 */
+  onRestoreFocus?: () => void;
+}
 
 /**
  * 顶部导航与地址栏：
- * 导航按钮组（后退/前进/上一级/刷新）+ WinBreadcrumb 面包屑地址栏 + 搜索框。
+ * 导航按钮组（后退/前进/上一级/刷新）+ Win11 地址栏（面包屑/路径编辑）+ 搜索框。
  */
-export function NavigationBar() {
+export function NavigationBar({ addressBarRef, onRestoreFocus }: NavigationBarProps) {
   const storeApi = useFinderStoreApi();
   const breadcrumbs = useFinderStore((s) => selectBreadcrumbs(s));
   const canGoBack = useFinderStore(selectCanGoBack);
@@ -36,16 +38,6 @@ export function NavigationBar() {
 
   const lastCrumb = breadcrumbs[breadcrumbs.length - 1];
   const currentFolderName = lastCrumb && !lastCrumb.isRoot ? lastCrumb.name : "此电脑";
-
-  const breadcrumbItems = useMemo<WinBreadcrumbItem[]>(
-    () =>
-      breadcrumbs.map((crumb) => ({
-        id: crumb.path,
-        label: crumb.isRoot ? "此电脑" : crumb.name,
-        isCurrent: crumb.isCurrent,
-      })),
-    [breadcrumbs]
-  );
 
   const handleBack = useCallback(() => {
     void storeApi.getState().goBack();
@@ -64,13 +56,6 @@ export function NavigationBar() {
   const handleRefresh = useCallback(() => {
     void storeApi.getState().refresh();
   }, [storeApi]);
-
-  const handleBreadcrumbClick = useCallback(
-    (item: WinBreadcrumbItem) => {
-      void storeApi.getState().navigate(item.id);
-    },
-    [storeApi]
-  );
 
   return (
     <div className="we:flex we:h-(--we-explorer-navigation-height) we:items-center we:border-b we:border-we-border-divider we:px-(--we-explorer-navigation-inset)">
@@ -107,12 +92,10 @@ export function NavigationBar() {
         </WinButton>
       </div>
 
-      {/* Win11 面包屑地址栏（使用 @win-explorer/ui 的 WinBreadcrumb） */}
-      <WinBreadcrumb
-        aria-label="地址栏"
-        items={breadcrumbItems}
-        leading={<FileIcon entry={{ kind: "directory", path: "/" }} size={16} />}
-        onItemClick={handleBreadcrumbClick}
+      {/* Win11 地址栏（面包屑、> 子目录与 ... 溢出下拉、点击空白或快捷键进入编辑态） */}
+      <AddressBar
+        ref={addressBarRef}
+        onRestoreFocus={onRestoreFocus}
         className="we:me-(--we-explorer-address-search-gap)"
       />
 
