@@ -83,4 +83,4 @@ flowchart TD
 - 支持指定盘的缓存失效与后台盘过期标记：[packages/core/src/core/store/cache.ts](../../packages/core/src/core/store/cache.ts)
 - `watch` 订阅与 `setLocations` 清理：[packages/core/src/core/store/navigation.ts](../../packages/core/src/core/store/navigation.ts)
 - 适配器锁定与写操作执行管线：[packages/core/src/core/store/operations.ts](../../packages/core/src/core/store/operations.ts)
-- 多盘并发、切盘与删盘边界单元测试：[packages/core/src/core/store/storeEdgeCases.test.ts](../../packages/core/src/core/store/storeEdgeCases.test.ts)
+- 多盘并发、切盘与删盘边界单元测试：[packages/core/tests/core/store/storeEdgeCases.test.ts](../../packages/core/tests/core/store/storeEdgeCases.test.ts)

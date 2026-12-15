@@ -2,6 +2,8 @@
 
 `@win-explorer/core` 是 Win Explorer 的文件管理核心引擎。它基于纯 TypeScript 与 `zustand/vanilla` 编写，不依赖 React 或任何浏览器 DOM API，既可以驱动 `<FileExplorer />`，也可以直接在纯 Node 环境或单元测试中独立运行。
 
+本包由 Win Explorer 独立维护。修改前先查 [Core 上游实现与本地扩展对照表](../../docs/specs/CORE-UPSTREAM-DIFF.md)，了解哪些逻辑沿用 react-finder、哪些行为由本项目扩展，以及改动后要验证哪些场景。
+
 ## 一、模块组织结构
 
 ```mermaid
@@ -35,7 +37,6 @@ flowchart TD
     subgraph AdapterLayer["适配器层（src/adapters/）"]
         ReadOnly["readOnly.ts（只读适配器包装器）"]
         Memory["memory/（VirtualFS、MemoryAdapter、浏览器存储持久化）"]
-        Testing["testing/（仅单测使用的可控异步适配器）"]
     end
 
     Root --> Store
@@ -105,6 +106,7 @@ store.destroy();
 | `src/actions/actions.ts` | 面向菜单、命令栏与快捷键的标准动作定义（包含可用性判定） |
 | `src/keyboard/shortcuts.ts` | 跨平台（Windows / macOS）快捷键解析与匹配 |
 | `src/adapters/readOnly.ts` | 将任意适配器包装为只读适配器，屏蔽全部写入能力 |
+| `tests/helpers/` | 测试辅助工具，可手动控制适配器请求的完成顺序和结果 |
 
 ---
 

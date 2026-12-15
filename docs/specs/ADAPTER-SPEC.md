@@ -2,7 +2,7 @@
 
 本文档与 `@win-explorer/core` 实际导出的类型保持 100% 一致。所有数据源（内存 Mock、后端 REST API、S3/OSS 对象存储）都只需实现统一的 `FileSystemAdapter` 接口，即可接入 Zustand 核心引擎（`createFinderStore`）与 `<FileExplorer />`，UI 层与具体后端完全解耦。
 
-> 核心状态机与内存文件系统参考并精简自 `@marimo-team/react-finder`（Apache-2.0），仅依赖 `zustand`，无任何 UI 框架耦合。
+> 核心状态机与内存文件系统参考并精简自 `@marimo-team/react-finder`（Apache-2.0）。Win Explorer 独立维护 Core，仅依赖 `zustand`。各项能力的来源和维护范围见 [Core 上游实现与本地扩展对照表](CORE-UPSTREAM-DIFF.md)。
 
 ---
 

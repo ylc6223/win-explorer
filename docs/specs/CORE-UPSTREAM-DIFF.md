@@ -1,0 +1,91 @@
+# Core 上游实现与本地扩展对照表
+
+Win Explorer 独立维护 `@win-explorer/core`。我们保留现有代码和目录结构，以 react-finder 的原有行为作为基准。日常评审关注本地改动，以及这些改动会影响哪些调用方。
+
+## 怎样确定一次改动的范围
+
+**按行为划分维护范围。** 文件分类只帮助定位源码。例如，`naming.ts` 里的 `uniqueName` 沿用上游，`validateWindowsName` 是本地扩展。修改 Windows 非法字符提示时，只需关注后者和使用它的改名界面。
+
+| 维护分类 | 如何判断 | 修改时重点检查 |
+| --- | --- | --- |
+| [沿用上游](#沿用上游) | 与对照版本的实现一致，忽略注释和排版差异 | 先看输入、输出和已有测试。已有接口能满足需求时，保留内部实现 |
+| [局部扩展](#局部扩展) | 保留上游实现，调整其中的字段、函数或调用时机 | 对比改动前后的行为。验证启用扩展时的新行为，也验证未启用时仍需保留的默认行为 |
+| [本地实现](#本地实现) | 本项目新增的功能、包入口，或从上游其他模块提取的代码 | 由本项目维护接口、默认行为和测试。提取的代码注明原始位置 |
+
+### 粘贴时遇到同名文件，该改哪一层？
+
+| 要改的行为 | 从哪里开始 | 验证什么 |
+| --- | --- | --- |
+| 改弹窗文案或按钮顺序 | [冲突弹窗](../../packages/file-explorer/src/components/dialogs/ConflictResolutionDialog.tsx)和 [`pasteItems`](../../packages/file-explorer/src/context/ExplorerOperationsContext.tsx)。已有选项含义不变时，改动留在组件层 | 各按钮仍传入原策略，取消时不发起粘贴 |
+| 改“保留两者”在复制和移动时的处理方式 | 查[同名冲突](#文件操作与多盘缓存)一行，跟踪 `paste` 传给 `copy`、`move` 的选项 | 选择该策略时保留目标原件，同时检查未指定策略和同目录复制的结果 |
+| 改副本名称的编号规则 | [`uniqueName`](../../packages/core/src/core/naming.ts) 是共享函数。先确认规则是否也适用于新建和上传，再决定改调用方还是共享函数 | 在[命名测试](../../packages/core/tests/core/naming.test.ts)中核对后缀和编号，在[操作测试](../../packages/core/tests/core/store/createFinderStore.test.ts)中核对新建、复制和上传 |
+
+## 对照依据
+
+| 项目 | 取值 |
+| --- | --- |
+| 上游对照版本 | [@marimo-team/react-finder · 905a715](https://github.com/marimo-team/react-finder/tree/905a715fb943cca28f660ac89415f20860629d72/src)（Apache-2.0）。本地只读副本位于 `reference/react-finder/` |
+| 本地起点 | `f57b730` 首次引入 Core 时已有定制。上面的提交用于比对，最初移植的确切上游提交尚未确认 |
+| 首次核对范围 | 本仓库 `d08b288` 的 `packages/core/src/`。上游文件默认按 `src/` 下相同相对路径查找。测试链接指向本项目的 `tests/` |
+| 首次核对结果 | 32 个文件中，10 个沿用上游，17 个有局部扩展，5 个由本地实现。上游也有 `index.ts`，但独立包的导出范围由本项目定义，因此归入本地实现 |
+
+同一文件可能参与多项功能。例如，`operations.ts` 既负责选择写入哪个盘，也负责同名处理。下面按行为分行，同一行里只说明相关部分。要追溯设计原因，可用 `git show` 查看延迟启动（`6205566`）、选择与焦点（`a06e6e3`）、按盘隔离（`e5a3844`）和同名冲突（`6479b18`）的改动及配套测试。
+
+## 局部扩展
+
+### 数据模型与实例启动
+
+| 功能与源码 | 沿用的行为 | 本地改动及原因 | 验证入口 |
+| --- | --- | --- | --- |
+| 文件信息 [types.ts](../../packages/core/src/core/types.ts) | 用 `path`、`name`、`kind` 描述条目，`meta` 保存业务数据 | 为 `FileItem` 增加可选的 `permissions`、`thumbnailUrl`、`hasChildren`、`etag`。权限用于判断动作是否可用，其余字段供适配器按需提供 | [条目权限测试](../../packages/core/tests/actions/actions.test.ts)覆盖权限判断。字段定义见[适配器协议](ADAPTER-SPEC.md) |
+| 启动与卸载 [createFinderStore.ts](../../packages/core/src/core/store/createFinderStore.ts) | 按实例组装状态和操作，`autoLoad` 控制初始目录加载 | 增加 `autoWatch`、`start()` 和 `disposeAdapter`。[组件挂载](../../packages/file-explorer/src/context/FinderStoreContext.tsx)时才启动监听和加载，卸载时保留宿主共享的适配器 | [启动与重启](../../packages/core/tests/core/store/storeEdgeCases.test.ts)及[组件渲染和实例隔离](../../packages/file-explorer/tests/context/FinderProvider.test.tsx) |
+| 内存适配器 [memoryAdapter.ts](../../packages/core/src/adapters/memory/memoryAdapter.ts) | 通过虚拟文件系统提供读写、延迟和分页 | 增加 `failRate`，便于演示和测试请求失败，默认值为 0 | [集成测试](../../packages/core/tests/index.test.ts)用 `failRate: 1` 触发失败 |
+| 只读包装 [readOnly.ts](../../packages/core/src/adapters/readOnly.ts) | 隐藏写方法，保留可用的读方法 | 包装时取出可选方法，通过 `.call(adapter, …)` 保留原实例，去掉强制类型断言 | [只读测试](../../packages/core/tests/adapters/readOnly.test.ts)检查写能力关闭、读取正常、原实例仍可写 |
+
+### 选择、排序与快捷键
+
+| 功能与源码 | 沿用的行为 | 本地改动及原因 | 验证入口 |
+| --- | --- | --- | --- |
+| 单选和连选 [selection.ts](../../packages/core/src/core/store/selection.ts)、[state.ts](../../packages/core/src/core/store/state.ts) | 用路径集合保存选区，支持设置、清空和全选 | 增加 `anchorPath` 和 `focusedPath`，让 Shift 连选和键盘焦点可以独立变化。`selectSingle` 同步两者，`setSelection` 默认保留原焦点 | [选择测试](../../packages/core/tests/core/store/selection.test.ts)覆盖切换单项、连续扩选、收缩和保留焦点 |
+| 选区跟随文件变化 [navigation.ts](../../packages/core/src/core/store/navigation.ts)、[cache.ts](../../packages/core/src/core/store/cache.ts)、[draft.ts](../../packages/core/src/core/store/draft.ts) | 导航、刷新和写操作会更新选区 | 切换目录时清空连选起点和焦点。刷新或删除后清理消失的路径，重命名和移动时同步改成新路径 | [选择测试](../../packages/core/tests/core/store/selection.test.ts)与[子目录路径测试](../../packages/core/tests/core/store/draft.test.ts) |
+| 状态栏 [selectors.ts](../../packages/core/src/core/selectors.ts) | 从缓存中取得选中的条目 | 增加 `selectSelectionSummary`。仅当选区非空、全部是文件且大小均已知时提供总大小，供[状态栏](../../packages/file-explorer/src/components/status-bar/StatusBar.tsx)使用 | [统计测试](../../packages/core/tests/core/selectors.test.ts)检查数量、大小及返回值引用 |
+| 类型排序 [selectors.ts](../../packages/core/src/core/selectors.ts) | 按种类分组，同类原先比较 MIME 类型 | `compareItems` 改用下文的 `formatItemType`，让类型列显示和排序使用同一个名称 | [排序测试](../../packages/core/tests/core/selectors.test.ts)覆盖大小写和同义后缀 |
+| 面包屑 [selectors.ts](../../packages/core/src/core/selectors.ts) | 根据路径生成面包屑，复用计算结果 | `selectBreadcrumbs` 从只保存最近一条改为按路径保存最多 256 条，避免多个窗口交替读取时反复创建数组 | [面包屑测试](../../packages/core/tests/core/selectors.test.ts)覆盖多个实例交替读取 |
+| 文件大小 [format.ts](../../packages/core/src/core/format.ts) | 按 1024 换算大小 | `formatFileSize` 遇到负数也显示备用文本，避免显示负容量 | [格式测试](../../packages/core/tests/core/format.test.ts)覆盖单位换算，尚无负数断言 |
+| 快捷键 [shortcuts.ts](../../packages/core/src/keyboard/shortcuts.ts) | 沿用组合键解析和自定义映射 | 默认用 Alt+↑ 返回上级、Enter 打开、Mod+A 全选、Esc 清空选区。由[界面层](../../packages/file-explorer/src/hooks/useExplorerKeyboard.ts)判断是否正在输入，Core 无需访问 DOM | [快捷键测试](../../packages/core/tests/keyboard/shortcuts.test.ts)与[组件键盘测试](../../packages/file-explorer/tests/FileExplorer.test.tsx) |
+
+### 文件操作与多盘缓存
+
+| 功能与源码 | 沿用的行为 | 本地改动及原因 | 验证入口 |
+| --- | --- | --- | --- |
+| 操作权限 [actions.ts](../../packages/core/src/actions/actions.ts) | `finderActions` 根据选区和适配器能力判断操作是否可用 | `isEnabled` 增查 `canRename`、`canDelete` 和目录的 `canWrite`，让菜单、命令栏能按条目禁用操作。直接调用 Store 写方法不会经过这层判断 | [动作测试](../../packages/core/tests/actions/actions.test.ts)覆盖禁止改名、删除、剪切和向只读目录粘贴 |
+| 文件名 [naming.ts](../../packages/core/src/core/naming.ts) | Core 的创建和改名仍调用通用的 `validateName` | 另外提供 `validateWindowsName`，供[原地改名](../../packages/file-explorer/src/context/ExplorerOperationsContext.tsx)检查非法字符、末尾句点等，并给出中文提示 | [命名测试](../../packages/core/tests/core/naming.test.ts)与[改名交互测试](../../packages/file-explorer/tests/FileExplorerOperations.test.tsx) |
+| 同名冲突 [clipboard.ts](../../packages/core/src/core/store/clipboard.ts)、[operations.ts](../../packages/core/src/core/store/operations.ts) | 复制默认生成新名称，移动默认交给适配器处理 | 为支持冲突弹窗，`paste` 将 `TransferOptions` 传给 `copy` 或 `move`。可按源路径指定替换、跳过或保留两者，优先于整批策略。同目录复制固定生成副本 | [冲突测试](../../packages/core/tests/actions/actions.test.ts)覆盖三种选择。[界面测试](../../packages/file-explorer/tests/FileExplorerOperations.test.tsx)覆盖替换成功。**替换失败后保留原内容尚无保障** |
+| 写入哪个盘 [operations.ts](../../packages/core/src/core/store/operations.ts)、[state.ts](../../packages/core/src/core/store/state.ts)、[draft.ts](../../packages/core/src/core/store/draft.ts) | 批量执行后汇总结果，更新缓存 | `executeOperation` 启动时记住 `locationId` 和适配器。整批使用同一个适配器，完成后校验其身份。只有仍在原位置时才更新选区和焦点 | [跨盘改名](../../packages/core/tests/core/store/createFinderStore.test.ts)与[批量操作中切盘、移除位置](../../packages/core/tests/core/store/storeEdgeCases.test.ts) |
+| 何时刷新 [context.ts](../../packages/core/src/core/store/context.ts)、[navigation.ts](../../packages/core/src/core/store/navigation.ts)、[cache.ts](../../packages/core/src/core/store/cache.ts)、[operations.ts](../../packages/core/src/core/store/operations.ts) | 写入期间暂存 `watch` 通知，完成后再刷新 | 按位置分别记录待刷新目录。`invalidate` 可指定位置，让 A 盘写入时 B 盘仍能刷新。未加载的位置复用空缓存。详见[缓存同步](CORE-CACHE-SYNC.md) | [多盘测试](../../packages/core/tests/core/store/storeEdgeCases.test.ts)覆盖 B 盘立即刷新、切回 A 盘重新加载 |
+
+**维护替换逻辑时要看实际写入顺序。** 本地 `replace` 分支先删除旧目标，再复制或移动源项。把 `/文档/文档` 复制到 `/` 并替换 `/文档` 时，删除目标会连源项一起删除。验证这条路径时，用临时内存数据检查源、旧目标和同级文件的内容，不能只检查弹窗和返回值。
+
+## 本地实现
+
+| 源码 | 来源和用途 | 验证入口 |
+| --- | --- | --- |
+| [config.ts](../../packages/core/src/core/config.ts) | 从上游 `src/components/contexts.ts` 提取 `FinderConfig` 和默认值。动作模块可读取选择模式、打开回调和快捷键配置，无需引入 React Context | [动作测试](../../packages/core/tests/actions/actions.test.ts)覆盖单选模式和打开文件回调 |
+| [fileType.ts](../../packages/core/src/core/fileType.ts)、[fileTypeLabels.ts](../../packages/core/src/core/fileTypeLabels.ts) | 本地维护文件后缀与中文类型名称的对应关系。新增后缀时先改字典，目录始终显示为“文件夹” | [文件类型](../../packages/core/tests/core/fileType.test.ts)与[排序](../../packages/core/tests/core/selectors.test.ts) |
+| [index.ts](../../packages/core/src/index.ts)、[memory.ts](../../packages/core/src/memory.ts) | 本地定义独立包的导出范围。主入口提供核心引擎，内存文件系统和持久化工具从 `@win-explorer/core/memory` 按需导入 | [入口测试](../../packages/core/tests/index.test.ts)检查主入口与内存入口分离 |
+
+## 沿用上游
+
+| 功能 | 源码 | 使用时关注什么 |
+| --- | --- | --- |
+| 内存文件系统 | [virtualFs.ts](../../packages/core/src/adapters/memory/virtualFs.ts)、[persist.ts](../../packages/core/src/adapters/memory/persist.ts) | 目录读写、快照恢复、存储方式。模拟失败的配置在上表的 `memoryAdapter.ts` |
+| 路径与内容 | [path.ts](../../packages/core/src/core/path.ts)、[blob.ts](../../packages/core/src/core/blob.ts) | 路径规范化、父子路径判断、文件内容转文本 |
+| 能力与错误 | [capabilities.ts](../../packages/core/src/core/capabilities.ts)、[errors.ts](../../packages/core/src/core/errors.ts) | 根据适配器方法识别能力、统一错误类型 |
+| 批量执行 | [concurrency.ts](../../packages/core/src/core/concurrency.ts) | 限制单次批量操作的并发数。选用哪个适配器由本地 `executeOperation` 决定 |
+| 搜索、目录树与视图 | [search.ts](../../packages/core/src/core/store/search.ts)、[tree.ts](../../packages/core/src/core/store/tree.ts)、[view.ts](../../packages/core/src/core/store/view.ts) | 设置搜索词、展开目录、修改排序和编辑状态。展示与交互由组件层处理 |
+
+## 以后怎样更新
+
+1. **先查行为，再找文件。** 例如修改“切盘后刷新”，先看“何时刷新”一行。用 `git log --oneline -- packages/core/src/core/store/cache.ts` 查本地改动原因。只读对照时使用上方固定版本，避免把上游后续变化算成本地修改。
+2. **行为变化时更新对应行。** 首次修改沿用的行为时，将该文件移到“局部扩展”，写清保留的行为、改动原因、受影响的调用方及测试。已有局部扩展的文件按行为补充或更新对应行。若本地差异全部消失，再归回“沿用上游”。只改排版或注释无需调整分类。
+3. **按场景验证。** 在仓库根目录运行 `pnpm --filter @win-explorer/core test`。涉及组件时也检查对应交互测试。这里维护当前差异，进度和验收仍分别记录在里程碑计划与验收文档中。
