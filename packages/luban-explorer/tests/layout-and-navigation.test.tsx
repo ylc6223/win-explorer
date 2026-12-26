@@ -122,7 +122,7 @@ describe("LubanFileExplorer 侧栏磁盘与标签筛选", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(diskZ.textContent).toContain("可用 25 GB / 共 50 GB");
+    expect(diskZ.textContent).toContain("25 GB 可用 · 共 50 GB");
 
     fireEvent.click(diskZ);
     await waitFor(() => {

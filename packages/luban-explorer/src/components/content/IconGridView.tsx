@@ -1,5 +1,5 @@
 import { type FileItem, selectIsCut } from "@win-explorer/core";
-import { FileIcon, cn } from "@win-explorer/ui/luban";
+import { LubanFileIcon, cn } from "@win-explorer/ui/luban";
 import { type CSSProperties, type MouseEvent, memo, useCallback, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
 import { useExplorerCommands } from "../../context/ExplorerOperationsContext";
@@ -22,14 +22,14 @@ interface IconGridConfig {
 
 const ICON_GRID_CONFIGS: Record<IconGridSize, IconGridConfig> = {
   large: {
-    iconSize: 64,
+    iconSize: 72,
     renameAlign: "center",
     gridStyle: {
-      gridTemplateColumns: "repeat(auto-fill, 96px)",
-      gap: "12px",
+      gridTemplateColumns: "repeat(auto-fill, 128px)",
+      gap: "8px",
     },
     itemClassName:
-      "le:w-[96px] le:flex-col le:items-center le:self-start le:gap-1.5 le:px-2 le:py-2 le:text-center",
+      "le:w-[128px] le:flex-col le:items-center le:self-start le:gap-2 le:px-2 le:py-2 le:text-center",
     labelClassName:
       "le-text-body le:line-clamp-2 le:w-full le:break-words le:[overflow-wrap:anywhere]",
   },
@@ -37,22 +37,22 @@ const ICON_GRID_CONFIGS: Record<IconGridSize, IconGridConfig> = {
     iconSize: 48,
     renameAlign: "center",
     gridStyle: {
-      gridTemplateColumns: "repeat(auto-fill, 84px)",
-      gap: "10px",
+      gridTemplateColumns: "repeat(auto-fill, 76px)",
+      gap: "4px",
     },
     itemClassName:
-      "le:w-[84px] le:flex-col le:items-center le:self-start le:gap-1.5 le:px-1.5 le:py-2 le:text-center",
+      "le:w-[76px] le:flex-col le:items-center le:self-start le:gap-1 le:px-2 le:py-1.5 le:text-center",
     labelClassName:
       "le-text-body le:line-clamp-2 le:w-full le:break-words le:[overflow-wrap:anywhere]",
   },
   small: {
-    iconSize: 24,
+    iconSize: 16,
     renameAlign: "left",
     gridStyle: {
-      gridTemplateColumns: "repeat(auto-fill, 168px)",
-      gap: "6px",
+      gridTemplateColumns: "repeat(auto-fill, 180px)",
+      gap: "4px",
     },
-    itemClassName: "le:h-[36px] le:w-[168px] le:flex-row le:items-center le:gap-2 le:px-2 le:py-1",
+    itemClassName: "le:h-[28px] le:w-[180px] le:flex-row le:items-center le:gap-2 le:px-2 le:py-1",
     labelClassName: "le-text-body le:min-w-0 le:flex-1 le:truncate le:text-left",
   },
 };
@@ -151,7 +151,7 @@ const IconGridItem = memo(function IconGridItem({
         isEditing && "le:relative le:z-20"
       )}
     >
-      <FileIcon entry={item} size={config.iconSize} className="le:shrink-0" />
+      <LubanFileIcon entry={item} size={config.iconSize} className="le:shrink-0" />
       {isEditing ? (
         <InlineRenameInput
           item={item}
@@ -225,7 +225,7 @@ export function IconGridView({
       data-slot={slotName}
       onPointerDown={handleMarqueePointerDown}
       onClick={handleContainerClick}
-      className="le-scroll le:relative le:min-h-0 le:flex-1 le:overflow-auto le:p-4 le:outline-none"
+      className="le-scroll le:relative le:min-h-0 le:flex-1 le:overflow-auto le:p-3 le:outline-none"
     >
       <ul
         aria-label="文件列表"

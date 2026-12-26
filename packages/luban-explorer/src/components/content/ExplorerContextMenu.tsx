@@ -1,17 +1,3 @@
-import {
-  ArrowClockwiseRegular,
-  ArrowSortRegular,
-  ClipboardPasteRegular,
-  CopyRegular,
-  CutRegular,
-  DeleteRegular,
-  DocumentRegular,
-  FolderAddRegular,
-  FolderOpenRegular,
-  GridRegular,
-  LinkRegular,
-  RenameRegular,
-} from "@fluentui/react-icons";
 import type { ActionContext, FileItem, SortColumn, SortDirection } from "@win-explorer/core";
 import {
   LubanContextMenu,
@@ -24,6 +10,7 @@ import {
   LubanContextMenuSubContent,
   LubanContextMenuSubTrigger,
   LubanContextMenuTrigger,
+  LubanIcon,
 } from "@win-explorer/ui/luban";
 import {
   type MouseEvent,
@@ -108,7 +95,7 @@ function ExplorerContextMenuBody({
     return (
       <>
         <LubanContextMenuItem
-          icon={<FolderOpenRegular className="le:size-4" />}
+          icon={<LubanIcon name="open" size={16} />}
           shortcut="Enter"
           disabled={!open.enabled}
           onSelect={() => open.run()}
@@ -117,7 +104,7 @@ function ExplorerContextMenuBody({
         </LubanContextMenuItem>
         <LubanContextMenuSeparator />
         <LubanContextMenuItem
-          icon={<CutRegular className="le:size-4" />}
+          icon={<LubanIcon name="cut" size={16} />}
           shortcut="Ctrl+X"
           disabled={!cut.enabled}
           onSelect={() => cut.run()}
@@ -125,7 +112,7 @@ function ExplorerContextMenuBody({
           剪切
         </LubanContextMenuItem>
         <LubanContextMenuItem
-          icon={<CopyRegular className="le:size-4" />}
+          icon={<LubanIcon name="copy" size={16} />}
           shortcut="Ctrl+C"
           disabled={!copy.enabled}
           onSelect={() => copy.run()}
@@ -134,7 +121,7 @@ function ExplorerContextMenuBody({
         </LubanContextMenuItem>
         {contextItem.kind === "directory" && selectedCount <= 1 && (
           <LubanContextMenuItem
-            icon={<ClipboardPasteRegular className="le:size-4" />}
+            icon={<LubanIcon name="paste" size={16} />}
             shortcut="Ctrl+V"
             disabled={!canPasteIntoFolder}
             onSelect={() => pasteInto.run()}
@@ -143,7 +130,7 @@ function ExplorerContextMenuBody({
           </LubanContextMenuItem>
         )}
         <LubanContextMenuItem
-          icon={<RenameRegular className="le:size-4" />}
+          icon={<LubanIcon name="rename" size={16} />}
           shortcut="F2"
           disabled={!rename.enabled}
           onSelect={() => {
@@ -154,7 +141,7 @@ function ExplorerContextMenuBody({
           重命名
         </LubanContextMenuItem>
         <LubanContextMenuItem
-          icon={<LinkRegular className="le:size-4" />}
+          icon={<LubanIcon name="link" size={16} />}
           disabled={!copyPath.enabled}
           onSelect={() => copyPath.run()}
         >
@@ -162,7 +149,7 @@ function ExplorerContextMenuBody({
         </LubanContextMenuItem>
         <LubanContextMenuSeparator />
         <LubanContextMenuItem
-          icon={<DeleteRegular className="le:size-4" />}
+          icon={<LubanIcon name="delete" size={16} />}
           shortcut="Delete"
           className="le:text-luban-danger le:focus:bg-luban-danger-bg le:data-[highlighted]:bg-luban-danger-bg"
           disabled={!remove.enabled}
@@ -177,7 +164,7 @@ function ExplorerContextMenuBody({
   return (
     <>
       <LubanContextMenuItem
-        icon={<ClipboardPasteRegular className="le:size-4" />}
+        icon={<LubanIcon name="paste" size={16} />}
         shortcut="Ctrl+V"
         disabled={!pasteHere.enabled}
         onSelect={() => pasteHere.run()}
@@ -185,7 +172,7 @@ function ExplorerContextMenuBody({
         粘贴
       </LubanContextMenuItem>
       <LubanContextMenuItem
-        icon={<ArrowClockwiseRegular className="le:size-4" />}
+        icon={<LubanIcon name="nav-refresh" size={16} />}
         disabled={!refresh.enabled}
         onSelect={() => {
           if (activeTagId) {
@@ -199,7 +186,7 @@ function ExplorerContextMenuBody({
       </LubanContextMenuItem>
       <LubanContextMenuSeparator />
       <LubanContextMenuSub>
-        <LubanContextMenuSubTrigger icon={<GridRegular className="le:size-4" />}>
+        <LubanContextMenuSubTrigger icon={<LubanIcon name="menu-layout" size={16} />}>
           布局
         </LubanContextMenuSubTrigger>
         <LubanContextMenuSubContent>
@@ -217,7 +204,7 @@ function ExplorerContextMenuBody({
       </LubanContextMenuSub>
 
       <LubanContextMenuSub>
-        <LubanContextMenuSubTrigger icon={<ArrowSortRegular className="le:size-4" />}>
+        <LubanContextMenuSubTrigger icon={<LubanIcon name="menu-sort" size={16} />}>
           排序方式
         </LubanContextMenuSubTrigger>
         <LubanContextMenuSubContent>
@@ -241,14 +228,14 @@ function ExplorerContextMenuBody({
       <LubanContextMenuSeparator />
       <LubanContextMenuSub>
         <LubanContextMenuSubTrigger
-          icon={<FolderAddRegular className="le:size-4" />}
+          icon={<LubanIcon name="folder-new" size={16} />}
           disabled={!newFolder.enabled && !newFile.enabled}
         >
           新建
         </LubanContextMenuSubTrigger>
         <LubanContextMenuSubContent>
           <LubanContextMenuItem
-            icon={<FolderAddRegular className="le:size-4" />}
+            icon={<LubanIcon name="folder-new" size={16} />}
             disabled={!newFolder.enabled}
             onSelect={() => {
               suppressCloseFocusRef.current = true;
@@ -258,7 +245,7 @@ function ExplorerContextMenuBody({
             新建文件夹
           </LubanContextMenuItem>
           <LubanContextMenuItem
-            icon={<DocumentRegular className="le:size-4" />}
+            icon={<LubanIcon name="file-new" size={16} />}
             disabled={!newFile.enabled}
             onSelect={() => {
               suppressCloseFocusRef.current = true;

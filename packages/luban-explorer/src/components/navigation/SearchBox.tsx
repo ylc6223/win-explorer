@@ -1,6 +1,5 @@
-import { DismissRegular, SearchRegular, SpinnerIosRegular } from "@fluentui/react-icons";
 import { selectBreadcrumbs } from "@win-explorer/core";
-import { LubanButton, LubanInput, cn } from "@win-explorer/ui/luban";
+import { LubanButton, LubanIcon, LubanInput, cn } from "@win-explorer/ui/luban";
 import {
   type ChangeEvent,
   type KeyboardEvent,
@@ -103,9 +102,12 @@ export function SearchBox({ ref, onRestoreFocus, className }: SearchBoxProps) {
       placeholder={placeholder}
       leadingIcon={
         isSearching ? (
-          <SpinnerIosRegular className="le:size-3.5 le:animate-spin le:text-luban-accent" />
+          <LubanIcon name="spinner" size={16} className="le:animate-spin" />
         ) : (
-          <SearchRegular className="le:size-3.5 le:text-luban-secondary" />
+          <span className="le:flex le:items-center le:gap-0.5">
+            <LubanIcon name="search" size={16} />
+            <LubanIcon name="caret-down" size={12} />
+          </span>
         )
       }
       trailingSlot={
@@ -120,11 +122,11 @@ export function SearchBox({ ref, onRestoreFocus, className }: SearchBoxProps) {
             onClick={handleClear}
             className="le:size-6 le:text-luban-hint le:hover:text-luban-primary"
           >
-            <DismissRegular className="le:size-3.5" />
+            <LubanIcon name="win-close" size={12} />
           </LubanButton>
         ) : undefined
       }
-      wrapperClassName={cn("le:w-[240px] le:shrink-0", className)}
+      wrapperClassName={cn("le:w-full", className)}
     />
   );
 }

@@ -1,10 +1,4 @@
-import {
-  DismissRegular,
-  FolderRegular,
-  SquareRegular,
-  SubtractRegular,
-} from "@fluentui/react-icons";
-import { LubanButton } from "@win-explorer/ui/luban";
+import { LubanButton, LubanIcon } from "@win-explorer/ui/luban";
 
 export interface TitleBarProps {
   /** 窗口标题文本 */
@@ -18,28 +12,29 @@ export interface TitleBarProps {
 }
 
 /**
- * LUBAN 独立窗口模式标题栏（仅 `layoutMode="window"` 时显示）。
+ * LUBAN 独立窗口模式标题栏（仅 `layoutMode="window"` 时显示，对齐 Figma `TitleBar / 窗口标题`）。
  */
 export function TitleBar({ title = "文件管理", onMinimize, onMaximize, onClose }: TitleBarProps) {
   return (
     <div
       data-slot="title-bar"
-      className="le:flex le:h-[var(--luban-size-44)] le:shrink-0 le:items-center le:justify-between le:border-b le:border-luban-divider le:bg-luban-window le:px-3"
+      className="le:flex le:h-[var(--luban-size-44)] le:shrink-0 le:items-center le:justify-between le:bg-luban-window le:px-4"
     >
-      <div className="le:flex le:min-w-0 le:items-center le:gap-2">
-        <FolderRegular className="le:size-4 le:shrink-0 le:text-luban-accent" />
-        <span className="le-text-label le:truncate le:text-luban-primary">{title}</span>
+      <div className="le:flex le:min-w-0 le:items-center le:gap-3">
+        <LubanIcon name="folder-title" size={24} className="le:shrink-0" />
+        <span className="le-text-body le:truncate le:text-luban-primary">{title}</span>
       </div>
 
-      <div className="le:flex le:shrink-0 le:items-center le:gap-1">
+      <div className="le:flex le:shrink-0 le:items-center le:gap-[30px]">
         <LubanButton
           variant="ghost"
           size="icon-sm"
           aria-label="最小化"
           title="最小化"
           onClick={onMinimize}
+          className="le:size-6 le:rounded-luban-6"
         >
-          <SubtractRegular className="le:size-4" />
+          <LubanIcon name="win-minimize" size={16} />
         </LubanButton>
         <LubanButton
           variant="ghost"
@@ -47,18 +42,19 @@ export function TitleBar({ title = "文件管理", onMinimize, onMaximize, onClo
           aria-label="最大化"
           title="最大化"
           onClick={onMaximize}
+          className="le:size-6 le:rounded-luban-6"
         >
-          <SquareRegular className="le:size-3.5" />
+          <LubanIcon name="win-maximize" size={16} />
         </LubanButton>
         <LubanButton
           variant="ghost"
           size="icon-sm"
           aria-label="关闭"
           title="关闭"
-          className="le:hover:bg-luban-danger-bg le:hover:text-luban-danger"
+          className="le:size-6 le:rounded-luban-6 le:hover:bg-luban-danger-bg"
           onClick={onClose}
         >
-          <DismissRegular className="le:size-4" />
+          <LubanIcon name="win-close" size={16} />
         </LubanButton>
       </div>
     </div>

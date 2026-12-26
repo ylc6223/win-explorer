@@ -72,7 +72,7 @@ export function SidebarNav({ width }: SidebarNavProps) {
       data-slot="sidebar-nav"
       aria-label="侧边导航"
       style={{ width: width ? `${width}px` : "var(--luban-size-260)" }}
-      className="le-scroll le:flex le:h-full le:shrink-0 le:flex-col le:gap-4 le:overflow-y-auto le:border-r le:border-luban-divider le:bg-luban-panel le:p-3"
+      className="le-scroll le:flex le:h-full le:shrink-0 le:flex-col le:gap-5 le:overflow-y-auto le:bg-luban-panel le:px-2 le:py-4"
     >
       {hasDrivesSection && (
         <SidebarSection title="磁盘空间">

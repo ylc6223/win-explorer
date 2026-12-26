@@ -8,7 +8,7 @@ import { useFinderStore, useLubanView } from "../../context";
 import { formatSelectionSize } from "../content/formatters";
 
 /**
- * LUBAN 底部状态栏：显示当前项目总数、加载/搜索提示及已选中计数与总大小。
+ * LUBAN 底部状态栏（对齐 Figma `StatusBar / 项目统计`：32px 高、无顶边框、计数右侧带竖分隔线）。
  */
 export function StatusBar() {
   const { activeTagId, tagFilterState } = useLubanView();
@@ -41,21 +41,19 @@ export function StatusBar() {
   return (
     <footer
       data-slot="status-bar"
-      className="le-text-body le:flex le:h-[var(--luban-size-32)] le:shrink-0 le:items-center le:gap-3 le:border-t le:border-luban-divider le:bg-luban-panel le:px-3 le:text-luban-secondary"
+      className="le-text-body le:flex le:h-[var(--luban-size-32)] le:shrink-0 le:items-center le:gap-4 le:bg-luban-panel le:px-4 le:text-luban-secondary"
     >
       <span className="le:shrink-0 le:tabular-nums">{statusText}</span>
+      <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />
       {selectionSummary.count > 0 && (
-        <>
-          <span aria-hidden="true" className="le:h-3 le:w-px le:shrink-0 le:bg-luban-divider" />
-          <span className="le:flex le:min-w-0 le:items-center le:gap-2 le:truncate">
-            <span className="le:tabular-nums">已选择 {selectionSummary.count} 项</span>
-            {selectionSizeText && (
-              <span className="le:shrink-0 le:tabular-nums le:text-luban-hint">
-                {selectionSizeText}
-              </span>
-            )}
-          </span>
-        </>
+        <span className="le:flex le:min-w-0 le:items-center le:gap-2 le:truncate">
+          <span className="le:tabular-nums">已选择 {selectionSummary.count} 项</span>
+          {selectionSizeText && (
+            <span className="le:shrink-0 le:tabular-nums le:text-luban-hint">
+              {selectionSizeText}
+            </span>
+          )}
+        </span>
       )}
     </footer>
   );

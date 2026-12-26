@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const srcRoot = join(pkgRoot, "src");
+const uiLubanRoot = resolve(pkgRoot, "../ui/src/components/luban");
 
 function collectSourceFiles(dir: string): string[] {
   const results: string[] = [];
@@ -21,7 +22,7 @@ function collectSourceFiles(dir: string): string[] {
 }
 
 describe("luban-explorer 依赖边界", () => {
-  it("只消费 @win-explorer/core 与 @win-explorer/ui/luban，不混入 Win11 或底层原语", () => {
+  it("只消费 @win-explorer/core 与 @win-explorer/ui/luban，不混入 Win11 或底层原语与图标", () => {
     const files = collectSourceFiles(srcRoot);
     expect(files.length).toBeGreaterThan(0);
 
@@ -33,9 +34,24 @@ describe("luban-explorer 依赖边界", () => {
       /@win-explorer\/ui\/styles\.css/,
       /components\/win11/,
       /from\s+["']radix-ui["']/,
+      /@fluentui\/react-icons/,
+      /\bFileIcon\b/,
       /--we-/,
     ];
 
+    for (const file of files) {
+      const content = readFileSync(file, "utf8");
+      for (const pattern of forbiddenPatterns) {
+        expect(content, `${file} 不应匹配 ${pattern}`).not.toMatch(pattern);
+      }
+    }
+  });
+
+  it("packages/ui/src/components/luban 不混入 @fluentui/react-icons 或 Win11 图标", () => {
+    const files = collectSourceFiles(uiLubanRoot);
+    expect(files.length).toBeGreaterThan(0);
+
+    const forbiddenPatterns = [/@fluentui\/react-icons/, /icons\/svg/, /\bFileIcon\b/, /--we-/];
     for (const file of files) {
       const content = readFileSync(file, "utf8");
       for (const pattern of forbiddenPatterns) {

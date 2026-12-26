@@ -1,5 +1,5 @@
-import { type FileItem, formatItemType, selectIsCut } from "@win-explorer/core";
-import { FileIcon, cn } from "@win-explorer/ui/luban";
+import { type FileItem, selectIsCut } from "@win-explorer/core";
+import { LubanFileIcon, cn } from "@win-explorer/ui/luban";
 import { type MouseEvent, memo, useCallback, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
 import { useExplorerCommands } from "../../context/ExplorerOperationsContext";
@@ -8,7 +8,6 @@ import { useMarqueeSelection } from "../../hooks/useMarqueeSelection";
 import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
 import { InlineRenameInput } from "./InlineRenameInput";
 import { MarqueeOverlay } from "./MarqueeOverlay";
-import { formatItemSize } from "./formatters";
 import { getLubanItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
 
 export interface ListViewProps {
@@ -89,7 +88,7 @@ const ListRow = memo(function ListRow({
           : undefined
       }
       className={cn(
-        "le:flex le:h-[var(--luban-size-32)] le:w-full le:cursor-pointer le:items-center le:gap-2 le:rounded-luban-6 le:border le:border-transparent le:px-2.5 le:select-none le:transition-colors le:duration-100",
+        "le:flex le:h-[28px] le:w-[200px] le:cursor-pointer le:items-center le:gap-2 le:rounded-luban-6 le:border le:border-transparent le:px-2 le:select-none le:transition-colors le:duration-100",
         getLubanItemSelectionClassName({
           selected,
           focused,
@@ -100,7 +99,7 @@ const ListRow = memo(function ListRow({
         isEditing && "le:relative le:z-20"
       )}
     >
-      <FileIcon entry={item} size={16} className="le:shrink-0" />
+      <LubanFileIcon entry={item} size={16} className="le:shrink-0" />
       {isEditing ? (
         <InlineRenameInput item={item} align="left" onFinish={onFocusContent} />
       ) : (
@@ -111,18 +110,12 @@ const ListRow = memo(function ListRow({
           {item.name}
         </span>
       )}
-      <span className="le-text-caption le:hidden le:shrink-0 le:text-luban-secondary le:sm:inline">
-        {formatItemType(item)}
-      </span>
-      <span className="le-text-caption le:w-[76px] le:shrink-0 le:text-right le:tabular-nums le:text-luban-hint">
-        {formatItemSize(item)}
-      </span>
     </li>
   );
 });
 
 /**
- * 紧凑列表视图：每行 32px 高，展示小图标、文件名、类型与大小，支持框选与原地重命名。
+ * 多列紧凑列表视图（对齐 Figma `B04 · 列表`：纵向流式排列，每项 28px 高、16px 图标 + 单行省略名称）。
  */
 export function ListView({
   items,
@@ -172,11 +165,11 @@ export function ListView({
       data-slot="list-view"
       onPointerDown={handleMarqueePointerDown}
       onClick={handleContainerClick}
-      className="le-scroll le:relative le:min-h-0 le:flex-1 le:overflow-auto le:p-2 le:outline-none"
+      className="le-scroll le:relative le:min-h-0 le:flex-1 le:overflow-auto le:p-3 le:outline-none"
     >
       <ul
         aria-label="文件列表"
-        className="le:m-0 le:flex le:list-none le:flex-col le:gap-0.5 le:p-0"
+        className="le:m-0 le:grid le:h-full le:list-none le:auto-cols-[200px] le:grid-flow-col le:grid-rows-[repeat(auto-fill,28px)] le:content-start le:gap-x-3 le:gap-y-1 le:p-0"
       >
         {items.map((item) => (
           <ListRow

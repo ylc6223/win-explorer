@@ -1,25 +1,3 @@
-import {
-  ArrowClockwiseRegular,
-  ArrowSortRegular,
-  ChevronDownRegular,
-  ClipboardPasteRegular,
-  CopyRegular,
-  CutRegular,
-  DeleteRegular,
-  DocumentRegular,
-  FolderAddRegular,
-  GridRegular,
-  LayoutRowTwoSplitBottomRegular,
-  ListRegular,
-  MoreHorizontalRegular,
-  PanelLeftContractRegular,
-  PanelLeftExpandRegular,
-  PanelRightContractRegular,
-  PanelRightExpandRegular,
-  RenameRegular,
-  SelectAllOnRegular,
-  TextBulletListLtrRegular,
-} from "@fluentui/react-icons";
 import { type SortColumn, type SortDirection, selectSelectedItems } from "@win-explorer/core";
 import {
   LubanButton,
@@ -31,7 +9,9 @@ import {
   LubanDropdownMenuRadioItem,
   LubanDropdownMenuSeparator,
   LubanDropdownMenuTrigger,
+  LubanIcon,
   LubanSplitButton,
+  cn,
 } from "@win-explorer/ui/luban";
 import { memo, useCallback, useRef } from "react";
 import { useExplorerCommand, useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
@@ -53,21 +33,6 @@ const VIEW_MODE_OPTIONS: ReadonlyArray<{
   { value: "details", label: "详细信息" },
 ];
 
-function renderViewIcon(mode: LubanViewMode) {
-  switch (mode) {
-    case "large-icons":
-    case "medium-icons":
-    case "small-icons":
-      return <GridRegular className="le:size-4" />;
-    case "list":
-      return <ListRegular className="le:size-4" />;
-    case "details":
-      return <TextBulletListLtrRegular className="le:size-4" />;
-    case "columns":
-      return <LayoutRowTwoSplitBottomRegular className="le:size-4" />;
-  }
-}
-
 /**
  * 编辑按钮组（剪切/复制/粘贴/重命名/删除）：独立订阅自身禁用态，避免选区变化牵动其余菜单。
  */
@@ -79,56 +44,61 @@ const CommandSelectionActions = memo(function CommandSelectionActions() {
   const remove = useExplorerCommand("delete");
 
   return (
-    <div className="le:flex le:shrink-0 le:items-center le:gap-1">
+    <div className="le:flex le:shrink-0 le:items-center le:gap-6">
       <LubanButton
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         title="剪切 (Ctrl+X)"
         aria-label="剪切"
         disabled={!cut.enabled}
         onClick={() => cut.run()}
+        className={cn("le:size-6", !cut.enabled && "le:opacity-35")}
       >
-        <CutRegular className="le:size-4" />
+        <LubanIcon name="cut" size={20} />
       </LubanButton>
       <LubanButton
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         title="复制 (Ctrl+C)"
         aria-label="复制"
         disabled={!copy.enabled}
         onClick={() => copy.run()}
+        className={cn("le:size-6", !copy.enabled && "le:opacity-35")}
       >
-        <CopyRegular className="le:size-4" />
+        <LubanIcon name="copy" size={20} />
       </LubanButton>
       <LubanButton
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         title="粘贴 (Ctrl+V)"
         aria-label="粘贴"
         disabled={!paste.enabled}
         onClick={() => paste.run()}
+        className={cn("le:size-6", !paste.enabled && "le:opacity-35")}
       >
-        <ClipboardPasteRegular className="le:size-4" />
+        <LubanIcon name="paste" size={20} />
       </LubanButton>
       <LubanButton
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         title="重命名 (F2)"
         aria-label="重命名"
         disabled={!rename.enabled}
         onClick={() => rename.run()}
+        className={cn("le:size-6", !rename.enabled && "le:opacity-35")}
       >
-        <RenameRegular className="le:size-4" />
+        <LubanIcon name="rename" size={20} />
       </LubanButton>
       <LubanButton
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         title="删除 (Delete)"
         aria-label="删除"
         disabled={!remove.enabled}
         onClick={() => remove.run()}
+        className={cn("le:size-6", !remove.enabled && "le:opacity-35")}
       >
-        <DeleteRegular className="le:size-4" />
+        <LubanIcon name="delete" size={20} />
       </LubanButton>
     </div>
   );
@@ -136,7 +106,7 @@ const CommandSelectionActions = memo(function CommandSelectionActions() {
 
 /**
  * LUBAN 产品命令栏：
- * 左侧边栏开关 | 新建文件夹分裂按钮 | 可配置 primaryAction | 编辑组 | 右侧（操作/排序/布局/预览开关）。
+ * 侧栏开关 | 分隔线 | 新建文件夹分裂按钮 | 可配置 primaryAction | 分隔线 | 编辑组 | 右侧（操作/排序/布局/预览开关）。
  */
 export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBarProps) {
   const storeApi = useFinderStoreApi();
@@ -204,27 +174,27 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
   return (
     <div
       data-slot="command-bar"
-      className="le:flex le:h-[var(--luban-size-48)] le:min-w-0 le:shrink-0 le:items-center le:gap-2 le:overflow-hidden le:border-b le:border-luban-divider le:bg-luban-panel le:px-3"
+      className="le:flex le:h-[var(--luban-size-48)] le:min-w-0 le:shrink-0 le:items-center le:gap-6 le:overflow-hidden le:bg-luban-panel le:px-4"
     >
       <LubanButton
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         aria-label="切换侧边栏"
         aria-pressed={sidebarOpen}
         title={sidebarOpen ? "收起侧边栏" : "展开侧边栏"}
         onClick={toggleSidebar}
+        className="le:size-6"
       >
-        {sidebarOpen ? (
-          <PanelLeftContractRegular className="le:size-4" />
-        ) : (
-          <PanelLeftExpandRegular className="le:size-4" />
-        )}
+        <LubanIcon name="sidebar-toggle" size={20} />
       </LubanButton>
+
+      <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />
 
       <LubanSplitButton
         disabled={!canCreateAny}
         aria-label="新建文件夹"
         dropdownAriaLabel="更多新建选项"
+        className="le:w-[148px]"
         onClick={() => {
           if (newFolder.enabled) {
             void newFolder.run();
@@ -239,7 +209,7 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
                 aria-label="更多新建选项"
                 className="le-focus-ring le:flex le:h-full le:w-8 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:border-0 le:bg-transparent le:p-0 le:text-inherit le:hover:bg-luban-hover le:active:bg-luban-active le:disabled:pointer-events-none"
               >
-                <ChevronDownRegular className="le:size-4 le:shrink-0" />
+                <LubanIcon name="dropdown-chevron" size={16} />
               </button>
             </LubanDropdownMenuTrigger>
             <LubanDropdownMenuContent
@@ -252,7 +222,7 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
               }}
             >
               <LubanDropdownMenuItem
-                icon={<FolderAddRegular className="le:size-4" />}
+                icon={<LubanIcon name="folder-new" size={16} />}
                 disabled={!newFolder.enabled}
                 onSelect={() => {
                   suppressNewMenuCloseFocusRef.current = true;
@@ -262,7 +232,7 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
                 新建文件夹
               </LubanDropdownMenuItem>
               <LubanDropdownMenuItem
-                icon={<DocumentRegular className="le:size-4" />}
+                icon={<LubanIcon name="file-new" size={16} />}
                 disabled={!newFile.enabled}
                 onSelect={() => {
                   suppressNewMenuCloseFocusRef.current = true;
@@ -275,7 +245,7 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
           </LubanDropdownMenu>
         }
       >
-        <FolderAddRegular className="le:size-4 le:shrink-0" />
+        <LubanIcon name="folder-new" size={16} />
         <span>新建文件夹</span>
       </LubanSplitButton>
 
@@ -286,23 +256,32 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
           data-slot="primary-action-button"
           disabled={primaryAction.disabled}
           onClick={handlePrimaryActionClick}
+          className="le-text-action le:h-[var(--luban-size-32)] le:gap-2 le:border-0 le:px-3"
+          style={{
+            backgroundImage: "linear-gradient(108deg, rgb(16, 165, 238) 19%, rgb(15, 88, 237) 81%)",
+          }}
         >
           {primaryAction.icon}
           <span>{primaryAction.label}</span>
         </LubanButton>
       )}
 
-      <span aria-hidden="true" className="le:h-5 le:w-px le:shrink-0 le:bg-luban-divider" />
+      <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />
 
       <CommandSelectionActions />
 
-      <div className="le:ms-auto le:flex le:shrink-0 le:items-center le:gap-1.5">
+      <div className="le:ms-auto le:flex le:shrink-0 le:items-center le:gap-6">
         <LubanDropdownMenu>
           <LubanDropdownMenuTrigger asChild>
-            <LubanButton variant="ghost" size="sm" aria-label="操作">
-              <MoreHorizontalRegular className="le:size-4" />
-              <span>操作</span>
-              <ChevronDownRegular className="le:size-3 le:text-luban-secondary" />
+            <LubanButton
+              variant="ghost"
+              size="sm"
+              aria-label="操作"
+              className="le:h-7 le:gap-2 le:px-1"
+            >
+              <LubanIcon name="menu-actions" size={20} />
+              <span className="le:text-luban-strong">操作</span>
+              <LubanIcon name="dropdown-chevron" size={16} />
             </LubanButton>
           </LubanDropdownMenuTrigger>
           <LubanDropdownMenuContent align="end">
@@ -314,14 +293,14 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
             </LubanDropdownMenuCheckboxItem>
             <LubanDropdownMenuSeparator />
             <LubanDropdownMenuItem
-              icon={<SelectAllOnRegular className="le:size-4" />}
+              icon={<LubanIcon name="select-all" size={16} />}
               disabled={!selectAll.enabled}
               onSelect={() => selectAll.run()}
             >
               全选
             </LubanDropdownMenuItem>
             <LubanDropdownMenuItem
-              icon={<ArrowClockwiseRegular className="le:size-4" />}
+              icon={<LubanIcon name="nav-refresh" size={16} />}
               onSelect={handleRefresh}
             >
               刷新
@@ -331,10 +310,15 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
 
         <LubanDropdownMenu>
           <LubanDropdownMenuTrigger asChild>
-            <LubanButton variant="ghost" size="sm" aria-label="排序">
-              <ArrowSortRegular className="le:size-4" />
-              <span>排序</span>
-              <ChevronDownRegular className="le:size-3 le:text-luban-secondary" />
+            <LubanButton
+              variant="ghost"
+              size="sm"
+              aria-label="排序"
+              className="le:h-7 le:gap-2 le:px-1"
+            >
+              <LubanIcon name="menu-sort" size={20} />
+              <span className="le:text-luban-strong">排序</span>
+              <LubanIcon name="dropdown-chevron" size={16} />
             </LubanButton>
           </LubanDropdownMenuTrigger>
           <LubanDropdownMenuContent align="end">
@@ -357,10 +341,15 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
 
         <LubanDropdownMenu>
           <LubanDropdownMenuTrigger asChild>
-            <LubanButton variant="ghost" size="sm" aria-label="布局">
-              {renderViewIcon(viewMode)}
-              <span>布局</span>
-              <ChevronDownRegular className="le:size-3 le:text-luban-secondary" />
+            <LubanButton
+              variant="ghost"
+              size="sm"
+              aria-label="布局"
+              className="le:h-7 le:gap-2 le:px-1"
+            >
+              <LubanIcon name="menu-layout" size={20} />
+              <span className="le:text-luban-strong">布局</span>
+              <LubanIcon name="dropdown-chevron" size={16} />
             </LubanButton>
           </LubanDropdownMenuTrigger>
           <LubanDropdownMenuContent align="end">
@@ -377,19 +366,18 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
           </LubanDropdownMenuContent>
         </LubanDropdownMenu>
 
+        <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />
+
         <LubanButton
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           aria-label="切换预览面板"
           aria-pressed={previewOpen}
           title={previewOpen ? "隐藏预览面板" : "显示预览面板"}
           onClick={togglePreview}
+          className="le:size-6"
         >
-          {previewOpen ? (
-            <PanelRightContractRegular className="le:size-4" />
-          ) : (
-            <PanelRightExpandRegular className="le:size-4" />
-          )}
+          <LubanIcon name="sidebar-toggle" size={20} />
         </LubanButton>
       </div>
     </div>

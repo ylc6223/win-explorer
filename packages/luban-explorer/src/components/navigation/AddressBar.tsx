@@ -1,4 +1,3 @@
-import { ChevronRightRegular, DismissRegular, FolderRegular } from "@fluentui/react-icons";
 import {
   isRoot,
   isSameOrAncestor,
@@ -16,6 +15,7 @@ import {
   LubanDropdownMenuContent,
   LubanDropdownMenuItem,
   LubanDropdownMenuTrigger,
+  LubanIcon,
   LubanInput,
   cn,
 } from "@win-explorer/ui/luban";
@@ -95,7 +95,7 @@ function BreadcrumbChevronMenu({ path, currentPath, onNavigate }: BreadcrumbChev
           onClick={(event) => event.stopPropagation()}
           className="le-focus-ring le:flex le:size-5 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-luban-6 le:border-0 le:bg-transparent le:text-luban-hint le:transition-colors le:duration-150 le:hover:bg-luban-hover le:hover:text-luban-primary"
         >
-          <ChevronRightRegular className="le:size-3" />
+          <LubanIcon name="breadcrumb-chevron" size={12} />
         </button>
       </LubanDropdownMenuTrigger>
       <LubanDropdownMenuContent
@@ -337,7 +337,7 @@ export function AddressBar({ ref, onRestoreFocus, className }: AddressBarProps) 
               }}
               className="le:size-6 le:text-luban-hint le:hover:text-luban-primary"
             >
-              <DismissRegular className="le:size-3.5" />
+              <LubanIcon name="win-close" size={12} />
             </LubanButton>
           ) : undefined
         }
@@ -353,7 +353,7 @@ export function AddressBar({ ref, onRestoreFocus, className }: AddressBarProps) 
       aria-label="地址栏"
       onClick={handleBackgroundClick}
       className={cn(
-        "le:flex le:h-[var(--luban-size-32)] le:min-w-0 le:flex-1 le:cursor-text le:items-center le:gap-1 le:overflow-hidden le:rounded-luban-8 le:border le:border-solid le:border-luban-divider le:bg-luban-content le:px-2",
+        "le:flex le:h-[var(--luban-size-32)] le:min-w-0 le:flex-1 le:cursor-text le:items-center le:gap-1 le:overflow-hidden le:rounded-luban-8 le:border le:border-solid le:border-luban-divider le:bg-luban-content le:px-3",
         className
       )}
     >
@@ -377,46 +377,46 @@ export function AddressBar({ ref, onRestoreFocus, className }: AddressBarProps) 
             }}
             className="le-focus-ring le:flex le:size-4 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-full le:border-0 le:bg-transparent le:text-luban-accent le:hover:bg-luban-hover"
           >
-            <DismissRegular className="le:size-3" />
+            <LubanIcon name="win-close" size={10} />
           </button>
         </div>
       ) : (
-        <>
-          <FolderRegular className="le:size-4 le:shrink-0 le:text-luban-secondary" />
-          <nav
-            aria-label="面包屑导航"
-            className="le:flex le:min-w-0 le:items-center le:gap-0.5 le:overflow-hidden"
-          >
-            {breadcrumbs.map((crumb, index) => (
-              <div key={crumb.path} className="le:flex le:min-w-0 le:shrink-0 le:items-center">
-                <button
-                  type="button"
-                  data-slot="breadcrumb-item"
-                  aria-current={crumb.isCurrent ? "location" : undefined}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    handleNavigate(crumb.path);
-                  }}
-                  className={cn(
-                    "le-focus-ring le:flex le:h-6 le:cursor-pointer le:items-center le:rounded-luban-6 le:border-0 le:bg-transparent le:px-1.5 le:whitespace-nowrap le:transition-colors le:duration-150 le:hover:bg-luban-hover",
-                    crumb.isCurrent
-                      ? "le-text-current le:text-luban-primary"
-                      : "le-text-body le:text-luban-secondary le:hover:text-luban-primary"
-                  )}
-                >
-                  {crumb.isRoot ? "全部文件" : crumb.name}
-                </button>
-                {index < breadcrumbs.length && (
-                  <BreadcrumbChevronMenu
-                    path={crumb.path}
-                    currentPath={currentPath}
-                    onNavigate={handleNavigate}
-                  />
+        <nav
+          aria-label="面包屑导航"
+          className="le:flex le:min-w-0 le:items-center le:gap-1 le:overflow-hidden"
+        >
+          {breadcrumbs.map((crumb, index) => (
+            <div
+              key={crumb.path}
+              className="le:flex le:min-w-0 le:shrink-0 le:items-center le:gap-1"
+            >
+              <button
+                type="button"
+                data-slot="breadcrumb-item"
+                aria-current={crumb.isCurrent ? "location" : undefined}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleNavigate(crumb.path);
+                }}
+                className={cn(
+                  "le-focus-ring le:flex le:h-6 le:cursor-pointer le:items-center le:rounded-luban-6 le:border-0 le:px-2 le:whitespace-nowrap le:transition-colors le:duration-150 le:hover:bg-luban-hover",
+                  crumb.isCurrent
+                    ? "le-text-current le:bg-transparent le:text-luban-primary"
+                    : "le-text-body le:bg-luban-window le:text-luban-secondary le:hover:text-luban-primary"
                 )}
-              </div>
-            ))}
-          </nav>
-        </>
+              >
+                {crumb.isRoot ? "全部文件" : crumb.name}
+              </button>
+              {index < breadcrumbs.length && (
+                <BreadcrumbChevronMenu
+                  path={crumb.path}
+                  currentPath={currentPath}
+                  onNavigate={handleNavigate}
+                />
+              )}
+            </div>
+          ))}
+        </nav>
       )}
     </div>
   );

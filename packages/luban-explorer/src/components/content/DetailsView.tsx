@@ -1,4 +1,3 @@
-import { ChevronDownRegular, ChevronUpRegular } from "@fluentui/react-icons";
 import {
   type SortingState,
   createColumnHelper,
@@ -14,7 +13,7 @@ import {
   formatItemType,
   selectIsCut,
 } from "@win-explorer/core";
-import { FileIcon, cn } from "@win-explorer/ui/luban";
+import { LubanFileIcon, LubanIcon, cn } from "@win-explorer/ui/luban";
 import { type CSSProperties, type MouseEvent, memo, useCallback, useMemo, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
 import { useExplorerCommands } from "../../context/ExplorerOperationsContext";
@@ -34,7 +33,7 @@ const DEFAULT_SORT_DIRECTION: Record<SortColumn, SortDirection> = {
 };
 
 const DETAILS_GRID_STYLE: CSSProperties = {
-  gridTemplateColumns: "minmax(220px, 2fr) 156px 128px 96px",
+  gridTemplateColumns: "minmax(280px, 1.8fr) 180px 140px 120px",
 };
 
 const features = tableFeatures({ rowSortingFeature });
@@ -171,7 +170,7 @@ const DetailsRow = memo(function DetailsRow({
           isEditing ? "le:overflow-visible" : "le:overflow-hidden"
         )}
       >
-        <FileIcon entry={item} size={16} className="le:shrink-0" />
+        <LubanFileIcon entry={item} size={16} className="le:shrink-0" />
         {isEditing ? (
           <InlineRenameInput item={item} align="left" onFinish={onFocusContent} />
         ) : (
@@ -324,12 +323,9 @@ export function DetailsView({
                       </span>
                       {isActiveSort &&
                         (sort.direction === "ascending" ? (
-                          <ChevronUpRegular className="le:size-3 le:shrink-0" aria-hidden="true" />
+                          <LubanIcon name="chevron-up" size={12} className="le:shrink-0" />
                         ) : (
-                          <ChevronDownRegular
-                            className="le:size-3 le:shrink-0"
-                            aria-hidden="true"
-                          />
+                          <LubanIcon name="chevron-down" size={12} className="le:shrink-0" />
                         ))}
                     </button>
                   </th>

@@ -5,7 +5,7 @@ import {
   selectSelectedItems,
   selectSelectionSummary,
 } from "@win-explorer/core";
-import { FileIcon } from "@win-explorer/ui/luban";
+import { LubanFileIcon } from "@win-explorer/ui/luban";
 import { useMemo } from "react";
 import { useFinderStore, useLubanView } from "../../context";
 import type { LubanFileMeta } from "../../types";
@@ -68,7 +68,7 @@ export function PreviewPane() {
     <aside
       data-slot="preview-pane"
       aria-label="预览与详情"
-      className="le-scroll le:flex le:w-[280px] le:shrink-0 le:flex-col le:gap-4 le:overflow-y-auto le:border-l le:border-luban-divider le:bg-luban-panel le:p-4"
+      className="le-scroll le:flex le:w-[320px] le:shrink-0 le:flex-col le:gap-4 le:overflow-y-auto le:border-l le:border-luban-divider le:bg-luban-content le:p-4"
     >
       {selectedItems.length === 0 ? (
         <div className="le:flex le:flex-1 le:flex-col le:items-center le:justify-center le:gap-2 le:text-center">
@@ -89,7 +89,7 @@ export function PreviewPane() {
         </div>
       ) : singleItem ? (
         <>
-          <div className="le:flex le:h-[180px] le:w-full le:shrink-0 le:items-center le:justify-center le:overflow-hidden le:rounded-luban-8 le:border le:border-luban-divider le:bg-luban-content le:p-3">
+          <div className="le:flex le:h-[200px] le:w-full le:shrink-0 le:items-center le:justify-center le:overflow-hidden le:rounded-luban-8 le:bg-luban-panel le:p-3">
             {singleItem.thumbnailUrl ? (
               <img
                 src={singleItem.thumbnailUrl}
@@ -97,7 +97,7 @@ export function PreviewPane() {
                 className="le:max-h-full le:max-w-full le:rounded-luban-6 le:object-contain"
               />
             ) : (
-              <FileIcon entry={singleItem} size={64} />
+              <LubanFileIcon entry={singleItem} size={64} />
             )}
           </div>
 
