@@ -1,5 +1,5 @@
-import { blobToText } from "../../core/blob.js";
-import { FinderError, throwIfAborted } from "../../core/errors.js";
+import { blobToArrayBuffer } from "../../core/blob.js";
+import { FinderError, throwIfAborted, toFinderError } from "../../core/errors.js";
 import type {
   CreateFileOptions,
   FileItem,
@@ -18,7 +18,7 @@ import type { SeedTree } from "./virtualFs.js";
 export interface MemoryPersistence {
   /** 读取已保存的 JSON 快照字符串，不存在时返回 `null` */
   load(): string | null;
-  /** 保存最新的 JSON 快照字符串 */
+  /** 保存最新的 JSON 快照字符串；抛出的异常会交给 `onPersistError` */
   save(json: string): void;
 }
 
@@ -28,8 +28,15 @@ export interface MemoryAdapterOptions {
   fs?: VirtualFS;
   /** 初始目录树数据；当 `persist.load()` 返回有效快照时会被忽略 */
   seed?: SeedTree;
-  /** 持久化策略：构造时加载快照，每次写入变更后自动保存 */
+  /** 持久化策略：构造时加载快照，变更后合并保存（见 `persistDelayMs`） */
   persist?: MemoryPersistence;
+  /**
+   * 连续变更合并保存的等待时间（毫秒）。省略时在当前同步任务结束后保存一次（微任务），
+   * 一次操作触发的多次变更只写入一次；大目录频繁写入时可设为几百毫秒进一步合并。
+   */
+  persistDelayMs?: number;
+  /** 保存快照失败（如 Storage 写满配额）时触发；未提供时错误会被丢弃，内存中的数据不受影响 */
+  onPersistError?: (error: FinderError) => void;
   /** 模拟每次操作的网络延迟（毫秒，支持响应 `signal` 取消） */
   latency?: number;
   /** 模拟随机报错概率（0 ~ 1，用于检验错误提示与回滚） */
@@ -47,6 +54,10 @@ export class MemoryAdapter implements FileSystemAdapter {
   private readonly latency: number;
   private readonly failRate: number;
   private readonly pageSize: number | undefined;
+  private persistScheduled = false;
+  private persistTimer: ReturnType<typeof setTimeout> | undefined;
+  private flushPersist: (() => void) | undefined;
+  private unsubscribePersist: Unsubscribe | undefined;
 
   constructor(options: MemoryAdapterOptions = {}) {
     this.latency = options.latency ?? 0;
@@ -55,10 +66,38 @@ export class MemoryAdapter implements FileSystemAdapter {
     this.fs = options.fs ?? createFs(options);
     if (options.persist) {
       const persist = options.persist;
-      this.fs.subscribe(() => {
-        persist.save(JSON.stringify(this.fs.toJSON()));
+      const delay = options.persistDelayMs;
+      this.flushPersist = () => {
+        if (!this.persistScheduled) return;
+        this.persistScheduled = false;
+        if (this.persistTimer !== undefined) clearTimeout(this.persistTimer);
+        this.persistTimer = undefined;
+        try {
+          persist.save(JSON.stringify(this.fs.toJSON()));
+        } catch (error) {
+          options.onPersistError?.(toFinderError(error));
+        }
+      };
+      this.unsubscribePersist = this.fs.subscribe(() => {
+        if (this.persistScheduled) return;
+        this.persistScheduled = true;
+        const flush = () => this.flushPersist?.();
+        if (delay === undefined) queueMicrotask(flush);
+        else this.persistTimer = setTimeout(flush, delay);
       });
     }
+  }
+
+  /** 立即保存尚未写入的快照（例如页面卸载前调用） */
+  flush(): void {
+    this.flushPersist?.();
+  }
+
+  /** 停止持久化订阅，并把尚未写入的变更保存一次 */
+  dispose(): void {
+    this.flush();
+    this.unsubscribePersist?.();
+    this.unsubscribePersist = undefined;
   }
 
   async list(path: string, opts: ListOptions = {}): Promise<ListResult> {
@@ -83,7 +122,8 @@ export class MemoryAdapter implements FileSystemAdapter {
 
   async createFile(path: string, opts: CreateFileOptions = {}): Promise<FileItem> {
     await this.wait(opts, path);
-    return this.fs.createFile(path, await toText(opts.content));
+    const { bytes, mimeType } = await toContent(opts.content);
+    return this.fs.createFile(path, bytes, mimeType);
   }
 
   async delete(path: string, opts: RequestOptions = {}): Promise<void> {
@@ -104,14 +144,15 @@ export class MemoryAdapter implements FileSystemAdapter {
   async readFile(path: string, opts: RequestOptions = {}): Promise<Blob> {
     await this.wait(opts, path);
     const item = this.fs.stat(path);
-    return new Blob([this.fs.read(path)], {
+    return new Blob([this.fs.readBytes(path) as Uint8Array<ArrayBuffer>], {
       type: item.mimeType ?? "text/plain",
     });
   }
 
   async writeFile(path: string, data: Blob | string, opts: RequestOptions = {}): Promise<FileItem> {
     await this.wait(opts, path);
-    return this.fs.write(path, await toText(data));
+    const { bytes, mimeType } = await toContent(data);
+    return this.fs.write(path, bytes, mimeType);
   }
 
   async search(query: string, opts: SearchOptions = {}): Promise<FileItem[]> {
@@ -160,7 +201,11 @@ function createFs(options: MemoryAdapterOptions): VirtualFS {
   return new VirtualFS({ seed: options.seed });
 }
 
-/** 将可选的 Blob 或字符串统一转换为文本内容 */
-async function toText(data: Blob | string | undefined): Promise<string> {
-  return data === undefined ? "" : blobToText(data);
+/** 将可选的 Blob 或字符串转换为原始字节，Blob 同时带出它的 MIME 类型 */
+async function toContent(
+  data: Blob | string | undefined
+): Promise<{ bytes: Uint8Array | string; mimeType?: string }> {
+  if (data === undefined || typeof data === "string") return { bytes: data ?? "" };
+  const bytes = new Uint8Array(await blobToArrayBuffer(data));
+  return data.type ? { bytes, mimeType: data.type } : { bytes };
 }

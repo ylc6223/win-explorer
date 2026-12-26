@@ -1,6 +1,9 @@
 import { MemoryAdapter } from "./memoryAdapter.js";
 import type { MemoryAdapterOptions, MemoryPersistence } from "./memoryAdapter.js";
 
+/** 持久化快照默认使用的 Storage 键名 */
+export const DEFAULT_STORAGE_KEY = "win-explorer";
+
 /** 将 `MemoryAdapter` 的快照持久化到任意 Web `Storage`（如 `localStorage`、`sessionStorage`） */
 export function storagePersist(storage: Storage, key: string): MemoryPersistence {
   return {
@@ -13,7 +16,7 @@ export function storagePersist(storage: Storage, key: string): MemoryPersistence
 
 /** 基于 Web Storage 持久化的内存适配器配置项 */
 export interface StorageAdapterOptions extends Omit<MemoryAdapterOptions, "persist" | "fs"> {
-  /** 存储键名，默认为 `"react-finder"` */
+  /** 存储键名，默认为 `"win-explorer"` */
   key?: string;
   /** 指定使用的 `Storage` 实例；省略时使用对应工厂方法默认的浏览器存储 */
   storage?: Storage;
@@ -24,7 +27,7 @@ export function createStorageAdapter(
   storage: Storage | undefined,
   options: StorageAdapterOptions = {}
 ): MemoryAdapter {
-  const { key = "react-finder", storage: override, ...rest } = options;
+  const { key = DEFAULT_STORAGE_KEY, storage: override, ...rest } = options;
   const target = override ?? storage;
   return new MemoryAdapter({
     ...rest,

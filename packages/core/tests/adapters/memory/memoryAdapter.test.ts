@@ -112,3 +112,96 @@ describe("VirtualFS", () => {
     expect(() => fs.move("/", "/x")).toThrow(FinderError);
   });
 });
+
+describe("MemoryAdapter binary content", () => {
+  const BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff, 0xfe, 0x80, 0x0d, 0x0a]);
+
+  it("keeps the original bytes and MIME type of a written Blob", async () => {
+    const adapter = new MemoryAdapter({ seed: {} });
+    const item = await adapter.writeFile("/logo.png", new Blob([BYTES], { type: "image/png" }));
+    expect(item.size).toBe(BYTES.byteLength);
+    expect(item.mimeType).toBe("image/png");
+
+    const blob = await adapter.readFile("/logo.png");
+    expect(blob.type).toBe("image/png");
+    expect(new Uint8Array(await blob.arrayBuffer())).toEqual(BYTES);
+  });
+
+  it("keeps binary content intact through a persisted snapshot", async () => {
+    const persist = fakePersistence();
+    const first = new MemoryAdapter({ seed: {}, persist });
+    await first.createFile("/bin.dat", {
+      content: new Blob([BYTES], { type: "application/octet-stream" }),
+    });
+
+    const second = new MemoryAdapter({ persist });
+    const blob = await second.readFile("/bin.dat");
+    expect(blob.type).toBe("application/octet-stream");
+    expect(new Uint8Array(await blob.arrayBuffer())).toEqual(BYTES);
+  });
+
+  it("still reads text-only snapshots saved by older versions", async () => {
+    const legacy = JSON.stringify({
+      v: 1,
+      nodes: [{ item: { path: "/a.txt", name: "a.txt", kind: "file" }, content: "旧内容" }],
+    });
+    const fs = VirtualFS.fromJSON(legacy);
+    expect(fs.read("/a.txt")).toBe("旧内容");
+  });
+});
+
+describe("MemoryAdapter persistence batching and failures", () => {
+  it("merges several changes in one task into a single save", async () => {
+    const persist = fakePersistence();
+    const adapter = new MemoryAdapter({ seed: {}, persist });
+    await Promise.all([
+      adapter.createDirectory("/a"),
+      adapter.createDirectory("/b"),
+      adapter.createDirectory("/c"),
+    ]);
+    expect(persist.saves).toBe(1);
+  });
+
+  it("waits persistDelayMs before saving and flush() writes immediately", async () => {
+    const persist = fakePersistence();
+    const adapter = new MemoryAdapter({ seed: {}, persist, persistDelayMs: 10_000 });
+    await adapter.createDirectory("/a");
+    await adapter.createDirectory("/b");
+    expect(persist.saves).toBe(0);
+    adapter.flush();
+    expect(persist.saves).toBe(1);
+    expect(persist.load()).toContain('"/b"');
+    adapter.dispose();
+  });
+
+  it("reports quota errors through onPersistError instead of throwing", async () => {
+    const errors: FinderError[] = [];
+    const quota = Object.assign(new Error("quota"), { name: "QuotaExceededError" });
+    const adapter = new MemoryAdapter({
+      seed: {},
+      persist: {
+        load: () => null,
+        save: () => {
+          throw quota;
+        },
+      },
+      onPersistError: (error) => errors.push(error),
+    });
+    await expect(adapter.createDirectory("/a")).resolves.toMatchObject({ path: "/a" });
+    await Promise.resolve();
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.code).toBe("quota_exceeded");
+    expect((await adapter.list("/")).items.map((i) => i.name)).toEqual(["a"]);
+  });
+
+  it("uses win-explorer as the default storage key", async () => {
+    const map = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+    } as unknown as Storage;
+    const adapter = createSessionStorageAdapter({ storage, seed: {} });
+    await adapter.createDirectory("/x");
+    expect([...map.keys()]).toEqual(["win-explorer"]);
+  });
+});

@@ -18,14 +18,20 @@ export interface SeedTree {
 export interface VfsSnapshot {
   /** 快照格式版本号 */
   v: 1;
-  /** 除根目录外的所有节点及其可选文本内容 */
-  nodes: { item: FileItem; content?: string }[];
+  /**
+   * 除根目录外的所有节点。文件内容以 base64 保存在 `data` 中，保证二进制原样往返；
+   * `content` 是早期只存文本的旧快照字段，读取时仍然兼容。
+   */
+  nodes: { item: FileItem; data?: string; content?: string }[];
 }
+
+/** 文件内容：字符串按 UTF-8 编码后保存，二进制按原始字节保存 */
+export type VfsContent = string | Uint8Array;
 
 /** 内部存储的单个文件系统节点 */
 interface VfsNode {
   item: FileItem;
-  content?: string;
+  content?: Uint8Array;
 }
 
 /** `VirtualFS` 构造配置 */
@@ -39,6 +45,26 @@ export interface VirtualFSOptions {
 }
 
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+const toBytes = (content: VfsContent): Uint8Array =>
+  typeof content === "string" ? encoder.encode(content) : content;
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
 
 /**
  * 同步内存虚拟文件系统。
@@ -80,7 +106,7 @@ export class VirtualFS {
       nodes.push(
         node.content === undefined
           ? { item: node.item }
-          : { item: node.item, content: node.content }
+          : { item: node.item, data: bytesToBase64(node.content) }
       );
     }
     return { v: 1, nodes };
@@ -131,16 +157,19 @@ export class VirtualFS {
     return item;
   }
 
-  createFile(path: string, content = ""): FileItem {
+  /** 创建文件；`mimeType` 省略时不记录类型 */
+  createFile(path: string, content: VfsContent = "", mimeType?: string): FileItem {
     const target = normalizePath(path);
     this.assertCreatable(target);
-    const item = this.makeFileItem(target, content);
-    this.addNode({ item, content });
+    const bytes = toBytes(content);
+    const item = this.makeFileItem(target, bytes, mimeType);
+    this.addNode({ item, content: bytes });
     this.emit(dirname(target));
     return item;
   }
 
-  write(path: string, content: string): FileItem {
+  /** 写入文件（不存在则创建）；`mimeType` 省略时保留原有类型 */
+  write(path: string, content: VfsContent, mimeType?: string): FileItem {
     const target = normalizePath(path);
     const existing = this.nodes.get(target);
     if (existing?.item.kind === "directory") {
@@ -149,24 +178,32 @@ export class VirtualFS {
       });
     }
     if (!existing) {
-      return this.createFile(target, content);
+      return this.createFile(target, content, mimeType);
     }
+    const bytes = toBytes(content);
     const item: FileItem = {
       ...existing.item,
-      size: encoder.encode(content).byteLength,
+      size: bytes.byteLength,
       modifiedAt: this.now(),
+      ...(mimeType ? { mimeType } : {}),
     };
-    this.nodes.set(target, { item, content });
+    this.nodes.set(target, { item, content: bytes });
     this.emit(dirname(target));
     return item;
   }
 
+  /** 按 UTF-8 读取文件文本 */
   read(path: string): string {
+    return decoder.decode(this.readBytes(path));
+  }
+
+  /** 读取文件原始字节 */
+  readBytes(path: string): Uint8Array {
     const node = this.require(path);
     if (node.item.kind === "directory") {
       throw new FinderError("unknown", `Is a directory: ${path}`, { path });
     }
-    return node.content ?? "";
+    return node.content ?? new Uint8Array();
   }
 
   delete(path: string): void {
@@ -269,7 +306,8 @@ export class VirtualFS {
     for (const [name, value] of Object.entries(tree)) {
       const path = joinPath(base, name);
       if (typeof value === "string") {
-        this.addNode({ item: this.makeFileItem(path, value), content: value });
+        const bytes = encoder.encode(value);
+        this.addNode({ item: this.makeFileItem(path, bytes), content: bytes });
       } else {
         this.addNode({
           item: {
@@ -291,10 +329,13 @@ export class VirtualFS {
       const path = normalizePath(node.item.path);
       if (path === "/") continue;
       this.ensureParents(path);
-      this.addNode({
-        item: { ...node.item, path, name: basename(path) },
-        content: node.content,
-      });
+      const content =
+        node.data !== undefined
+          ? base64ToBytes(node.data)
+          : node.content !== undefined
+            ? encoder.encode(node.content)
+            : undefined;
+      this.addNode({ item: { ...node.item, path, name: basename(path) }, content });
     }
   }
 
@@ -307,14 +348,15 @@ export class VirtualFS {
     });
   }
 
-  private makeFileItem(path: string, content: string): FileItem {
+  private makeFileItem(path: string, content: Uint8Array, mimeType?: string): FileItem {
     return {
       path,
       name: basename(path),
       kind: "file",
-      size: encoder.encode(content).byteLength,
+      size: content.byteLength,
       modifiedAt: this.now(),
       createdAt: this.now(),
+      ...(mimeType ? { mimeType } : {}),
     };
   }
 

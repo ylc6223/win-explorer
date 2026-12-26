@@ -12,11 +12,13 @@ export {
   createLocalStorageAdapter,
   createSessionStorageAdapter,
   createStorageAdapter,
+  DEFAULT_STORAGE_KEY,
   type StorageAdapterOptions,
   storagePersist,
 } from "./adapters/memory/persist.js";
 export {
   type SeedTree,
+  type VfsContent,
   type VfsSnapshot,
   VirtualFS,
   type VirtualFSOptions,

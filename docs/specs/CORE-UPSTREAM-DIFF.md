@@ -39,7 +39,8 @@ Win Explorer 独立维护 `@win-explorer/core`。我们保留现有代码和目�
 | --- | --- | --- | --- |
 | 文件信息 [types.ts](../../packages/core/src/core/types.ts) | 用 `path`、`name`、`kind` 描述条目，`meta` 保存业务数据 | 为 `FileItem` 增加可选的 `permissions`、`thumbnailUrl`、`hasChildren`、`etag`。权限用于判断动作是否可用，其余字段供适配器按需提供 | [条目权限测试](../../packages/core/tests/actions/actions.test.ts)覆盖权限判断。字段定义见[适配器协议](ADAPTER-SPEC.md) |
 | 启动与卸载 [createFinderStore.ts](../../packages/core/src/core/store/createFinderStore.ts) | 按实例组装状态和操作，`autoLoad` 控制初始目录加载 | 增加 `autoWatch`、`start()` 和 `disposeAdapter`。[组件挂载](../../packages/file-explorer/src/context/FinderStoreContext.tsx)时才启动监听和加载，卸载时保留宿主共享的适配器 | [启动与重启](../../packages/core/tests/core/store/storeEdgeCases.test.ts)及[组件渲染和实例隔离](../../packages/file-explorer/tests/context/FinderProvider.test.tsx) |
-| 内存适配器 [memoryAdapter.ts](../../packages/core/src/adapters/memory/memoryAdapter.ts) | 通过虚拟文件系统提供读写、延迟和分页 | 增加 `failRate`，便于演示和测试请求失败，默认值为 0 | [集成测试](../../packages/core/tests/index.test.ts)用 `failRate: 1` 触发失败 |
+| 内存适配器 [memoryAdapter.ts](../../packages/core/src/adapters/memory/memoryAdapter.ts) | 通过虚拟文件系统提供读写、延迟和分页 | 增加 `failRate`，便于演示和测试请求失败，默认值为 0。写入时把 Blob 读成原始字节并记下 MIME 类型，读取时原样返回（M4.2，原先一律转成文本，图片等二进制会损坏）。持久化改为合并保存：默认同一同步任务内的多次变更只写一次，可用 `persistDelayMs` 拉长；保存失败（如写满配额，错误码 `quota_exceeded`）交给 `onPersistError`，不再抛到写操作里；新增 `flush()` / `dispose()` | [集成测试](../../packages/core/tests/index.test.ts)用 `failRate: 1` 触发失败；[内存适配器测试](../../packages/core/tests/adapters/memory/memoryAdapter.test.ts)覆盖二进制往返、合并保存与配额失败 |
+| 虚拟文件系统与持久化 [virtualFs.ts](../../packages/core/src/adapters/memory/virtualFs.ts)、[persist.ts](../../packages/core/src/adapters/memory/persist.ts) | 目录读写、快照恢复、存储方式 | 文件内容改存 `Uint8Array`，新增 `readBytes`；快照用 base64 保存在 `data` 字段，仍能读取旧版只含文本 `content` 的快照。`createStorageAdapter` 默认键名由上游的 `react-finder` 改为 `win-explorer`（导出为 `DEFAULT_STORAGE_KEY`）。M4.2 第一批 | [内存适配器测试](../../packages/core/tests/adapters/memory/memoryAdapter.test.ts)覆盖二进制快照、旧快照兼容与默认键名 |
 | 只读包装 [readOnly.ts](../../packages/core/src/adapters/readOnly.ts) | 隐藏写方法，保留可用的读方法 | 包装时取出可选方法，通过 `.call(adapter, …)` 保留原实例，去掉强制类型断言 | [只读测试](../../packages/core/tests/adapters/readOnly.test.ts)检查写能力关闭、读取正常、原实例仍可写 |
 
 ### 选择、排序与快捷键
@@ -78,9 +79,8 @@ Win Explorer 独立维护 `@win-explorer/core`。我们保留现有代码和目�
 
 | 功能 | 源码 | 使用时关注什么 |
 | --- | --- | --- |
-| 内存文件系统 | [virtualFs.ts](../../packages/core/src/adapters/memory/virtualFs.ts)、[persist.ts](../../packages/core/src/adapters/memory/persist.ts) | 目录读写、快照恢复、存储方式。模拟失败的配置在上表的 `memoryAdapter.ts` |
 | 路径与内容 | [path.ts](../../packages/core/src/core/path.ts)、[blob.ts](../../packages/core/src/core/blob.ts) | 路径规范化、父子路径判断、文件内容转文本 |
-| 能力与错误 | [capabilities.ts](../../packages/core/src/core/capabilities.ts)、[errors.ts](../../packages/core/src/core/errors.ts) | 根据适配器方法识别能力、统一错误类型 |
+| 能力与错误 | [capabilities.ts](../../packages/core/src/core/capabilities.ts)、[errors.ts](../../packages/core/src/core/errors.ts) | 根据适配器方法识别能力、统一错误类型。写满存储时映射为 `quota_exceeded` 的说明见上文“虚拟文件系统与持久化”一行 |
 | 批量执行 | [concurrency.ts](../../packages/core/src/core/concurrency.ts) | 限制单次批量操作的并发数。选用哪个适配器由本地 `executeOperation` 决定 |
 | 搜索、目录树与视图 | [search.ts](../../packages/core/src/core/store/search.ts)、[tree.ts](../../packages/core/src/core/store/tree.ts)、[view.ts](../../packages/core/src/core/store/view.ts) | 设置搜索词、展开目录、修改排序和编辑状态。展示与交互由组件层处理 |
 

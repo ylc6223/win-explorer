@@ -5,6 +5,7 @@ export type FinderErrorCode =
   | "permission"
   | "unsupported"
   | "aborted"
+  | "quota_exceeded"
   | "unknown";
 
 /** 文件管理器标准错误类，附带错误码与关联路径 */
@@ -40,6 +41,9 @@ const DOM_EXCEPTION_CODES: Record<string, FinderErrorCode> = {
   TypeMismatchError: "not_found",
   InvalidModificationError: "exists",
   NoModificationAllowedError: "permission",
+  QuotaExceededError: "quota_exceeded",
+  // Firefox 写满 Storage 时的异常名
+  NS_ERROR_DOM_QUOTA_REACHED: "quota_exceeded",
   // AWS SDK / S3 常见错误名
   NotFound: "not_found",
   NoSuchKey: "not_found",
