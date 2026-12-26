@@ -62,12 +62,14 @@ interface CliOptions {
   scope: string;
   only: string[];
   url: string;
+  interactions: boolean;
 }
 
 function parseCliArgs(argv: string[]): CliOptions {
   let scope = "p1";
   let only: string[] = [];
   let url = process.env.LUBAN_VISUAL_URL ?? "http://127.0.0.1:5178";
+  let interactions = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -90,10 +92,12 @@ function parseCliArgs(argv: string[]): CliOptions {
       url = argv[++i];
     } else if (arg.startsWith("--url=")) {
       url = arg.slice("--url=".length);
+    } else if (arg === "--interactions") {
+      interactions = true;
     }
   }
 
-  return { scope, only, url };
+  return { scope, only, url, interactions };
 }
 
 async function isServerUp(url: string): Promise<boolean> {
@@ -215,6 +219,219 @@ function formatPct(pct: number, prev?: number): string {
   return `${base} (${delta > 0 ? "+" : ""}${delta.toFixed(2)}%)`;
 }
 
+async function prepareInteractiveScreen(page: import("playwright").Page, stem: string) {
+  if (stem === "A05-preview-detail") {
+    // 开启显示隐藏文件、选中 汽车模型.ldb 并保持操作菜单展开
+    const actionsBtn = page.locator('button[aria-label="操作"]');
+    await actionsBtn.click();
+    const toggleItem = page.locator('[role="menuitemcheckbox"]', { hasText: "显示隐藏文件" });
+    await toggleItem.waitFor({ state: "visible", timeout: 5000 });
+    await toggleItem.click();
+    await page.waitForTimeout(150);
+
+    const modelItem = page.locator('[data-path$="/汽车模型.ldb"]');
+    if ((await modelItem.count()) > 0) {
+      await modelItem.first().click();
+      await page.waitForTimeout(120);
+    }
+
+    const menuVisible = await page.locator('[data-slot="luban-dropdown-menu-content"]').isVisible();
+    if (!menuVisible) {
+      await actionsBtn.click();
+      await page.locator('[data-slot="luban-dropdown-menu-content"]').waitFor({ state: "visible" });
+    }
+    await page.waitForTimeout(150);
+  } else if (stem === "A07-rename") {
+    const modelItem = page.locator('[data-path$="/汽车模型.ldb"]');
+    if ((await modelItem.count()) > 0) {
+      await modelItem.first().click();
+    } else {
+      await page.locator("[data-path]").last().click();
+    }
+    await page.waitForTimeout(100);
+    await page.locator('[data-slot="explorer-content"]').press("F2");
+    await page.locator('input[aria-label="重命名"]').waitFor({ state: "visible", timeout: 5000 });
+    await page.waitForTimeout(120);
+  } else if (stem === "C02-new-menu") {
+    await page.locator('button[aria-label="更多新建选项"]').click();
+    await page
+      .locator('[data-slot="luban-dropdown-menu-content"]')
+      .waitFor({ state: "visible", timeout: 5000 });
+    await page.waitForTimeout(120);
+  }
+}
+
+async function captureInteractionsGallery(
+  page: import("playwright").Page,
+  url: string,
+  outDir: string
+) {
+  const galleryDir = join(outDir, "interactions");
+  mkdirSync(galleryDir, { recursive: true });
+  const canvas = page.locator('[data-slot="luban-compare-canvas"]');
+
+  const loadBase = async (screenFile = "A01-default.png") => {
+    await page.keyboard.press("Escape").catch(() => {});
+    await page.evaluate(() => {
+      document.body.style.pointerEvents = "";
+    });
+    const targetUrl = `${url}/#/luban-compare?screen=${encodeURIComponent(screenFile)}&capture=1`;
+    if (page.url() === targetUrl) {
+      await page.reload({ waitUntil: "networkidle" });
+    } else {
+      await page.goto(targetUrl, { waitUntil: "networkidle" });
+    }
+    await canvas.waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("[data-path]").first().waitFor({ state: "visible", timeout: 10000 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    await page.waitForTimeout(180);
+  };
+
+  const snap = async (filename: string) => {
+    const buf = await canvas.screenshot({ animations: "disabled", caret: "hide", scale: "css" });
+    writeFileSync(join(galleryDir, filename), buf);
+  };
+
+  const entries: Array<{ file: string; label: string }> = [];
+
+  // 1. 悬停态
+  await loadBase("A01-default.png");
+  await page.locator("[data-path]").first().hover();
+  await page.waitForTimeout(120);
+  await snap("01-hover.png");
+  entries.push({ file: "01-hover.png", label: "中图标项悬停态" });
+
+  // 2. 多选 2 项选中态
+  await loadBase("A01-default.png");
+  await page.locator("[data-path]").nth(0).click();
+  await page.locator("[data-path]").nth(1).click({ modifiers: ["ControlOrMeta"] });
+  await page.waitForTimeout(120);
+  await snap("02-selected.png");
+  entries.push({ file: "02-selected.png", label: "多选 2 项选中态（中性灰底 + 灰描边）" });
+
+  // 3. 剪切半透明态
+  await loadBase("A01-default.png");
+  await page.locator("[data-path]").nth(0).click();
+  await page.locator('[data-slot="explorer-content"]').press("ControlOrMeta+x");
+  await page.waitForTimeout(120);
+  await snap("03-cut.png");
+  entries.push({ file: "03-cut.png", label: "Ctrl+X 剪切半透明态" });
+
+  // 4. 框选矩形
+  await loadBase("A01-default.png");
+  const viewBox = await page.locator('[data-slot="medium-icons-view"]').boundingBox();
+  if (viewBox) {
+    await page.mouse.move(viewBox.x + 8, viewBox.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(viewBox.x + 210, viewBox.y + 120, { steps: 6 });
+    await page.waitForTimeout(120);
+    await snap("04-marquee.png");
+    await page.mouse.up();
+    entries.push({ file: "04-marquee.png", label: "空白处拖动框选矩形" });
+  }
+
+  // 5. 条目右键菜单（含顶部快捷图标条）
+  await loadBase("A01-default.png");
+  await page.locator("[data-path]").nth(0).click({ button: "right" });
+  await page.locator('[data-slot="luban-context-menu-content"]').waitFor({ state: "visible" });
+  await page.waitForTimeout(120);
+  await snap("05-context-menu-item.png");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(80);
+  entries.push({ file: "05-context-menu-item.png", label: "条目右键菜单（顶部快捷图标条）" });
+
+  // 6. 空白处右键菜单
+  await loadBase("A01-default.png");
+  const blankBox = await page.locator('[data-slot="medium-icons-view"]').boundingBox();
+  if (blankBox) {
+    await page.mouse.click(blankBox.x + 560, blankBox.y + 240, { button: "right" });
+    await page.locator('[data-slot="luban-context-menu-content"]').waitFor({ state: "visible" });
+    await page.waitForTimeout(120);
+    await snap("06-context-menu-blank.png");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    entries.push({ file: "06-context-menu-blank.png", label: "空白处右键菜单" });
+  }
+
+  // 7. 排序下拉菜单
+  await loadBase("A01-default.png");
+  await page.locator('button[aria-label="排序"]').click();
+  await page.locator('[data-slot="luban-dropdown-menu-content"]').waitFor({ state: "visible" });
+  await page.waitForTimeout(120);
+  await snap("07-sort-menu.png");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(80);
+  entries.push({ file: "07-sort-menu.png", label: "排序下拉菜单（激活灰底 + 箭头翻转 + 对勾）" });
+
+  // 8. 布局下拉菜单
+  await loadBase("A01-default.png");
+  await page.locator('button[aria-label="布局"]').click();
+  await page.locator('[data-slot="luban-dropdown-menu-content"]').waitFor({ state: "visible" });
+  await page.waitForTimeout(120);
+  await snap("08-layout-menu.png");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(80);
+  entries.push({ file: "08-layout-menu.png", label: "布局下拉菜单（视图图标 + 蓝字激活态）" });
+
+  // 9. 删除确认弹窗
+  await loadBase("A01-default.png");
+  await page.locator("[data-path]").nth(0).click();
+  await page.locator("[data-path]").nth(1).click({ modifiers: ["ControlOrMeta"] });
+  await page.locator('[data-slot="explorer-content"]').press("Delete");
+  await page.locator('[data-slot="luban-dialog-content"]').waitFor({ state: "visible" });
+  await page.waitForTimeout(120);
+  await snap("09-delete-dialog.png");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(80);
+  entries.push({ file: "09-delete-dialog.png", label: "Delete 删除确认弹窗" });
+
+  // 10. 复制粘贴同名冲突弹窗（同目录复制会直接生成副本，故在子目录新建同名文件夹后粘贴回上级目录触发）
+  await loadBase("A01-default.png");
+  await page.locator('[data-path="/User/huangfusen/install"]').dblclick();
+  await page
+    .locator('[data-path="/User/huangfusen/install/setup.exe"]')
+    .waitFor({ state: "visible", timeout: 10000 });
+  await page.locator('button[aria-label="新建文件夹"], button:has-text("新建文件夹")').first().click();
+  const renameInput = page.locator('input[aria-label="重命名"]');
+  await renameInput.waitFor({ state: "visible", timeout: 5000 });
+  await renameInput.fill("LUBAN-Report");
+  await renameInput.press("Enter");
+  await page
+    .locator('[data-path="/User/huangfusen/install/LUBAN-Report"]')
+    .waitFor({ state: "visible", timeout: 10000 });
+  await page.locator('[data-path="/User/huangfusen/install/LUBAN-Report"]').click();
+  await page.locator('[data-slot="explorer-content"]').press("ControlOrMeta+c");
+  await page.waitForTimeout(80);
+  await page.getByRole("button", { name: "huangfusen" }).click();
+  await page
+    .locator('[data-path="/User/huangfusen/LUBAN-Report"]')
+    .waitFor({ state: "visible", timeout: 10000 });
+  await page.locator('[data-slot="explorer-content"]').press("ControlOrMeta+v");
+  await page.locator('[data-slot="luban-dialog-content"]').waitFor({ state: "visible" });
+  await page.waitForTimeout(120);
+  await snap("10-conflict-dialog.png");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(80);
+  entries.push({ file: "10-conflict-dialog.png", label: "粘贴同名冲突处理弹窗" });
+
+  const indexLines = [
+    "# LUBAN 交互态实拍走查索引",
+    "",
+    `生成时间：${new Date().toISOString()}`,
+    "",
+    "| 文件 | 交互场景 |",
+    "| :--- | :--- |",
+    ...entries.map((item) => `| \`${item.file}\` | ${item.label} |`),
+    "",
+  ];
+  const indexPath = join(galleryDir, "INDEX.md");
+  writeFileSync(indexPath, indexLines.join("\n"));
+  console.log(indexLines.join("\n"));
+  console.log(`\n交互态实拍已写入：${galleryDir}`);
+}
+
 async function main() {
   const opts = parseCliArgs(process.argv.slice(2));
   const metrics = JSON.parse(readFileSync(metricsPath, "utf8")) as LubanMetrics;
@@ -227,7 +444,7 @@ async function main() {
     return opts.scope === "all" || screen.scope === opts.scope;
   });
 
-  if (selected.length === 0) {
+  if (!opts.interactions && selected.length === 0) {
     throw new Error(`未找到匹配的基准画板（scope=${opts.scope}, only=${opts.only.join(",")}）`);
   }
 
@@ -253,6 +470,11 @@ async function main() {
       deviceScaleFactor: 1,
     });
 
+    if (opts.interactions) {
+      await captureInteractionsGallery(page, opts.url, outDir);
+      return;
+    }
+
     const reports: ScreenReport[] = [];
 
     for (const screen of selected) {
@@ -273,7 +495,9 @@ async function main() {
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(150);
+      await prepareInteractiveScreen(page, stem);
+      await page.waitForTimeout(100);
 
       const webBuf = await canvas.screenshot({
         animations: "disabled",

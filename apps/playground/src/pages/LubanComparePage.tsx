@@ -1,7 +1,7 @@
 import { LubanFileExplorer } from "@win-explorer/luban-explorer";
 import { LubanIcon } from "@win-explorer/ui/luban";
 import { useEffect, useMemo, useState } from "react";
-import { createLubanDemoAdapters } from "../data/lubanMockData";
+import { createLubanCompareAdapters } from "./luban-compare/compareMockData";
 import { LUBAN_METRICS, LUBAN_REFERENCES } from "./luban-compare/references";
 
 type CompareMode = "split" | "overlay";
@@ -52,10 +52,9 @@ export function LubanComparePage() {
     [file]
   );
 
-  // 每次切换基准画板时创建干净的数据适配器
+  // 每次切换基准画板时创建与 Figma 基准图对齐的对比用数据适配器
   const demo = useMemo(() => {
-    void reference?.file;
-    return createLubanDemoAdapters();
+    return createLubanCompareAdapters(reference?.file ?? "A01-default.png");
   }, [reference?.file]);
 
   useEffect(() => {
@@ -94,6 +93,7 @@ export function LubanComparePage() {
         key={reference.file}
         adapter={demo.adapter}
         lubanAdapter={demo.lubanAdapter}
+        initialPath={demo.initialPath}
         title="文件管理"
         layoutMode={reference.layoutMode}
         defaultViewMode={reference.viewMode}
@@ -102,6 +102,7 @@ export function LubanComparePage() {
         primaryAction={{
           label: "WebApp Pro",
           icon: <LubanIcon name="webapp" size={20} />,
+          disabled: demo.primaryActionDisabled,
           onClick: () => {},
         }}
       />
