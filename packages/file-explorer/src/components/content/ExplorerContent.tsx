@@ -1,6 +1,6 @@
 import { type FileItem, createVisibleItemsSelector, selectDirectory } from "@win-explorer/core";
 import { WinButton } from "@win-explorer/ui";
-import { type ReactNode, useCallback, useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
   useFinderOpenFile,
   useFinderStore,
@@ -8,7 +8,7 @@ import {
   useFinderViewMode,
 } from "../../context";
 import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
-import { useExplorerNotify } from "../../context/ExplorerToastContext";
+import { describeError } from "../../errors/messages";
 import { useExplorerKeyboard } from "../../hooks/useExplorerKeyboard";
 import { DetailsView } from "./DetailsView";
 import { ExplorerContextMenu } from "./ExplorerContextMenu";
@@ -34,7 +34,6 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
   const storeApi = useFinderStoreApi();
   const openFile = useFinderOpenFile();
   const operations = useExplorerOperations();
-  const notify = useExplorerNotify();
   // 为当前组件实例创建带缓存的 selector，避免每次渲染都生成新的列表数组
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
   // 订阅当前目录的元信息（加载状态、错误等）、搜索状态以及排序和筛选后的文件列表
@@ -52,19 +51,6 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
     lastValidItemsRef.current = rawItems;
   }
   const items = isSearchError ? lastValidItemsRef.current : rawItems;
-
-  // 搜索出错时通过容器内轻提示告知用户，不单独占用整个内容区
-  const lastNotifiedErrorRef = useRef<unknown>(null);
-  useEffect(() => {
-    if (!isSearchError || !search.error) {
-      lastNotifiedErrorRef.current = null;
-      return;
-    }
-    if (lastNotifiedErrorRef.current === search.error) return;
-    lastNotifiedErrorRef.current = search.error;
-    const message = search.error.message.trim() || "无法完成搜索";
-    notify("error", `搜索失败：${message}`);
-  }, [isSearchError, notify, search.error]);
 
   const emptyText =
     isSearchingMode && search.status === "done" ? "没有与搜索条件匹配的项。" : "此文件夹为空。";
@@ -110,14 +96,13 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
       </div>
     );
   } else if (directory?.error) {
-    const errorMessage = directory.error.message.trim() || "无法加载当前目录";
     body = (
       <div className="we:flex we:flex-1 we:flex-col we:items-center we:justify-center we:gap-3 we:p-6 we:text-center">
         <p
           role="alert"
           className="we:m-0 we:text-(length:--we-font-body-compact) we:text-we-secondary"
         >
-          目录加载失败：{errorMessage}
+          {describeError(directory.error, "list")}
         </p>
         <WinButton variant="standard" size="sm" onClick={handleRetry}>
           重试
@@ -177,9 +162,7 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
       onKeyDown={handleKeyDown}
       className="we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col we:outline-none"
     >
-      <ExplorerContextMenu items={items} onActivateItem={handleActivateItem}>
-        {body}
-      </ExplorerContextMenu>
+      <ExplorerContextMenu items={items} onActivateItem={handleActivateItem}>{body}</ExplorerContextMenu>
     </div>
   );
 }

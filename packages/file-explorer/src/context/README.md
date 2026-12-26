@@ -108,5 +108,6 @@ graph TD
 | :--- | :--- | :--- |
 | 与文件系统或列表计算相关的数据和操作 | `@win-explorer/core`（经 `FinderStoreContext` 读取） | 选中项、目录树展开状态、搜索词、剪贴板、排序与筛选 |
 | 只影响界面展示的交互状态 | `ExplorerViewContext`（或更近的局部组件） | 视图模式 `viewMode` |
-| 宿主传入的业务回调 | `ExplorerEventsContext` | `onOpenFile`，以及后续的 `onNavigate`、`onSelectionChange`、`onError` |
+| 宿主传入的业务回调 | `ExplorerEventsContext` | `onOpenFile`、`onSelectionChange`，以及后续的 `onNavigate` |
+| 错误上报与宿主 `onError` | `errors/ExplorerErrorContext`（`reportError`） | store 报错、操作失败、搜索失败、渲染出错 |
 | 纯样式与外观切换 | 根容器 `data-*` 属性（不走 Context） | `theme`、`material`、`density` |

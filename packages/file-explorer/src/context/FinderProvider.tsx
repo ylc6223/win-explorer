@@ -1,4 +1,4 @@
-import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
+import type { FileItem, FileSystemAdapter, FinderStoreOptions } from "@win-explorer/core";
 import type { ReactNode } from "react";
 import { ExplorerEventsProvider } from "./ExplorerEventsContext";
 import { type ExplorerViewMode, ExplorerViewProvider } from "./ExplorerViewContext";
@@ -19,6 +19,8 @@ export interface FinderProviderProps {
   onOpenFile?: (item: FileItem) => void;
   /** 选中项集合变化时的回调 */
   onSelectionChange?: (items: FileItem[]) => void;
+  /** store 报告的错误 */
+  onStoreError?: FinderStoreOptions["onError"];
   children: ReactNode;
 }
 
@@ -38,10 +40,11 @@ export function FinderProvider({
   onViewModeChange,
   onOpenFile,
   onSelectionChange,
+  onStoreError,
   children,
 }: FinderProviderProps) {
   return (
-    <FinderStoreProvider adapter={adapter} initialPath={initialPath}>
+    <FinderStoreProvider adapter={adapter} initialPath={initialPath} onError={onStoreError}>
       <ExplorerViewProvider
         viewMode={viewMode}
         defaultViewMode={defaultViewMode}

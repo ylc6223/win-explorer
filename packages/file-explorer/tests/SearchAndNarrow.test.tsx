@@ -142,7 +142,7 @@ describe("M4 第三批：外部驱动搜索框与窄屏命令栏溢出", () => {
     fireEvent.change(searchInput, { target: { value: "not-matched" } });
 
     await waitFor(() => {
-      expect(within(container).getByText(/搜索失败：搜索服务暂时不可用/)).toBeTruthy();
+      expect(within(container).getByText("搜索失败：请稍后重试")).toBeTruthy();
     });
     // 原目录列表保持完整，不变成空白报错页也不退化为本地筛选
     expect(within(container).getByText("readme.md")).toBeTruthy();

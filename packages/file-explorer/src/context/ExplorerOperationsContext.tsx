@@ -2,6 +2,7 @@ import {
   type ConflictResolution,
   DEFAULT_CONFIG,
   type FileItem,
+  FinderError,
   type FinderState,
   basename,
   dirname,
@@ -21,6 +22,8 @@ import {
   useState,
 } from "react";
 import type { PasteConflictRequest } from "../components/dialogs/ConflictResolutionDialog";
+import { useReportError } from "../errors/ExplorerErrorContext";
+import { asFinderError, describeErrorReason } from "../errors/messages";
 import { useExplorerNotify } from "./ExplorerToastContext";
 import { useFinderStoreApi } from "./FinderStoreContext";
 
@@ -74,11 +77,6 @@ function resolveTargets(state: FinderState, explicit?: readonly string[]): strin
   return [...state.selectedPaths];
 }
 
-function getErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message.trim()) return error.message;
-  return fallback;
-}
-
 /**
  * 统一管理命令栏、右键菜单、快捷键共用的文件操作闭环，
  * 并将“删除确认弹窗”“同名冲突弹窗”与“容器内轻提示”收口在独立边界内，
@@ -87,6 +85,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export function ExplorerOperationsProvider({ children }: { children: ReactNode }) {
   const storeApi = useFinderStoreApi();
   const notify = useExplorerNotify();
+  const reportError = useReportError();
 
   // ---- 删除确认弹窗边界 -----------------------------------------------------
   const [deleteDialogItems, setDeleteDialogItems] = useState<readonly FileItem[] | null>(null);
@@ -158,9 +157,13 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       latest.selectSingle(item.path);
       latest.startEditing(item.path);
     } catch (error) {
-      notify("error", `新建文件夹失败：${getErrorMessage(error, "请稍后重试")}`);
+      reportError(error, {
+        operation: "createDirectory",
+        locationId: state.currentLocationId,
+        paths: [state.currentPath],
+      });
     }
-  }, [notify, storeApi]);
+  }, [reportError, storeApi]);
 
   const createTextFile = useCallback(async () => {
     const state = storeApi.getState();
@@ -173,9 +176,13 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       latest.selectSingle(item.path);
       latest.startEditing(item.path);
     } catch (error) {
-      notify("error", `新建文本文档失败：${getErrorMessage(error, "请稍后重试")}`);
+      reportError(error, {
+        operation: "createFile",
+        locationId: state.currentLocationId,
+        paths: [state.currentPath],
+      });
     }
-  }, [notify, storeApi]);
+  }, [reportError, storeApi]);
 
   const startRename = useCallback(
     (targetPath?: string | null) => {
@@ -221,8 +228,7 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
         storeApi.getState().selectSingle(renamed.path);
         return { ok: true };
       } catch (error) {
-        const message = getErrorMessage(error, "重命名失败");
-        return { ok: false, error: message };
+        return { ok: false, error: describeErrorReason(asFinderError(error), "rename") };
       }
     },
     [storeApi]
@@ -259,28 +265,29 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       const confirmed = await openDeleteConfirm(items);
       if (!confirmed) return;
 
+      // 失败的条目已由 store 的 onError 统一报告，这里只提示成功的部分
       try {
         const result = await storeApi.getState().deleteItems(targets);
-        if (result.failed.length === 0) {
+        if (result.ok.length === 0) return;
+        if (result.failed.length > 0) {
+          notify("warning", `已删除 ${result.ok.length} 个项目，${result.failed.length} 个未能删除`);
+        } else {
           notify(
             "success",
             result.ok.length === 1
               ? `已删除“${items[0]?.name ?? ""}”`
               : `已删除 ${result.ok.length} 个项目`
           );
-        } else if (result.ok.length > 0) {
-          notify(
-            "warning",
-            `已删除 ${result.ok.length} 个项目，${result.failed.length} 个失败：${result.failed[0]?.error.message ?? ""}`
-          );
-        } else {
-          notify("error", `删除失败：${result.failed[0]?.error.message ?? "请稍后重试"}`);
         }
       } catch (error) {
-        notify("error", `删除失败：${getErrorMessage(error, "请稍后重试")}`);
+        reportError(error, {
+          operation: "delete",
+          locationId: state.currentLocationId,
+          paths: targets,
+        });
       }
     },
-    [notify, openDeleteConfirm, storeApi]
+    [notify, openDeleteConfirm, reportError, storeApi]
   );
 
   const copyItems = useCallback(
@@ -349,18 +356,20 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
         resolution = chosen;
       }
 
+      // 部分条目失败时 store 的 onError 已经报告，这里只处理整体抛出的错误（如跨位置粘贴）
       try {
-        const result = await storeApi
+        await storeApi
           .getState()
           .paste(dest, resolution ? { conflictResolution: resolution } : undefined);
-        if (result.failed.length > 0) {
-          notify("error", `粘贴失败：${result.failed[0]?.error.message ?? "请稍后重试"}`);
-        }
       } catch (error) {
-        notify("error", `粘贴失败：${getErrorMessage(error, "请稍后重试")}`);
+        reportError(error, {
+          operation: "paste",
+          locationId: latest.currentLocationId,
+          paths: clipboard.paths,
+        });
       }
     },
-    [notify, openConflictDialog, storeApi]
+    [openConflictDialog, reportError, storeApi]
   );
 
   const copyItemPaths = useCallback(
@@ -370,8 +379,13 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       if (targets.length === 0) return;
       const text = targets.map((p) => joinPath(p)).join("\n");
       const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
+      const context = {
+        operation: "copyPath" as const,
+        locationId: state.currentLocationId,
+        paths: targets,
+      };
       if (!clipboard?.writeText) {
-        notify("error", "复制文件地址失败：当前浏览器不允许访问系统剪贴板");
+        reportError(new FinderError("unsupported", "Clipboard API is unavailable"), context);
         return;
       }
       try {
@@ -380,11 +394,11 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
           "info",
           targets.length === 1 ? "已复制文件地址" : `已复制 ${targets.length} 个文件地址`
         );
-      } catch {
-        notify("error", "复制文件地址失败：无法写入系统剪贴板");
+      } catch (error) {
+        reportError(error, context);
       }
     },
-    [notify, storeApi]
+    [notify, reportError, storeApi]
   );
 
   const hasOpenDialog = Boolean(deleteDialogItems?.length) || Boolean(conflictRequest);

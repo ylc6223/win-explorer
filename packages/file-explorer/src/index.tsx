@@ -1,4 +1,4 @@
-import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
+import type { FileItem, FileSystemAdapter, FinderStoreOptions } from "@win-explorer/core";
 import {
   type MaterialPreset,
   type ThemePreset,
@@ -6,12 +6,20 @@ import {
   cn,
   useThemeTransitionGuard,
 } from "@win-explorer/ui";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useCallback, useRef } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
 import { ExplorerOperationsProvider, type ExplorerViewMode, FinderProvider } from "./context";
 import { ExplorerToastProvider } from "./context/ExplorerToastContext";
+import { ExplorerErrorBoundary } from "./errors/ExplorerErrorBoundary";
+import {
+  ExplorerErrorProvider,
+  type FileExplorerErrorHandler,
+  useReportError,
+} from "./errors/ExplorerErrorContext";
 
 export type { ExplorerViewMode } from "./context";
+export type { ExplorerErrorInfo, FileExplorerErrorHandler } from "./errors/ExplorerErrorContext";
+export type { ExplorerErrorOperation } from "./errors/messages";
 
 export type ExplorerDensity = "normal" | "compact";
 
@@ -36,6 +44,12 @@ export interface FileExplorerProps {
   onOpenFile?: (item: FileItem) => void;
   /** 选中项集合变化时触发 */
   onSelectionChange?: (items: FileItem[]) => void;
+  /**
+   * 出错时触发（读取目录、搜索、文件操作失败，以及组件内部渲染出错）。
+   * 第二个参数说明是哪个操作、哪个位置、哪些路径出错，并附带内置提示的中文文案；
+   * 返回 `false` 时不显示内置提示。
+   */
+  onError?: FileExplorerErrorHandler;
   /** 自定义外层类名 */
   className?: string;
   /** 可选的自定义主内容区；未传入时默认渲染内置文件视图 */
@@ -56,6 +70,7 @@ export function FileExplorer({
   density = "normal",
   onOpenFile,
   onSelectionChange,
+  onError,
   className,
   children,
 }: FileExplorerProps) {
@@ -74,22 +89,57 @@ export function FileExplorer({
       )}
     >
       <WinPortalProvider theme={theme}>
-        <FinderProvider
-          adapter={adapter}
-          initialPath={initialPath}
-          viewMode={viewMode}
-          defaultViewMode={defaultViewMode}
-          onViewModeChange={onViewModeChange}
-          onOpenFile={onOpenFile}
-          onSelectionChange={onSelectionChange}
-        >
-          <ExplorerToastProvider>
-            <ExplorerOperationsProvider>
-              <ExplorerLayout>{children}</ExplorerLayout>
-            </ExplorerOperationsProvider>
-          </ExplorerToastProvider>
-        </FinderProvider>
+        <ExplorerToastProvider>
+          <ExplorerErrorProvider onError={onError}>
+            <ExplorerInstance
+              adapter={adapter}
+              initialPath={initialPath}
+              viewMode={viewMode}
+              defaultViewMode={defaultViewMode}
+              onViewModeChange={onViewModeChange}
+              onOpenFile={onOpenFile}
+              onSelectionChange={onSelectionChange}
+            >
+              {children}
+            </ExplorerInstance>
+          </ExplorerErrorProvider>
+        </ExplorerToastProvider>
       </WinPortalProvider>
     </div>
+  );
+}
+
+type ExplorerInstanceProps = Pick<
+  FileExplorerProps,
+  | "adapter"
+  | "initialPath"
+  | "viewMode"
+  | "defaultViewMode"
+  | "onViewModeChange"
+  | "onOpenFile"
+  | "onSelectionChange"
+  | "children"
+>;
+
+/** 错误边界包住整个实例：点“重新加载”时连同 store 一起重建 */
+function ExplorerInstance({ children, ...props }: ExplorerInstanceProps) {
+  const reportError = useReportError();
+  const handleRenderError = useCallback(
+    (error: unknown) => reportError(error, { operation: "render", locationId: null, paths: [] }),
+    [reportError]
+  );
+  const handleStoreError = useCallback<NonNullable<FinderStoreOptions["onError"]>>(
+    (error, context) => reportError(error, context),
+    [reportError]
+  );
+
+  return (
+    <ExplorerErrorBoundary onRenderError={handleRenderError}>
+      <FinderProvider {...props} onStoreError={handleStoreError}>
+        <ExplorerOperationsProvider>
+          <ExplorerLayout>{children}</ExplorerLayout>
+        </ExplorerOperationsProvider>
+      </FinderProvider>
+    </ExplorerErrorBoundary>
   );
 }

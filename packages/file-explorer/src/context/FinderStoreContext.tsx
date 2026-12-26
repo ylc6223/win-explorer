@@ -2,6 +2,7 @@ import {
   type FileSystemAdapter,
   type FinderStore,
   type FinderStoreApi,
+  type FinderStoreOptions,
   createFinderStore,
 } from "@win-explorer/core";
 import {
@@ -19,6 +20,8 @@ export interface FinderStoreProviderProps {
   adapter: FileSystemAdapter;
   /** 首次挂载时的初始路径，默认为根目录 "/" */
   initialPath?: string;
+  /** store 报告的错误（读取目录、搜索、文件操作失败），始终调用最新传入的函数 */
+  onError?: FinderStoreOptions["onError"];
   children: ReactNode;
 }
 
@@ -42,9 +45,12 @@ function isDevEnvironment(): boolean {
 export function FinderStoreProvider({
   adapter,
   initialPath = "/",
+  onError,
   children,
 }: FinderStoreProviderProps) {
   const [initialAdapter] = useState(adapter);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
   const [store] = useState<FinderStoreApi>(() =>
     createFinderStore({
       adapter,
@@ -52,6 +58,7 @@ export function FinderStoreProvider({
       autoLoad: false,
       autoWatch: false,
       disposeAdapter: false,
+      onError: (error, context) => onErrorRef.current?.(error, context),
     })
   );
 

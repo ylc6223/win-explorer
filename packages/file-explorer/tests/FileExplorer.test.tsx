@@ -557,7 +557,7 @@ describe("FileExplorer 第三批：顶部导航栏、面包屑与列表边界状
 
     // 首次报错展示可读错误信息与重试按钮
     await waitFor(() => {
-      expect(within(container).getByRole("alert").textContent).toContain("服务器暂不可用");
+      expect(within(container).getByRole("alert").textContent).toBe("无法打开此文件夹：请稍后重试");
     });
     const retryBtn = within(container).getByRole("button", { name: "重试" });
     expect(retryBtn).toBeTruthy();
