@@ -3,8 +3,10 @@
  * 模拟业务方只导入少量 @win-explorer/ui 组件，用 esbuild 打包后检查产物里实际混进了哪些第三方包。
  * 用法：先执行 pnpm build，再执行 node scripts/check-ui-treeshake.mjs
  * 只导入 Win11 封装组件时，若产物中出现下列重型依赖，脚本以非零状态码退出。
+ * 同时检查产物里没有 `@win-explorer/ui/shadcn` 子路径的代码：主入口不再导出 shadcn 组件，
+ * 如果 Win11 封装层或 file-explorer 误从子路径引入，会把整份 shadcn 组件和依赖带进宿主。
  */
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -34,10 +36,45 @@ const FORBIDDEN = [
   "zod",
 ];
 
+/** Win11 封装层实际组合的 shadcn 基础组件，它们出现在产物里是正常的 */
+const WIN11_BASE_COMPONENTS = new Set([
+  "breadcrumb",
+  "button",
+  "context-menu",
+  "dialog",
+  "dropdown-menu",
+  "input",
+  "separator",
+  "tabs",
+]);
+
+/**
+ * 产物里来自 `packages/ui` 的 shadcn 组件（按源码文件判断）。
+ * 产物由 ui 的 dist 打包而来，组件代码会被 tsup 合进共享 chunk，所以靠 sourcemap 里的源文件名识别。
+ */
+function shadcnComponentsIn(outputs) {
+  const found = new Set();
+  for (const output of Object.values(outputs)) {
+    for (const [input, info] of Object.entries(output.inputs)) {
+      if (info.bytesInOutput === 0 || !input.includes("packages/ui/dist/")) continue;
+      const map = JSON.parse(readFileSync(join(root, `${input}.map`), "utf8"));
+      for (const source of map.sources) {
+        const match = source.match(/components\/ui\/([a-z-]+)\.tsx$/);
+        if (match && !WIN11_BASE_COMPONENTS.has(match[1])) found.add(match[1]);
+      }
+    }
+  }
+  return found;
+}
+
 const CASES = [
   {
     name: "只导入 WinButton",
     code: `import { WinButton } from "@win-explorer/ui"; console.log(WinButton);`,
+  },
+  {
+    name: "导入全部 Win11 封装组件",
+    code: `import * as ui from "@win-explorer/ui"; console.log(ui);`,
   },
   {
     name: "只导入 FileExplorer",
@@ -86,6 +123,7 @@ try {
       }
     }
     const leaked = FORBIDDEN.filter((name) => packages.has(name));
+    const shadcnLeaked = shadcnComponentsIn(result.metafile.outputs);
     console.log(`\n【${testCase.name}】产物 ${(bytes / 1024).toFixed(1)} KB（已压缩）`);
     console.log(`  打包进来的第三方包：${[...packages].sort().join(", ") || "无"}`);
     if (leaked.length > 0) {
@@ -93,6 +131,14 @@ try {
       console.log(`  ✗ 混入了不该出现的重型依赖：${leaked.join(", ")}`);
     } else {
       console.log("  ✓ 未混入重型依赖");
+    }
+    if (shadcnLeaked.size > 0) {
+      failed = true;
+      console.log(
+        `  ✗ 混入了 @win-explorer/ui/shadcn 子路径的组件：${[...shadcnLeaked].join(", ")}`
+      );
+    } else {
+      console.log("  ✓ 未混入 shadcn 子路径的组件");
     }
   }
 } finally {
