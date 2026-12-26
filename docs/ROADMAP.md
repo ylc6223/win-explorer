@@ -93,6 +93,7 @@
 | M3 能操作 | 已完成 | 右键菜单、命令栏、改名、新建、删除、复制粘贴都能用 | P1-3、P1-4、P1-6、P2-1 | [M3-operations.md](plans/M3-operations.md) | [M3-operations.md](acceptance/M3-operations.md) |
 | M4 导航完整 | 已完成 | 目录树、地址栏输入、面包屑下拉、搜索、窄屏都到位 | P1-1、P1-2 | [M4-navigation.md](plans/M4-navigation.md) | [M4-navigation.md](acceptance/M4-navigation.md) |
 | M4.1 窗口交互与自适应 | 进行中 | 拖动窗口边角调整大小，完善窄屏导航、侧栏和取消框选的行为 | 补充 | [M4.1-window-resize.md](plans/M4.1-window-resize.md) | [M4.1-window-resize.md](acceptance/M4.1-window-resize.md) |
+| M4.2 质量整改 | 进行中 | 修掉接管评审发现的缺陷，错误提示、文件名规则、命令各收拢成一处，理清 UI 包导出和样式体积 | 补充 | [M4.2-quality.md](plans/M4.2-quality.md) | [M4.2-quality.md](acceptance/M4.2-quality.md) |
 | M5 可嵌入业务 | 未开始 | 业务方能定制和接管，不写死任何业务 | P2-4 + 补充 | 待开工创建 | 待开工创建 |
 | M6 进阶功能 | 未开始 | 拖拽、上传、大目录、列宽调整等 | P2-3 + 补充 | 待开工创建 | 待开工创建 |
 
@@ -158,6 +159,23 @@
 - [x] 「补充」窄屏适配：命令栏溢出到“...”、搜索框变窄、侧栏可拖动调宽
 
 **完成标准**：交互对照清单“导航与搜索”部分全部通过；真组件对比页 `#/compare` 与 `pnpm visual:audit --scope m4` 核验 `05-navpane-deep`、`dark-05-navpane-deep`、`compact-05-navpane-deep`、`06-address-edit`、`07-breadcrumb-dropdown`、`13-narrow` 对齐，验收文档全部确认通过。
+
+### M4.2 质量整改（进行中）
+
+> **实施计划（日常进度唯一勾选处）**：[docs/plans/M4.2-quality.md](plans/M4.2-quality.md)
+> **验收文档（交付与验收标准）**：[docs/acceptance/M4.2-quality.md](acceptance/M4.2-quality.md)
+> **方案来源**：[docs/research/TAKEOVER-REVIEW.md](research/TAKEOVER-REVIEW.md) 第六、七节
+
+**做完后能做什么**：出错时只弹完整的中文提示，宿主能通过 `onError` 接管；新建和改名遵守同一套 Windows 文件名规则；命令栏、右键菜单、快捷键的同一个动作结果一致；只用 FileExplorer 的项目样式体积从 154 KB 降到约 56 KB；每次 PR 自动跑校验。
+
+- [ ] 修复评审列出的缺陷：复制地址误报成功、二进制写入损坏、弹提示时列表整体重新渲染
+- [ ] 错误只有一个出口，文案出自同一张表，宿主可用 `onError` 接管
+- [ ] 文件名规则只有一套，由 core 判定
+- [ ] 命令栏、右键菜单、快捷键共用一张命令表
+- [ ] shadcn 组件改从 `@win-explorer/ui/shadcn` 引入，样式拆成 `styles.css` 和 `shadcn.css`
+- [ ] GitHub Actions、统一测试配置、Apache-2.0 许可证（保留 shadcn/ui 的 MIT 声明）
+
+**完成标准**：验收文档全部确认通过；改动前后 M2～M4 端到端测试结果不变，`pnpm visual:audit --scope all` 的差异与整改前基本一致。M5 的 `onError`、多语言和自定义菜单直接复用这次做好的错误出口、文案表和命令表。
 
 ### M5 可嵌入业务
 
