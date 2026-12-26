@@ -106,7 +106,7 @@
 | 里程碑 | 状态 | 一句话目标 | 对应 Figma 分区 | 实施计划 | 验收文档 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | P1 骨架、核心浏览与基础操作 | 进行中 | 新包独立运行，支持窗口/内嵌双模式、磁盘与标签栏、5 种视图、预览面板与基础操作 | A、B（不含分栏）、C、D、I | [P1-foundation-browsing.md](plans/P1-foundation-browsing.md) | [P1-foundation-browsing.md](acceptance/P1-foundation-browsing.md) |
-| P2 分栏视图、目录操作与属性权限 | 未开始 | 补齐分栏视图、复制到/移动到弹窗、标签管理、打开方式和文件属性（常规/权限） | B（分栏）、E、F | 待开工创建 | 待开工创建 |
+| P2 分栏视图、目录操作与属性权限 | 进行中 | 补齐分栏视图、复制到/移动到弹窗、标签管理、打开方式和文件属性（常规/权限） | B（分栏）、E、F | [P2-columns-actions-properties.md](plans/P2-columns-actions-properties.md) | [P2-columns-actions-properties.md](acceptance/P2-columns-actions-properties.md) |
 | P3 传输列表、压缩解压与文件共享 | 未开始 | 补齐上传/下载/压缩后台传输列表、加压/解压弹窗、文件共享与共享下载演示页 | G、H | 待开工创建 | 待开工创建 |
 
 ### M1 能浏览（已完成）
