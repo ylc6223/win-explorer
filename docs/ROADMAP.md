@@ -44,7 +44,8 @@
 | :--- | :--- | :--- |
 | `packages/core`（`@win-explorer/core`） | 数据层 + 纯状态与命令层 | 纯 TS + Zustand（无 React/UI 依赖），包含 `FileSystemAdapter` 协议、内存文件系统、目录缓存、历史栈、多选、剪贴板、重命名草稿、树展开态、动作与快捷键匹配 |
 | `packages/ui`（`@win-explorer/ui`） | 视觉层（UI Kit） | 风格可切换的桌面级通用控件、CSS 变量主题与图标解析器；命名为 `ui` 而非 `win11-ui` 以预留多视觉预设扩展空间（V1 内置 Win11 浅/深色） |
-| `packages/file-explorer`（`@win-explorer/file-explorer`） | React 交互 Hook + 应用层 | 组合 `core` 与 `ui` 导出 `<FileExplorer />`；框选、慢速二次单击等纯 React 交互 Hook 先放在包内 `src/hooks/`，待有独立复用需求时再拆出 `packages/interactions` |
+| `packages/file-explorer`（`@win-explorer/file-explorer`） | React 交互 Hook + 应用层（Win11） | 组合 `core` 与 `ui` 导出 `<FileExplorer />`；框选、慢速二次单击等纯 React 交互 Hook 先放在包内 `src/hooks/`，待有独立复用需求时再拆出 `packages/interactions` |
+| `packages/luban-explorer`（`@win-explorer/luban-explorer`） | LUBAN 风格文件管理器 | 与 `packages/file-explorer` 并列且互不依赖；自带 `--luban-*` 变量与控件封装（`.le-root` 作用域），仅消费 `@win-explorer/core` 与 `@win-explorer/ui` 中只读的 `components/ui/` 基础件，规范见 [LUBAN-EXPLORER-SPEC.md](specs/LUBAN-EXPLORER-SPEC.md) |
 | `apps/playground` | 本地调试应用 | Vite 驱动的本地预览与交互验收环境 |
 | *(V3 预留)* `packages/window-manager` | 窗口层 | 浮动窗口管理器属于 V3 远期规划，待进入 V3 时按需新增 |
 
@@ -96,6 +97,17 @@
 | M4.2 质量整改 | 进行中 | 修掉接管评审发现的缺陷，错误提示、文件名规则、命令各收拢成一处，理清 UI 包导出和样式体积 | 补充 | [M4.2-quality.md](plans/M4.2-quality.md) | [M4.2-quality.md](acceptance/M4.2-quality.md) |
 | M5 可嵌入业务 | 未开始 | 业务方能定制和接管，不写死任何业务 | P2-4 + 补充 | 待开工创建 | 待开工创建 |
 | M6 进阶功能 | 未开始 | 拖拽、上传、大目录、列宽调整等 | P2-3 + 补充 | 待开工创建 | 待开工创建 |
+
+### LUBAN 版文件管理里程碑（P1 ~ P3）
+
+> 与 Win11 主线（M1 ~ M6）并行推进，使用独立编号 `P1` ~ `P3`；LUBAN 风格控件放在 `packages/ui/src/components/luban/`（与 `win11/` 同级，独立导出 `@win-explorer/ui/luban`），文件管理器包 `packages/luban-explorer` 与 `packages/file-explorer` 完全对称。架构与扩展协议见 [docs/specs/LUBAN-EXPLORER-SPEC.md](specs/LUBAN-EXPLORER-SPEC.md)，产品设计稿整理说明见 [docs/specs/PRODUCT-FIGMA.md](specs/PRODUCT-FIGMA.md)。  
+> **验收说明**：LUBAN 版不做 `#/compare` 叠图对比页与 `pnpm visual:audit` 像素基准图检查，改为 Playground 功能验收 + 对照 Figma 产品稿人工视觉核对 + 工程四项校验。
+
+| 里程碑 | 状态 | 一句话目标 | 对应 Figma 分区 | 实施计划 | 验收文档 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| P1 骨架、核心浏览与基础操作 | 进行中 | 新包独立运行，支持窗口/内嵌双模式、磁盘与标签栏、5 种视图、预览面板与基础操作 | A、B（不含分栏）、C、D、I | [P1-foundation-browsing.md](plans/P1-foundation-browsing.md) | [P1-foundation-browsing.md](acceptance/P1-foundation-browsing.md) |
+| P2 分栏视图、目录操作与属性权限 | 未开始 | 补齐分栏视图、复制到/移动到弹窗、标签管理、打开方式和文件属性（常规/权限） | B（分栏）、E、F | 待开工创建 | 待开工创建 |
+| P3 传输列表、压缩解压与文件共享 | 未开始 | 补齐上传/下载/压缩后台传输列表、加压/解压弹窗、文件共享与共享下载演示页 | G、H | 待开工创建 | 待开工创建 |
 
 ### M1 能浏览（已完成）
 
