@@ -38,6 +38,7 @@ win-explorer/
 ### 2. 三层 UI 组件分层（强制执行）
 1. **第 1 层：shadcn/ui v4 基础组件层（`packages/ui/src/components/ui/`）—— 绝对只读，严禁直接修改**
    - 这一层只负责基础结构、Radix ARIA 无障碍与焦点管理，保持与官方 CLI 同步，避免升级冲突。
+   - **全量集成是刻意设计**：`@win-explorer/ui` 是给其他项目使用的公共包，必须保留 shadcn/ui 全部组件及其依赖，即使当前只用到其中一部分。不得以“未使用”为由删除组件或其依赖；按需加载通过导出路径与样式拆分解决（见 [接管评审第五批](docs/research/TAKEOVER-REVIEW.md#第五批ui-kit-收尾方案已确认)）。
 2. **第 2 层：Win11 UI Kit 封装层（`packages/ui/src/components/win11/`）—— 组合基础组件，整理高频控件**
    - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 基础组件**实现，统一从 `@win-explorer/ui` 导出。
    - 按实际业务需要渐进封装，不提前堆砌未使用的空壳组件。

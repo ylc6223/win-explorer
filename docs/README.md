@@ -68,6 +68,7 @@
 - [CODE-QUALITY-REVIEW-M3.md](./research/CODE-QUALITY-REVIEW-M3.md)：M3 阶段三包代码质量深度审查清单。
 - [MARQUEE-FPS-ANALYSIS.md](./research/MARQUEE-FPS-ANALYSIS.md)：框选与滚动帧率排查及优化记录。
 - [EXPLORER-PERFORMANCE-AUTOMATION.md](./research/EXPLORER-PERFORMANCE-AUTOMATION.md)：流畅度自动化测试执行说明。
+- [TAKEOVER-REVIEW.md](./research/TAKEOVER-REVIEW.md)：2026-12 项目接管评审，包含问题清单、三类“多套实现”的统一方案与分批整改计划（M4.2 质量整改的依据）。
 
 ### `measurements/`（Windows 11 实测基准）
 
