@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { ComparePage } from "./pages/ComparePage";
 import { ExplorerPage } from "./pages/ExplorerPage";
 import { IconsPage } from "./pages/IconsPage";
+import { LubanComparePage } from "./pages/LubanComparePage";
 import { LubanEmbedPage } from "./pages/LubanEmbedPage";
 import { LubanExplorerPage } from "./pages/LubanExplorerPage";
 import { MeasurePage } from "./pages/MeasurePage";
@@ -49,6 +50,12 @@ export const DEMO_ROUTES: DemoRoute[] = [
     component: LubanEmbedPage,
   },
   {
+    path: "/luban-compare",
+    title: "LubanFileExplorer（Figma 视觉对比）",
+    description: "对照 Figma 1× 基准截图进行左右分栏或叠图对比，支持自动化视觉体检。",
+    component: LubanComparePage,
+  },
+  {
     path: "/tokens",
     title: "主题令牌",
     description: "浅色/深色主题的颜色、描边与圆角令牌。",
@@ -75,7 +82,7 @@ export const DEMO_ROUTES: DemoRoute[] = [
 ];
 
 export function readHashPath(): string {
-  const raw = window.location.hash.replace(/^#/, "");
+  const raw = window.location.hash.replace(/^#/, "").split("?")[0] ?? "";
   if (!raw || raw === "/") return "/";
   return raw.startsWith("/") ? raw : `/${raw}`;
 }

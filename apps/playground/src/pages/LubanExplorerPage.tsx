@@ -1,4 +1,5 @@
 import { LubanFileExplorer } from "@win-explorer/luban-explorer";
+import { LubanIcon } from "@win-explorer/ui/luban";
 import { useMemo, useState } from "react";
 import { createLubanDemoAdapters } from "../data/lubanMockData";
 
@@ -44,6 +45,7 @@ export function LubanExplorerPage() {
             defaultPreviewOpen
             primaryAction={{
               label: "WebApp Pro",
+              icon: <LubanIcon name="webapp" size={20} />,
               onClick: ({ currentPath, selectedItems }) => {
                 setNotice(
                   `已点击 WebApp Pro：路径 ${currentPath}，已选 ${selectedItems.length} 项`
