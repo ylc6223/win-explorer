@@ -1,7 +1,8 @@
-import { WinToastViewport, cn } from "@win-explorer/ui";
+import { cn } from "@win-explorer/ui";
 import { type KeyboardEvent, type ReactNode, useCallback, useRef } from "react";
 import { useFinderStoreApi } from "../context";
 import { useExplorerOperations } from "../context/ExplorerOperationsContext";
+import { ExplorerToastViewport } from "../context/ExplorerToastContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
 import {
   DEFAULT_SIDEBAR_WIDTH,
@@ -41,8 +42,6 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
     conflictRequest,
     resolveConflictDialog,
     cancelConflictDialog,
-    toasts,
-    dismissToast,
   } = useExplorerOperations();
 
   const focusContentImmediately = useCallback(() => {
@@ -167,7 +166,7 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
           onCancel={cancelConflictDialog}
           onCloseAutoFocus={focusContentImmediately}
         />
-        <WinToastViewport items={toasts} onDismiss={dismissToast} />
+        <ExplorerToastViewport />
       </div>
     </ExplorerActiveContext.Provider>
   );

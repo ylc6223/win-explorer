@@ -34,7 +34,7 @@ import {
   useState,
 } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
-import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
+import { useExplorerNotify } from "../../context/ExplorerToastContext";
 
 const DROPDOWN_SORT = { column: "name", direction: "ascending" } as const;
 
@@ -143,7 +143,7 @@ function BreadcrumbChevronMenu({
  */
 export function AddressBar({ ref, onRestoreFocus, className }: AddressBarProps) {
   const storeApi = useFinderStoreApi();
-  const { notify } = useExplorerOperations();
+  const notify = useExplorerNotify();
   const breadcrumbs = useFinderStore((s) => selectBreadcrumbs(s));
   const currentPath = useFinderStore((s) => s.currentPath);
 

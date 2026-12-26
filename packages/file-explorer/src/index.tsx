@@ -9,6 +9,7 @@ import {
 import { type ReactNode, useRef } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
 import { ExplorerOperationsProvider, type ExplorerViewMode, FinderProvider } from "./context";
+import { ExplorerToastProvider } from "./context/ExplorerToastContext";
 
 export type { ExplorerViewMode } from "./context";
 
@@ -82,9 +83,11 @@ export function FileExplorer({
           onOpenFile={onOpenFile}
           onSelectionChange={onSelectionChange}
         >
-          <ExplorerOperationsProvider>
-            <ExplorerLayout>{children}</ExplorerLayout>
-          </ExplorerOperationsProvider>
+          <ExplorerToastProvider>
+            <ExplorerOperationsProvider>
+              <ExplorerLayout>{children}</ExplorerLayout>
+            </ExplorerOperationsProvider>
+          </ExplorerToastProvider>
         </FinderProvider>
       </WinPortalProvider>
     </div>

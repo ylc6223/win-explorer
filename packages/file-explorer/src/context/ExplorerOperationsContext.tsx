@@ -11,21 +11,18 @@ import {
   uniqueName,
   validateWindowsName,
 } from "@win-explorer/core";
-import type { WinToastMessage, WinToastTone } from "@win-explorer/ui";
 import {
   type ReactNode,
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import type { PasteConflictRequest } from "../components/dialogs/ConflictResolutionDialog";
+import { useExplorerNotify } from "./ExplorerToastContext";
 import { useFinderStoreApi } from "./FinderStoreContext";
-
-const TOAST_DURATION_MS = 3500;
 
 export interface RenameCommitResult {
   ok: boolean;
@@ -63,10 +60,6 @@ export interface ExplorerOperationsValue {
   conflictRequest: PasteConflictRequest | null;
   resolveConflictDialog: (resolution: ConflictResolution) => void;
   cancelConflictDialog: () => void;
-  /** 容器内轻提示列表与控制方法 */
-  toasts: readonly WinToastMessage[];
-  notify: (tone: WinToastTone, message: string) => void;
-  dismissToast: (id: string) => void;
 }
 
 const ExplorerOperationsContext = createContext<ExplorerOperationsValue | null>(null);
@@ -93,41 +86,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
  */
 export function ExplorerOperationsProvider({ children }: { children: ReactNode }) {
   const storeApi = useFinderStoreApi();
-
-  // ---- 容器内轻提示队列（挂载于 .we-root 内部，不污染宿主） ----------------
-  const [toasts, setToasts] = useState<WinToastMessage[]>([]);
-  const toastSeqRef = useRef(0);
-  const toastTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-
-  const dismissToast = useCallback((id: string) => {
-    const timer = toastTimersRef.current.get(id);
-    if (timer) {
-      clearTimeout(timer);
-      toastTimersRef.current.delete(id);
-    }
-    setToasts((prev) => prev.filter((item) => item.id !== id));
-  }, []);
-
-  const notify = useCallback(
-    (tone: WinToastTone, message: string) => {
-      const id = `toast-${++toastSeqRef.current}`;
-      setToasts((prev) => [...prev.slice(-2), { id, tone, message }]);
-      const timer = setTimeout(() => {
-        dismissToast(id);
-      }, TOAST_DURATION_MS);
-      toastTimersRef.current.set(id, timer);
-    },
-    [dismissToast]
-  );
-
-  useEffect(() => {
-    return () => {
-      for (const timer of toastTimersRef.current.values()) {
-        clearTimeout(timer);
-      }
-      toastTimersRef.current.clear();
-    };
-  }, []);
+  const notify = useExplorerNotify();
 
   // ---- 删除确认弹窗边界 -----------------------------------------------------
   const [deleteDialogItems, setDeleteDialogItems] = useState<readonly FileItem[] | null>(null);
@@ -410,16 +369,19 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       const targets = resolveTargets(state, targetPaths);
       if (targets.length === 0) return;
       const text = targets.map((p) => joinPath(p)).join("\n");
+      const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
+      if (!clipboard?.writeText) {
+        notify("error", "复制文件地址失败：当前浏览器不允许访问系统剪贴板");
+        return;
+      }
       try {
-        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(text);
-        }
+        await clipboard.writeText(text);
         notify(
           "info",
           targets.length === 1 ? "已复制文件地址" : `已复制 ${targets.length} 个文件地址`
         );
       } catch {
-        notify("error", "无法写入系统剪贴板");
+        notify("error", "复制文件地址失败：无法写入系统剪贴板");
       }
     },
     [notify, storeApi]
@@ -446,9 +408,6 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       conflictRequest,
       resolveConflictDialog,
       cancelConflictDialog,
-      toasts,
-      notify,
-      dismissToast,
     }),
     [
       createFolder,
@@ -468,9 +427,6 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       conflictRequest,
       resolveConflictDialog,
       cancelConflictDialog,
-      toasts,
-      notify,
-      dismissToast,
     ]
   );
 

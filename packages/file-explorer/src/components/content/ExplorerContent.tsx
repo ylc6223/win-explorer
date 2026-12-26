@@ -8,6 +8,7 @@ import {
   useFinderViewMode,
 } from "../../context";
 import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
+import { useExplorerNotify } from "../../context/ExplorerToastContext";
 import { useExplorerKeyboard } from "../../hooks/useExplorerKeyboard";
 import { DetailsView } from "./DetailsView";
 import { ExplorerContextMenu } from "./ExplorerContextMenu";
@@ -33,6 +34,7 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
   const storeApi = useFinderStoreApi();
   const openFile = useFinderOpenFile();
   const operations = useExplorerOperations();
+  const notify = useExplorerNotify();
   // 为当前组件实例创建带缓存的 selector，避免每次渲染都生成新的列表数组
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
   // 订阅当前目录的元信息（加载状态、错误等）、搜索状态以及排序和筛选后的文件列表
@@ -61,8 +63,8 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
     if (lastNotifiedErrorRef.current === search.error) return;
     lastNotifiedErrorRef.current = search.error;
     const message = search.error.message.trim() || "无法完成搜索";
-    operations.notify("error", `搜索失败：${message}`);
-  }, [isSearchError, operations, search.error]);
+    notify("error", `搜索失败：${message}`);
+  }, [isSearchError, notify, search.error]);
 
   const emptyText =
     isSearchingMode && search.status === "done" ? "没有与搜索条件匹配的项。" : "此文件夹为空。";
