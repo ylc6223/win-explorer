@@ -39,3 +39,12 @@ pnpm check:write    # 自动修复 Biome 规范与格式问题
 
 - 交互对照：[daedalOS](https://github.com/DustinBrett/daedalOS)、`vite-file-explorer`（只读参考仓库放在本地 `reference/` 目录，不纳入版本控制）
 - 视觉与资源参考：`Win11React`、真实 Windows 11
+
+## 许可证
+
+本项目使用 [Apache License 2.0](LICENSE)。其中有两部分来自其他开源项目，并保留了它们的原始许可声明：
+
+- `packages/core` 改编自 [react-finder](https://github.com/marimo-team/react-finder)（Apache-2.0），见 [NOTICE-react-finder.txt](packages/core/NOTICE-react-finder.txt)。
+- `packages/ui/src/components/ui/` 等基础组件来自 [shadcn/ui](https://github.com/shadcn-ui/ui)（MIT），见 [LICENSE-shadcn.txt](packages/ui/LICENSE-shadcn.txt)。
+
+三个库目前都标记为 `private: true`，正式发布前不会推到 npm。

@@ -1,6 +1,8 @@
 {
   "name": "@win-explorer/ui",
   "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "sideEffects": ["*.css"],
   "main": "./dist/index.js",
@@ -19,7 +21,7 @@
     "./shadcn.css": "./dist/shadcn.css",
     "./tokens-theme.css": "./dist/tokens-theme.css"
   },
-  "files": ["dist"],
+  "files": ["dist", "LICENSE-shadcn.txt"],
   "scripts": {
     "build": "tsup && tailwindcss -i src/styles/theme.css -o dist/styles.css --minify && tailwindcss -i src/styles/shadcn.css -o dist/shadcn.css --minify && node -e \"require('node:fs').copyFileSync('src/styles/tokens-theme.css','dist/tokens-theme.css')\"",
     "typecheck": "tsc --noEmit",

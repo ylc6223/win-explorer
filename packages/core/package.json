@@ -1,6 +1,8 @@
 {
   "name": "@win-explorer/core",
   "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -16,7 +18,7 @@
       "import": "./dist/memory.js"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "NOTICE-react-finder.txt"],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
