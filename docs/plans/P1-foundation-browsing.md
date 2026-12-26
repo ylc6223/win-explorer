@@ -36,8 +36,8 @@
 
 ## 第四批：核心交互、基础文件操作与 Playground 双场景接入（对应 P1-7）
 
-- [ ] **4.1 拷贝并适配交互 Hooks**：将 `packages/file-explorer` 的 `hooks/useExplorerKeyboard.ts`、`hooks/useMarqueeSelection.ts`、`hooks/useSlowRenameClick.ts` 复制到新包 `src/hooks/`，适配五种视图的容器选择器与键盘移动逻辑，确保快捷键仅在组件获焦时生效。
-- [ ] **4.2 实现基础菜单、重命名与弹窗**：完成 `InlineRenameInput`（默认选中主干不含扩展名、非法名与重名校验）、`ExplorerContextMenu`（条目与空白处两套 LUBAN 风格右键菜单，含防溢出）、`DeleteConfirmDialog`、`ConflictResolutionDialog` 和 `LubanToast` 轻提示。
-- [ ] **4.3 导出主组件 `<LubanFileExplorer />`**：在 `src/index.tsx` 完善对外导出（主组件、Props 类型与扩展协议类型），不暴露内部 Store Hook。
-- [ ] **4.4 在 Playground 接入独立窗口与内嵌演示页**：新增 `apps/playground/src/pages/LubanExplorerPage.tsx`（`#/luban-explorer`，含 Mock 磁盘/标签/隐藏文件/分辨率数据、`primaryAction` 演示“WebApp Pro”及双实例隔离测试区域）和 `apps/playground/src/pages/LubanEmbedPage.tsx`（`#/luban-embed`，模拟“调度系统——文件管理”内嵌框架），并在 `apps/playground/src/routes.ts` 注册入口。
-- [ ] **4.5 全量校验与 P1 验收准备**：补充关键交互单元测试，完整跑通 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`，逐项自查 `docs/acceptance/P1-foundation-browsing.md` 与 Figma A/B/C/D/I 分区后交由用户确认验收。
+- [x] **4.1 拷贝并适配交互 Hooks**：将 `packages/file-explorer` 的 `hooks/useExplorerKeyboard.ts`、`hooks/useMarqueeSelection.ts`、`hooks/useSlowRenameClick.ts` 复制到新包 `src/hooks/`，适配五种视图的容器选择器与键盘移动逻辑，确保快捷键仅在组件获焦时生效。
+- [x] **4.2 实现基础菜单、重命名与弹窗**：完成 `InlineRenameInput`（默认选中主干不含扩展名、非法名与重名校验）、`ExplorerContextMenu`（条目与空白处两套 LUBAN 风格右键菜单，含防溢出）、`DeleteConfirmDialog`、`ConflictResolutionDialog` 和 `LubanToast` 轻提示。
+- [x] **4.3 导出主组件 `<LubanFileExplorer />`**：在 `src/index.tsx` 完善对外导出（主组件、Props 类型与扩展协议类型），不暴露内部 Store Hook。
+- [x] **4.4 在 Playground 接入独立窗口与内嵌演示页**：新增 `apps/playground/src/pages/LubanExplorerPage.tsx`（`#/luban-explorer`，含 Mock 磁盘/标签/隐藏文件/分辨率数据、`primaryAction` 演示“WebApp Pro”及双实例隔离测试区域）和 `apps/playground/src/pages/LubanEmbedPage.tsx`（`#/luban-embed`，模拟“调度系统——文件管理”内嵌框架），并在 `apps/playground/src/routes.ts` 注册入口。
+- [x] **4.5 全量校验与 P1 验收准备**：补充关键交互单元测试，完整跑通 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`，逐项自查 `docs/acceptance/P1-foundation-browsing.md` 与 Figma A/B/C/D/I 分区后交由用户确认验收。

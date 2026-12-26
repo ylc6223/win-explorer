@@ -24,6 +24,7 @@ import type {
 import { useCommandTable } from "../commands/useCommandTable";
 import { useReportError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
+import { useFinderOpenFile } from "./ExplorerEventsContext";
 import { useExplorerNotify } from "./ExplorerToastContext";
 import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
 
@@ -96,8 +97,13 @@ export function ExplorerOperationsProvider({
   const storeApi = useFinderStoreApi();
   const notify = useExplorerNotify();
   const reportError = useReportError();
-  const configRef = useRef(config);
-  configRef.current = config;
+  const openFile = useFinderOpenFile();
+  const mergedConfig = useMemo<FinderConfig>(
+    () => ({ ...config, onOpen: config.onOpen ?? openFile }),
+    [config, openFile]
+  );
+  const configRef = useRef(mergedConfig);
+  configRef.current = mergedConfig;
 
   const deleteDialog = usePendingAnswer<readonly FileItem[], boolean>(false);
   const conflictDialog = usePendingAnswer<PasteConflictRequest, ConflictResolution | null>(null);
@@ -107,6 +113,7 @@ export function ExplorerOperationsProvider({
     configRef,
     notify,
     reportError,
+    openFile,
     confirmDelete: deleteDialog.ask,
     resolveConflicts: conflictDialog.ask,
   });
@@ -134,8 +141,8 @@ export function ExplorerOperationsProvider({
   }, [storeApi]);
 
   const commandsValue = useMemo<ExplorerCommandsValue>(
-    () => ({ commands, config, commitRename, cancelRename }),
-    [commands, config, commitRename, cancelRename]
+    () => ({ commands, config: mergedConfig, commitRename, cancelRename }),
+    [commands, mergedConfig, commitRename, cancelRename]
   );
 
   const { answer: answerDelete } = deleteDialog;

@@ -3,6 +3,8 @@ import type { ComponentType } from "react";
 import { ComparePage } from "./pages/ComparePage";
 import { ExplorerPage } from "./pages/ExplorerPage";
 import { IconsPage } from "./pages/IconsPage";
+import { LubanEmbedPage } from "./pages/LubanEmbedPage";
+import { LubanExplorerPage } from "./pages/LubanExplorerPage";
 import { MeasurePage } from "./pages/MeasurePage";
 import { TokensPage } from "./pages/TokensPage";
 
@@ -33,6 +35,18 @@ export const DEMO_ROUTES: DemoRoute[] = [
     title: "FileExplorer",
     description: "使用内置演示数据的文件管理器。",
     component: ExplorerPage,
+  },
+  {
+    path: "/luban-explorer",
+    title: "LubanFileExplorer（独立窗口）",
+    description: "LUBAN 版独立窗口模式、磁盘与标签侧栏、五种视图、预览面板与双实例隔离验证。",
+    component: LubanExplorerPage,
+  },
+  {
+    path: "/luban-embed",
+    title: "LubanFileExplorer（网页内嵌）",
+    description: "模拟“调度系统——文件管理”内嵌框架效果，隐藏标题栏且默认收起侧边栏。",
+    component: LubanEmbedPage,
   },
   {
     path: "/tokens",

@@ -12,6 +12,8 @@ import {
 import type { LubanPrimaryAction } from "../types";
 import { CommandBar } from "./command-bar/CommandBar";
 import { ExplorerContent } from "./content/ExplorerContent";
+import { ConflictResolutionDialog } from "./dialogs/ConflictResolutionDialog";
+import { DeleteConfirmDialog } from "./dialogs/DeleteConfirmDialog";
 import type { AddressBarHandle } from "./navigation/AddressBar";
 import { NavigationBar } from "./navigation/NavigationBar";
 import type { SearchBoxHandle } from "./navigation/SearchBox";
@@ -49,7 +51,15 @@ export function LubanExplorerLayout({
   const searchBoxRef = useRef<SearchBoxHandle>(null);
   const storeApi = useFinderStoreApi();
   const { layoutMode, sidebarOpen, previewOpen } = useLubanView();
-  const { hasOpenDialog } = useExplorerDialogs();
+  const {
+    hasOpenDialog,
+    deleteDialogItems,
+    confirmDeleteDialog,
+    cancelDeleteDialog,
+    conflictRequest,
+    resolveConflictDialog,
+    cancelConflictDialog,
+  } = useExplorerDialogs();
 
   const focusContentImmediately = useCallback(() => {
     contentRef.current?.focus({ preventScroll: true });
@@ -173,6 +183,18 @@ export function LubanExplorerLayout({
           </div>
         </div>
 
+        <DeleteConfirmDialog
+          items={deleteDialogItems}
+          onConfirm={confirmDeleteDialog}
+          onCancel={cancelDeleteDialog}
+          onCloseAutoFocus={focusContentImmediately}
+        />
+        <ConflictResolutionDialog
+          request={conflictRequest}
+          onResolve={resolveConflictDialog}
+          onCancel={cancelConflictDialog}
+          onCloseAutoFocus={focusContentImmediately}
+        />
         <ExplorerToastViewport />
       </div>
     </ExplorerActiveContext.Provider>

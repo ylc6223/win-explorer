@@ -13,6 +13,7 @@
   "dependencies": {
     "@win-explorer/core": "workspace:*",
     "@win-explorer/file-explorer": "workspace:*",
+    "@win-explorer/luban-explorer": "workspace:*",
     "@win-explorer/ui": "workspace:*",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

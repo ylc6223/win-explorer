@@ -7,8 +7,11 @@ import {
 import { LubanButton } from "@win-explorer/ui/luban";
 import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import { useFinderOpenFile, useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
+import { useExplorerCommands, useExplorerDialogs } from "../../context/ExplorerOperationsContext";
 import { describeError } from "../../errors/messages";
+import { useExplorerKeyboard } from "../../hooks/useExplorerKeyboard";
 import { DetailsView } from "./DetailsView";
+import { ExplorerContextMenu } from "./ExplorerContextMenu";
 import { LargeIconsView } from "./LargeIconsView";
 import { ListView } from "./ListView";
 import { MediumIconsView } from "./MediumIconsView";
@@ -35,6 +38,8 @@ export function ExplorerContent({
   const contentRef = containerRef ?? localRef;
   const storeApi = useFinderStoreApi();
   const openFile = useFinderOpenFile();
+  const { commands, config } = useExplorerCommands();
+  const { hasOpenDialog } = useExplorerDialogs();
   const { viewMode, activeTagId, setActiveTagId, tagFilterState, refreshActiveTag } =
     useLubanView();
 
@@ -91,6 +96,16 @@ export function ExplorerContent({
     }
     void storeApi.getState().refresh();
   }, [isTagMode, refreshActiveTag, storeApi]);
+
+  const handleKeyDown = useExplorerKeyboard({
+    containerRef: contentRef,
+    storeApi,
+    items,
+    viewMode,
+    commands,
+    shortcuts: config.shortcuts,
+    hasOpenDialog,
+  });
 
   let body: ReactNode;
 
@@ -204,9 +219,10 @@ export function ExplorerContent({
       data-view-mode={viewMode}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: 主内容区需要可聚焦以承接键盘导航与焦点还原
       tabIndex={0}
+      onKeyDown={handleKeyDown}
       className="le:flex le:min-h-0 le:min-w-0 le:flex-1 le:flex-col le:outline-none"
     >
-      {body}
+      <ExplorerContextMenu items={items}>{body}</ExplorerContextMenu>
     </div>
   );
 }

@@ -23,6 +23,7 @@ export interface CommandTableDeps {
   configRef: MutableRefObject<FinderConfig>;
   notify: ExplorerNotify;
   reportError: ReportError;
+  openFile: (item: FileItem) => void;
   confirmDelete: (items: readonly FileItem[]) => Promise<boolean>;
   resolveConflicts: (request: PasteConflictRequest) => Promise<ConflictResolution | null>;
 }
@@ -44,6 +45,7 @@ export function useCommandTable({
   configRef,
   notify,
   reportError,
+  openFile,
   confirmDelete,
   resolveConflicts,
 }: CommandTableDeps): ExplorerCommandTable {
@@ -82,7 +84,22 @@ export function useCommandTable({
       forward: passthrough("forward"),
       up: passthrough("up"),
       refresh: passthrough("refresh"),
-      open: passthrough("open"),
+      open: {
+        isEnabled: finderActions.open.isEnabled,
+        run: (ctx) => {
+          if (!enabled("open", ctx)) return;
+          const state = storeApi.getState();
+          const targets = actionTargets(state, ctx);
+          const firstPath = targets[0];
+          if (!firstPath) return;
+          const item = selectItem(state, firstPath);
+          if (!item) return;
+          if (item.kind === "directory") {
+            return state.navigate(item.path);
+          }
+          openFile(item);
+        },
+      },
       newFile: createThenRename("newFile"),
       newFolder: createThenRename("newFolder"),
       rename: passthrough("rename"),
@@ -189,5 +206,5 @@ export function useCommandTable({
         },
       },
     };
-  }, [configRef, confirmDelete, notify, reportError, resolveConflicts, storeApi]);
+  }, [configRef, confirmDelete, notify, openFile, reportError, resolveConflicts, storeApi]);
 }

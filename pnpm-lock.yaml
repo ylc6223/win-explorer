@@ -56,6 +56,9 @@ importers:
       '@win-explorer/file-explorer':
         specifier: workspace:*
         version: link:../../packages/file-explorer
+      '@win-explorer/luban-explorer':
+        specifier: workspace:*
+        version: link:../../packages/luban-explorer
       '@win-explorer/ui':
         specifier: workspace:*
         version: link:../../packages/ui
