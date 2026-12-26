@@ -179,8 +179,10 @@ sequenceDiagram
 | [FinderProvider.tsx](../packages/file-explorer/src/context/FinderProvider.tsx) | 上下文统一入口 | 组合 `FinderStoreProvider`、`ExplorerViewProvider` 与 `ExplorerEventsProvider` | M5：配合业务配置扩展参数 |
 | [FinderStoreContext.tsx](../packages/file-explorer/src/context/FinderStoreContext.tsx) | 核心数据上下文 | 为每个实例创建独立的 store、严格模式下安全释放资源，提供 `useFinderStoreApi` 和 `useFinderStore` | 保持只放稳定的 store 引用，不混入界面状态 |
 | [ExplorerViewContext.tsx](../packages/file-explorer/src/context/ExplorerViewContext.tsx) | 视图模式上下文 | 管理受控/非受控的 `viewMode`，提供 `useFinderViewMode` | M5：按需扩展视图配置 |
-| [ExplorerEventsContext.tsx](../packages/file-explorer/src/context/ExplorerEventsContext.tsx) | 外部事件上下文 | 承接 `onOpenFile` 与 `onSelectionChange` 回调并保持引用稳定 | M5：补充 `onNavigate`、`onError` 等业务事件 |
-| [ExplorerOperationsContext.tsx](../packages/file-explorer/src/context/ExplorerOperationsContext.tsx) | 操作编排上下文 | 统一管理新建、重命名、复制/剪切/粘贴、删除、复制路径，以及确认弹窗和 Toast 队列 | M5：支持业务方接管确认弹窗或扩展自定义动作 |
+| [ExplorerEventsContext.tsx](../packages/file-explorer/src/context/ExplorerEventsContext.tsx) | 外部事件上下文 | 承接 `onOpenFile` 与 `onSelectionChange` 回调并保持引用稳定 | M5：补充 `onNavigate` 等业务事件 |
+| [ExplorerOperationsContext.tsx](../packages/file-explorer/src/context/ExplorerOperationsContext.tsx) | 操作编排上下文 | 统一管理新建、重命名、复制/剪切/粘贴、删除、复制路径，以及确认弹窗 | M5：支持业务方接管确认弹窗或扩展自定义动作 |
+| [ExplorerToastContext.tsx](../packages/file-explorer/src/context/ExplorerToastContext.tsx) | 轻提示上下文 | 维护容器内提示队列。弹提示的 `notify` 和提示列表分成两个 Context，弹出或关闭提示时只有提示视口重新渲染 | M5：随多语言包调整文案 |
+| [errors/](../packages/file-explorer/src/errors/) | 错误出口 | `messages.ts` 是“错误码 + 操作 → 中文文案”映射表；`ExplorerErrorContext.tsx` 提供唯一出口 `reportError`，先交给宿主 `onError`，没被拦下时再弹提示；`ExplorerErrorBoundary.tsx` 在渲染出错时只替换组件区域 | M5：映射表并入多语言语言包 |
 | [context/index.ts](../packages/file-explorer/src/context/index.ts) | 上下文目录出口 | 统一导出包内使用的 Provider、类型定义和 Context Hooks | 随新增 Context 同步补充 |
 | [ExplorerLayout.tsx](../packages/file-explorer/src/components/ExplorerLayout.tsx) | 页面四区域布局 | 组合顶部栏、左侧栏、主内容区（支持 `children` 替换）、底部状态栏，以及确认弹窗与 Toast 容器 | M4：完善窄屏自适应与侧栏宽度调整 |
 | [NavigationBar.tsx](../packages/file-explorer/src/components/navigation/NavigationBar.tsx) | 顶部导航与地址栏 | 后退/前进/上一级/刷新按钮与禁用态、基于 `WinBreadcrumb` 的可点击面包屑与搜索框占位 | M4：支持地址栏输入、面包屑下拉菜单和搜索 |

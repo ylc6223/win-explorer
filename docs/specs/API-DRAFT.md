@@ -44,7 +44,7 @@ export type ExplorerDensity = "normal" | "compact";
 | | `onViewModeChange` | `(mode: ExplorerViewMode) => void` | `undefined` | **M1** | 视图切换时触发 |
 | **选中状态** | `onSelectionChange` | `(items: FileItem[]) => void` | `undefined` | **M2** | 选中集合变化时触发（不提供受控 `selectedPaths`，外部主动修改选中项使用 `ref.select()` / `ref.clearSelection()`） |
 | **核心事件** | `onOpenFile` | `(item: FileItem) => void` | `undefined` | **M1** | 双击或回车打开普通文件时触发 |
-| | `onError` | `(error: FinderError) => void` | `undefined` | M5 | 目录加载或文件操作失败时通知外部 |
+| | `onError` | `(error: FinderError, info: ExplorerErrorInfo) => unknown` | `undefined` | **M4.2** | 读取目录、搜索、文件操作失败或组件内部渲染出错时通知外部。`info` 为 `{ operation, locationId, paths, message }`，`message` 是内置提示的中文文案；返回 `false` 时不弹出内置提示（目录加载失败和改名失败本来就显示在界面上，不弹提示） |
 | **自定义内容** | `children` | `ReactNode` | `undefined` | 已完成 | 可选的自定义主内容区；未传入时渲染内置文件视图（不推荐常规业务覆盖） |
 
 > **对外导出边界**：`@win-explorer/file-explorer` 默认只对外暴露 `<FileExplorer />` 组件、相关 Prop 类型与（M5 的）`ref` 句柄，不将内部 `FinderProvider` 或 Store Hooks 作为公开 API；需要纯状态引擎的自定义场景请直接使用 `@win-explorer/core`。
