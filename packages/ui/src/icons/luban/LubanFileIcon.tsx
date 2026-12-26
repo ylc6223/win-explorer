@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import fileGenericSvg from "./files/file-generic.svg";
+import filePdfSvg from "./files/file-pdf.svg";
 import folderSvg from "./files/folder.svg";
 
 export interface LubanFileIconEntry {
@@ -23,15 +24,20 @@ export interface LubanFileIconProps {
 /**
  * LUBAN 专属文件/文件夹图标组件：
  * - 目录使用 Figma 产品稿导出的 `folder.svg`；
- * - 文件在提供 `thumbnailUrl` 且尺寸 >= 24 时渲染缩略图，否则使用 LUBAN 风格离线 `file-generic.svg`。
+ * - 文件在提供 `thumbnailUrl` 且尺寸 >= 24 时渲染缩略图；
+ * - `.pdf` 文件使用 Figma 导出的 `file-pdf.svg`，其余普通文件使用离线 `file-generic.svg`。
  */
 export function LubanFileIcon({ entry, size = 48, className, style }: LubanFileIconProps) {
   const showThumb = entry.kind === "file" && Boolean(entry.thumbnailUrl) && size >= 24;
+  const label = entry.name ?? entry.path ?? "";
+  const isPdf = entry.kind === "file" && /\.pdf$/i.test(label);
   const src = showThumb
     ? (entry.thumbnailUrl as string)
     : entry.kind === "directory"
       ? folderSvg
-      : fileGenericSvg;
+      : isPdf
+        ? filePdfSvg
+        : fileGenericSvg;
 
   return (
     <img

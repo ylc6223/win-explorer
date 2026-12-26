@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-  <path d="M4.2 2.2h5.1l3 3v8.1a.9.9 0 0 1-.9.9H4.2a.9.9 0 0 1-.9-.9V3.1a.9.9 0 0 1 .9-.9Z" stroke="#1A1A1A" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M9.2 2.2v3.1h3.1" stroke="#1A1A1A" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M8 7.6v4M6 9.6h4" stroke="#1A1A1A" stroke-width="1.2" stroke-linecap="round"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#230;&#151;&#165;&#229;&#191;&#151;">
+<g id="Rectangle 14">
+</g>
+<path id="Rectangle 13" d="M9.55464 1.66667H4C3.44772 1.66667 3 2.11438 3 2.66667V13.3333C3 13.8856 3.44772 14.3333 4 14.3333H12C12.5523 14.3333 13 13.8856 13 13.3333V5.38374C13 5.13669 12.9086 4.8984 12.7433 4.71477L10.2979 1.9977C10.1083 1.78699 9.83812 1.66667 9.55464 1.66667Z" stroke="#1A1A1A"/>
+<path id="Vector 18" d="M9.66667 2V4C9.66667 4.55228 10.1144 5 10.6667 5H12.6667" stroke-linecap="round" stroke-linejoin="round" stroke="#1A1A1A"/>
+<path id="Vector 19" d="M5.33333 8.66667H10.6667" stroke-linecap="round" stroke-linejoin="round" stroke="#1A1A1A"/>
+<path id="Vector 20" d="M5.33333 11.3333H8" stroke-linecap="round" stroke-linejoin="round" stroke="#1A1A1A"/>
+</g>
 </svg>

@@ -34,6 +34,7 @@ packages/ui/src/icons/luban/
 | `files/folder.svg` | Figma `2003:12509` | 48 × 48 | 视图与预览面板中的文件夹图标 |
 | `files/folder-title.svg` | Figma `30:1186` | 24 × 24 | 标题栏应用图标与路径栏前缀图标 |
 | `files/file-generic.svg` | LUBAN 中性离线矢量补充 | 48 × 48 | 无缩略图普通文件的默认图标 |
+| `files/file-pdf.svg` | Figma `30:1086` | 16 × 16 | `.pdf` 文档图标 |
 
 ### 2. 界面操作图标（`ui/`，直接来自 Figma 产品稿）
 
@@ -67,10 +68,22 @@ packages/ui/src/icons/luban/
 | `ui/menu-layout.svg` | `2003:12439` | 20 × 20 | 命令栏“布局”菜单 |
 | `ui/dropdown-chevron.svg` | `2003:12394` | 16 × 16 | 下拉菜单箭头 |
 | `ui/open.svg` | `I2004:14034;223:1105` | 16 × 16 | 右键菜单“打开”项 |
+| `ui/preview-empty.svg` | `2004:16422` | 80 × 80 | 右侧预览面板空态托盘图标 |
+| `ui/hidden-file.svg` / `ui/hidden-file-active.svg` | `I2004:13758;108:20330` | 16 × 16 | 操作菜单“显示隐藏文件”图标（默认/开启蓝） |
+| `ui/file-new.svg` | `I2004:22323;37:1858` | 16 × 16 | 新建菜单“文本文档”图标 |
+| `ui/sidebar-left.svg` / `ui/sidebar-left-active.svg` | 基于 `2003:12679` 镜像几何 | 20 × 20 | 左侧边栏开关（竖线在左，默认/激活蓝） |
+| `ui/sidebar-right-active.svg` | 基于 `2003:12679` 衍生激活蓝 | 20 × 20 | 右侧预览面板开关激活态 |
+| `ui/view-large.svg` / `ui/view-large-active.svg` | `I2004:15893;37:1858` | 16 × 16 | 布局菜单“大图标”图标 |
+| `ui/view-medium.svg` / `ui/view-medium-active.svg` | `I2004:15894;37:1812` | 16 × 16 | 布局菜单“中图标”图标 |
+| `ui/view-small.svg` / `ui/view-small-active.svg` | `I2004:15895;37:1858` | 16 × 16 | 布局菜单“小图标”图标 |
+| `ui/view-list.svg` / `ui/view-list-active.svg` | `I2004:15896;37:1858` | 16 × 16 | 布局菜单“列表”图标 |
+| `ui/view-details.svg` / `ui/view-details-active.svg` | `I2004:15897;37:1858` | 16 × 16 | 布局菜单“详细信息”图标 |
+| `ui/sort-asc.svg` / `ui/sort-asc-active.svg` | `81:11549` | 12 × 12 | 详细信息表头升序小三角 |
+| `ui/sort-desc.svg` / `ui/sort-desc-active.svg` | `81:11550` | 12 × 12 | 详细信息表头降序小三角 |
 
 ### 3. 中性辅助状态图标（`ui/`，用于替代 Fluent 通用符号）
 
-`checkmark.svg`、`chevron-up.svg`、`spinner.svg`、`select-all.svg`、`link.svg`、`file-new.svg`、`status-info.svg`、`status-success.svg`、`status-warning.svg`、`status-error.svg`（全部按 `--luban-*` 色板独立绘制为 16 × 16 离线 SVG，不依赖 `@fluentui/react-icons`）。
+`checkmark.svg`、`spinner.svg`、`select-all.svg`、`link.svg`、`status-info.svg`、`status-success.svg`、`status-warning.svg`、`status-error.svg`（全部按 `--luban-*` 色板独立绘制为 16 × 16 离线 SVG，不依赖 `@fluentui/react-icons`）。`chevron-up.svg` 与 `chevron-down.svg` 已校准为与 `2003:12409` 一致的朝上/朝下方向。
 
 ## 四、字体策略
 

@@ -12,6 +12,8 @@ import driveSvg from "./ui/drive.svg";
 import dropdownChevronSvg from "./ui/dropdown-chevron.svg";
 import fileNewSvg from "./ui/file-new.svg";
 import folderNewSvg from "./ui/folder-new.svg";
+import hiddenFileActiveSvg from "./ui/hidden-file-active.svg";
+import hiddenFileSvg from "./ui/hidden-file.svg";
 import linkSvg from "./ui/link.svg";
 import menuActionsSvg from "./ui/menu-actions.svg";
 import menuLayoutSvg from "./ui/menu-layout.svg";
@@ -22,10 +24,18 @@ import navRefreshSvg from "./ui/nav-refresh.svg";
 import navUpSvg from "./ui/nav-up.svg";
 import openSvg from "./ui/open.svg";
 import pasteSvg from "./ui/paste.svg";
+import previewEmptySvg from "./ui/preview-empty.svg";
 import renameSvg from "./ui/rename.svg";
 import searchSvg from "./ui/search.svg";
 import selectAllSvg from "./ui/select-all.svg";
+import sidebarLeftActiveSvg from "./ui/sidebar-left-active.svg";
+import sidebarLeftSvg from "./ui/sidebar-left.svg";
+import sidebarRightActiveSvg from "./ui/sidebar-right-active.svg";
 import sidebarToggleSvg from "./ui/sidebar-toggle.svg";
+import sortAscActiveSvg from "./ui/sort-asc-active.svg";
+import sortAscSvg from "./ui/sort-asc.svg";
+import sortDescActiveSvg from "./ui/sort-desc-active.svg";
+import sortDescSvg from "./ui/sort-desc.svg";
 import spinnerSvg from "./ui/spinner.svg";
 import statusErrorSvg from "./ui/status-error.svg";
 import statusInfoSvg from "./ui/status-info.svg";
@@ -34,6 +44,16 @@ import statusWarningSvg from "./ui/status-warning.svg";
 import tagAllSvg from "./ui/tag-all.svg";
 import toolsSvg from "./ui/tools.svg";
 import uploadSvg from "./ui/upload.svg";
+import viewDetailsActiveSvg from "./ui/view-details-active.svg";
+import viewDetailsSvg from "./ui/view-details.svg";
+import viewLargeActiveSvg from "./ui/view-large-active.svg";
+import viewLargeSvg from "./ui/view-large.svg";
+import viewListActiveSvg from "./ui/view-list-active.svg";
+import viewListSvg from "./ui/view-list.svg";
+import viewMediumActiveSvg from "./ui/view-medium-active.svg";
+import viewMediumSvg from "./ui/view-medium.svg";
+import viewSmallActiveSvg from "./ui/view-small-active.svg";
+import viewSmallSvg from "./ui/view-small.svg";
 import webappSvg from "./ui/webapp.svg";
 import winCloseSvg from "./ui/win-close.svg";
 import winMaximizeSvg from "./ui/win-maximize.svg";
@@ -56,6 +76,26 @@ const LUBAN_ICON_URLS = {
   search: searchSvg,
   "caret-down": caretDownSvg,
   "sidebar-toggle": sidebarToggleSvg,
+  "sidebar-right-active": sidebarRightActiveSvg,
+  "sidebar-left": sidebarLeftSvg,
+  "sidebar-left-active": sidebarLeftActiveSvg,
+  "preview-empty": previewEmptySvg,
+  "hidden-file": hiddenFileSvg,
+  "hidden-file-active": hiddenFileActiveSvg,
+  "view-large": viewLargeSvg,
+  "view-large-active": viewLargeActiveSvg,
+  "view-medium": viewMediumSvg,
+  "view-medium-active": viewMediumActiveSvg,
+  "view-small": viewSmallSvg,
+  "view-small-active": viewSmallActiveSvg,
+  "view-list": viewListSvg,
+  "view-list-active": viewListActiveSvg,
+  "view-details": viewDetailsSvg,
+  "view-details-active": viewDetailsActiveSvg,
+  "sort-asc": sortAscSvg,
+  "sort-asc-active": sortAscActiveSvg,
+  "sort-desc": sortDescSvg,
+  "sort-desc-active": sortDescActiveSvg,
   "folder-new": folderNewSvg,
   "file-new": fileNewSvg,
   webapp: webappSvg,
