@@ -39,7 +39,7 @@
     <FinderStoreProvider ...>                     // 负责实例独立的 core store 与生命周期
       <ExplorerViewProvider ...>                  // 负责视图模式（details / large-icons）
         <ExplorerEventsProvider ...>              // 负责外部回调（onOpenFile / onSelectionChange）
-          <ExplorerOperationsProvider>            // 负责增删改查编排、确认弹窗与轻提示
+          <ExplorerOperationsProvider>            // 命令表、改名流程与两个确认弹窗
             <ExplorerLayout>{children}</ExplorerLayout>
           </ExplorerOperationsProvider>
         </ExplorerEventsProvider>
@@ -67,8 +67,9 @@
 3. **`ExplorerEventsProvider`（外部事件层，`ExplorerEventsContext`）**  
    承接宿主传入的外部事件回调（目前包括 `onOpenFile` 与 `onSelectionChange`）。Context 里只放引用永不变化的调度对象，内部通过 `ref` 读取最新回调，并直接订阅 `storeApi` 的选区变化来通知 `onSelectionChange`，避免宿主传内联函数引发子树重新渲染。
 
-4. **`ExplorerOperationsProvider`（文件操作编排层，`ExplorerOperationsContext`）**  
-   统一管理命令栏、右键菜单与快捷键共用的文件操作（新建、重命名、复制、剪切、粘贴、删除、复制路径），并将“删除确认弹窗”“同名冲突弹窗”和“容器内轻提示（Toast）”的状态集中在这里。交互入口只需调用 `requestDelete()`、`pasteItems()` 等方法，无需关心弹窗怎么打开和收尾。
+4. **`ExplorerOperationsProvider`（命令表层，`ExplorerOperationsContext`）**  
+   命令栏、右键菜单和快捷键共用一张命令表（`commands/useCommandTable.ts`）。每条命令有 `isEnabled` 和 `run` 两个方法：能不能执行一律用 core 的 `finderActions` 判断；大多数命令的 `run` 也直接用 core 的，只有删除（先确认）、粘贴（先处理同名）、复制地址（写系统剪贴板）改写了 `run`。三个入口只负责“按钮 / 按键 → 命令名”，组件里通过 `useExplorerCommand(name, ctx)` 拿到 `{ enabled, run }`。
+   这一层分成两个 Context：`useExplorerCommands()` 提供命令表、`FinderConfig` 和改名流程，引用固定不变；`useExplorerDialogs()` 提供删除确认和同名冲突两个弹窗的状态，弹窗开关时只有布局层和键盘 Hook 重新渲染。`FinderConfig`（目前是 `selectionMode` 和打开普通文件的回调）由 `<FileExplorer />` 的 Props 整理后传进来。
 
 5. **`ExplorerActiveContext`（焦点与激活态层，`useExplorerActive`）**  
    挂载在 `ExplorerLayout` 内部，追踪当前实例是否处于激活状态以及是否通过键盘触发焦点，用于区分窗口失焦时的选中样式，并保证快捷键只在组件获得焦点时生效，不抢占宿主页面的快捷键。
@@ -87,7 +88,7 @@
 | 状态类型 | 归属位置 | 典型例子 | 原因 |
 | :--- | :--- | :--- | :--- |
 | 文件管理核心数据与操作 | `@win-explorer/core`（`FinderStoreContext`） | 当前路径、目录缓存、加载状态、排序规则、选中项、剪贴板、导航历史 | 不依赖 React 也能独立描述，不同视图需要共享同一份数据 |
-| 交互操作流程与弹窗状态 | `ExplorerOperationsContext` | 删除确认弹窗队列、粘贴同名冲突请求、Toast 提示列表 | 串联多个入口（命令栏/右键/快捷键）与异步确认流程，方便后续开放给业务方定制 |
+| 命令与弹窗状态 | `ExplorerOperationsContext` | 命令表、删除确认弹窗、粘贴同名冲突请求 | 三个入口共用同一张命令表，M5 定制菜单时只需往表里加命令或替换 `run` |
 | React 界面展示态 | `ExplorerViewContext` | 视图模式 `viewMode` | 属于纯界面展示切换，需要支持受控与非受控 |
 | 宿主交互事件回调 | `ExplorerEventsContext` | `onOpenFile`、`onSelectionChange` 及后续扩展回调 | 引用需要保持永久稳定，不能被界面状态变化连带重渲染 |
 | 纯视觉主题与尺寸外观 | 根容器 `data-*` 属性 + `WinPortalProvider` | `theme`、`material`、`density` | 直接通过 CSS 变量生效，切换时不触发业务子树重渲染 |
@@ -136,10 +137,10 @@ sequenceDiagram
 
 以右键菜单、命令栏或 `Delete` 键触发删除为例，可以看到操作编排层如何把业务弹窗与底层引擎解耦：
 
-1. 用户点击删除按钮或按下 `Delete` 键，入口统一调用 `ExplorerOperationsContext` 的 `requestDelete()`。
-2. `requestDelete()` 先校验适配器能力与权限，然后把待删条目写入 `deleteDialogItems` 并等待用户选择。
+1. 用户点击删除按钮或按下 `Delete` 键，入口统一执行命令表里的 `delete` 命令。
+2. 命令先用 core 的 `finderActions.delete.isEnabled` 校验适配器能力与权限，然后把待删条目写入 `deleteDialogItems` 并等待用户选择。
 3. `ExplorerLayout` 渲染的 `DeleteConfirmDialog`（底层使用 `@win-explorer/ui` 的 `WinDialog`）通过 Portal 弹出确认框；此时 `hasOpenDialog` 为 `true`，键盘 Hook 会暂停列表快捷键。
-4. 用户点击“删除”后，弹窗关闭并将焦点还给文件列表；`requestDelete()` 继续调用 `storeApi.getState().deleteItems(...)` 执行删除，最后根据结果通过 `WinToastViewport` 弹出轻提示。
+4. 用户点击“删除”后，弹窗关闭并将焦点还给文件列表；`delete` 命令继续调用 `storeApi.getState().deleteItems(...)` 执行删除，最后根据结果通过 `WinToastViewport` 弹出轻提示。
 
 ```mermaid
 sequenceDiagram
@@ -180,7 +181,9 @@ sequenceDiagram
 | [FinderStoreContext.tsx](../packages/file-explorer/src/context/FinderStoreContext.tsx) | 核心数据上下文 | 为每个实例创建独立的 store、严格模式下安全释放资源，提供 `useFinderStoreApi` 和 `useFinderStore` | 保持只放稳定的 store 引用，不混入界面状态 |
 | [ExplorerViewContext.tsx](../packages/file-explorer/src/context/ExplorerViewContext.tsx) | 视图模式上下文 | 管理受控/非受控的 `viewMode`，提供 `useFinderViewMode` | M5：按需扩展视图配置 |
 | [ExplorerEventsContext.tsx](../packages/file-explorer/src/context/ExplorerEventsContext.tsx) | 外部事件上下文 | 承接 `onOpenFile` 与 `onSelectionChange` 回调并保持引用稳定 | M5：补充 `onNavigate` 等业务事件 |
-| [ExplorerOperationsContext.tsx](../packages/file-explorer/src/context/ExplorerOperationsContext.tsx) | 操作编排上下文 | 统一管理新建、重命名、复制/剪切/粘贴、删除、复制路径，以及确认弹窗 | M5：支持业务方接管确认弹窗或扩展自定义动作 |
+| [ExplorerOperationsContext.tsx](../packages/file-explorer/src/context/ExplorerOperationsContext.tsx) | 命令与弹窗上下文 | 提供命令表、`FinderConfig`、改名提交（`useExplorerCommands`），删除确认和同名冲突弹窗状态（`useExplorerDialogs`），以及订阅单条命令的 `useExplorerCommand(name, ctx)` | M5：支持业务方接管确认弹窗或扩展自定义命令 |
+| [commands/](../packages/file-explorer/src/commands/) | 命令表 | `types.ts` 定义命令名和 `{ isEnabled, run }`；`useCommandTable.ts` 组装命令表，可用性全部来自 core 的 `finderActions`，删除、粘贴、复制地址改写 `run`；粘贴的同名检测用 core 的 `previewTransferConflicts` | M5：开放给业务方增加、隐藏、替换命令 |
+| [utils/dom.ts](../packages/file-explorer/src/utils/dom.ts) | DOM 小工具 | `isEditableTarget` 判断事件是否来自输入框或可编辑区域，键盘 Hook 和右键菜单共用 | 按需补充 |
 | [ExplorerToastContext.tsx](../packages/file-explorer/src/context/ExplorerToastContext.tsx) | 轻提示上下文 | 维护容器内提示队列。弹提示的 `notify` 和提示列表分成两个 Context，弹出或关闭提示时只有提示视口重新渲染 | M5：随多语言包调整文案 |
 | [errors/](../packages/file-explorer/src/errors/) | 错误出口 | `messages.ts` 是“错误码 + 操作 → 中文文案”映射表；`ExplorerErrorContext.tsx` 提供唯一出口 `reportError`，先交给宿主 `onError`，没被拦下时再弹提示；`ExplorerErrorBoundary.tsx` 在渲染出错时只替换组件区域 | M5：映射表并入多语言语言包 |
 | [context/index.ts](../packages/file-explorer/src/context/index.ts) | 上下文目录出口 | 统一导出包内使用的 Provider、类型定义和 Context Hooks | 随新增 Context 同步补充 |
@@ -195,12 +198,12 @@ sequenceDiagram
 | [InlineRenameInput.tsx](../packages/file-explorer/src/components/content/InlineRenameInput.tsx) | 原地重命名输入 | 默认选中文件名主干（不含扩展名），支持 Enter 确认、Esc 取消与非法命名/重名提示 | 保持聚焦与校验逻辑独立 |
 | [MarqueeOverlay.tsx](../packages/file-explorer/src/components/content/MarqueeOverlay.tsx) | 拖拽框选矩形 | 渲染空白处拖拽时的半透明选区矩形 | 与 `useMarqueeSelection` 配合维护 |
 | [selectionHelpers.ts](../packages/file-explorer/src/components/content/selectionHelpers.ts) | 选区辅助工具 | 统一处理单击、`Ctrl/Cmd` 加选与 `Shift` 区间连选的计算逻辑 | 按需补充边界用例 |
-| [formatters.ts](../packages/file-explorer/src/components/content/formatters.ts) | 文本格式化工具 | 提供 Win11 中文风格的类型名称、24 小时制修改日期和文件大小格式化函数 | M5：随多语言包抽离文案 |
+| [formatters.ts](../packages/file-explorer/src/components/content/formatters.ts) | 文本格式化工具 | 提供 Win11 中文风格的 24 小时制修改日期和文件大小格式化函数；大小换算统一调用 core 的 `formatFileSize`（状态栏用 `decimals: "auto"` 保留 3 位有效数字） | M5：随多语言包抽离文案 |
 | [DeleteConfirmDialog.tsx](../packages/file-explorer/src/components/dialogs/DeleteConfirmDialog.tsx) | 删除确认弹窗 | 基于 `WinDialog` 渲染单选/多选删除确认提示 | M5：支持多语言与业务接管 |
 | [ConflictResolutionDialog.tsx](../packages/file-explorer/src/components/dialogs/ConflictResolutionDialog.tsx) | 粘贴同名冲突弹窗 | 跨目录粘贴重名时提供替换、跳过、保留两者三种处理方式 | M5：支持多语言与业务接管 |
 | [StatusBar.tsx](../packages/file-explorer/src/components/status-bar/StatusBar.tsx) | 底部状态栏 | 显示项目总数、已选数量与合计大小、加载状态，以及右下角视图快捷切换按钮 | M5：支持多语言 |
 | [useExplorerActive.ts](../packages/file-explorer/src/hooks/useExplorerActive.ts) | 激活态与焦点 Hook | 追踪组件激活状态与键盘焦点可见性，供多态选中样式与快捷键作用域判断使用 | 保持与布局层事件捕获同步 |
-| [useExplorerKeyboard.ts](../packages/file-explorer/src/hooks/useExplorerKeyboard.ts) | 键盘导航与快捷键 Hook | 统一处理方向键、Home/End、Enter、Backspace、`Alt+←/→/↑`、`F2`、`Delete`、`Ctrl+A/C/X/V` 与 `Esc` | M4：配合地址栏编辑与搜索框输入态隔离 |
+| [useExplorerKeyboard.ts](../packages/file-explorer/src/hooks/useExplorerKeyboard.ts) | 键盘导航与快捷键 Hook | 方向键、Home/End、空格在这里处理；其余快捷键（Enter、Backspace、`Alt+←/→/↑`、`F2`、`Delete`、`Ctrl+A/C/X/V`、`Ctrl+Shift+N`、`Esc`）只做“按键 → 命令名”，交给命令表执行，按键表来自 `FinderConfig.shortcuts` | M5：开放快捷键覆盖 |
 | [useMarqueeSelection.ts](../packages/file-explorer/src/hooks/useMarqueeSelection.ts) | 拖拽框选 Hook | 处理空白处拖拽框选、相交命中计算与边缘自动滚动 | M6：配合虚拟滚动容器适配 |
 | [useSlowRenameClick.ts](../packages/file-explorer/src/hooks/useSlowRenameClick.ts) | 慢速二次单击 Hook | 区分双击打开与慢速二次单击进入原地重命名 | 保持与浏览器双击阈值兼容 |
 | [explorer.css](../packages/file-explorer/src/styles/explorer.css) | 布局尺寸与样式变量 | 定义基于 Win11 实测的尺寸变量、浅深色底色、紧凑模式样式和搜索框 `100cqi` 宽度规则 | 随新视图和浮层组件持续补充 |

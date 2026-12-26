@@ -42,7 +42,8 @@ export type ExplorerDensity = "normal" | "compact";
 | **视图模式** | `defaultViewMode` | `ExplorerViewMode` | `"details"` | **M1** | 非受控模式初始视图 |
 | | `viewMode` | `ExplorerViewMode` | `undefined` | **M1** | 受控当前视图模式 |
 | | `onViewModeChange` | `(mode: ExplorerViewMode) => void` | `undefined` | **M1** | 视图切换时触发 |
-| **选中状态** | `onSelectionChange` | `(items: FileItem[]) => void` | `undefined` | **M2** | 选中集合变化时触发（不提供受控 `selectedPaths`，外部主动修改选中项使用 `ref.select()` / `ref.clearSelection()`） |
+| **选中状态** | `selectionMode` | `"none" \| "single" \| "multiple"` | `"multiple"` | **M4.2** | 选择模式（仅首次挂载生效）。`single` 时 Ctrl / Shift 加选、框选、全选都只保留一项；`none` 时不能选中条目，只移动键盘焦点 |
+| | `onSelectionChange` | `(items: FileItem[]) => void` | `undefined` | **M2** | 选中集合变化时触发（不提供受控 `selectedPaths`，外部主动修改选中项使用 `ref.select()` / `ref.clearSelection()`） |
 | **核心事件** | `onOpenFile` | `(item: FileItem) => void` | `undefined` | **M1** | 双击或回车打开普通文件时触发 |
 | | `onError` | `(error: FinderError, info: ExplorerErrorInfo) => unknown` | `undefined` | **M4.2** | 读取目录、搜索、文件操作失败或组件内部渲染出错时通知外部。`info` 为 `{ operation, locationId, paths, message }`，`message` 是内置提示的中文文案；返回 `false` 时不弹出内置提示（目录加载失败和改名失败本来就显示在界面上，不弹提示） |
 | **自定义内容** | `children` | `ReactNode` | `undefined` | 已完成 | 可选的自定义主内容区；未传入时渲染内置文件视图（不推荐常规业务覆盖） |
