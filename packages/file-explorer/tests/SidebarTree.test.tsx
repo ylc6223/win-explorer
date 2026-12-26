@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { StrictMode } from "react";

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { type FileSystemAdapter, FinderError } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
