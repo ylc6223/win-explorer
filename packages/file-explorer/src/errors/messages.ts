@@ -1,4 +1,9 @@
-import { FinderError, type FinderErrorCode, toFinderError } from "@win-explorer/core";
+import {
+  FinderError,
+  type FinderErrorCode,
+  type NameErrorCode,
+  toFinderError,
+} from "@win-explorer/core";
 
 /**
  * 界面层能报告的操作。前半部分与 core 的 `FinderOperation` 一致，
@@ -68,6 +73,15 @@ const SPECIFIC_REASONS: Partial<Record<`${ExplorerErrorOperation}:${FinderErrorC
   "search:unsupported": "当前位置不支持搜索",
 };
 
+/** 名称不合法的具体原因，改名输入框和新建失败的提示共用 */
+const NAME_REASONS: Record<NameErrorCode, string> = {
+  empty: "名称不能为空",
+  reserved: "此名称是系统保留名称，请换一个",
+  invalid_char: '名称不能包含下列任何字符：\\ / : * ? " < > |',
+  edge_whitespace: "名称不能以空格开头或结尾",
+  trailing_dot: "名称不能以句点结尾",
+};
+
 /** 把任意抛出的值统一成 `FinderError` */
 export function asFinderError(error: unknown): FinderError {
   return FinderError.is(error) ? error : toFinderError(error);
@@ -75,6 +89,7 @@ export function asFinderError(error: unknown): FinderError {
 
 /** 只说明原因、不带操作前缀的文案 */
 export function describeErrorReason(error: FinderError, operation: ExplorerErrorOperation): string {
+  if (error.code === "invalid_name" && error.nameError) return NAME_REASONS[error.nameError];
   return SPECIFIC_REASONS[`${operation}:${error.code}`] ?? CODE_REASONS[error.code];
 }
 

@@ -8,9 +8,10 @@ import {
   dirname,
   finderActions,
   joinPath,
+  normalizeName,
   normalizePath,
+  selectChildNames,
   uniqueName,
-  validateWindowsName,
 } from "@win-explorer/core";
 import {
   type ReactNode,
@@ -66,11 +67,6 @@ export interface ExplorerOperationsValue {
 }
 
 const ExplorerOperationsContext = createContext<ExplorerOperationsValue | null>(null);
-
-function getNamesInDir(state: FinderState, dirPath: string): string[] {
-  const loc = state.cache[state.currentLocationId];
-  return (loc?.directories[dirPath]?.paths ?? []).map(basename);
-}
 
 function resolveTargets(state: FinderState, explicit?: readonly string[]): string[] {
   if (explicit && explicit.length > 0) return [...explicit];
@@ -150,8 +146,7 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
     const state = storeApi.getState();
     if (!finderActions.newFolder.isEnabled(state, DEFAULT_CONFIG, {})) return;
     try {
-      const names = getNamesInDir(state, state.currentPath);
-      const nextName = uniqueName("新建文件夹", names);
+      const nextName = uniqueName("新建文件夹", selectChildNames(state, state.currentPath));
       const item = await state.createDirectory({ name: nextName });
       const latest = storeApi.getState();
       latest.selectSingle(item.path);
@@ -169,8 +164,7 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
     const state = storeApi.getState();
     if (!finderActions.newFile.isEnabled(state, DEFAULT_CONFIG, {})) return;
     try {
-      const names = getNamesInDir(state, state.currentPath);
-      const nextName = uniqueName("新建 文本文档.txt", names);
+      const nextName = uniqueName("新建 文本文档.txt", selectChildNames(state, state.currentPath));
       const item = await state.createFile({ name: nextName, content: "" });
       const latest = storeApi.getState();
       latest.selectSingle(item.path);
@@ -203,27 +197,13 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
 
   const commitRename = useCallback(
     async (path: string, rawName: string): Promise<RenameCommitResult> => {
-      const nextName = rawName.trim();
-      const currentName = basename(path);
-      if (nextName === currentName) {
+      // 名称校验、去空格和同名检测都由 core 的 rename 按 windows 规则完成，这里只负责翻译结果
+      if (normalizeName(rawName, { rules: "windows" }) === basename(path)) {
         storeApi.getState().stopEditing();
         return { ok: true };
       }
-
-      const invalid = validateWindowsName(rawName);
-      if (invalid) {
-        return { ok: false, error: invalid };
-      }
-
-      const state = storeApi.getState();
-      const parentDir = dirname(path);
-      const siblingNames = getNamesInDir(state, parentDir);
-      if (siblingNames.includes(nextName)) {
-        return { ok: false, error: `此位置已包含名为“${nextName}”的项目` };
-      }
-
       try {
-        const renamed = await state.rename(path, nextName);
+        const renamed = await storeApi.getState().rename(path, rawName);
         storeApi.getState().stopEditing();
         storeApi.getState().selectSingle(renamed.path);
         return { ok: true };
@@ -335,7 +315,7 @@ export function ExplorerOperationsProvider({ children }: { children: ReactNode }
       }
 
       const latest = storeApi.getState();
-      const existingNames = new Set(getNamesInDir(latest, dest));
+      const existingNames = new Set(selectChildNames(latest, dest));
       const conflictNames: string[] = [];
       for (const sourcePath of clipboard.paths) {
         // 同目录复制总是生成副本，同目录剪切忽略，均不弹冲突框

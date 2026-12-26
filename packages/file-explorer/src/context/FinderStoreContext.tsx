@@ -58,6 +58,7 @@ export function FinderStoreProvider({
       autoLoad: false,
       autoWatch: false,
       disposeAdapter: false,
+      nameRules: "windows",
       onError: (error, context) => onErrorRef.current?.(error, context),
     })
   );
