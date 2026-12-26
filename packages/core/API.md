@@ -175,6 +175,7 @@
 | `selectCanGoBack(state)` / `selectCanGoForward(state)` / `selectCanGoUp(state)` | `boolean` | 判断导航栏的后退、前进、返回上级按钮是否可点 |
 | `selectSelectedItems(state)` | `FileItem[]` | 读取当前所有已选中条目的完整 `FileItem` 列表 |
 | `selectSelectionSummary(state)` | `SelectionSummary` | 状态栏统计：`{ count, allFiles, totalSize }` |
+| `selectIsCut(state, path)` | `boolean` | 判断条目是否已剪切、等待粘贴（剪切源和当前位置不在同一个盘时返回 `false`） |
 | `selectIsPending(state, path)` | `boolean` | 判断某条目是否正处于删除、移动等异步写操作中 |
 | `selectLocation(state)` | `Location \| undefined` | 获取当前激活的挂载位置对象 |
 

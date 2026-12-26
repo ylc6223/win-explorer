@@ -2,7 +2,7 @@ import type { FinderError } from "./errors.js";
 import { formatItemType } from "./fileType.js";
 import { basename, isRoot } from "./path.js";
 import { cacheFor } from "./store/context.js";
-import type { DirectoryState, FinderState } from "./store/state.js";
+import type { ClipboardState, DirectoryState, FinderState } from "./store/state.js";
 import type { FileItem, Location, SortDescriptor } from "./types.js";
 
 const EMPTY_ITEMS: FileItem[] = [];
@@ -151,6 +151,23 @@ export const selectSelectionSummary = (state: FinderState): SelectionSummary => 
   };
   selectionSummaryCache.set(items, summary);
   return summary;
+};
+
+const cutPathSets = new WeakMap<ClipboardState, ReadonlySet<string>>();
+
+/**
+ * 判断条目是否处于“已剪切、等待粘贴”状态，用于把它显示成半透明。
+ * 每一行都会调用一次，所以剪贴板里的路径只在剪贴板变化时转成一次 Set。
+ */
+export const selectIsCut = (state: FinderState, path: string): boolean => {
+  const clipboard = state.clipboard;
+  if (clipboard?.mode !== "cut" || clipboard.locationId !== state.currentLocationId) return false;
+  let paths = cutPathSets.get(clipboard);
+  if (!paths) {
+    paths = new Set(clipboard.paths);
+    cutPathSets.set(clipboard, paths);
+  }
+  return paths.has(path);
 };
 
 /** 判断指定路径当前是否处于进行中的文件操作里（如删除、移动、上传等） */

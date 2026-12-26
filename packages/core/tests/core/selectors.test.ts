@@ -6,6 +6,7 @@ import {
   selectBreadcrumbs,
   selectCanGoUp,
   selectChildren,
+  selectIsCut,
   selectIsPending,
   selectSelectedItems,
   selectSelectionSummary,
@@ -125,6 +126,29 @@ describe("cache-backed selectors", () => {
     expect(selected.map((i) => i.path)).toEqual(["/b.txt"]);
     expect(selectSelectedItems(store.getState())).toBe(selected);
     expect(selectIsPending(store.getState(), "/b.txt")).toBe(false);
+  });
+
+  it("selectIsCut 只在剪切模式、同一个位置下对剪贴板里的路径返回 true", async () => {
+    const store = createFinderStore({
+      adapter: new MemoryAdapter({ seed: { "a.txt": "", "b.txt": "" } }),
+    });
+    await flush();
+    const state = () => store.getState();
+
+    expect(selectIsCut(state(), "/a.txt")).toBe(false);
+    state().copyToClipboard(["/a.txt"]);
+    expect(selectIsCut(state(), "/a.txt")).toBe(false);
+
+    state().cutToClipboard(["/a.txt"]);
+    expect(selectIsCut(state(), "/a.txt")).toBe(true);
+    expect(selectIsCut(state(), "/b.txt")).toBe(false);
+
+    state().cutToClipboard(["/b.txt"]);
+    expect(selectIsCut(state(), "/a.txt")).toBe(false);
+    expect(selectIsCut(state(), "/b.txt")).toBe(true);
+
+    store.setState({ currentLocationId: "other" });
+    expect(selectIsCut(state(), "/b.txt")).toBe(false);
   });
 
   it("selectSelectionSummary 严格按 Windows 11 规则统计选中数量与总大小且引用稳定", async () => {

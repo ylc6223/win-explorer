@@ -76,6 +76,7 @@ export {
   selectDirectory,
   selectDirectoryError,
   selectHasMore,
+  selectIsCut,
   selectIsLoading,
   selectIsPending,
   selectItem,
