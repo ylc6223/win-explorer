@@ -18,12 +18,12 @@
 
 ## 第二批：双模式布局壳、侧边栏、路径栏、搜索与命令栏（对应 P1-2 ~ P1-4）
 
-- [ ] **2.1 拷贝并适配上下文与基础 Hooks**：将 `packages/file-explorer` 的 `context/`（`FinderStoreContext`、`FinderProvider`、`ExplorerViewContext`、`ExplorerOperationsContext`、`ExplorerEventsContext`）和 `hooks/useSidebarResize.ts`、`hooks/useExplorerActive.ts` 复制到新包对应目录，改为使用新包的类型、控件与 `.le-root` / `le:` 类名；在视图状态中扩展 `showHidden`、`sidebarOpen`、`previewOpen`、`activeTagId` 和五种视图模式。
-- [ ] **2.2 实现双模式布局框架 `LubanExplorerLayout.tsx`**：支持 `layoutMode="window"`（显示标题栏 `title-bar/`，默认展开侧边栏）与 `layoutMode="embedded"`（隐藏标题栏，默认收起侧边栏）；支持左侧栏拖拽调整宽度与双击复位。
-- [ ] **2.3 实现左侧边栏 `sidebar/`**：完成可折叠的“磁盘空间”卡片分组（盘符名称、已用/总容量进度条、选中态与点击跳转）和“标签”分组（五色标签圆点、计数、点击筛选与取消筛选），缺失对应 `lubanAdapter` 能力时自动隐藏。
-- [ ] **2.4 实现顶部导航栏 `navigation/`**：完成后退、前进、上一级、刷新按钮、可点击的分段面包屑路径栏（点空白切换编辑态、`Enter` 跳转、`Esc` 取消）以及搜索框（支持搜索等待、空结果与清空）。
-- [ ] **2.5 实现产品命令栏 `command-bar/`**：左侧侧栏折叠开关、“新建文件夹”分裂按钮、可配置的 `primaryAction` 主按钮槽位（不写死业务文案）、剪切/复制/粘贴/重命名/删除编辑组、“操作”（含显示隐藏文件开关）/“排序”/“布局”三个下拉菜单，以及最右侧预览面板开关。
-- [ ] **2.6 批次校验与进度同步**：补充侧栏筛选、隐藏文件过滤、双模式默认展开状态的单元测试，跑通 `build / typecheck / test / biome`。
+- [x] **2.1 拷贝并适配上下文与基础 Hooks**：将 `packages/file-explorer` 的 `context/`（`FinderStoreContext`、`FinderProvider`、`ExplorerViewContext`、`ExplorerOperationsContext`、`ExplorerEventsContext`）和 `hooks/useSidebarResize.ts`、`hooks/useExplorerActive.ts` 复制到新包对应目录，改为使用新包的类型、控件与 `.le-root` / `le:` 类名；在视图状态中扩展 `showHidden`、`sidebarOpen`、`previewOpen`、`activeTagId` 和五种视图模式。
+- [x] **2.2 实现双模式布局框架 `LubanExplorerLayout.tsx`**：支持 `layoutMode="window"`（显示标题栏 `title-bar/`，默认展开侧边栏）与 `layoutMode="embedded"`（隐藏标题栏，默认收起侧边栏）；支持左侧栏拖拽调整宽度与双击复位。
+- [x] **2.3 实现左侧边栏 `sidebar/`**：完成可折叠的“磁盘空间”卡片分组（盘符名称、已用/总容量进度条、选中态与点击跳转）和“标签”分组（五色标签圆点、计数、点击筛选与取消筛选），缺失对应 `lubanAdapter` 能力时自动隐藏。
+- [x] **2.4 实现顶部导航栏 `navigation/`**：完成后退、前进、上一级、刷新按钮、可点击的分段面包屑路径栏（点空白切换编辑态、`Enter` 跳转、`Esc` 取消）以及搜索框（支持搜索等待、空结果与清空）。
+- [x] **2.5 实现产品命令栏 `command-bar/`**：左侧侧栏折叠开关、“新建文件夹”分裂按钮、可配置的 `primaryAction` 主按钮槽位（不写死业务文案）、剪切/复制/粘贴/重命名/删除编辑组、“操作”（含显示隐藏文件开关）/“排序”/“布局”三个下拉菜单，以及最右侧预览面板开关。
+- [x] **2.6 批次校验与进度同步**：补充侧栏筛选、隐藏文件过滤、双模式默认展开状态的单元测试，跑通 `build / typecheck / test / biome`。
 
 ## 第三批：五种内容视图与右侧预览详情面板（对应 P1-5 ~ P1-6）
 
