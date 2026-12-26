@@ -50,7 +50,7 @@
 | `autoLoad` | `boolean` | `true` | 创建时是否立即加载初始目录；在 React 中通常设为 `false`，放到 `useEffect` 里调 `start()` |
 | `autoWatch` | `boolean` | `true` | 创建时是否立即订阅 `adapter.watch`；同上，React 中通常设为 `false` |
 | `disposeAdapter` | `boolean` | `true` | 调用 `destroy()` 时是否顺带调用 `adapter.dispose()`；如果外部复用同一个 adapter，建议设为 `false` |
-| `onError` | `(error: FinderError) => void` | — | 发生非取消类错误时的全局回调 |
+| `onError` | `(error: FinderError, context: FinderErrorContext) => void` | — | 发生非取消类错误时的全局回调。`context` 为 `{ operation, locationId, paths }`：`operation` 是写操作类型或 `"list"` / `"search"`，批量操作每批只回调一次，`paths` 列出全部失败路径。请按 `error.code` 生成给用户看的文案，`error.message` 只用于调试 |
 | `onOperation` | `(event: OperationEvent) => void` | — | 每次文件写操作完成后的回调（常用来弹 Toast 或记日志） |
 
 #### 生命周期方法
@@ -196,7 +196,20 @@
 
 ---
 
-## 七、使用时容易踩的几个坑
+## 七、错误码与两种错误读取方式
+
+`FinderError.code` 的取值：`not_found`、`exists`、`permission`、`unsupported`、`aborted`、`invalid_name`（名称不合法）、`cross_location`（跨挂载位置粘贴）、`conflict`（同一批移动或复制中多个条目要放到同一名称下）、`invalid_target`（把文件夹放进它自己，或用子项替换它）、`quota_exceeded`（存储空间已满）、`unknown`。
+
+core 提供两种拿到错误的方式，分工如下：
+
+| 方式 | 适合谁 | 特点 |
+| :--- | :--- | :--- |
+| `onError` 回调 | 需要对每个错误做出反应的界面，包括 `@win-explorer/file-explorer` | 每个错误都会回调一次，带操作上下文；并发失败不会互相覆盖 |
+| `lastError` / `clearError` | 直接使用 core 自己写界面、只想随时查询“最近一次出了什么错”的项目 | 沿用上游 react-finder 的接口；只记最近一次，同一错误连续出现两次时订阅方收不到变化 |
+
+`<FileExplorer />` 的界面只走 `onError`，不读取 `lastError`；它的使用方也拿不到 store，应通过组件的 `onError` Prop 接收错误。
+
+## 八、使用时容易踩的几个坑
 
 1. **在 React 18/19 严格模式下创建 store**：把 `autoLoad: false` 和 `autoWatch: false` 传给 `createFinderStore`，然后在 `useEffect` 里对称调用 `store.start()` 和 `store.destroy()`，避免组件初次渲染期间发出重复请求或泄露监听。
 2. **自定义后端适配器别忘抛 `exists` 错误**：`move` 和 `copy` 遇到同名目标时，适配器必须抛出 `new FinderError("exists", ...)` 而不能静默覆盖，否则上层的同名冲突处理流程不会生效。

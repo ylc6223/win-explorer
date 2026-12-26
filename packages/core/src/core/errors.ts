@@ -1,10 +1,21 @@
-/** 文件系统统一错误码 */
+/**
+ * 文件系统统一错误码。界面按错误码生成给用户看的文案，`message` 只用于调试。
+ * - `invalid_name`：名称不合法（具体原因见 `FinderError.nameError`）
+ * - `cross_location`：在不同挂载位置之间粘贴
+ * - `conflict`：同一批移动或复制中有多个条目要放到同一个名称下
+ * - `invalid_target`：把文件夹移进或复制进它自己（或用它的子项替换它）
+ * - `quota_exceeded`：存储空间已满
+ */
 export type FinderErrorCode =
   | "not_found"
   | "exists"
   | "permission"
   | "unsupported"
   | "aborted"
+  | "invalid_name"
+  | "cross_location"
+  | "conflict"
+  | "invalid_target"
   | "quota_exceeded"
   | "unknown";
 

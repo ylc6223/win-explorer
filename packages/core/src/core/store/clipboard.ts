@@ -48,7 +48,7 @@ export function createClipboardActions(
         return { ok: [], failed: [] };
       }
       if (clipboard.locationId !== state.currentLocationId) {
-        throw new FinderError("unsupported", "Pasting between locations is not supported");
+        throw new FinderError("cross_location", "Pasting between locations is not supported");
       }
       if (clipboard.mode === "copy") {
         return ops.copy(clipboard.paths, dest, opts);

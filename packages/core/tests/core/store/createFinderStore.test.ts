@@ -129,6 +129,11 @@ describe("navigation history (B1/B2)", () => {
     expect(selectDirectory(t.state())?.error?.code).toBe("permission");
     expect(t.state().lastError?.code).toBe("permission");
     expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "permission" }), {
+      operation: "list",
+      locationId: "default",
+      paths: ["/"],
+    });
   });
 });
 
@@ -335,6 +340,11 @@ describe("operations", () => {
     expect(result.failed.map((f) => [f.path, f.error.code])).toEqual([["/docs", "permission"]]);
     expect(t.state().lastError?.code).toBe("permission");
     expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "permission" }), {
+      operation: "delete",
+      locationId: "default",
+      paths: ["/docs"],
+    });
     expect(t.visible().map((i) => i.name)).toEqual(["docs"]);
   });
 

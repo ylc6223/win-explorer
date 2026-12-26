@@ -182,7 +182,7 @@ describe("replace 覆盖安全与批内同名防重", () => {
     expect(result.ok).toEqual(["/a/foo.txt"]);
     expect(result.failed).toHaveLength(1);
     expect(result.failed[0]?.path).toBe("/b/foo.txt");
-    expect(result.failed[0]?.error.code).toBe("exists");
+    expect(result.failed[0]?.error.code).toBe("conflict");
 
     // 目标只保留第一项写入的内容，第二项留在原位置不受影响
     expect(await listNames(memory, "/target")).toEqual(["foo.txt"]);
@@ -210,7 +210,7 @@ describe("replace 覆盖安全与批内同名防重", () => {
     expect(result.ok).toEqual(["/a/foo.txt"]);
     expect(result.failed).toHaveLength(1);
     expect(result.failed[0]?.path).toBe("/b/foo.txt");
-    expect(result.failed[0]?.error.code).toBe("exists");
+    expect(result.failed[0]?.error.code).toBe("conflict");
 
     expect(await listNames(memory, "/target")).toEqual(["foo.txt"]);
     expect(await readText(memory, "/target/foo.txt")).toBe("from-a");
@@ -263,7 +263,7 @@ describe("replace 覆盖安全与批内同名防重", () => {
     expect(result.ok).toEqual(["/a/foo.txt"]);
     expect(result.failed).toHaveLength(1);
     expect(result.failed[0]?.path).toBe("/b/foo.txt");
-    expect(result.failed[0]?.error.code).toBe("exists");
+    expect(result.failed[0]?.error.code).toBe("conflict");
 
     // 整个过程绝未调用针对 /b/foo.txt 的 copy
     expect(ctrl.calls.filter((c) => c.method === "copy")).toHaveLength(1);

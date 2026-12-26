@@ -4,6 +4,19 @@ import type { FinderError } from "../errors.js";
 import type { FileSystemAdapter, Location, Unsubscribe } from "../types.js";
 import { EMPTY_CACHE, type FinderState, type LocationCache, type OperationType } from "./state.js";
 
+/** 出错的是哪一类操作：文件写操作，或者读取目录、搜索、粘贴 */
+export type FinderOperation = OperationType | "list" | "search" | "paste";
+
+/** `onError` 附带的上下文，说明错误发生在哪个操作、哪个位置、涉及哪些路径 */
+export interface FinderErrorContext {
+  /** 出错的操作 */
+  operation: FinderOperation;
+  /** 发生错误的挂载位置 ID */
+  locationId: string;
+  /** 出错的路径（批量操作时为全部失败的路径） */
+  paths: readonly string[];
+}
+
 /** 批量文件操作的汇总结果 */
 export interface OperationResult {
   /** 操作成功的路径列表（例如创建、移动或复制后的目标路径） */
@@ -26,8 +39,8 @@ export interface OperationEvent {
 
 /** Store 生命周期与事件回调 */
 export interface StoreCallbacks {
-  /** 发生非中止类错误时触发 */
-  onError?: (error: FinderError) => void;
+  /** 发生非中止类错误时触发；批量操作每批只报告第一个错误，`context.paths` 列出全部失败路径 */
+  onError?: (error: FinderError, context: FinderErrorContext) => void;
   /** 文件写操作完成时触发 */
   onOperation?: (event: OperationEvent) => void;
 }

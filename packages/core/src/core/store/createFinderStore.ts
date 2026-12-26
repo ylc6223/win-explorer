@@ -78,7 +78,12 @@ export interface FinderStoreOptions extends StoreCallbacks {
   finderId?: string;
 }
 
-export type { OperationEvent, OperationResult } from "./context.js";
+export type {
+  FinderErrorContext,
+  FinderOperation,
+  OperationEvent,
+  OperationResult,
+} from "./context.js";
 
 /**
  * 创建独立的文件管理器 Zustand Store 实例（无全局单例，支持多个窗口相互隔离）。

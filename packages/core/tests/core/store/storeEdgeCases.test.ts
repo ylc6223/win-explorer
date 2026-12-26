@@ -66,7 +66,7 @@ describe("store edge cases", () => {
     b.resolveNext("list", listing());
     await sw;
     await expect(store.getState().paste()).rejects.toSatisfy((e) =>
-      FinderError.is(e, "unsupported")
+      FinderError.is(e, "cross_location")
     );
   });
 

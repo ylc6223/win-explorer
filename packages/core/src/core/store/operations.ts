@@ -141,7 +141,9 @@ function planTransfers(
     if (isCircular(from, dest)) {
       return {
         kind: "error",
-        error: new FinderError("unknown", `Cannot ${mode} ${from} into itself`, { path: from }),
+        error: new FinderError("invalid_target", `Cannot ${mode} ${from} into itself`, {
+          path: from,
+        }),
       };
     }
 
@@ -167,7 +169,7 @@ function planTransfers(
       return {
         kind: "error",
         error: new FinderError(
-          "exists",
+          "conflict",
           `Batch transfer conflict: "${base}" is already targeted by an earlier item in this batch`,
           { path: defaultTarget }
         ),
@@ -187,7 +189,7 @@ function planTransfers(
           return {
             kind: "error",
             error: new FinderError(
-              "unknown",
+              "invalid_target",
               `Cannot replace "${defaultTarget}" with its descendant "${from}"`,
               { path: from }
             ),
@@ -347,7 +349,13 @@ export function createOperationActions(
     }
 
     const firstError = result.failed[0]?.error;
-    if (firstError) ctx.options.onError?.(firstError);
+    if (firstError) {
+      ctx.options.onError?.(firstError, {
+        operation: spec.type,
+        locationId,
+        paths: result.failed.map((f) => f.path),
+      });
+    }
     ctx.options.onOperation?.({
       type: spec.type,
       locationId,

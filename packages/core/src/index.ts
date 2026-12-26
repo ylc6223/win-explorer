@@ -85,6 +85,8 @@ export {
 export {
   createFinderStore,
   type FinderActions,
+  type FinderErrorContext,
+  type FinderOperation,
   type FinderStore,
   type FinderStoreApi,
   type FinderStoreOptions,

@@ -194,7 +194,7 @@ export function createCacheActions(set: SetState, get: GetState, ctx: StoreConte
           error: finderError,
         });
         set({ lastError: finderError });
-        ctx.options.onError?.(finderError);
+        ctx.options.onError?.(finderError, { operation: "list", locationId, paths: [path] });
       } finally {
         if (isCurrent()) ctx.inflight.delete(key);
       }

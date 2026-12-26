@@ -54,7 +54,7 @@ export function createSearchActions(
       set({
         search: { query, status: "error", results: null, error: finderError },
       });
-      ctx.options.onError?.(finderError);
+      ctx.options.onError?.(finderError, { operation: "search", locationId, paths: [path] });
     } finally {
       if (ctx.search.controller === controller) ctx.search.controller = undefined;
     }
