@@ -86,7 +86,10 @@ win-explorer/
   pnpm typecheck                            # 全局 TypeScript 严格类型检查
   pnpm test                                 # 运行 Vitest 单元测试
   pnpm exec biome check packages apps       # 代码规范与格式校验（只查 packages 与 apps；根目录 `pnpm check` 会检查全仓库）
+  pnpm test:e2e                             # 端到端测试（需先 build，脚本会自动启动 Playground 预览）
   ```
+- **CI**：`.github/workflows/ci.yml` 在每个 PR 和推送到 `master` 时运行上面这些命令以及 `pnpm check:treeshake`；Node 版本以根目录 `.nvmrc` 为准。
+- **测试环境**：file-explorer 的 jsdom 环境在 `vitest.config.ts` 中统一声明，新测试文件不用再写 `// @vitest-environment jsdom`。
 
 ---
 
