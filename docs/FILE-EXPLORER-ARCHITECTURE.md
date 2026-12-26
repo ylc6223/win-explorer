@@ -9,7 +9,7 @@
 在整个仓库中，`@win-explorer/file-explorer` 属于最上层的业务组件包。它把两个底层包组合在一起，对外提供开箱即用的 `<FileExplorer />` 组件：
 
 - **`@win-explorer/core`**：纯 TypeScript 编写的文件管理引擎，不依赖 React 或浏览器 DOM，负责管理目录缓存、导航历史、排序、选区、内部剪贴板与标准操作权限。
-- **`@win-explorer/ui`**：通用的 Windows 11 风格桌面级 UI Kit（按钮、输入框、面包屑、右键菜单、弹窗、轻提示与 26 个本地矢量文件图标），不涉及具体的文件管理器业务。
+- **`@win-explorer/ui`**：通用的 Windows 11 风格桌面级 UI Kit（按钮、输入框、面包屑、右键菜单、弹窗、轻提示与 26 个本地矢量文件图标），不涉及具体的文件管理器业务。file-explorer 只使用主入口的 Win11 封装组件；shadcn 基础组件放在子路径 `@win-explorer/ui/shadcn`，业务层不直接引入（见 [ui 的 README](../packages/ui/README.md)）。
 
 `<FileExplorer />` 自身不内置演示数据，也不使用全局共享的状态。所有文件数据都由外部应用通过 `adapter` 传入，同一个页面里可以同时放置多个互不干扰的实例。
 
@@ -165,7 +165,7 @@ sequenceDiagram
 
 为了防止组件样式和外部项目的 CSS 互相影响，`@win-explorer/file-explorer` 采用了以下隔离机制：
 
-- **前缀与作用域隔离**：所有 Tailwind v4 工具类都带 `we:` 前缀，关闭了全局样式重置；`.we-root` 的主题变量与基础样式放在 `@layer base` 内，既只作用于组件自身，也能被 `@layer utilities` 中的 `we:bg-*` 等工具类正常覆盖。业务方只需引入 `@win-explorer/file-explorer/styles.css`，产物顶部会自动引入 `@win-explorer/ui/styles.css`。
+- **前缀与作用域隔离**：所有 Tailwind v4 工具类都带 `we:` 前缀，关闭了全局样式重置；`.we-root` 的主题变量与基础样式放在 `@layer base` 内，既只作用于组件自身，也能被 `@layer utilities` 中的 `we:bg-*` 等工具类正常覆盖。业务方只需引入 `@win-explorer/file-explorer/styles.css`，产物顶部会自动引入 `@win-explorer/ui/styles.css`。`styles.css` 只包含 Win11 封装层和它组合的 8 个 shadcn 基础组件的样式（约 56 KB），其余 shadcn 组件的样式在 `@win-explorer/ui/shadcn.css`，宿主直接使用 `@win-explorer/ui/shadcn` 时才需要另外引入。
 - **纯 CSS 外观属性**：`theme`（浅色/深色）、`material`（Mica 渐变/纯色）和 `density`（常规/紧凑）直接以 `data-*` 属性写在根 `<div>` 上，通过 CSS 变量向内生效（其中 `dark` 变体只响应 `data-theme="win11-dark"`，不受宿主页面 `.dark` 类影响）。
 - **Portal 浮层主题同步**：右键菜单、下拉菜单与确认弹窗默认通过 Portal 挂载到 `document.body`，避免被外层 `overflow: hidden` 裁切；`WinPortalProvider` 会把当前实例的 `theme` 传递给浮层节点，并在浮层上挂载 `we-root` 与 `data-theme`，保证浮层脱离原 DOM 树后仍然继承正确的浅/深色主题。
 - **容器查询适配**：搜索框等局部区域使用 CSS 容器查询（`100cqi`），会根据文件管理器自身宽度自动缩放，而不依赖整个浏览器窗口宽度。

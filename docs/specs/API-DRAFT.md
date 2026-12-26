@@ -116,3 +116,17 @@ export interface ExplorerColumnDef {
 - **左侧栏入口**：`sidebarItems`（由业务方传入自定义快捷入口，取代静态占位）
 - **弹出层容器**：`portalContainer?: HTMLElement | null`（默认挂载在 `.we-root` 内部以保持主题隔离）
 - **多语言**：`locale?: string`、`messages?: Partial<ExplorerMessages>`（默认简体中文）
+
+---
+
+## 五、`@win-explorer/ui` 导出范围（M4.2 第五批）
+
+| 入口 | 导出内容 | 样式 |
+| :--- | :--- | :--- |
+| `@win-explorer/ui` | Win11 封装组件、`FileIcon` 与图标工具、Hooks、`cn`、`ThemePreset` / `MaterialPreset` | `@win-explorer/ui/styles.css` |
+| `@win-explorer/ui/shadcn` | shadcn/ui v4 全部基础组件 | `@win-explorer/ui/shadcn.css`（需与 `styles.css` 一起引入） |
+| `@win-explorer/ui/tokens-theme.css` | Tailwind v4 语义映射与 `dark` 变体声明，供上层包编译自己的样式时复用 | — |
+
+- 这是一次破坏性变更：原先从主入口引入的 `Switch`、`Table` 等 shadcn 组件要改为从 `@win-explorer/ui/shadcn` 引入，并补上 `shadcn.css`。
+- 主入口是稳定的公共 API；子路径跟随 shadcn CLI 升级，Props 可能随上游变化。
+- `@win-explorer/file-explorer` 只依赖主入口，`<FileExplorer />` 的使用方写法不变。

@@ -39,12 +39,13 @@ win-explorer/
 1. **第 1 层：shadcn/ui v4 基础组件层（`packages/ui/src/components/ui/`）—— 绝对只读，严禁直接修改**
    - 这一层只负责基础结构、Radix ARIA 无障碍与焦点管理，保持与官方 CLI 同步，避免升级冲突。
    - **全量集成是刻意设计**：`@win-explorer/ui` 是给其他项目使用的公共包，必须保留 shadcn/ui 全部组件及其依赖，即使当前只用到其中一部分。不得以“未使用”为由删除组件或其依赖；按需加载通过导出路径与样式拆分解决（见 [接管评审第五批](docs/research/TAKEOVER-REVIEW.md#第五批ui-kit-收尾方案已确认)）。
+   - **shadcn 组件一律从子路径 `@win-explorer/ui/shadcn` 引入**，样式对应 `@win-explorer/ui/shadcn.css`；主入口 `@win-explorer/ui` 只导出 Win11 封装组件、图标、Hooks 和 `cn`。
 2. **第 2 层：Win11 UI Kit 封装层（`packages/ui/src/components/win11/`）—— 组合基础组件，整理高频控件**
-   - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 基础组件**实现，统一从 `@win-explorer/ui` 导出。
+   - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 基础组件**实现，统一从 `@win-explorer/ui` 主入口导出。封装组件新组合一个基础组件时，同步在 `packages/ui/src/styles/theme.css` 的 `@source` 列表和 `scripts/check-ui-treeshake.mjs` 的 `WIN11_BASE_COMPONENTS` 中登记。
    - 按实际业务需要渐进封装，不提前堆砌未使用的空壳组件。
 3. **第 3 层：FileExplorer 业务应用层（`packages/file-explorer/src/components/`）—— 按功能目录拆分，只消费封装层**
    - 按区域组织目录：`navigation/`、`command-bar/`、`sidebar/`、`content/`、`status-bar/`（单文件保持职责单一，避免过大的单文件组件）。
-   - 优先消费 `@win-explorer/ui` 的 `win11/` 组件，严禁在业务层裸写重复的原生 `<button>` / `<input>` 和长串重复样式。
+   - 优先消费 `@win-explorer/ui` 的 `win11/` 组件，严禁在业务层裸写重复的原生 `<button>` / `<input>` 和长串重复样式；业务层不得引入 `@win-explorer/ui/shadcn`，缺少的控件先在封装层补一个 `WinXxx`。
 
 ### 3. 只读参考目录约束（`reference/`）
 - `reference/` 下的所有参考项目（`win11React`、`daedalOS`、`react-finder`、`data-table` 等）仅用于调研、交互对照与视觉参考，**绝对只读，严禁修改其中的任何源码、配置、资源或依赖锁文件**（也不要对其进行格式化、重构或自动修复）。

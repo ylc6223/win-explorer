@@ -8,7 +8,7 @@
 win-explorer/
 ├── packages/
 │   ├── core/            # @win-explorer/core：纯 TS 数据协议、Adapter 接口与内存适配器 MemoryAdapter
-│   ├── ui/              # @win-explorer/ui：Win11 UI Kit + Tailwind v4（we: 前缀隔离 + 根节点 CSS 变量）
+│   ├── ui/              # @win-explorer/ui：Win11 UI Kit（主入口）+ shadcn 组件（/shadcn 子路径）+ Tailwind v4 隔离样式
 │   └── file-explorer/   # @win-explorer/file-explorer：面向业务嵌入的 <FileExplorer /> 组件
 ├── apps/
 │   └── playground/      # Vite 演示与调试环境
