@@ -41,7 +41,7 @@ win-explorer/
    - **全量集成是刻意设计**：`@win-explorer/ui` 是给其他项目使用的公共包，必须保留 shadcn/ui 全部组件及其依赖，即使当前只用到其中一部分。不得以“未使用”为由删除组件或其依赖；按需加载通过导出路径与样式拆分解决（见 [接管评审第五批](docs/research/TAKEOVER-REVIEW.md#第五批ui-kit-收尾方案已确认)）。
    - **shadcn 组件一律从子路径 `@win-explorer/ui/shadcn` 引入**，样式对应 `@win-explorer/ui/shadcn.css`；主入口 `@win-explorer/ui` 只导出 Win11 封装组件、图标、Hooks 和 `cn`。
 2. **第 2 层：Win11 UI Kit 封装层（`packages/ui/src/components/win11/`）—— 组合基础组件，整理高频控件**
-   - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 基础组件**实现，统一从 `@win-explorer/ui` 主入口导出。封装组件新组合一个基础组件时，同步在 `packages/ui/src/styles/theme.css` 的 `@source` 列表和 `scripts/check-ui-treeshake.mjs` 的 `WIN11_BASE_COMPONENTS` 中登记。
+   - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 基础组件**实现，统一从 `@win-explorer/ui` 主入口导出。封装组件新组合一个基础组件时，同步在 `packages/ui/src/styles/win11/theme.css` 的 `@source` 列表和 `scripts/check-ui-treeshake.mjs` 的 `WIN11_BASE_COMPONENTS` 中登记。
    - 按实际业务需要渐进封装，不提前堆砌未使用的空壳组件。
 3. **第 3 层：FileExplorer 业务应用层（`packages/file-explorer/src/components/`）—— 按功能目录拆分，只消费封装层**
    - 按区域组织目录：`navigation/`、`command-bar/`、`sidebar/`、`content/`、`status-bar/`（单文件保持职责单一，避免过大的单文件组件）。
@@ -63,7 +63,7 @@ win-explorer/
 ### 1. Tailwind CSS v4 隔离与书写规范
 - 所有工具类强制使用 `we:` 前缀（`@import "tailwindcss/utilities.css" prefix(we)`），且关闭全局 Preflight，仅在 `.we-root` 内局部重置，严禁污染宿主 `:root`。
 - **变体顺序**：严格遵循 Tailwind v4 规范，将 `we:` 置于最前（如 `we:hover:bg-we-subtle-hover`、`we:active:bg-we-subtle-active`、`we:placeholder:text-we-tertiary`）。
-- 优先使用 `packages/ui/src/styles/theme.css` 中 `@theme inline` 注册的语义类（如 `we:bg-we-content`、`we:text-we-secondary`、`we:border-we-border-divider`、`we:rounded-we-control`），减少方括号任意值；Win11 微立体边框与双层键盘焦点环统一复用 `.we-control-elevation` 与 `.we-focus-ring`。
+- 优先使用 `packages/ui/src/styles/win11/theme.css` 中 `@theme inline` 注册的语义类（如 `we:bg-we-content`、`we:text-we-secondary`、`we:border-we-border-divider`、`we:rounded-we-control`），减少方括号任意值；Win11 微立体边框与双层键盘焦点环统一复用 `.we-control-elevation` 与 `.we-focus-ring`。
 
 ### 2. 官方 Design Tokens 溯源要求
 - Win11 浅色/深色语义色值以微软官方 WinUI 3 运行时源码 `microsoft/microsoft-ui-xaml` 的 `controls/dev/CommonStyles/Common_themeresources_any.xaml` 为权威基准；非 XAML 直出的 Web 端适配项（如 Mica 渐变模拟、内容区底板、框选矩形）必须在 `theme.css` 注释中明确标明。

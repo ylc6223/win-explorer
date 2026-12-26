@@ -15,9 +15,13 @@
       "reference",
       ".agents",
       "docs/measurements",
-      "packages/ui/src/styles/theme.css",
+      "packages/ui/src/styles/win11/theme.css",
+      "packages/ui/src/styles/win11/tokens-theme.css",
       "packages/ui/src/styles/shadcn.css",
-      "packages/file-explorer/src/styles/explorer.css"
+      "packages/file-explorer/src/styles/explorer.css",
+      "packages/ui/src/styles/luban/theme.css",
+      "packages/ui/src/styles/luban/tokens-theme.css",
+      "packages/luban-explorer/src/styles/explorer.css"
     ]
   },
   "formatter": {
