@@ -6,6 +6,7 @@ import { IconsPage } from "./pages/IconsPage";
 import { LubanComparePage } from "./pages/LubanComparePage";
 import { LubanEmbedPage } from "./pages/LubanEmbedPage";
 import { LubanExplorerPage } from "./pages/LubanExplorerPage";
+import { LubanMultiInstancePage } from "./pages/LubanMultiInstancePage";
 import { MeasurePage } from "./pages/MeasurePage";
 import { TokensPage } from "./pages/TokensPage";
 
@@ -40,7 +41,7 @@ export const DEMO_ROUTES: DemoRoute[] = [
   {
     path: "/luban-explorer",
     title: "LubanFileExplorer（独立窗口）",
-    description: "LUBAN 版独立窗口模式、磁盘与标签侧栏、五种视图、预览面板与双实例隔离验证。",
+    description: "LUBAN 版独立窗口模式，包含磁盘与标签侧栏、五种视图、右侧预览面板与完整文件操作。",
     component: LubanExplorerPage,
   },
   {
@@ -54,6 +55,12 @@ export const DEMO_ROUTES: DemoRoute[] = [
     title: "LubanFileExplorer（Figma 视觉对比）",
     description: "对照 Figma 1× 基准截图进行左右分栏或叠图对比，支持自动化视觉体检。",
     component: LubanComparePage,
+  },
+  {
+    path: "/luban-multi-instance",
+    title: "LubanFileExplorer（双实例隔离）",
+    description: "同页并排运行两个独立实例，验证选中项、视图模式、侧栏与快捷键互不影响。",
+    component: LubanMultiInstancePage,
   },
   {
     path: "/tokens",

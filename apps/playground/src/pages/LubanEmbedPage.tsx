@@ -16,7 +16,7 @@ export function LubanEmbedPage() {
       style={{
         display: "flex",
         flexDirection: "column",
-        height: "calc(100vh - 48px)",
+        height: "100%",
         background: "#f2f4f7",
       }}
     >
