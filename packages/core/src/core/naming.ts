@@ -29,30 +29,59 @@ export function isHiddenName(name: string): boolean {
   return name.startsWith(".");
 }
 
-/** 禁止出现在文件名中的路径分隔符正则 */
-const INVALID_NAME = /[/\\]/u;
+/**
+ * 文件名规则：
+ * - `posix`：只禁止路径分隔符，名称首尾不能有空格（沿用上游 react-finder 的约束）；
+ * - `windows`：按 Windows 资源管理器的规则，先去掉首尾空格，再检查非法字符、设备保留名和末尾句点。
+ */
+export type NameRules = "windows" | "posix";
 
-/** Windows 保留非法字符正则（含控制字符 0x00~0x1f） */
-// biome-ignore lint/suspicious/noControlCharactersInRegex: 需要拦截 ASCII 控制字符作为非法文件名。
-const INVALID_WINDOWS_NAME = /[<>:"/\\|?*\x00-\x1f]/u;
+/** 文件名不合法的原因 */
+export type NameErrorCode =
+  | "empty"
+  | "reserved"
+  | "invalid_char"
+  | "edge_whitespace"
+  | "trailing_dot";
 
-/** 校验文件名合法性：合法时返回 `null`，否则返回错误提示信息 */
-export function validateName(name: string): string | null {
-  if (name.length === 0) return "Name cannot be empty";
-  if (name === "." || name === "..") return "Name is reserved";
-  if (INVALID_NAME.test(name)) return "Name cannot contain slashes";
-  if (name.trim() !== name) return "Name cannot start or end with whitespace";
-  return null;
+export interface NameRuleOptions {
+  /** 使用的规则，默认 `posix` */
+  rules?: NameRules;
 }
 
-/** 校验 Windows 风格文件名合法性：合法返回 `null`，否则返回面向用户的简体中文提示 */
-export function validateWindowsName(name: string): string | null {
-  if (name.length === 0) return "名称不能为空";
-  if (name === "." || name === "..") return "不能使用系统保留名称";
-  if (INVALID_WINDOWS_NAME.test(name)) {
-    return '名称不能包含下列任何字符：\\ / : * ? " < > |';
+/** 两种规则都禁止的路径分隔符 */
+const POSIX_INVALID_CHARS = /[/\\]/u;
+
+/** Windows 非法字符（含控制字符 0x00~0x1f） */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: 需要拦截 ASCII 控制字符作为非法文件名。
+const WINDOWS_INVALID_CHARS = /[<>:"/\\|?*\x00-\x1f]/u;
+
+/** Windows 设备保留名，带不带扩展名都不能用（如 `CON`、`nul.txt`） */
+const WINDOWS_DEVICE_NAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/iu;
+
+/** 按规则整理用户输入的名称：`windows` 规则下去掉首尾空格，`posix` 规则保持原样 */
+export function normalizeName(name: string, { rules = "posix" }: NameRuleOptions = {}): string {
+  return rules === "windows" ? name.trim() : name;
+}
+
+/**
+ * 校验文件名，合法时返回 `null`，否则返回错误码（不返回文字，提示文案由界面层决定）。
+ * `windows` 规则会先按 `normalizeName` 去掉首尾空格再校验。
+ */
+export function validateName(
+  name: string,
+  { rules = "posix" }: NameRuleOptions = {}
+): NameErrorCode | null {
+  const value = normalizeName(name, { rules });
+  if (value.length === 0) return "empty";
+  if (value === "." || value === "..") return "reserved";
+  if (rules === "windows") {
+    if (WINDOWS_INVALID_CHARS.test(value)) return "invalid_char";
+    if (WINDOWS_DEVICE_NAMES.test(value)) return "reserved";
+    if (value.endsWith(".")) return "trailing_dot";
+    return null;
   }
-  if (name.trim() !== name) return "名称不能以空格开头或结尾";
-  if (name.endsWith(".")) return "名称不能以句点结尾";
+  if (POSIX_INVALID_CHARS.test(value)) return "invalid_char";
+  if (value.trim() !== value) return "edge_whitespace";
   return null;
 }

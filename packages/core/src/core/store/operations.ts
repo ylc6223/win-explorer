@@ -1,7 +1,8 @@
 import { mapWithConcurrency } from "../concurrency.js";
 import { FinderError, toFinderError } from "../errors.js";
-import { uniqueName, validateName } from "../naming.js";
+import { normalizeName, uniqueName, validateName } from "../naming.js";
 import { basename, dirname, isSameOrAncestor, joinPath, normalizePath } from "../path.js";
+import { selectChildNames } from "../selectors.js";
 import type { CapabilityName, FileItem, FileSystemAdapter, RequestOptions } from "../types.js";
 import type { CacheActions } from "./cache.js";
 import {
@@ -78,11 +79,6 @@ interface OperationSpec<T> {
   affected: (fulfilled: Fulfilled<T>[]) => string[];
 }
 
-/** 获取缓存中指定目录下已有的子项名称列表 */
-function namesIn(state: FinderState, dir: string): string[] {
-  return (cacheFor(state).directories[dir]?.paths ?? []).map(basename);
-}
-
 /** 将所有成功返回的新条目批量写入草稿 */
 const insertAll = (fulfilled: Fulfilled<FileItem>[], draft: Draft) => {
   for (const { value } of fulfilled) insertEntry(draft, value);
@@ -122,6 +118,7 @@ function allocateBackupName(base: string, opTag: string, taken: Set<string>): st
  *    避免并发或顺序执行时互相覆盖、误删本批刚写入的条目；
  * 3. 若源路径位于被替换目标内部（如把 `/文档/文档` 替换 `/文档`），直接拒绝执行。
  */
+
 function planTransfers(
   mode: "move" | "copy",
   normalizedPaths: readonly string[],
@@ -382,6 +379,22 @@ export function createOperationActions(
     return produced;
   }
 
+  const nameRules = { rules: ctx.options.nameRules };
+
+  /** 按 store 的文件名规则整理并校验名称；不合法时返回 `invalid_name` 错误 */
+  const checkName = (name: string, path: string): { name: string } | { error: FinderError } => {
+    const nameError = validateName(name, nameRules);
+    if (nameError) {
+      return {
+        error: new FinderError("invalid_name", `Invalid name "${name}": ${nameError}`, {
+          path,
+          nameError,
+        }),
+      };
+    }
+    return { name: normalizeName(name, nameRules) };
+  };
+
   const create = (
     type: "createFile" | "createDirectory",
     parent: string | undefined,
@@ -394,9 +407,9 @@ export function createOperationActions(
     ) => Promise<FileItem> | undefined
   ): Promise<FileItem> => {
     const dir = normalizePath(parent ?? get().currentPath);
-    const finalName = name ?? uniqueName(defaultName, namesIn(get(), dir));
-    const invalid = validateName(finalName);
-    if (invalid) return Promise.reject(new FinderError("unknown", invalid));
+    const checked = checkName(name ?? uniqueName(defaultName, selectChildNames(get(), dir)), dir);
+    if ("error" in checked) return Promise.reject(checked.error);
+    const finalName = checked.name;
     return single({
       type,
       capability: type,
@@ -418,15 +431,22 @@ export function createOperationActions(
         adapter.createDirectory?.(path, { signal })
       ),
 
-    rename: (path, newName) => {
+    rename: (path, rawName) => {
       const source = normalizePath(path);
-      const invalid = validateName(newName);
-      if (invalid) return Promise.reject(new FinderError("unknown", invalid));
+      const checked = checkName(rawName, source);
+      if ("error" in checked) return Promise.reject(checked.error);
+      const newName = checked.name;
       const existing = cacheFor(get()).entries[source];
       if (basename(source) === newName && existing) {
         return Promise.resolve(existing);
       }
       const target = joinPath(dirname(source), newName);
+      // 提前用缓存拦下同名，适配器在目标已存在时抛出的 exists 仍是最后一道保护
+      if (selectChildNames(get(), dirname(source)).includes(newName)) {
+        return Promise.reject(
+          new FinderError("exists", `Already exists: ${target}`, { path: target })
+        );
+      }
       return single({
         type: "rename",
         capability: "move",
@@ -443,7 +463,14 @@ export function createOperationActions(
       const dest = normalizePath(toDir);
       const normalizedPaths = paths.map(normalizePath);
       const opTag = `op${ctx.opSeq + 1}`;
-      const plans = planTransfers("move", normalizedPaths, dest, namesIn(get(), dest), opts, opTag);
+      const plans = planTransfers(
+        "move",
+        normalizedPaths,
+        dest,
+        selectChildNames(get(), dest),
+        opts,
+        opTag
+      );
       const replacedTargets = new Set<string>();
       let touchedDest = false;
       return runOperation<FileItem>({
@@ -488,7 +515,14 @@ export function createOperationActions(
       const dest = normalizePath(toDir);
       const normalizedPaths = paths.map(normalizePath);
       const opTag = `op${ctx.opSeq + 1}`;
-      const plans = planTransfers("copy", normalizedPaths, dest, namesIn(get(), dest), opts, opTag);
+      const plans = planTransfers(
+        "copy",
+        normalizedPaths,
+        dest,
+        selectChildNames(get(), dest),
+        opts,
+        opTag
+      );
       const replacedTargets = new Set<string>();
       let touchedDest = false;
       return runOperation<FileItem>({
@@ -558,7 +592,7 @@ export function createOperationActions(
 
     upload: (files, toDir) => {
       const dest = normalizePath(toDir ?? get().currentPath);
-      const taken = new Set(namesIn(get(), dest));
+      const taken = new Set(selectChildNames(get(), dest));
       const byPath = new Map<string, File>();
       for (const file of files) {
         const name = uniqueName(file.name || "untitled", taken);

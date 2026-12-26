@@ -1,6 +1,7 @@
 import type { StoreApi } from "zustand/vanilla";
 
 import type { FinderError } from "../errors.js";
+import type { NameRules } from "../naming.js";
 import type { FileSystemAdapter, Location, Unsubscribe } from "../types.js";
 import { EMPTY_CACHE, type FinderState, type LocationCache, type OperationType } from "./state.js";
 
@@ -51,6 +52,8 @@ export interface ResolvedOptions extends StoreCallbacks {
   concurrency: number;
   /** 远程搜索的防抖延迟（毫秒） */
   searchDebounceMs: number;
+  /** 新建和重命名使用的文件名规则 */
+  nameRules: NameRules;
 }
 
 /** 记录某个目录正在进行的加载请求，用于去重与取消竞态 */

@@ -50,6 +50,7 @@
 | `autoLoad` | `boolean` | `true` | 创建时是否立即加载初始目录；在 React 中通常设为 `false`，放到 `useEffect` 里调 `start()` |
 | `autoWatch` | `boolean` | `true` | 创建时是否立即订阅 `adapter.watch`；同上，React 中通常设为 `false` |
 | `disposeAdapter` | `boolean` | `true` | 调用 `destroy()` 时是否顺带调用 `adapter.dispose()`；如果外部复用同一个 adapter，建议设为 `false` |
+| `nameRules` | `"posix" \| "windows"` | `"posix"` | 新建和重命名使用的文件名规则。`windows` 先去掉首尾空格，再拦截 `\ / : * ? " < > \|`、控制字符、`CON`/`NUL` 等设备名和末尾句点。名称不合法时抛 `FinderError("invalid_name")`，具体原因在 `error.nameError`；`rename` 在调用适配器之前还会用缓存检查同名并抛 `exists` |
 | `onError` | `(error: FinderError, context: FinderErrorContext) => void` | — | 发生非取消类错误时的全局回调。`context` 为 `{ operation, locationId, paths }`：`operation` 是写操作类型或 `"list"` / `"search"`，批量操作每批只回调一次，`paths` 列出全部失败路径。请按 `error.code` 生成给用户看的文案，`error.message` 只用于调试 |
 | `onOperation` | `(event: OperationEvent) => void` | — | 每次文件写操作完成后的回调（常用来弹 Toast 或记日志） |
 
@@ -189,7 +190,7 @@
 
 2. **纯工具函数**
    - **路径处理**：`normalizePath`、`joinPath`、`dirname`、`basename`、`isRoot`、`isAncestor`、`ancestorsOf`
-   - **命名与校验**：`validateName`、`validateWindowsName`、`uniqueName`、`splitExtension`、`isHiddenName`
+   - **命名与校验**：`validateName(name, { rules })` 返回错误码（`empty` / `reserved` / `invalid_char` / `edge_whitespace` / `trailing_dot`）或 `null`，不返回文案；`normalizeName` 按规则整理输入（`windows` 规则去首尾空格）；另有 `uniqueName`、`splitExtension`、`isHiddenName`。读取同级名称用 selector `selectChildNames(state, dir)`
    - **展示格式化**：`formatFileSize`、`formatDate`、`formatItemType`
    - **快捷键匹配**：`DEFAULT_SHORTCUTS`、`matchShortcut`、`mergeShortcuts`
    - **只读包装器**：`readOnlyAdapter(adapter)`，一行代码把任意适配器包装成只读模式（自动移除所有写入方法）

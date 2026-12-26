@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  splitExtension,
-  uniqueName,
-  validateName,
-  validateWindowsName,
-} from "../../src/core/naming.js";
+import { normalizeName, splitExtension, uniqueName, validateName } from "../../src/core/naming.js";
 
 describe("splitExtension", () => {
   it("handles dotfiles and multi-dot names", () => {
@@ -26,25 +21,47 @@ describe("uniqueName", () => {
   });
 });
 
-describe("validateName", () => {
-  it("rejects bad names", () => {
+describe("validateName (posix)", () => {
+  it("returns error codes instead of messages", () => {
     expect(validateName("ok.txt")).toBeNull();
-    expect(validateName("")).not.toBeNull();
-    expect(validateName("a/b")).not.toBeNull();
-    expect(validateName("..")).not.toBeNull();
-    expect(validateName(" a")).not.toBeNull();
+    expect(validateName("")).toBe("empty");
+    expect(validateName("a/b")).toBe("invalid_char");
+    expect(validateName("..")).toBe("reserved");
+    expect(validateName(" a")).toBe("edge_whitespace");
+    expect(validateName("a:b")).toBeNull();
+    expect(validateName("notes.")).toBeNull();
   });
 });
 
-describe("validateWindowsName", () => {
-  it("validates Windows illegal characters and trailing dots", () => {
-    expect(validateWindowsName("工作汇报.docx")).toBeNull();
-    expect(validateWindowsName("")).not.toBeNull();
-    expect(validateWindowsName("a:b.txt")).not.toBeNull();
-    expect(validateWindowsName("a?b.txt")).not.toBeNull();
-    expect(validateWindowsName("a*b.txt")).not.toBeNull();
-    expect(validateWindowsName("a<b.txt")).not.toBeNull();
-    expect(validateWindowsName("notes.")).not.toBeNull();
-    expect(validateWindowsName(" notes")).not.toBeNull();
+describe("validateName (windows)", () => {
+  const win = { rules: "windows" } as const;
+
+  it("rejects Windows illegal characters, device names and trailing dots", () => {
+    expect(validateName("工作汇报.docx", win)).toBeNull();
+    expect(validateName("", win)).toBe("empty");
+    expect(validateName("   ", win)).toBe("empty");
+    for (const bad of [
+      "a:b.txt",
+      "a?b.txt",
+      "a*b.txt",
+      "a<b.txt",
+      "a|b",
+      'a"b',
+      "a\\b",
+      "a\u0001b",
+    ]) {
+      expect(validateName(bad, win)).toBe("invalid_char");
+    }
+    expect(validateName("CON", win)).toBe("reserved");
+    expect(validateName("nul.txt", win)).toBe("reserved");
+    expect(validateName("console.txt", win)).toBeNull();
+    expect(validateName("notes.", win)).toBe("trailing_dot");
+  });
+
+  it("trims edge whitespace before validating, like Windows", () => {
+    expect(validateName(" a", win)).toBeNull();
+    expect(validateName("a ", win)).toBeNull();
+    expect(normalizeName("  报告.docx ", win)).toBe("报告.docx");
+    expect(normalizeName(" a")).toBe(" a");
   });
 });

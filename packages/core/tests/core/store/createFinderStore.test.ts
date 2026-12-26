@@ -328,6 +328,40 @@ describe("operations", () => {
     expect(t.c.pending("move")).toHaveLength(0);
   });
 
+  it("rename reports invalid names and duplicates with error codes before calling the adapter", async () => {
+    const t = setup();
+    await t.loadRoot();
+    await expect(t.store.getState().rename("/docs", "a/b")).rejects.toMatchObject({
+      code: "invalid_name",
+      nameError: "invalid_char",
+    });
+    await expect(t.store.getState().rename("/docs", "notes.txt")).rejects.toMatchObject({
+      code: "exists",
+      path: "/notes.txt",
+    });
+    expect(t.c.pending("move")).toHaveLength(0);
+  });
+
+  it("windows name rules trim whitespace and reject Windows-only illegal names", async () => {
+    const t = setup({ nameRules: "windows" });
+    await t.loadRoot();
+    await expect(t.store.getState().rename("/docs", "a:b")).rejects.toMatchObject({
+      code: "invalid_name",
+      nameError: "invalid_char",
+    });
+    await expect(t.store.getState().rename("/docs", "CON")).rejects.toMatchObject({
+      nameError: "reserved",
+    });
+    const rename = t.store.getState().rename("/docs", "  papers ");
+    const call = t.c.pending("move")[0];
+    expect(call?.args.slice(0, 2)).toEqual(["/docs", "/papers"]);
+    call?.resolve(dir("/papers"));
+    await rename;
+
+    const create = t.store.getState().createDirectory({ name: "bad." });
+    await expect(create).rejects.toMatchObject({ nameError: "trailing_dot" });
+  });
+
   it("reports partial failures per item", async () => {
     const onError = vi.fn(() => {});
     const t = setup({ onError });

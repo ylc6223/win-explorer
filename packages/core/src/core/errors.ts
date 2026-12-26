@@ -1,3 +1,5 @@
+import type { NameErrorCode } from "./naming.js";
+
 /**
  * 文件系统统一错误码。界面按错误码生成给用户看的文案，`message` 只用于调试。
  * - `invalid_name`：名称不合法（具体原因见 `FinderError.nameError`）
@@ -25,16 +27,19 @@ export class FinderError extends Error {
   readonly code: FinderErrorCode;
   /** 触发错误的路径（可选） */
   readonly path: string | undefined;
+  /** `code` 为 `invalid_name` 时，名称不合法的具体原因 */
+  readonly nameError: NameErrorCode | undefined;
 
   constructor(
     code: FinderErrorCode,
     message: string,
-    options: { path?: string; cause?: unknown } = {}
+    options: { path?: string; cause?: unknown; nameError?: NameErrorCode } = {}
   ) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause });
     this.name = "FinderError";
     this.code = code;
     this.path = options.path;
+    this.nameError = options.nameError;
   }
 
   /** 判断某个错误是否为 `FinderError`，可选进一步校验指定错误码 */

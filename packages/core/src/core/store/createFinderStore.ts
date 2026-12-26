@@ -2,6 +2,7 @@ import { createStore } from "zustand/vanilla";
 import type { StoreApi } from "zustand/vanilla";
 
 import { getCapabilities } from "../capabilities.js";
+import type { NameRules } from "../naming.js";
 import type { FileItem, FileSystemAdapter, Location, SortDescriptor } from "../types.js";
 import { createCacheActions } from "./cache.js";
 import type { CacheActions } from "./cache.js";
@@ -68,6 +69,11 @@ export interface FinderStoreOptions extends StoreCallbacks {
   concurrency?: number;
   /** `adapter.search` 远程搜索的防抖延迟（毫秒），默认为 250 */
   searchDebounceMs?: number;
+  /**
+   * 新建和重命名使用的文件名规则，默认 `"posix"`。
+   * `"windows"` 会先去掉首尾空格，再拦截 Windows 非法字符、设备保留名和末尾句点。
+   */
+  nameRules?: NameRules;
   /** 是否在创建时立即加载初始目录，默认为 true */
   autoLoad?: boolean;
   /** 是否在创建时立即订阅 adapter.watch，默认 true；设为 false 时由 start() 启动监听 */
@@ -109,6 +115,7 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
   const ctx = createStoreContext({
     concurrency: options.concurrency ?? 4,
     searchDebounceMs: options.searchDebounceMs ?? 250,
+    nameRules: options.nameRules ?? "posix",
     onError: options.onError,
     onOperation: options.onOperation,
   });

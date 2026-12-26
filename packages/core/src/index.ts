@@ -40,10 +40,13 @@ export { formatItemType } from "./core/fileType.js";
 export { formatDate, formatFileSize } from "./core/format.js";
 export {
   isHiddenName,
+  type NameErrorCode,
+  type NameRuleOptions,
+  type NameRules,
+  normalizeName,
   splitExtension,
   uniqueName,
   validateName,
-  validateWindowsName,
 } from "./core/naming.js";
 export {
   ancestorsOf,
@@ -64,6 +67,7 @@ export {
   createVisibleItemsSelector,
   nameOf,
   selectBreadcrumbs,
+  selectChildNames,
   selectCanGoBack,
   selectCanGoForward,
   selectCanGoUp,

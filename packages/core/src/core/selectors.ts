@@ -58,6 +58,13 @@ const childrenCache = new WeakMap<
   { entries: Record<string, FileItem>; items: FileItem[] }
 >();
 
+/** 读取某个目录下已加载的子项名称（默认当前位置），用于同名检测 */
+export const selectChildNames = (
+  state: FinderState,
+  dir: string,
+  locationId: string = state.currentLocationId
+): string[] => (cacheFor(state, locationId).directories[dir]?.paths ?? []).map(basename);
+
 /** 从缓存中获取指定目录的原始子项列表（未排序、未过滤） */
 export const selectChildren = (state: FinderState, path: string): FileItem[] => {
   const cache = cacheFor(state);
