@@ -84,7 +84,7 @@ win-explorer/
   pnpm build                                # Turborepo 全量构建（含 Tailwind v4 隔离 CSS）
   pnpm typecheck                            # 全局 TypeScript 严格类型检查
   pnpm test                                 # 运行 Vitest 单元测试
-  pnpm exec biome check packages apps       # 代码规范与格式校验（跳过本地 .agents/ 目录）
+  pnpm exec biome check packages apps       # 代码规范与格式校验（只查 packages 与 apps；根目录 `pnpm check` 会检查全仓库）
   ```
 
 ---
@@ -109,4 +109,4 @@ win-explorer/
   2. **分批推进**：每批开始前对齐关键设计细节；完成后通过全量校验命令，并更新 `docs/plans/` 进度与涉及的 `docs/specs/` 协议文档。
   3. **验收确认**：对照 `docs/acceptance/` 逐项核对交互、对比页视觉与工程质量（含必要时的 `pnpm visual:audit --scope m<n>`），填写验收结论表。
   4. **收尾归档**：全部验收通过后，更新 `docs/ROADMAP.md` 里程碑状态与对应 P0~P2 需求项，冻结该里程碑计划文档。
-- 提交时注意不要将本地未跟踪的 `.agents/` 或只读目录 `reference/` 纳入版本控制。
+- `.agents/`（Skill 与插件配置）纳入版本控制，统一管理；只读目录 `reference/` 不要纳入版本控制。

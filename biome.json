@@ -13,6 +13,8 @@
       ".turbo",
       "pnpm-lock.yaml",
       "reference",
+      ".agents",
+      "docs/measurements",
       "packages/ui/src/styles/theme.css",
       "packages/file-explorer/src/styles/explorer.css"
     ]

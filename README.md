@@ -7,7 +7,7 @@
 ```text
 win-explorer/
 ├── packages/
-│   ├── core/            # @win-explorer/core：纯 TS 数据协议、Adapter 接口、Mock/REST 适配器
+│   ├── core/            # @win-explorer/core：纯 TS 数据协议、Adapter 接口与内存适配器 MemoryAdapter
 │   ├── ui/              # @win-explorer/ui：Win11 UI Kit + Tailwind v4（we: 前缀隔离 + 根节点 CSS 变量）
 │   └── file-explorer/   # @win-explorer/file-explorer：面向业务嵌入的 <FileExplorer /> 组件
 ├── apps/
@@ -37,5 +37,5 @@ pnpm check:write    # 自动修复 Biome 规范与格式问题
 
 ## 参考来源
 
-- 交互对照：`daedalOS`（`/Users/jerry/Documents/ChatGPT/daedalOS`）、`vite-file-explorer`（`/Users/jerry/Documents/ChatGPT/vite-file-explorer`）
+- 交互对照：[daedalOS](https://github.com/DustinBrett/daedalOS)、`vite-file-explorer`（只读参考仓库放在本地 `reference/` 目录，不纳入版本控制）
 - 视觉与资源参考：`Win11React`、真实 Windows 11
