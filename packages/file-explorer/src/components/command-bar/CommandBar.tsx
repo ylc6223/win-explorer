@@ -55,66 +55,75 @@ const OVERFLOW_PRIORITY: readonly CommandOverflowId[] = [
   "cut",
 ];
 
-/** 对应 explorer.css 中的实测像素尺寸 */
-const BAR_INSET_TOTAL = 14; // 左右各 7px
-const ITEM_GAP = 8;
-const NEW_BUTTON_WIDTH = 85;
-const DIVIDER_WIDTH = 1;
-const OVERFLOW_BUTTON_WIDTH = 48;
-
-const ITEM_WIDTH: Record<CommandOverflowId, number> = {
-  cut: 40,
-  copy: 40,
-  paste: 40,
-  rename: 40,
-  delete: 40,
-  sort: 85,
-  view: 85,
-};
-
 const EDIT_IDS: readonly CommandOverflowId[] = ["cut", "copy", "paste", "rename", "delete"];
 const VIEW_GROUP_IDS: readonly CommandOverflowId[] = ["sort", "view"];
 
-function measureBarWidth(hidden: ReadonlySet<CommandOverflowId>): number {
-  const widths: number[] = [NEW_BUTTON_WIDTH];
+/** 命令栏各部分的像素尺寸，来自 explorer.css 里的 `--we-explorer-command-*` 变量 */
+export interface CommandBarMetrics {
+  inset: number;
+  gap: number;
+  labelWidth: number;
+  iconWidth: number;
+  dividerWidth: number;
+  overflowWidth: number;
+}
 
-  let hasEdit = false;
+const METRIC_VARS: Record<keyof CommandBarMetrics, string> = {
+  inset: "--we-explorer-command-inset",
+  gap: "--we-explorer-command-button-gap",
+  labelWidth: "--we-explorer-command-label-width",
+  iconWidth: "--we-explorer-command-icon-width",
+  dividerWidth: "--we-explorer-command-divider-width",
+  overflowWidth: "--we-explorer-command-overflow-width",
+};
+
+/** 读取命令栏的尺寸变量；样式表没有加载时返回 null，此时不做收纳。 */
+export function readCommandBarMetrics(el: Element): CommandBarMetrics | null {
+  const style = getComputedStyle(el);
+  const metrics = {} as CommandBarMetrics;
+  for (const [key, name] of Object.entries(METRIC_VARS) as [keyof CommandBarMetrics, string][]) {
+    const value = Number.parseFloat(style.getPropertyValue(name));
+    if (!Number.isFinite(value)) return null;
+    metrics[key] = value;
+  }
+  return metrics;
+}
+
+function measureBarWidth(hidden: ReadonlySet<CommandOverflowId>, m: CommandBarMetrics): number {
+  // 新建按钮
+  const widths: number[] = [m.labelWidth];
+
   for (const id of EDIT_IDS) {
-    if (!hidden.has(id)) {
-      widths.push(ITEM_WIDTH[id]);
-      hasEdit = true;
-    }
+    if (!hidden.has(id)) widths.push(m.iconWidth);
   }
 
   const visibleViewGroup = VIEW_GROUP_IDS.filter((id) => !hidden.has(id));
   if (visibleViewGroup.length > 0) {
-    if (hasEdit || widths.length > 0) {
-      widths.push(DIVIDER_WIDTH);
-    }
-    for (const id of visibleViewGroup) {
-      widths.push(ITEM_WIDTH[id]);
-    }
+    widths.push(m.dividerWidth);
+    widths.push(...visibleViewGroup.map(() => m.labelWidth));
   }
 
-  widths.push(DIVIDER_WIDTH);
-  widths.push(OVERFLOW_BUTTON_WIDTH);
+  widths.push(m.dividerWidth, m.overflowWidth);
 
   const itemsWidth = widths.reduce((sum, w) => sum + w, 0);
-  return BAR_INSET_TOTAL + itemsWidth + Math.max(0, widths.length - 1) * ITEM_GAP;
+  return m.inset * 2 + itemsWidth + (widths.length - 1) * m.gap;
 }
 
 /**
  * 根据命令栏当前可用宽度，按 Win11 习惯从右往左计算需要收纳进 “...” 菜单的操作项。
  * 返回数组为空表示当前宽度足以放下全部按钮；无布局环境（availableWidth <= 0）默认不收纳。
  */
-export function computeCommandOverflowIds(availableWidth: number): CommandOverflowId[] {
+export function computeCommandOverflowIds(
+  availableWidth: number,
+  metrics: CommandBarMetrics
+): CommandOverflowId[] {
   if (availableWidth <= 0) return [];
   const hidden = new Set<CommandOverflowId>();
-  if (measureBarWidth(hidden) <= availableWidth) return [];
+  if (measureBarWidth(hidden, metrics) <= availableWidth) return [];
 
   for (const id of OVERFLOW_PRIORITY) {
     hidden.add(id);
-    if (measureBarWidth(hidden) <= availableWidth) {
+    if (measureBarWidth(hidden, metrics) <= availableWidth) {
       break;
     }
   }
@@ -378,7 +387,8 @@ export const CommandBar = memo(function CommandBar() {
   const updateOverflow = useCallback(() => {
     const el = barRef.current;
     if (!el) return;
-    const next = computeCommandOverflowIds(el.clientWidth);
+    const metrics = el.clientWidth > 0 ? readCommandBarMetrics(el) : null;
+    const next = metrics ? computeCommandOverflowIds(el.clientWidth, metrics) : [];
     setOverflowIds((prev) => (sameIdList(prev, next) ? prev : next));
   }, []);
 

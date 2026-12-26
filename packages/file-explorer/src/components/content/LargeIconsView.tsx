@@ -1,4 +1,4 @@
-import type { FileItem } from "@win-explorer/core";
+import { type FileItem, selectIsCut } from "@win-explorer/core";
 import { FileIcon, WinCheckbox, cn } from "@win-explorer/ui";
 import { type CSSProperties, type MouseEvent, memo, useCallback, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
@@ -56,12 +56,7 @@ const LargeIconsItem = memo(function LargeIconsItem({
   const selected = useFinderStore((s) => s.selectedPaths.has(item.path));
   const focused = useFinderStore((s) => s.focusedPath === item.path);
   const isEditing = useFinderStore((s) => s.editingPath === item.path);
-  const isCut = useFinderStore(
-    (s) =>
-      s.clipboard?.mode === "cut" &&
-      s.clipboard.locationId === s.currentLocationId &&
-      s.clipboard.paths.includes(item.path)
-  );
+  const isCut = useFinderStore((s) => selectIsCut(s, item.path));
   // 仅在当前项被选中或聚焦时才关心实例活跃态/键盘焦点框，避免点击获焦时牵动全部未选中项重渲染
   const effectiveActive = useExplorerActiveSelector(
     (snapshot) => (selected || focused ? snapshot.isActive : true),

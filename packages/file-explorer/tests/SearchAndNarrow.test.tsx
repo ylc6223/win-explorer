@@ -1,9 +1,14 @@
-// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { computeCommandOverflowIds } from "../src/components/command-bar/CommandBar";
+import {
+  type CommandBarMetrics,
+  computeCommandOverflowIds,
+  readCommandBarMetrics,
+} from "../src/components/command-bar/CommandBar";
 import { FileExplorer } from "../src/index";
 
 afterEach(() => {
@@ -182,21 +187,46 @@ describe("M4 第三批：外部驱动搜索框与窄屏命令栏溢出", () => {
   });
 
   it("computeCommandOverflowIds 按从右往左顺序依次收纳命令按钮", () => {
-    expect(computeCommandOverflowIds(0)).toEqual([]);
-    expect(computeCommandOverflowIds(800)).toEqual([]);
-    expect(computeCommandOverflowIds(550)).toEqual(["view"]);
-    expect(computeCommandOverflowIds(450)).toEqual(["view", "sort"]);
-    expect(computeCommandOverflowIds(360)).toEqual(["view", "sort", "delete"]);
-    expect(computeCommandOverflowIds(340)).toEqual(["view", "sort", "delete", "rename"]);
-    expect(computeCommandOverflowIds(160)).toEqual([
-      "view",
-      "sort",
-      "delete",
-      "rename",
-      "paste",
-      "copy",
-      "cut",
-    ]);
+    const metrics: CommandBarMetrics = {
+      inset: 7,
+      gap: 8,
+      labelWidth: 85,
+      iconWidth: 40,
+      dividerWidth: 1,
+      overflowWidth: 48,
+    };
+    const compute = (width: number) => computeCommandOverflowIds(width, metrics);
+    expect(compute(0)).toEqual([]);
+    expect(compute(800)).toEqual([]);
+    expect(compute(550)).toEqual(["view"]);
+    expect(compute(450)).toEqual(["view", "sort"]);
+    expect(compute(360)).toEqual(["view", "sort", "delete"]);
+    expect(compute(340)).toEqual(["view", "sort", "delete", "rename"]);
+    expect(compute(160)).toEqual(["view", "sort", "delete", "rename", "paste", "copy", "cut"]);
+    // 按钮变宽后，同样的宽度要收纳更多按钮
+    expect(computeCommandOverflowIds(550, { ...metrics, iconWidth: 60 })).toEqual(["view", "sort"]);
+  });
+
+  it("readCommandBarMetrics 从 CSS 变量读取尺寸，变量缺失时返回 null", () => {
+    const el = document.createElement("div");
+    document.body.append(el);
+    expect(readCommandBarMetrics(el)).toBeNull();
+
+    el.style.setProperty("--we-explorer-command-inset", "7px");
+    el.style.setProperty("--we-explorer-command-button-gap", "8px");
+    el.style.setProperty("--we-explorer-command-label-width", "85px");
+    el.style.setProperty("--we-explorer-command-icon-width", "40px");
+    el.style.setProperty("--we-explorer-command-divider-width", "1px");
+    el.style.setProperty("--we-explorer-command-overflow-width", "48px");
+    expect(readCommandBarMetrics(el)).toEqual({
+      inset: 7,
+      gap: 8,
+      labelWidth: 85,
+      iconWidth: 40,
+      dividerWidth: 1,
+      overflowWidth: 48,
+    });
+    el.remove();
   });
 
   it("命令栏变窄时自动收纳按钮进 ... 菜单，可正常触发操作，拉宽后自动还原", async () => {
@@ -228,6 +258,16 @@ describe("M4 第三批：外部驱动搜索框与窄屏命令栏溢出", () => {
         return origClientWidth?.get ? origClientWidth.get.call(this) : 0;
       },
     });
+
+    // jsdom 不加载样式表，这里把 explorer.css 里命令栏的尺寸变量原样注入
+    const commandVars = readFileSync(
+      resolve(__dirname, "../src/styles/explorer.css"),
+      "utf8"
+    ).match(/--we-explorer-command-[\w-]+:\s*[^;]+;/g);
+    expect(commandVars?.length).toBeGreaterThan(0);
+    const style = document.createElement("style");
+    style.textContent = `[data-slot="command-bar"] { ${commandVars?.join(" ")} }`;
+    document.head.append(style);
 
     try {
       const adapter = createBaseMemoryAdapter();
@@ -282,6 +322,7 @@ describe("M4 第三批：外部驱动搜索框与窄屏命令栏溢出", () => {
       } else {
         Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
       }
+      style.remove();
       vi.unstubAllGlobals();
     }
   });

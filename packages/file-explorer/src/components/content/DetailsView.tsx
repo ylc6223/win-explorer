@@ -12,6 +12,7 @@ import {
   type SortDescriptor,
   type SortDirection,
   formatItemType,
+  selectIsCut,
 } from "@win-explorer/core";
 import { FileIcon, WinCheckbox, cn } from "@win-explorer/ui";
 import { type CSSProperties, type MouseEvent, memo, useCallback, useMemo, useRef } from "react";
@@ -206,12 +207,7 @@ const DetailsRow = memo(function DetailsRow({
   const selected = useFinderStore((s) => s.selectedPaths.has(item.path));
   const focused = useFinderStore((s) => s.focusedPath === item.path);
   const isEditing = useFinderStore((s) => s.editingPath === item.path);
-  const isCut = useFinderStore(
-    (s) =>
-      s.clipboard?.mode === "cut" &&
-      s.clipboard.locationId === s.currentLocationId &&
-      s.clipboard.paths.includes(item.path)
-  );
+  const isCut = useFinderStore((s) => selectIsCut(s, item.path));
   // 仅在当前行被选中或聚焦时才关心实例活跃态/键盘焦点框，避免点击获焦时牵动全部未选中行重渲染
   const effectiveActive = useExplorerActiveSelector(
     (snapshot) => (selected || focused ? snapshot.isActive : true),
