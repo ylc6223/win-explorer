@@ -52,7 +52,7 @@ export function LubanSplitButton({
         disabled={disabled}
         aria-label={ariaLabel}
         onClick={onClick}
-        className="le-focus-ring le:flex le:h-full le:cursor-pointer le:items-center le:gap-2 le:rounded-none le:border-0 le:bg-transparent le:px-3 le:py-0 le:text-[12px] le:leading-4 le:font-normal le:text-inherit le:shadow-none le:hover:bg-luban-hover le:hover:text-inherit le:active:bg-luban-active le:disabled:pointer-events-none le:disabled:opacity-100"
+        className="le-focus-ring le:flex le:h-full le:flex-1 le:cursor-pointer le:items-center le:justify-start le:gap-2 le:rounded-none le:border-0 le:bg-transparent le:px-3 le:py-0 le:text-[12px] le:leading-4 le:font-normal le:text-inherit le:shadow-none le:hover:bg-luban-hover le:hover:text-inherit le:active:bg-luban-active le:disabled:pointer-events-none le:disabled:opacity-100"
       >
         {children}
       </Button>
@@ -65,7 +65,7 @@ export function LubanSplitButton({
           disabled={disabled}
           aria-label={dropdownAriaLabel}
           onClick={onDropdownClick}
-          className="le-focus-ring le:flex le:h-full le:w-8 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-none le:border-0 le:bg-transparent le:p-0 le:text-inherit le:shadow-none le:hover:bg-luban-hover le:hover:text-inherit le:active:bg-luban-active le:disabled:pointer-events-none le:disabled:opacity-100"
+          className="le-focus-ring le:flex le:h-full le:w-[39px] le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-none le:border-0 le:bg-transparent le:p-0 le:text-inherit le:shadow-none le:hover:bg-luban-hover le:hover:text-inherit le:active:bg-luban-active le:disabled:pointer-events-none le:disabled:opacity-100"
         >
           <LubanIcon name="dropdown-chevron" size={16} />
         </Button>

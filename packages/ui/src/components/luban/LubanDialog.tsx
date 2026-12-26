@@ -38,7 +38,7 @@ export function LubanDialogContent({
         data-slot="luban-dialog-content"
         data-theme={theme}
         className={cn(
-          "le-root le:pointer-events-auto le:fixed le:top-1/2 le:left-1/2 le:z-50 le:flex le:max-h-[calc(100%-2rem)] le:w-[min(600px,calc(100%-2rem))] le:-translate-x-1/2 le:-translate-y-1/2 le:flex-col le:overflow-hidden le:rounded-luban-8 le:border le:border-solid le:border-luban-divider le:bg-luban-content le:text-luban-primary le:shadow-luban-popup le:outline-none",
+          "le-root le:pointer-events-auto le:fixed le:top-1/2 le:left-1/2 le:z-50 le:flex le:max-h-[calc(100%-2rem)] le:w-[min(380px,calc(100%-2rem))] le:-translate-x-1/2 le:-translate-y-1/2 le:flex-col le:overflow-hidden le:rounded-luban-8 le:border le:border-solid le:border-luban-border-dialog le:bg-luban-content le:text-luban-primary le:shadow-luban-popup le:outline-none",
           className
         )}
         {...props}
@@ -54,7 +54,7 @@ export interface LubanDialogHeaderProps extends React.ComponentProps<"div"> {
   showCloseButton?: boolean;
 }
 
-/** 弹窗头部栏（对齐 Figma 44px 高与底部分隔线） */
+/** 弹窗头部栏（对齐 Figma 确认对话框：无底边线、紧凑留白） */
 export function LubanDialogHeader({
   className,
   children,
@@ -65,7 +65,7 @@ export function LubanDialogHeader({
     <div
       data-slot="luban-dialog-header"
       className={cn(
-        "le:flex le:h-[var(--luban-size-44)] le:shrink-0 le:items-center le:justify-between le:gap-3 le:border-0 le:border-b le:border-solid le:border-luban-divider le:bg-luban-content le:px-4",
+        "le:flex le:shrink-0 le:items-center le:justify-between le:gap-3 le:bg-luban-content le:pt-3 le:pr-3 le:pb-1.5 le:pl-5",
         className
       )}
       {...props}
@@ -74,9 +74,9 @@ export function LubanDialogHeader({
       {showCloseButton && (
         <DialogClose
           aria-label="关闭弹窗"
-          className="le-focus-ring le:flex le:size-6 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-luban-6 le:border-0 le:bg-transparent le:p-0 le:text-luban-secondary le:transition-colors le:hover:bg-luban-hover le:hover:text-luban-primary"
+          className="le-focus-ring le:flex le:size-7 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-[4px] le:border-0 le:bg-transparent le:p-0 le:text-luban-secondary le:transition-colors le:hover:bg-luban-hover le:hover:text-luban-primary"
         >
-          <LubanIcon name="win-close" size={14} />
+          <LubanIcon name="win-close" size={16} />
         </DialogClose>
       )}
     </div>
@@ -92,7 +92,7 @@ export function LubanDialogTitle({
     <DialogPrimitive.Title
       data-slot="luban-dialog-title"
       className={cn(
-        "le:m-0 le:truncate le:text-[12px] le:leading-4 le:font-medium le:text-luban-primary",
+        "le:m-0 le:truncate le:text-[13px] le:leading-[19px] le:font-medium le:text-luban-primary",
         className
       )}
       {...props}
@@ -108,7 +108,7 @@ export function LubanDialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="luban-dialog-description"
-      className={cn("le:m-0 le:text-[12px] le:leading-4 le:text-luban-secondary", className)}
+      className={cn("le:m-0 le:text-[13px] le:leading-[19px] le:text-luban-secondary", className)}
       {...props}
     />
   );
@@ -120,7 +120,7 @@ export function LubanDialogBody({ className, ...props }: React.ComponentProps<"d
     <div
       data-slot="luban-dialog-body"
       className={cn(
-        "le-scroll le:flex le:min-h-0 le:flex-1 le:flex-col le:gap-3 le:overflow-y-auto le:p-4",
+        "le-scroll le:flex le:min-h-0 le:flex-1 le:flex-col le:gap-3 le:overflow-y-auto le:px-5 le:pt-1 le:pb-[18px]",
         className
       )}
       {...props}
@@ -134,7 +134,7 @@ export function LubanDialogFooter({ className, ...props }: React.ComponentProps<
     <div
       data-slot="luban-dialog-footer"
       className={cn(
-        "le:flex le:shrink-0 le:items-center le:justify-end le:gap-3 le:bg-luban-content le:px-4 le:pt-2 le:pb-3",
+        "le:flex le:shrink-0 le:items-center le:justify-end le:gap-2.5 le:bg-luban-content le:px-5 le:pt-0 le:pb-4",
         className
       )}
       {...props}

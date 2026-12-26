@@ -19,6 +19,8 @@
 
   /* 边框与图标 */
   --color-luban-divider: var(--luban-border-divider);
+  --color-luban-border-selected: var(--luban-border-selected);
+  --color-luban-border-dialog: var(--luban-border-dialog);
   --color-luban-icon-disabled: var(--luban-icon-disabled);
 
   /* 强调与交互态 */
