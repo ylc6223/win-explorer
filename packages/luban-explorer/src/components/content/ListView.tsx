@@ -88,7 +88,7 @@ const ListRow = memo(function ListRow({
           : undefined
       }
       className={cn(
-        "le:flex le:h-[28px] le:w-[200px] le:cursor-pointer le:items-center le:gap-2 le:rounded-luban-6 le:border le:border-transparent le:px-2 le:select-none le:transition-colors le:duration-100",
+        "le:flex le:h-[28px] le:w-[254px] le:cursor-pointer le:items-center le:gap-2 le:rounded-luban-6 le:border le:border-solid le:px-2 le:select-none le:transition-colors le:duration-100",
         getLubanItemSelectionClassName({
           selected,
           focused,
@@ -169,7 +169,7 @@ export function ListView({
     >
       <ul
         aria-label="文件列表"
-        className="le:m-0 le:grid le:h-full le:list-none le:auto-cols-[200px] le:grid-flow-col le:grid-rows-[repeat(auto-fill,28px)] le:content-start le:gap-x-3 le:gap-y-1 le:p-0"
+        className="le:m-0 le:grid le:h-full le:list-none le:auto-cols-[254px] le:grid-flow-col le:grid-rows-[repeat(auto-fill,28px)] le:content-start le:gap-x-1 le:gap-y-1 le:p-0"
       >
         {items.map((item) => (
           <ListRow

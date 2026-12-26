@@ -45,7 +45,7 @@ export function DeleteConfirmDialog({
       }}
     >
       <LubanDialogContent
-        className="le:w-[min(420px,calc(100%-2rem))]"
+        className="le:w-[min(380px,calc(100%-2rem))]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onCloseAutoFocus?.();
@@ -58,10 +58,20 @@ export function DeleteConfirmDialog({
           <LubanDialogDescription>{description}</LubanDialogDescription>
         </LubanDialogBody>
         <LubanDialogFooter>
-          <LubanButton variant="outline" size="md" onClick={onCancel}>
+          <LubanButton
+            variant="outline"
+            size="md"
+            className="le:w-[120px] le:rounded-[4px]"
+            onClick={onCancel}
+          >
             取消
           </LubanButton>
-          <LubanButton variant="danger" size="md" onClick={onConfirm}>
+          <LubanButton
+            variant="danger"
+            size="md"
+            className="le:w-[120px] le:rounded-[4px]"
+            onClick={onConfirm}
+          >
             删除
           </LubanButton>
         </LubanDialogFooter>

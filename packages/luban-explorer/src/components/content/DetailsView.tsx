@@ -22,7 +22,7 @@ import { useMarqueeSelection } from "../../hooks/useMarqueeSelection";
 import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
 import { InlineRenameInput } from "./InlineRenameInput";
 import { MarqueeOverlay } from "./MarqueeOverlay";
-import { formatItemModifiedAt, formatItemSize } from "./formatters";
+import { formatDetailsModifiedAt, formatItemSize } from "./formatters";
 import { getLubanItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
 
 const DEFAULT_SORT_DIRECTION: Record<SortColumn, SortDirection> = {
@@ -33,7 +33,8 @@ const DEFAULT_SORT_DIRECTION: Record<SortColumn, SortDirection> = {
 };
 
 const DETAILS_GRID_STYLE: CSSProperties = {
-  gridTemplateColumns: "minmax(280px, 1.8fr) 180px 140px 120px",
+  gridTemplateColumns:
+    "minmax(280px, 56.4fr) minmax(180px, 18.6fr) minmax(120px, 13.4fr) minmax(110px, 11.6fr)",
 };
 
 const features = tableFeatures({ rowSortingFeature });
@@ -151,8 +152,8 @@ const DetailsRow = memo(function DetailsRow({
       }
       style={DETAILS_GRID_STYLE}
       className={cn(
-        "le:grid le:h-[34px] le:w-full le:cursor-pointer le:items-center le:rounded-luban-6 le:border le:border-transparent le:select-none le:transition-colors le:duration-100",
-        isStriped && !selected && "le:bg-luban-panel/60",
+        "le:grid le:h-8 le:w-full le:cursor-pointer le:items-center le:border-0 le:border-y le:border-solid le:select-none le:transition-colors le:duration-100",
+        isStriped && !selected && "le:bg-luban-panel",
         getLubanItemSelectionClassName({
           selected,
           focused,
@@ -166,7 +167,7 @@ const DetailsRow = memo(function DetailsRow({
       <td
         title={isEditing ? undefined : item.name}
         className={cn(
-          "le:flex le:h-full le:min-w-0 le:items-center le:gap-2 le:px-3",
+          "le:flex le:h-full le:min-w-0 le:items-center le:gap-2 le:pr-3 le:pl-5",
           isEditing ? "le:overflow-visible" : "le:overflow-hidden"
         )}
       >
@@ -182,19 +183,19 @@ const DetailsRow = memo(function DetailsRow({
           </span>
         )}
       </td>
-      <td className="le:flex le:h-full le:min-w-0 le:items-center le:overflow-hidden le:px-3">
-        <span className="le-text-body le:truncate le:tabular-nums le:text-luban-secondary">
-          {formatItemModifiedAt(item)}
+      <td className="le:flex le:h-full le:min-w-0 le:items-center le:overflow-hidden le:pr-3 le:pl-4">
+        <span className="le-text-label le:truncate le:tabular-nums le:text-luban-secondary">
+          {formatDetailsModifiedAt(item)}
         </span>
       </td>
       <td
         title={itemType}
-        className="le:flex le:h-full le:min-w-0 le:items-center le:overflow-hidden le:px-3"
+        className="le:flex le:h-full le:min-w-0 le:items-center le:overflow-hidden le:pr-3 le:pl-4"
       >
-        <span className="le-text-body le:truncate le:text-luban-secondary">{itemType}</span>
+        <span className="le-text-label le:truncate le:text-luban-secondary">{itemType}</span>
       </td>
-      <td className="le:flex le:h-full le:min-w-0 le:items-center le:justify-end le:overflow-hidden le:px-3">
-        <span className="le-text-body le:truncate le:text-right le:tabular-nums le:text-luban-secondary">
+      <td className="le:flex le:h-full le:min-w-0 le:items-center le:justify-start le:overflow-hidden le:pr-3 le:pl-4">
+        <span className="le-text-label le:truncate le:text-left le:tabular-nums le:text-luban-secondary">
           {formatItemSize(item)}
         </span>
       </td>
@@ -289,18 +290,20 @@ export function DetailsView({
         aria-rowcount={rows.length + 1}
         className="le:grid le:w-full le:min-w-[600px] le:border-collapse"
       >
-        <thead className="le:sticky le:top-0 le:z-20 le:grid le:border-b le:border-luban-divider le:bg-luban-content le:px-2">
+        <thead className="le:sticky le:top-0 le:z-20 le:grid le:border-0 le:border-b le:border-solid le:border-luban-divider le:bg-luban-content">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr
               key={headerGroup.id}
               aria-rowindex={1}
               style={DETAILS_GRID_STYLE}
-              className="le:grid le:h-[34px] le:w-full"
+              className="le:grid le:h-8 le:w-full"
             >
-              {headerGroup.headers.map((header) => {
+              {headerGroup.headers.map((header, colIndex) => {
                 const colId = header.column.id;
                 const isActiveSort = sort.column === colId;
-                const isSizeColumn = colId === "size";
+                const isAsc = isActiveSort && sort.direction === "ascending";
+                const isDesc = isActiveSort && sort.direction === "descending";
+                const isLastColumn = colIndex === headerGroup.headers.length - 1;
                 const ariaSort = isActiveSort ? sort.direction : "none";
 
                 return (
@@ -308,26 +311,38 @@ export function DetailsView({
                     key={header.id}
                     scope="col"
                     aria-sort={ariaSort}
-                    className="le:flex le:h-full le:min-w-0 le:items-center le:p-0 le:font-normal"
+                    className="le:relative le:flex le:h-full le:min-w-0 le:items-center le:p-0 le:font-normal"
                   >
                     <button
                       type="button"
                       onClick={() => handleSortClick(colId)}
                       className={cn(
-                        "le-focus-ring le-text-current le:flex le:h-full le:w-full le:min-w-0 le:cursor-pointer le:items-center le:gap-1 le:border-0 le:bg-transparent le:px-3 le:text-luban-secondary le:transition-colors le:duration-100 le:hover:bg-luban-hover le:hover:text-luban-primary",
-                        isSizeColumn ? "le:justify-end" : "le:justify-start"
+                        "le-focus-ring le:flex le:h-full le:w-full le:min-w-0 le:cursor-pointer le:items-center le:justify-between le:gap-2 le:border-0 le:bg-transparent le:text-left le:text-[14px] le:leading-4 le:font-medium le:text-luban-strong le:transition-colors le:duration-100 le:hover:bg-luban-hover",
+                        colIndex === 0 ? "le:pr-2 le:pl-5" : "le:pr-2 le:pl-4"
                       )}
                     >
                       <span className="le:truncate">
                         {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                       </span>
-                      {isActiveSort &&
-                        (sort.direction === "ascending" ? (
-                          <LubanIcon name="chevron-up" size={12} className="le:shrink-0" />
-                        ) : (
-                          <LubanIcon name="chevron-down" size={12} className="le:shrink-0" />
-                        ))}
+                      <span className="le:flex le:shrink-0 le:flex-col le:items-center le:justify-center">
+                        <LubanIcon
+                          name={isAsc ? "sort-asc-active" : "sort-asc"}
+                          size={10}
+                          className="le:-mb-0.5"
+                        />
+                        <LubanIcon
+                          name={isDesc ? "sort-desc-active" : "sort-desc"}
+                          size={10}
+                          className="le:-mt-0.5"
+                        />
+                      </span>
                     </button>
+                    {!isLastColumn && (
+                      <span
+                        aria-hidden="true"
+                        className="le:pointer-events-none le:h-6 le:w-px le:shrink-0 le:bg-luban-divider"
+                      />
+                    )}
                   </th>
                 );
               })}
@@ -335,7 +350,7 @@ export function DetailsView({
           ))}
         </thead>
 
-        <tbody className="le:grid le:gap-0.5 le:px-2 le:py-1.5">
+        <tbody className="le:grid le:gap-1 le:pt-1.5">
           {rows.map((row, index) => (
             <DetailsRow
               key={row.id}

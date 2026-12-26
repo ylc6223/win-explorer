@@ -22,14 +22,14 @@ interface IconGridConfig {
 
 const ICON_GRID_CONFIGS: Record<IconGridSize, IconGridConfig> = {
   large: {
-    iconSize: 72,
+    iconSize: 96,
     renameAlign: "center",
     gridStyle: {
       gridTemplateColumns: "repeat(auto-fill, 128px)",
-      gap: "8px",
+      gap: "4px",
     },
     itemClassName:
-      "le:w-[128px] le:flex-col le:items-center le:self-start le:gap-2 le:px-2 le:py-2 le:text-center",
+      "le:w-[128px] le:rounded-luban-8 le:flex-col le:items-center le:self-start le:gap-1 le:px-2 le:py-1.5 le:text-center",
     labelClassName:
       "le-text-body le:line-clamp-2 le:w-full le:break-words le:[overflow-wrap:anywhere]",
   },
@@ -41,7 +41,7 @@ const ICON_GRID_CONFIGS: Record<IconGridSize, IconGridConfig> = {
       gap: "4px",
     },
     itemClassName:
-      "le:w-[76px] le:flex-col le:items-center le:self-start le:gap-1 le:px-2 le:py-1.5 le:text-center",
+      "le:w-[76px] le:rounded-luban-8 le:flex-col le:items-center le:self-start le:gap-1 le:px-2 le:py-1.5 le:text-center",
     labelClassName:
       "le-text-body le:line-clamp-2 le:w-full le:break-words le:[overflow-wrap:anywhere]",
   },
@@ -52,7 +52,8 @@ const ICON_GRID_CONFIGS: Record<IconGridSize, IconGridConfig> = {
       gridTemplateColumns: "repeat(auto-fill, 180px)",
       gap: "4px",
     },
-    itemClassName: "le:h-[28px] le:w-[180px] le:flex-row le:items-center le:gap-2 le:px-2 le:py-1",
+    itemClassName:
+      "le:h-[28px] le:w-[180px] le:rounded-luban-6 le:flex-row le:items-center le:gap-2 le:px-2 le:py-1.5",
     labelClassName: "le-text-body le:min-w-0 le:flex-1 le:truncate le:text-left",
   },
 };
@@ -139,7 +140,7 @@ const IconGridItem = memo(function IconGridItem({
           : undefined
       }
       className={cn(
-        "le:flex le:cursor-pointer le:rounded-luban-8 le:border le:border-transparent le:select-none le:transition-colors le:duration-100",
+        "le:flex le:cursor-pointer le:border le:border-solid le:select-none le:transition-colors le:duration-100",
         config.itemClassName,
         getLubanItemSelectionClassName({
           selected,

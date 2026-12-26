@@ -132,8 +132,8 @@ export function InlineRenameInput({
           void handleSubmit();
         }}
         className={cn(
-          "le-text-body le:h-[22px] le:w-full le:min-w-[64px] le:rounded-luban-6 le:border le:border-solid le:bg-luban-content le:px-1.5 le:text-luban-primary le:outline-none",
-          error ? "le:border-luban-danger" : "le:border-luban-accent",
+          "le-text-body le:h-6 le:w-full le:min-w-[64px] le:rounded-[3px] le:border le:border-solid le:bg-luban-content le:px-2 le:text-luban-primary le:outline-none",
+          error ? "le:border-luban-danger" : "le:border-luban-tag-archive",
           align === "center" ? "le:text-center" : "le:text-left"
         )}
       />
@@ -141,9 +141,13 @@ export function InlineRenameInput({
         <span
           role="alert"
           data-slot="inline-rename-error"
-          className="le-text-caption le:absolute le:top-full le:left-0 le:z-50 le:mt-1 le:max-w-[260px] le:rounded-luban-6 le:border le:border-solid le:border-luban-danger/40 le:bg-luban-danger-bg le:px-2.5 le:py-1.5 le:text-left le:whitespace-normal le:text-luban-danger le:shadow-luban-popup"
+          className="le-text-body le:absolute le:top-full le:left-0 le:z-50 le:mt-1.5 le:flex le:w-max le:max-w-[260px] le:items-center le:gap-1.5 le:rounded-luban-6 le:border le:border-solid le:border-[#f0b8b8] le:bg-luban-content le:px-2.5 le:py-[5px] le:text-left le:whitespace-normal le:text-luban-danger le:shadow-luban-popup"
         >
-          {error}
+          <span
+            aria-hidden="true"
+            className="le:size-1.5 le:shrink-0 le:rounded-full le:bg-luban-danger"
+          />
+          <span>{error}</span>
         </span>
       )}
     </span>

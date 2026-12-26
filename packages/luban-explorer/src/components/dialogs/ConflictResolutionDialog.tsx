@@ -43,7 +43,7 @@ export function ConflictResolutionDialog({
       }}
     >
       <LubanDialogContent
-        className="le:w-[min(460px,calc(100%-2rem))]"
+        className="le:w-[min(420px,calc(100%-2rem))]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onCloseAutoFocus?.();
@@ -97,7 +97,12 @@ export function ConflictResolutionDialog({
           </div>
         </LubanDialogBody>
         <LubanDialogFooter>
-          <LubanButton variant="outline" size="md" onClick={onCancel}>
+          <LubanButton
+            variant="outline"
+            size="md"
+            className="le:w-[120px] le:rounded-[4px]"
+            onClick={onCancel}
+          >
             取消
           </LubanButton>
         </LubanDialogFooter>

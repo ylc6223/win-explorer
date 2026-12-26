@@ -94,69 +94,86 @@ function ExplorerContextMenuBody({
   if (isItemMenu && contextItem) {
     return (
       <>
-        <LubanContextMenuItem
-          icon={<LubanIcon name="open" size={16} />}
-          shortcut="Enter"
-          disabled={!open.enabled}
-          onSelect={() => open.run()}
+        <div
+          data-slot="context-menu-quick-bar"
+          className="le:flex le:h-12 le:items-center le:gap-4 le:border-0 le:border-b le:border-solid le:border-luban-divider le:px-3"
         >
-          打开
-        </LubanContextMenuItem>
-        <LubanContextMenuSeparator />
-        <LubanContextMenuItem
-          icon={<LubanIcon name="cut" size={16} />}
-          shortcut="Ctrl+X"
-          disabled={!cut.enabled}
-          onSelect={() => cut.run()}
-        >
-          剪切
-        </LubanContextMenuItem>
-        <LubanContextMenuItem
-          icon={<LubanIcon name="copy" size={16} />}
-          shortcut="Ctrl+C"
-          disabled={!copy.enabled}
-          onSelect={() => copy.run()}
-        >
-          复制
-        </LubanContextMenuItem>
-        {contextItem.kind === "directory" && selectedCount <= 1 && (
           <LubanContextMenuItem
-            icon={<LubanIcon name="paste" size={16} />}
-            shortcut="Ctrl+V"
-            disabled={!canPasteIntoFolder}
-            onSelect={() => pasteInto.run()}
+            aria-label="剪切"
+            title="剪切 (Ctrl+X)"
+            disabled={!cut.enabled}
+            onSelect={() => cut.run()}
+            className="le:size-8 le:shrink-0 le:justify-center le:rounded-luban-6 le:p-0 le:data-[disabled]:opacity-35"
           >
-            粘贴到此文件夹
+            <span className="le:flex le:items-center le:justify-center">
+              <LubanIcon name="cut" size={20} />
+            </span>
           </LubanContextMenuItem>
-        )}
-        <LubanContextMenuItem
-          icon={<LubanIcon name="rename" size={16} />}
-          shortcut="F2"
-          disabled={!rename.enabled}
-          onSelect={() => {
-            suppressCloseFocusRef.current = true;
-            rename.run();
-          }}
-        >
-          重命名
-        </LubanContextMenuItem>
-        <LubanContextMenuItem
-          icon={<LubanIcon name="link" size={16} />}
-          disabled={!copyPath.enabled}
-          onSelect={() => copyPath.run()}
-        >
-          复制文件地址
-        </LubanContextMenuItem>
-        <LubanContextMenuSeparator />
-        <LubanContextMenuItem
-          icon={<LubanIcon name="delete" size={16} />}
-          shortcut="Delete"
-          className="le:text-luban-danger le:focus:bg-luban-danger-bg le:data-[highlighted]:bg-luban-danger-bg"
-          disabled={!remove.enabled}
-          onSelect={() => remove.run()}
-        >
-          删除
-        </LubanContextMenuItem>
+          <LubanContextMenuItem
+            aria-label="复制"
+            title="复制 (Ctrl+C)"
+            disabled={!copy.enabled}
+            onSelect={() => copy.run()}
+            className="le:size-8 le:shrink-0 le:justify-center le:rounded-luban-6 le:p-0 le:data-[disabled]:opacity-35"
+          >
+            <span className="le:flex le:items-center le:justify-center">
+              <LubanIcon name="copy" size={20} />
+            </span>
+          </LubanContextMenuItem>
+          <LubanContextMenuItem
+            aria-label={contextItem.kind === "directory" ? "粘贴到此文件夹" : "粘贴"}
+            title="粘贴 (Ctrl+V)"
+            disabled={contextItem.kind === "directory" ? !canPasteIntoFolder : !pasteHere.enabled}
+            onSelect={() => (contextItem.kind === "directory" ? pasteInto.run() : pasteHere.run())}
+            className="le:size-8 le:shrink-0 le:justify-center le:rounded-luban-6 le:p-0 le:data-[disabled]:opacity-35"
+          >
+            <span className="le:flex le:items-center le:justify-center">
+              <LubanIcon name="paste" size={20} />
+            </span>
+          </LubanContextMenuItem>
+          <LubanContextMenuItem
+            aria-label="重命名"
+            title="重命名 (F2)"
+            disabled={!rename.enabled}
+            onSelect={() => {
+              suppressCloseFocusRef.current = true;
+              rename.run();
+            }}
+            className="le:size-8 le:shrink-0 le:justify-center le:rounded-luban-6 le:p-0 le:data-[disabled]:opacity-35"
+          >
+            <span className="le:flex le:items-center le:justify-center">
+              <LubanIcon name="rename" size={20} />
+            </span>
+          </LubanContextMenuItem>
+          <LubanContextMenuItem
+            aria-label="删除"
+            title="删除 (Delete)"
+            disabled={!remove.enabled}
+            onSelect={() => remove.run()}
+            className="le:size-8 le:shrink-0 le:justify-center le:rounded-luban-6 le:p-0 le:focus:bg-luban-danger-bg le:data-[highlighted]:bg-luban-danger-bg le:data-[disabled]:opacity-35"
+          >
+            <span className="le:flex le:items-center le:justify-center">
+              <LubanIcon name="delete" size={20} />
+            </span>
+          </LubanContextMenuItem>
+        </div>
+
+        <div className="le:flex le:flex-col le:gap-1 le:p-2">
+          <LubanContextMenuItem
+            icon={<LubanIcon name="open" size={16} />}
+            disabled={!open.enabled}
+            onSelect={() => open.run()}
+          >
+            打开
+          </LubanContextMenuItem>
+          <LubanContextMenuItem
+            icon={<LubanIcon name="link" size={16} />}
+            disabled={!copyPath.enabled}
+            onSelect={() => copyPath.run()}
+          >
+            复制文件地址
+          </LubanContextMenuItem>
+        </div>
       </>
     );
   }
@@ -290,6 +307,8 @@ export function ExplorerContextMenu({ items, children }: ExplorerContextMenuProp
     [storeApi]
   );
 
+  const isItemMenu = Boolean(contextPath && items.some((i) => i.path === contextPath));
+
   return (
     <LubanContextMenu>
       <LubanContextMenuTrigger asChild>
@@ -303,6 +322,7 @@ export function ExplorerContextMenu({ items, children }: ExplorerContextMenuProp
       </LubanContextMenuTrigger>
 
       <LubanContextMenuContent
+        className={isItemMenu ? "le:w-[296px] le:p-0" : undefined}
         onCloseAutoFocus={(event) => {
           if (suppressCloseFocusRef.current) {
             suppressCloseFocusRef.current = false;

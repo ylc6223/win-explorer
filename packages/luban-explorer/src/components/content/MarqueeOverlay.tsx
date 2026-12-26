@@ -25,7 +25,7 @@ export const MarqueeOverlay = memo(function MarqueeOverlay({ store }: MarqueeOve
         width: rect.width,
         height: rect.height,
       }}
-      className="le:pointer-events-none le:absolute le:z-20 le:rounded-[2px] le:border le:border-solid le:border-luban-accent le:bg-luban-selected"
+      className="le:pointer-events-none le:absolute le:z-20 le:border le:border-solid le:border-luban-accent le:bg-luban-hover"
     />
   );
 });

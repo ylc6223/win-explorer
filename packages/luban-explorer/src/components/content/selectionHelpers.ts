@@ -34,7 +34,7 @@ export interface LubanItemSelectionStyleOptions {
 /**
  * 计算 LUBAN 视图条目的交互状态类名：
  * 未选中悬停、激活选中胶囊态、失焦选中态、键盘焦点环。
- * 调用方自带 `le:border le:border-transparent`，状态切换不会引发布局抖动。
+ * 调用方自带 `le:border`（或 `le:border-0 le:border-y`）与 `le:border-solid`，边框颜色统一由此函数按选中状态互斥返回，避免与 `le:border-transparent` 同优先级冲突。
  */
 export function getLubanItemSelectionClassName({
   selected,
@@ -46,7 +46,7 @@ export function getLubanItemSelectionClassName({
 
   if (!selected) {
     return cn(
-      "le:hover:bg-luban-hover",
+      "le:border-transparent le:hover:bg-luban-hover",
       showKeyboardRing && "le:ring-1 le:ring-inset le:ring-luban-accent"
     );
   }
@@ -59,7 +59,7 @@ export function getLubanItemSelectionClassName({
   }
 
   return cn(
-    "le:border-luban-accent/30 le:bg-luban-selected le:hover:bg-luban-selected-hover",
+    "le:border-luban-border-selected le:bg-luban-drive-selected le:hover:bg-luban-active",
     showKeyboardRing && "le:ring-1 le:ring-inset le:ring-luban-accent"
   );
 }

@@ -174,7 +174,7 @@ describe("LubanFileExplorer 右侧预览与详情面板", () => {
 
     const previewPane = container.querySelector('[data-slot="preview-pane"]') as HTMLElement;
     expect(previewPane).not.toBeNull();
-    expect(within(previewPane).getByText("选择一个文件或文件夹以查看预览和详情")).toBeTruthy();
+    expect(within(previewPane).getByText("请选择要预览的项目")).toBeTruthy();
 
     await waitFor(() => {
       expect(screen.getByText("beta.png")).toBeTruthy();
