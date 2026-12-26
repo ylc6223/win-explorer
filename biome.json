@@ -16,6 +16,7 @@
       ".agents",
       "docs/measurements",
       "packages/ui/src/styles/theme.css",
+      "packages/ui/src/styles/shadcn.css",
       "packages/file-explorer/src/styles/explorer.css"
     ]
   },

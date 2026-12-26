@@ -1,8 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// 只需引入 FileExplorer 一份样式：它会自动带上 @win-explorer/ui 的主题变量与基础控件样式，
-// Playground 中直接使用的 ui 组件（如对比页的 Switch、NativeSelect）同样由这份样式覆盖。
+// FileExplorer 的样式会自动带上 @win-explorer/ui 的主题变量与 Win11 控件样式。
+// 对比页、测量页还直接用了 @win-explorer/ui/shadcn 的 Switch、NativeSelect、Table，需要另外引入 shadcn.css。
 import "@win-explorer/file-explorer/styles.css";
+import "@win-explorer/ui/shadcn.css";
 import { App } from "./App";
 
 const rootEl = document.getElementById("root");

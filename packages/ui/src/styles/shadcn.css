@@ -1,0 +1,12 @@
+/*
+ * shadcn/ui 全部基础组件的工具类，编译为 shadcn.css，配合子路径 `@win-explorer/ui/shadcn` 使用。
+ * 只输出工具类，不含主题变量和 .we-root 基础样式：组件仍要放在 .we-root 容器里，并先引入 styles.css
+ * （或 @win-explorer/file-explorer/styles.css，它会自动带上 styles.css）。
+ * 与 styles.css 重复的工具类在浏览器里合并成同一条规则，不会互相覆盖出错。
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(we);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(we) source(none);
+@import "./tokens-theme.css";
+
+@source "../components/ui";

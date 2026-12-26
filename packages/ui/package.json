@@ -11,12 +11,17 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./shadcn": {
+      "types": "./dist/shadcn.d.ts",
+      "import": "./dist/shadcn.js"
+    },
     "./styles.css": "./dist/styles.css",
+    "./shadcn.css": "./dist/shadcn.css",
     "./tokens-theme.css": "./dist/tokens-theme.css"
   },
   "files": ["dist"],
   "scripts": {
-    "build": "tsup && tailwindcss -i src/styles/theme.css -o dist/styles.css --minify && node -e \"require('node:fs').copyFileSync('src/styles/tokens-theme.css','dist/tokens-theme.css')\"",
+    "build": "tsup && tailwindcss -i src/styles/theme.css -o dist/styles.css --minify && tailwindcss -i src/styles/shadcn.css -o dist/shadcn.css --minify && node -e \"require('node:fs').copyFileSync('src/styles/tokens-theme.css','dist/tokens-theme.css')\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

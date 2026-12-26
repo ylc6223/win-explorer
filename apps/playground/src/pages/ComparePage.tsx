@@ -1,16 +1,18 @@
 import { type ExplorerViewMode, FileExplorer } from "@win-explorer/file-explorer";
 import {
   FileIcon,
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-  Switch,
   WinButton,
   WinDivider,
   WinInput,
   WinWindowFrame,
   type WinWindowTabItem,
 } from "@win-explorer/ui";
+import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+  Switch,
+} from "@win-explorer/ui/shadcn";
 import { useEffect, useRef, useState } from "react";
 import { meta } from "../../../../docs/measurements/explorer-24h2/metrics.json";
 import type { DemoPageProps } from "../routes";

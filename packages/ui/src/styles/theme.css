@@ -4,15 +4,31 @@
  * 2. 省略全局 preflight，仅在 .we-root 作用域内做局部基础重置
  * 3. 通过根节点 data-theme="win11-light" | "win11-dark" 切换主题预设（预留多预设扩展）
  * 4. 通过根节点 data-material="mica" | "solid" 控制顶部与侧栏材质
- * 5. 全部官方语义色值严格提取自微软 WinUI 3 源码：
+ * 5. 本文件编译为 styles.css；shadcn 全部组件的工具类另见 shadcn.css
+ * 6. 全部官方语义色值严格提取自微软 WinUI 3 源码：
  *    https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml
  */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(we);
-@import "tailwindcss/utilities.css" layer(utilities) prefix(we);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(we) source(none);
 @import "./tokens-theme.css";
 
-@source "../";
+/*
+ * 只扫描 Win11 封装层、图标和 Hooks，以及封装层实际组合的 8 个 shadcn 基础组件，
+ * 其余 shadcn 组件的工具类放在 shadcn.css。WinXxx 新组合一个基础组件时要在这里补一行。
+ */
+@source "../components/win11";
+@source "../icons";
+@source "../hooks";
+@source "../lib";
+@source "../components/ui/breadcrumb.tsx";
+@source "../components/ui/button.tsx";
+@source "../components/ui/context-menu.tsx";
+@source "../components/ui/dialog.tsx";
+@source "../components/ui/dropdown-menu.tsx";
+@source "../components/ui/input.tsx";
+@source "../components/ui/separator.tsx";
+@source "../components/ui/tabs.tsx";
 
 @layer base {
   .we-root {

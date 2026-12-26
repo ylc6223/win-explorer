@@ -1,13 +1,11 @@
 import { FileExplorer } from "@win-explorer/file-explorer";
+import { WinButton, WinDivider, WinInput } from "@win-explorer/ui";
 import {
   NativeSelect,
   NativeSelectOptGroup,
   NativeSelectOption,
   Switch,
-  WinButton,
-  WinDivider,
-  WinInput,
-} from "@win-explorer/ui";
+} from "@win-explorer/ui/shadcn";
 import { useState } from "react";
 import { meta } from "../../../../docs/measurements/explorer-24h2/metrics.json";
 import type { DemoPageProps } from "../routes";

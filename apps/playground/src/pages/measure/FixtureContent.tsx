@@ -5,15 +5,15 @@ import {
   formatFileSize,
   formatItemType,
 } from "@win-explorer/core";
+import { FileIcon } from "@win-explorer/ui";
 import {
-  FileIcon,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@win-explorer/ui";
+} from "@win-explorer/ui/shadcn";
 import { useEffect, useState } from "react";
 
 const dateFormat: Intl.DateTimeFormatOptions = {
