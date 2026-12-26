@@ -30,7 +30,7 @@ export function TagList({ tags, activeTagId, onSelectTag }: TagListProps) {
             className={cn(
               "le-focus-ring le:flex le:h-[var(--luban-size-32)] le:w-full le:cursor-pointer le:items-center le:gap-2 le:rounded-luban-8 le:border-0 le:px-4 le:text-left le:transition-colors le:duration-150",
               isActive
-                ? "le:bg-luban-selected le:text-luban-accent"
+                ? "le:bg-luban-hover le:text-luban-primary"
                 : "le:bg-transparent le:text-luban-primary le:hover:bg-luban-hover le:active:bg-luban-active"
             )}
           >
@@ -45,7 +45,7 @@ export function TagList({ tags, activeTagId, onSelectTag }: TagListProps) {
             <span
               className={cn(
                 "le-text-body le:shrink-0 le:tabular-nums",
-                isActive ? "le:text-luban-accent" : "le:text-luban-hint"
+                isActive ? "le:text-luban-secondary" : "le:text-luban-hint"
               )}
             >
               {tag.count}

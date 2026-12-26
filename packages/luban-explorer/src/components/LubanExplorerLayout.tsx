@@ -113,7 +113,7 @@ export function LubanExplorerLayout({
         onPointerDownCapture={onPointerDownCapture}
         onKeyDownCapture={onKeyDownCapture}
         onKeyDown={handleRootKeyDown}
-        className="le:relative le:flex le:h-full le:w-full le:flex-col le:overflow-hidden le:select-none le:bg-luban-window le:text-luban-primary"
+        className="le:relative le:flex le:h-full le:w-full le:flex-col le:overflow-hidden le:select-none le:bg-luban-panel le:text-luban-primary"
       >
         {layoutMode === "window" && (
           <TitleBar
@@ -167,7 +167,13 @@ export function LubanExplorerLayout({
             />
             <CommandBar primaryAction={primaryAction} />
 
-            <div className="le:flex le:min-h-0 le:flex-1 le:overflow-hidden le:bg-luban-content">
+            <div
+              className={cn(
+                "le:flex le:min-h-0 le:flex-1 le:overflow-hidden le:bg-luban-content",
+                layoutMode === "window" &&
+                  "le:rounded-tl-luban-16 le:rounded-bl-luban-16 le:border le:border-solid le:border-luban-divider"
+              )}
+            >
               <main className="le:flex le:min-h-0 le:min-w-0 le:flex-1 le:flex-col le:overflow-hidden">
                 <ExplorerContent
                   containerRef={contentRef}

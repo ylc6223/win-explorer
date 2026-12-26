@@ -38,7 +38,7 @@ export function LubanFileExplorer({
       data-theme="luban-light"
       data-layout-mode={layoutMode}
       className={cn(
-        "le-root le-explorer le:relative le:flex le:h-full le:w-full le:flex-col le:overflow-hidden le:bg-luban-window le:text-luban-primary",
+        "le-root le-explorer le:relative le:flex le:h-full le:w-full le:flex-col le:overflow-hidden le:bg-luban-panel le:text-luban-primary",
         className
       )}
     >

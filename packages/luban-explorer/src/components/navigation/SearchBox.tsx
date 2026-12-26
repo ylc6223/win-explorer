@@ -104,7 +104,7 @@ export function SearchBox({ ref, onRestoreFocus, className }: SearchBoxProps) {
         isSearching ? (
           <LubanIcon name="spinner" size={16} className="le:animate-spin" />
         ) : (
-          <span className="le:flex le:items-center le:gap-0.5">
+          <span className="le:flex le:items-center le:gap-0">
             <LubanIcon name="search" size={16} />
             <LubanIcon name="caret-down" size={12} />
           </span>

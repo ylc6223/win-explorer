@@ -27,15 +27,15 @@ export function SidebarSection({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="le-focus-ring le:flex le:h-5 le:w-full le:cursor-pointer le:items-center le:justify-between le:rounded-luban-6 le:border-0 le:bg-transparent le:px-2 le:text-left le:text-luban-secondary le:transition-colors le:duration-150 le:hover:bg-luban-hover le:hover:text-luban-primary"
+        className="le-focus-ring le:flex le:h-4 le:w-full le:cursor-pointer le:items-center le:justify-between le:rounded-luban-6 le:border-0 le:bg-transparent le:px-2 le:text-left le:text-luban-secondary le:transition-colors le:duration-150 le:hover:bg-luban-hover le:hover:text-luban-primary"
       >
         <span className="le-text-body le:truncate">{title}</span>
         <LubanIcon
-          name="chevron-down"
+          name="chevron-up"
           size={16}
           className={cn(
             "le:shrink-0 le:transition-transform le:duration-150",
-            !open && "-le:rotate-90"
+            !open && "le:rotate-180"
           )}
         />
       </button>

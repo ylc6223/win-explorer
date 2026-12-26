@@ -5,7 +5,7 @@ import {
   selectCanGoForward,
   selectCanGoUp,
 } from "@win-explorer/core";
-import { LubanButton, LubanIcon } from "@win-explorer/ui/luban";
+import { LubanButton, LubanIcon, cn } from "@win-explorer/ui/luban";
 import { type Ref, useCallback } from "react";
 import { useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
 import { AddressBar, type AddressBarHandle } from "./AddressBar";
@@ -22,7 +22,7 @@ export interface NavigationBarProps {
  */
 export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: NavigationBarProps) {
   const storeApi = useFinderStoreApi();
-  const { activeTagId, setActiveTagId, refreshActiveTag } = useLubanView();
+  const { layoutMode, activeTagId, setActiveTagId, refreshActiveTag } = useLubanView();
   const canGoBack = useFinderStore(selectCanGoBack);
   const canGoForward = useFinderStore(selectCanGoForward);
   const canGoUp = useFinderStore(selectCanGoUp);
@@ -55,7 +55,10 @@ export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: N
   return (
     <div
       data-slot="navigation-bar"
-      className="le:flex le:h-[var(--luban-size-44)] le:min-w-0 le:shrink-0 le:items-center le:gap-2 le:bg-luban-panel le:px-4"
+      className={cn(
+        "le:flex le:h-[var(--luban-size-44)] le:min-w-0 le:shrink-0 le:items-center le:gap-2 le:border-0 le:border-b le:border-solid le:border-luban-divider le:px-4",
+        layoutMode === "embedded" ? "le:bg-luban-content" : "le:bg-luban-panel"
+      )}
     >
       <div className="le:flex le:min-w-0 le:flex-1 le:items-center le:gap-8">
         <div className="le:flex le:w-[176px] le:shrink-0 le:items-center le:justify-between">

@@ -3,6 +3,7 @@ import {
   selectIsLoading,
   selectSelectionSummary,
 } from "@win-explorer/core";
+import { cn } from "@win-explorer/ui/luban";
 import { useMemo } from "react";
 import { useFinderStore, useLubanView } from "../../context";
 import { formatSelectionSize } from "../content/formatters";
@@ -11,7 +12,7 @@ import { formatSelectionSize } from "../content/formatters";
  * LUBAN 底部状态栏（对齐 Figma `StatusBar / 项目统计`：32px 高、无顶边框、计数右侧带竖分隔线）。
  */
 export function StatusBar() {
-  const { activeTagId, tagFilterState } = useLubanView();
+  const { layoutMode, activeTagId, tagFilterState } = useLubanView();
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
   const dirItems = useFinderStore((s) => selectVisibleItems(s, s.currentPath));
   const isLoading = useFinderStore((s) => selectIsLoading(s));
@@ -41,7 +42,11 @@ export function StatusBar() {
   return (
     <footer
       data-slot="status-bar"
-      className="le-text-body le:flex le:h-[var(--luban-size-32)] le:shrink-0 le:items-center le:gap-4 le:bg-luban-panel le:px-4 le:text-luban-secondary"
+      className={cn(
+        "le-text-body le:flex le:h-[var(--luban-size-32)] le:shrink-0 le:items-center le:gap-4 le:bg-luban-panel le:px-4 le:text-luban-secondary",
+        layoutMode === "embedded" &&
+          "le:border-0 le:border-t le:border-solid le:border-luban-divider"
+      )}
     >
       <span className="le:shrink-0 le:tabular-nums">{statusText}</span>
       <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />

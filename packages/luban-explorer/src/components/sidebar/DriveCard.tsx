@@ -72,8 +72,9 @@ export function DriveCard({ drive, selected = false, onClick }: DriveCardProps) 
           />
         </div>
 
-        <span className="le-text-caption le:truncate le:text-luban-secondary">
-          {formatBytes(freeBytes)} 可用 · 共 {formatBytes(safeTotal)}
+        <span className="le-text-caption le:truncate">
+          <span className="le:text-luban-primary">{formatBytes(freeBytes)}</span>
+          <span className="le:text-luban-secondary"> 可用 · 共 {formatBytes(safeTotal)}</span>
         </span>
       </div>
     </button>

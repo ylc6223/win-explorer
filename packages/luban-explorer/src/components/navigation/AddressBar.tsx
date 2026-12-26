@@ -399,10 +399,12 @@ export function AddressBar({ ref, onRestoreFocus, className }: AddressBarProps) 
                   handleNavigate(crumb.path);
                 }}
                 className={cn(
-                  "le-focus-ring le:flex le:h-6 le:cursor-pointer le:items-center le:rounded-luban-6 le:border-0 le:px-2 le:whitespace-nowrap le:transition-colors le:duration-150 le:hover:bg-luban-hover",
+                  "le-focus-ring le:flex le:h-6 le:cursor-pointer le:items-center le:rounded-luban-6 le:border-0 le:whitespace-nowrap le:transition-colors le:duration-150 le:hover:bg-luban-hover",
                   crumb.isCurrent
-                    ? "le-text-current le:bg-transparent le:text-luban-primary"
-                    : "le-text-body le:bg-luban-window le:text-luban-secondary le:hover:text-luban-primary"
+                    ? "le-text-current le:bg-transparent le:px-2 le:text-luban-primary"
+                    : crumb.isRoot
+                      ? "le-text-body le:bg-transparent le:px-0 le:text-luban-secondary le:hover:px-2 le:hover:text-luban-primary"
+                      : "le-text-body le:bg-luban-window le:px-2 le:text-luban-secondary le:hover:text-luban-primary"
                 )}
               >
                 {crumb.isRoot ? "全部文件" : crumb.name}
