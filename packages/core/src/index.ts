@@ -10,6 +10,7 @@ export const CORE_VERSION = "0.0.1";
 // ---- Actions 与快捷键 -----------------------------------------------------
 export {
   type ActionContext,
+  actionTargets,
   FINDER_ACTION_NAMES,
   type FinderActionDef,
   type FinderActionName,
@@ -97,7 +98,11 @@ export {
   type OperationEvent,
   type OperationResult,
 } from "./core/store/createFinderStore.js";
-export type { ConflictResolution, TransferOptions } from "./core/store/operations.js";
+export {
+  type ConflictResolution,
+  previewTransferConflicts,
+  type TransferOptions,
+} from "./core/store/operations.js";
 export type {
   ClearSelectionOptions,
   SelectionActions,

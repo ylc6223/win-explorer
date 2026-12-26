@@ -1,21 +1,25 @@
 /** 文件大小单位列表（以 1024 为进制） */
 const UNITS = ["B", "KB", "MB", "GB", "TB", "PB"];
 
-/** 将字节数格式化为人类可读的文件大小字符串（如 `"1.5 MB"`） */
+/**
+ * 将字节数格式化为人类可读的文件大小字符串（如 `"1.5 MB"`）。
+ * `decimals: "auto"` 按 Windows 的习惯保留 3 位有效数字：1.04 MB、48.0 KB、512 KB。
+ */
 export function formatFileSize(
   bytes?: number,
-  options: { decimals?: number; fallback?: string } = {}
+  options: { decimals?: number | "auto"; fallback?: string } = {}
 ): string {
   const { decimals = 1, fallback = "-" } = options;
   if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0) return fallback;
-  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
   let value = bytes;
   let unit = 0;
   while (value >= 1024 && unit < UNITS.length - 1) {
     value /= 1024;
     unit++;
   }
-  return `${value.toFixed(decimals)} ${UNITS[unit]}`;
+  const digits = decimals === "auto" ? (value < 10 ? 2 : value < 100 ? 1 : 0) : decimals;
+  return `${value.toFixed(digits)} ${UNITS[unit]}`;
 }
 
 /** 默认日期时间格式化配置 */

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MemoryAdapter } from "../../../src/adapters/memory/memoryAdapter.js";
 import { FinderError } from "../../../src/core/errors.js";
 import { createFinderStore } from "../../../src/core/store/createFinderStore.js";
+import { previewTransferConflicts } from "../../../src/core/store/operations.js";
 import { createControlledAdapter, file, flush, listing } from "../../helpers/controlledAdapter.js";
 import { createFaultyAdapter } from "../../helpers/faultyAdapter.js";
 
@@ -328,5 +329,24 @@ describe("replace 覆盖安全与批内同名防重", () => {
     expect(await readText(memory, "/target/b.txt")).toBe("new-b");
     const namesAfterB = await listNames(memory, "/target");
     expect(namesAfterB.some((n) => n.startsWith("b.txt.~we-replace-"))).toBe(true);
+  });
+});
+
+describe("previewTransferConflicts", () => {
+  it("只列出需要用户处理的同名项，跳过同目录和放进自己的情况", async () => {
+    const store = createFinderStore({
+      adapter: new MemoryAdapter({
+        seed: { a: { "x.txt": "1", "y.txt": "2" }, b: { "x.txt": "3" }, "x.txt": "4" },
+      }),
+    });
+    await store.getState().loadDirectory("/");
+    await store.getState().loadDirectory("/b");
+    expect(previewTransferConflicts(store.getState(), ["/a/x.txt", "/a/y.txt"], "/b")).toEqual([
+      "/a/x.txt",
+    ]);
+    expect(previewTransferConflicts(store.getState(), ["/x.txt", "/b/x.txt"], "/")).toEqual([
+      "/b/x.txt",
+    ]);
+    expect(previewTransferConflicts(store.getState(), ["/a"], "/a")).toEqual([]);
   });
 });

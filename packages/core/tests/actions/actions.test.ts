@@ -211,3 +211,28 @@ describe("finderActions.run", () => {
     ]);
   });
 });
+
+describe("ActionContext.targets 与默认名称", () => {
+  it("显式 targets 优先于右键目标和当前选区", async () => {
+    const { store } = await setup();
+    store.getState().selectSingle("/docs");
+    expect(
+      actionTargets(store.getState(), { targets: ["/notes.txt"], targetPath: "/docs" })
+    ).toEqual(["/notes.txt"]);
+    expect(finderActions.delete.isEnabled(store.getState(), DEFAULT_CONFIG, { targets: [] })).toBe(
+      true
+    );
+  });
+
+  it("defaultNames 决定新建时的默认名称", async () => {
+    const store = createFinderStore({
+      adapter: new MemoryAdapter({ seed: { 新建文件夹: {} } }),
+      defaultNames: { directory: "新建文件夹", file: "新建 文本文档.txt" },
+    });
+    await flush();
+    await finderActions.newFolder.run(store, DEFAULT_CONFIG, {});
+    await finderActions.newFile.run(store, DEFAULT_CONFIG, {});
+    const names = store.getState().cache.default?.directories["/"]?.paths ?? [];
+    expect(names).toEqual(expect.arrayContaining(["/新建文件夹 (1)", "/新建 文本文档.txt"]));
+  });
+});

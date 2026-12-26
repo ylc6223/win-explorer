@@ -2,6 +2,7 @@ import { createStore } from "zustand/vanilla";
 import type { StoreApi } from "zustand/vanilla";
 
 import { getCapabilities } from "../capabilities.js";
+import type { SelectionMode } from "../config.js";
 import type { NameRules } from "../naming.js";
 import type { FileItem, FileSystemAdapter, Location, SortDescriptor } from "../types.js";
 import { createCacheActions } from "./cache.js";
@@ -74,6 +75,16 @@ export interface FinderStoreOptions extends StoreCallbacks {
    * `"windows"` 会先去掉首尾空格，再拦截 Windows 非法字符、设备保留名和末尾句点。
    */
   nameRules?: NameRules;
+  /**
+   * 未指定名称时新建文件、文件夹使用的默认名称，重名时自动加编号。
+   * 默认 `{ file: "untitled.txt", directory: "untitled folder" }`（沿用上游），界面层可以换成本地化名称。
+   */
+  defaultNames?: { file?: string; directory?: string };
+  /**
+   * 选择模式，默认 `"multiple"`。`"single"` 时加选、连选、框选、全选都只保留一项；
+   * `"none"` 时选区始终为空，只移动键盘焦点。
+   */
+  selectionMode?: SelectionMode;
   /** 是否在创建时立即加载初始目录，默认为 true */
   autoLoad?: boolean;
   /** 是否在创建时立即订阅 adapter.watch，默认 true；设为 false 时由 start() 启动监听 */
@@ -116,6 +127,11 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
     concurrency: options.concurrency ?? 4,
     searchDebounceMs: options.searchDebounceMs ?? 250,
     nameRules: options.nameRules ?? "posix",
+    defaultNames: {
+      file: options.defaultNames?.file ?? "untitled.txt",
+      directory: options.defaultNames?.directory ?? "untitled folder",
+    },
+    selectionMode: options.selectionMode ?? "multiple",
     onError: options.onError,
     onOperation: options.onOperation,
   });
@@ -139,7 +155,7 @@ export function createFinderStore(options: FinderStoreOptions = {}): FinderStore
       // 新建、重命名、移动、复制、删除、写入、上传等文件写操作
       ...operations,
       // 单选、多选、Shift 区间连选、键盘焦点
-      ...createSelectionActions(set, get),
+      ...createSelectionActions(set, get, ctx.options.selectionMode),
       // 左侧目录树的展开与折叠
       ...createTreeActions(set, get, cache),
       // 行内重命名编辑态的开启与关闭

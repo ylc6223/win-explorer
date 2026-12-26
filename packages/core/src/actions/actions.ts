@@ -24,7 +24,9 @@ export type FinderActionName =
 
 /** 动作调用上下文 */
 export interface ActionContext {
-  /** 动作显式指向的目标条目路径（例如右键菜单所在项）；省略时默认作用于当前选区 */
+  /** 显式指定的目标路径列表，优先级最高（例如外部代码要删除指定的几个文件） */
+  targets?: readonly string[];
+  /** 动作指向的目标条目路径（例如右键菜单所在项）；省略时默认作用于当前选区 */
   targetPath?: string | null;
 }
 
@@ -36,8 +38,13 @@ export interface FinderActionDef {
   run(store: FinderStoreApi, config: FinderConfig, ctx: ActionContext): unknown;
 }
 
-/** 计算动作实际作用的路径列表：若右键目标不在当前选区内则仅作用于该目标，否则作用于当前选区 */
+/**
+ * 计算动作实际作用的路径列表：
+ * 1. 传了 `targets` 就只作用于它；
+ * 2. 右键目标不在当前选区内时只作用于该目标，否则作用于当前选区。
+ */
 export function actionTargets(state: FinderState, ctx: ActionContext): string[] {
+  if (ctx.targets && ctx.targets.length > 0) return [...ctx.targets];
   const target = ctx.targetPath ?? undefined;
   if (target && !state.selectedPaths.has(target)) return [target];
   if (state.selectedPaths.size > 0) return [...state.selectedPaths];

@@ -1,3 +1,4 @@
+import type { SelectionMode } from "../config.js";
 import { createVisibleItemsSelector } from "../selectors.js";
 import type { GetState, SetState } from "./context.js";
 
@@ -39,8 +40,56 @@ export interface SelectionActions {
   selectAll(): void;
 }
 
-/** 创建选区与焦点管理动作集合 */
-export function createSelectionActions(set: SetState, get: GetState): SelectionActions {
+/**
+ * 创建选区与焦点管理动作集合。
+ * `single` / `none` 模式下改写会产生多选的动作，界面层的点击、键盘、框选因此不用各自判断。
+ */
+export function createSelectionActions(
+  set: SetState,
+  get: GetState,
+  mode: SelectionMode = "multiple"
+): SelectionActions {
+  const actions = createMultipleSelectionActions(set, get);
+  if (mode === "multiple") return actions;
+
+  const focusOnly = (path: string | null) => {
+    set({ selectedPaths: new Set(), anchorPath: null, focusedPath: path });
+  };
+  if (mode === "none") {
+    return {
+      ...actions,
+      setSelection: (_paths, opts) => focusOnly(opts?.focusedPath ?? get().focusedPath),
+      selectSingle: focusOnly,
+      toggleSelection: focusOnly,
+      selectRange: focusOnly,
+      selectAll: () => {},
+    };
+  }
+  return {
+    ...actions,
+    setSelection: (paths, opts) => {
+      const list = [...paths];
+      const keep =
+        opts?.focusedPath && list.includes(opts.focusedPath) ? opts.focusedPath : list.at(-1);
+      if (keep === undefined) {
+        actions.setSelection([], opts);
+        return;
+      }
+      actions.selectSingle(keep);
+    },
+    toggleSelection: (path) => {
+      if (get().selectedPaths.has(path)) {
+        set({ selectedPaths: new Set(), anchorPath: path, focusedPath: path });
+        return;
+      }
+      actions.selectSingle(path);
+    },
+    selectRange: (path) => actions.selectSingle(path),
+    selectAll: () => {},
+  };
+}
+
+function createMultipleSelectionActions(set: SetState, get: GetState): SelectionActions {
   const visible = createVisibleItemsSelector();
   return {
     setSelection: (paths, opts) => {

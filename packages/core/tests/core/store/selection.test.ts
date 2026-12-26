@@ -179,3 +179,39 @@ describe("selection & focus state machine", () => {
     expect(t.state().focusedPath).toBeNull();
   });
 });
+
+describe("selectionMode", () => {
+  async function setupMode(selectionMode: "single" | "none") {
+    const controlled = createControlledAdapter();
+    const store = createFinderStore({ adapter: controlled.adapter, selectionMode });
+    controlled.resolveNext("list", listing(file("/b.txt"), file("/c.txt"), file("/d.txt")));
+    await flush();
+    return store;
+  }
+
+  it("single 模式下加选、连选、批量设置都只保留一项，全选无效", async () => {
+    const store = await setupMode("single");
+    const s = () => store.getState();
+    s().selectSingle("/b.txt");
+    s().toggleSelection("/c.txt");
+    expect([...s().selectedPaths]).toEqual(["/c.txt"]);
+    s().selectRange("/d.txt");
+    expect([...s().selectedPaths]).toEqual(["/d.txt"]);
+    s().setSelection(["/b.txt", "/c.txt"], { focusedPath: "/c.txt" });
+    expect([...s().selectedPaths]).toEqual(["/c.txt"]);
+    s().selectAll();
+    expect([...s().selectedPaths]).toEqual(["/c.txt"]);
+    s().toggleSelection("/c.txt");
+    expect(s().selectedPaths.size).toBe(0);
+  });
+
+  it("none 模式下选区始终为空，只移动焦点", async () => {
+    const store = await setupMode("none");
+    const s = () => store.getState();
+    s().selectSingle("/b.txt");
+    s().selectRange("/d.txt");
+    s().selectAll();
+    expect(s().selectedPaths.size).toBe(0);
+    expect(s().focusedPath).toBe("/d.txt");
+  });
+});

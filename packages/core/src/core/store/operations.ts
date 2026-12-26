@@ -119,6 +119,27 @@ function allocateBackupName(base: string, opTag: string, taken: Set<string>): st
  * 3. 若源路径位于被替换目标内部（如把 `/文档/文档` 替换 `/文档`），直接拒绝执行。
  */
 
+/**
+ * 预先找出 `move` / `copy` 到 `dest` 时需要用户决定怎么处理的同名源路径，
+ * 也就是 `conflictResolution` 会生效的那些条目。同目录复制固定生成副本、同目录移动直接跳过、
+ * 放进自己会直接报错，这三种都不算。界面用它决定要不要弹冲突框。
+ * 只读取已加载的缓存，目标目录未加载时返回空数组。
+ */
+export function previewTransferConflicts(
+  state: FinderState,
+  paths: readonly string[],
+  dest: string
+): string[] {
+  const target = normalizePath(dest);
+  const existing = new Set(selectChildNames(state, target));
+  return paths
+    .map(normalizePath)
+    .filter(
+      (from) =>
+        dirname(from) !== target && !isCircular(from, target) && existing.has(basename(from))
+    );
+}
+
 function planTransfers(
   mode: "move" | "copy",
   normalizedPaths: readonly string[],
@@ -422,13 +443,17 @@ export function createOperationActions(
 
   return {
     createFile: ({ parent, name, content } = {}) =>
-      create("createFile", parent, name, "untitled.txt", (path, signal, adapter) =>
+      create("createFile", parent, name, ctx.options.defaultNames.file, (path, signal, adapter) =>
         adapter.createFile?.(path, { content, signal })
       ),
 
     createDirectory: ({ parent, name } = {}) =>
-      create("createDirectory", parent, name, "untitled folder", (path, signal, adapter) =>
-        adapter.createDirectory?.(path, { signal })
+      create(
+        "createDirectory",
+        parent,
+        name,
+        ctx.options.defaultNames.directory,
+        (path, signal, adapter) => adapter.createDirectory?.(path, { signal })
       ),
 
     rename: (path, rawName) => {

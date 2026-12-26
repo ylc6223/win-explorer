@@ -1,5 +1,6 @@
 import type { StoreApi } from "zustand/vanilla";
 
+import type { SelectionMode } from "../config.js";
 import type { FinderError } from "../errors.js";
 import type { NameRules } from "../naming.js";
 import type { FileSystemAdapter, Location, Unsubscribe } from "../types.js";
@@ -54,6 +55,10 @@ export interface ResolvedOptions extends StoreCallbacks {
   searchDebounceMs: number;
   /** 新建和重命名使用的文件名规则 */
   nameRules: NameRules;
+  /** 未指定名称时新建文件、文件夹使用的默认名称 */
+  defaultNames: { file: string; directory: string };
+  /** 选择模式，所有改变选区的动作都遵守它 */
+  selectionMode: SelectionMode;
 }
 
 /** 记录某个目录正在进行的加载请求，用于去重与取消竞态 */
