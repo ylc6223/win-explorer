@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useExplorerOperations } from "../src/context/ExplorerOperationsContext";
+import { useExplorerCommands } from "../src/context/ExplorerOperationsContext";
 import { useExplorerNotify } from "../src/context/ExplorerToastContext";
 import { FileExplorer } from "../src/index";
 
@@ -60,7 +60,7 @@ describe("轻提示与操作上下文分离", () => {
     let renders = 0;
     let notify: ReturnType<typeof useExplorerNotify> | null = null;
     function Probe() {
-      useExplorerOperations();
+      useExplorerCommands();
       renders++;
       return null;
     }

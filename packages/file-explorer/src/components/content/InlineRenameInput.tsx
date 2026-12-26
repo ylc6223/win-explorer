@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
+import { useExplorerCommands } from "../../context/ExplorerOperationsContext";
 
 export interface InlineRenameInputProps {
   /** 正在重命名的文件或文件夹 */
@@ -33,7 +33,7 @@ export function InlineRenameInput({
   onFinish,
   className,
 }: InlineRenameInputProps) {
-  const { commitRename, cancelRename } = useExplorerOperations();
+  const { commitRename, cancelRename } = useExplorerCommands();
   const inputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
   const cancelledRef = useRef(false);

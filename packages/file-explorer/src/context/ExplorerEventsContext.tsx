@@ -1,16 +1,7 @@
 import { type FileItem, selectSelectedItems } from "@win-explorer/core";
-import {
-  type ReactNode,
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { useIsomorphicLayoutEffect } from "@win-explorer/ui";
+import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { useFinderStoreApi } from "./FinderStoreContext";
-
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function sameSelectionItems(a: readonly FileItem[], b: readonly FileItem[]): boolean {
   if (a === b) return true;

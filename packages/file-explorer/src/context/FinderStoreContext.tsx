@@ -3,6 +3,7 @@ import {
   type FinderStore,
   type FinderStoreApi,
   type FinderStoreOptions,
+  type SelectionMode,
   createFinderStore,
 } from "@win-explorer/core";
 import {
@@ -22,8 +23,13 @@ export interface FinderStoreProviderProps {
   initialPath?: string;
   /** store 报告的错误（读取目录、搜索、文件操作失败），始终调用最新传入的函数 */
   onError?: FinderStoreOptions["onError"];
+  /** 选择模式，仅首次挂载生效 */
+  selectionMode?: SelectionMode;
   children: ReactNode;
 }
+
+/** Windows 资源管理器里新建项目的默认名称 */
+const WINDOWS_DEFAULT_NAMES = { file: "新建 文本文档.txt", directory: "新建文件夹" };
 
 // 默认值为 null，用来在自定义 Hook 中判断是否漏包了 FinderProvider
 const FinderStoreContext = createContext<FinderStoreApi | null>(null);
@@ -46,6 +52,7 @@ export function FinderStoreProvider({
   adapter,
   initialPath = "/",
   onError,
+  selectionMode,
   children,
 }: FinderStoreProviderProps) {
   const [initialAdapter] = useState(adapter);
@@ -59,6 +66,8 @@ export function FinderStoreProvider({
       autoWatch: false,
       disposeAdapter: false,
       nameRules: "windows",
+      defaultNames: WINDOWS_DEFAULT_NAMES,
+      selectionMode,
       onError: (error, context) => onErrorRef.current?.(error, context),
     })
   );

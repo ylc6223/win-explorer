@@ -1,44 +1,38 @@
 import {
-  DEFAULT_SHORTCUTS,
   type FileItem,
+  type FinderActionName,
   type FinderStoreApi,
-  dirname,
-  isRoot,
   matchShortcut,
   mergeShortcuts,
 } from "@win-explorer/core";
-import { type KeyboardEvent as ReactKeyboardEvent, type RefObject, useCallback } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
+  useCallback,
+  useMemo,
+} from "react";
+import type { ExplorerCommandName, ExplorerCommandTable } from "../commands/types";
 import type { ExplorerViewMode } from "../context";
-import type { ExplorerOperationsValue } from "../context/ExplorerOperationsContext";
+import { isEditableTarget } from "../utils/dom";
 
-/** 判断事件目标是否处于可编辑输入元素内（`input`、`textarea`、`select` 或 `contenteditable`） */
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!target || typeof (target as Element).closest !== "function") return false;
-  const element = target as Element;
-  return (
-    element.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']") !==
-    null
-  );
-}
+/** 按键匹配到的 core 动作名 → 命令表里的命令名；没列出的动作在列表区不响应快捷键 */
+const SHORTCUT_COMMANDS: Partial<Record<FinderActionName, ExplorerCommandName>> = {
+  back: "back",
+  forward: "forward",
+  up: "up",
+  open: "open",
+  selectAll: "selectAll",
+  clearSelection: "clearSelection",
+  newFolder: "newFolder",
+  rename: "rename",
+  delete: "delete",
+  copy: "copy",
+  cut: "cut",
+  paste: "paste",
+};
 
-/** M3 阶段启用选中、导航与完整编辑快捷键（F2、Delete、Ctrl/Cmd+C/X/V、Ctrl/Cmd+Shift+N） */
-const M3_SHORTCUTS = mergeShortcuts({
-  back: DEFAULT_SHORTCUTS.back,
-  forward: DEFAULT_SHORTCUTS.forward,
-  up: DEFAULT_SHORTCUTS.up,
-  open: DEFAULT_SHORTCUTS.open,
-  selectAll: DEFAULT_SHORTCUTS.selectAll,
-  clearSelection: DEFAULT_SHORTCUTS.clearSelection,
-  newFolder: DEFAULT_SHORTCUTS.newFolder,
-  rename: DEFAULT_SHORTCUTS.rename,
-  delete: DEFAULT_SHORTCUTS.delete,
-  copy: DEFAULT_SHORTCUTS.copy,
-  cut: DEFAULT_SHORTCUTS.cut,
-  paste: DEFAULT_SHORTCUTS.paste,
-  refresh: null,
-  newFile: null,
-  loadMore: null,
-});
+/** 焦点在按钮、复选框上时，这些按键留给控件自己（例如 Enter 触发按钮） */
+const CONTROL_OWNED_COMMANDS: ReadonlySet<ExplorerCommandName> = new Set(["open"]);
 
 export type NavigationKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "Home" | "End";
 
@@ -148,23 +142,17 @@ export interface UseExplorerKeyboardOptions {
   items: readonly FileItem[];
   /** 当前视图模式 */
   viewMode: ExplorerViewMode;
-  /** 打开文件夹或文件（复用双击逻辑） */
-  onActivateItem: (item: FileItem) => void;
-  /** M3 文件操作调度上下文（可选，未传时仅执行导航与选择） */
-  operations?: Pick<
-    ExplorerOperationsValue,
-    | "createFolder"
-    | "startRename"
-    | "requestDelete"
-    | "copyItems"
-    | "cutItems"
-    | "pasteItems"
-    | "hasOpenDialog"
-  >;
+  /** 当前实例的命令表 */
+  commands: ExplorerCommandTable;
+  /** 快捷键覆盖表，来自 `FinderConfig.shortcuts` */
+  shortcuts: Parameters<typeof mergeShortcuts>[0];
+  /** 有模态弹窗打开时暂停列表快捷键 */
+  hasOpenDialog: boolean;
 }
 
 /**
- * 按实例隔离的键盘导航与快捷键 Hook（仅绑定在组件主内容区，绝不监听全局 window）：
+ * 按实例隔离的键盘导航与快捷键 Hook（仅绑定在组件主内容区，绝不监听全局 window）。
+ * 快捷键只负责“按键 → 命令名”，具体做什么由命令表决定；方向键、空格这类列表导航留在这里处理：
  * - 详细信息视图支持 ↑/↓、Home/End；大图标视图支持 ←/→/↑/↓ 二维网格移动与 Home/End；
  * - 支持 Shift 连选、Ctrl+方向键独立移动焦点 + Space 切换选中；
  * - 支持 Enter 打开、Backspace / Alt+↑ 上一级、Alt+←/→ 后退/前进、Ctrl/Cmd+A 全选、Esc 取消；
@@ -175,13 +163,15 @@ export function useExplorerKeyboard({
   storeApi,
   items,
   viewMode,
-  onActivateItem,
-  operations,
+  commands,
+  shortcuts,
+  hasOpenDialog,
 }: UseExplorerKeyboardOptions): (event: ReactKeyboardEvent<HTMLElement>) => void {
+  const shortcutMap = useMemo(() => mergeShortcuts(shortcuts), [shortcuts]);
   return useCallback(
     (event: ReactKeyboardEvent<HTMLElement>) => {
       if (isEditableTarget(event.target)) return;
-      if (operations?.hasOpenDialog) return;
+      if (hasOpenDialog) return;
 
       const interactiveTarget = isInteractiveControl(event.target);
       const store = storeApi.getState();
@@ -206,84 +196,14 @@ export function useExplorerKeyboard({
         return;
       }
 
-      // 2. 匹配导航、选中与编辑快捷键
-      const shortcut = matchShortcut(event, M3_SHORTCUTS);
-      if (shortcut) {
-        if (shortcut === "open") {
-          if (interactiveTarget) return;
-          if (store.selectedPaths.size !== 1) return;
-          const onlyPath = store.selectedPaths.values().next().value;
-          const item = items.find((entry) => entry.path === onlyPath);
-          if (!item) return;
-          event.preventDefault();
-          onActivateItem(item);
-          return;
-        }
-
-        if (shortcut === "back") {
-          event.preventDefault();
-          void store.goBack();
-          return;
-        }
-
-        if (shortcut === "forward") {
-          event.preventDefault();
-          void store.goForward();
-          return;
-        }
-
-        if (shortcut === "up") {
-          event.preventDefault();
-          if (!isRoot(store.currentPath)) {
-            void store.navigate(dirname(store.currentPath));
-          }
-          return;
-        }
-
-        if (shortcut === "selectAll") {
-          event.preventDefault();
-          store.selectAll();
-          return;
-        }
-
-        if (shortcut === "clearSelection") {
-          event.preventDefault();
-          store.clearSelection();
-          return;
-        }
-
-        if (operations) {
-          if (shortcut === "newFolder") {
-            event.preventDefault();
-            void operations.createFolder();
-            return;
-          }
-          if (shortcut === "rename") {
-            event.preventDefault();
-            operations.startRename();
-            return;
-          }
-          if (shortcut === "delete") {
-            event.preventDefault();
-            void operations.requestDelete();
-            return;
-          }
-          if (shortcut === "copy") {
-            event.preventDefault();
-            operations.copyItems();
-            return;
-          }
-          if (shortcut === "cut") {
-            event.preventDefault();
-            operations.cutItems();
-            return;
-          }
-          if (shortcut === "paste") {
-            event.preventDefault();
-            void operations.pasteItems();
-            return;
-          }
-        }
+      // 2. 快捷键只做“按键 → 命令名”，可不可用、怎么执行都由命令表决定
+      const action = matchShortcut(event, shortcutMap);
+      const commandName = action ? SHORTCUT_COMMANDS[action] : undefined;
+      if (commandName) {
+        if (interactiveTarget && CONTROL_OWNED_COMMANDS.has(commandName)) return;
+        event.preventDefault();
+        void commands[commandName].run({});
+        return;
       }
 
       // 3. 方向键与 Home/End 列表导航（跳过带 Alt 的组合键，避免拦截浏览器手势）
@@ -319,6 +239,6 @@ export function useExplorerKeyboard({
       }
       scrollItemIntoView(containerRef.current, nextItem.path);
     },
-    [containerRef, items, onActivateItem, operations, storeApi, viewMode]
+    [commands, containerRef, hasOpenDialog, items, shortcutMap, storeApi, viewMode]
   );
 }

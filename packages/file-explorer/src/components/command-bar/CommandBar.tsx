@@ -13,12 +13,7 @@ import {
   RenameRegular,
   TextBulletListLtrRegular,
 } from "@fluentui/react-icons";
-import {
-  DEFAULT_CONFIG,
-  type SortColumn,
-  type SortDirection,
-  finderActions,
-} from "@win-explorer/core";
+import type { SortColumn, SortDirection } from "@win-explorer/core";
 import {
   WinButton,
   WinDivider,
@@ -36,18 +31,16 @@ import {
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   type ExplorerViewMode,
+  useExplorerCommand,
   useFinderStore,
   useFinderStoreApi,
   useFinderViewMode,
 } from "../../context";
-import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
 
 const labelButton = "we:h-8 we:w-(--we-explorer-command-label-width) we:shrink-0";
 const iconButton = "we:h-8 we:w-(--we-explorer-command-icon-width) we:shrink-0";
 const commandDivider =
   "we:mx-0 we:shrink-0 we:data-[orientation=vertical]:h-(--we-explorer-command-divider-height) we:data-[orientation=vertical]:w-(--we-explorer-command-divider-width)";
-
-const EMPTY_ACTION_CTX = {};
 
 export type CommandOverflowId = "cut" | "copy" | "paste" | "rename" | "delete" | "sort" | "view";
 
@@ -147,22 +140,11 @@ interface CommandSelectionActionsProps {
 const CommandSelectionActions = memo(function CommandSelectionActions({
   hiddenSet,
 }: CommandSelectionActionsProps) {
-  const operations = useExplorerOperations();
-  const canCut = useFinderStore((s) =>
-    finderActions.cut.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canCopy = useFinderStore((s) =>
-    finderActions.copy.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canPaste = useFinderStore((s) =>
-    finderActions.paste.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canRename = useFinderStore((s) =>
-    finderActions.rename.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canDelete = useFinderStore((s) =>
-    finderActions.delete.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
+  const cut = useExplorerCommand("cut");
+  const copy = useExplorerCommand("copy");
+  const paste = useExplorerCommand("paste");
+  const rename = useExplorerCommand("rename");
+  const remove = useExplorerCommand("delete");
 
   return (
     <>
@@ -172,8 +154,8 @@ const CommandSelectionActions = memo(function CommandSelectionActions({
           title="剪切 (Ctrl+X)"
           aria-label="剪切"
           className={iconButton}
-          disabled={!canCut}
-          onClick={() => operations.cutItems()}
+          disabled={!cut.enabled}
+          onClick={() => cut.run()}
         >
           <CutRegular className="we:size-4" />
         </WinButton>
@@ -184,8 +166,8 @@ const CommandSelectionActions = memo(function CommandSelectionActions({
           title="复制 (Ctrl+C)"
           aria-label="复制"
           className={iconButton}
-          disabled={!canCopy}
-          onClick={() => operations.copyItems()}
+          disabled={!copy.enabled}
+          onClick={() => copy.run()}
         >
           <CopyRegular className="we:size-4" />
         </WinButton>
@@ -196,10 +178,8 @@ const CommandSelectionActions = memo(function CommandSelectionActions({
           title="粘贴 (Ctrl+V)"
           aria-label="粘贴"
           className={iconButton}
-          disabled={!canPaste}
-          onClick={() => {
-            void operations.pasteItems();
-          }}
+          disabled={!paste.enabled}
+          onClick={() => paste.run()}
         >
           <ClipboardPasteRegular className="we:size-4" />
         </WinButton>
@@ -210,8 +190,8 @@ const CommandSelectionActions = memo(function CommandSelectionActions({
           title="重命名 (F2)"
           aria-label="重命名"
           className={iconButton}
-          disabled={!canRename}
-          onClick={() => operations.startRename()}
+          disabled={!rename.enabled}
+          onClick={() => rename.run()}
         >
           <RenameRegular className="we:size-4" />
         </WinButton>
@@ -222,10 +202,8 @@ const CommandSelectionActions = memo(function CommandSelectionActions({
           title="删除 (Delete)"
           aria-label="删除"
           className={iconButton}
-          disabled={!canDelete}
-          onClick={() => {
-            void operations.requestDelete();
-          }}
+          disabled={!remove.enabled}
+          onClick={() => remove.run()}
         >
           <DeleteRegular className="we:size-4" />
         </WinButton>
@@ -254,22 +232,11 @@ const CommandOverflowMenu = memo(function CommandOverflowMenu({
   onSortDirectionChange,
   onViewModeChange,
 }: CommandOverflowMenuProps) {
-  const operations = useExplorerOperations();
-  const canCut = useFinderStore((s) =>
-    finderActions.cut.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canCopy = useFinderStore((s) =>
-    finderActions.copy.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canPaste = useFinderStore((s) =>
-    finderActions.paste.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canRename = useFinderStore((s) =>
-    finderActions.rename.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canDelete = useFinderStore((s) =>
-    finderActions.delete.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
+  const cut = useExplorerCommand("cut");
+  const copy = useExplorerCommand("copy");
+  const paste = useExplorerCommand("paste");
+  const rename = useExplorerCommand("rename");
+  const remove = useExplorerCommand("delete");
 
   const hasHiddenEdit = EDIT_IDS.some((id) => hiddenSet.has(id));
   const hasHiddenViewGroup = VIEW_GROUP_IDS.some((id) => hiddenSet.has(id));
@@ -291,8 +258,8 @@ const CommandOverflowMenu = memo(function CommandOverflowMenu({
           <WinDropdownMenuItem
             icon={<CutRegular />}
             shortcut="Ctrl+X"
-            disabled={!canCut}
-            onSelect={() => operations.cutItems()}
+            disabled={!cut.enabled}
+            onSelect={() => cut.run()}
           >
             剪切
           </WinDropdownMenuItem>
@@ -301,8 +268,8 @@ const CommandOverflowMenu = memo(function CommandOverflowMenu({
           <WinDropdownMenuItem
             icon={<CopyRegular />}
             shortcut="Ctrl+C"
-            disabled={!canCopy}
-            onSelect={() => operations.copyItems()}
+            disabled={!copy.enabled}
+            onSelect={() => copy.run()}
           >
             复制
           </WinDropdownMenuItem>
@@ -311,10 +278,8 @@ const CommandOverflowMenu = memo(function CommandOverflowMenu({
           <WinDropdownMenuItem
             icon={<ClipboardPasteRegular />}
             shortcut="Ctrl+V"
-            disabled={!canPaste}
-            onSelect={() => {
-              void operations.pasteItems();
-            }}
+            disabled={!paste.enabled}
+            onSelect={() => paste.run()}
           >
             粘贴
           </WinDropdownMenuItem>
@@ -323,8 +288,8 @@ const CommandOverflowMenu = memo(function CommandOverflowMenu({
           <WinDropdownMenuItem
             icon={<RenameRegular />}
             shortcut="F2"
-            disabled={!canRename}
-            onSelect={() => operations.startRename()}
+            disabled={!rename.enabled}
+            onSelect={() => rename.run()}
           >
             重命名
           </WinDropdownMenuItem>
@@ -333,10 +298,8 @@ const CommandOverflowMenu = memo(function CommandOverflowMenu({
           <WinDropdownMenuItem
             icon={<DeleteRegular />}
             shortcut="Delete"
-            disabled={!canDelete}
-            onSelect={() => {
-              void operations.requestDelete();
-            }}
+            disabled={!remove.enabled}
+            onSelect={() => remove.run()}
           >
             删除
           </WinDropdownMenuItem>
@@ -402,20 +365,15 @@ export const CommandBar = memo(function CommandBar() {
   const barRef = useRef<HTMLDivElement>(null);
   const storeApi = useFinderStoreApi();
   const [viewMode, setViewMode] = useFinderViewMode();
-  const operations = useExplorerOperations();
+  const newFolder = useExplorerCommand("newFolder");
+  const newFile = useExplorerCommand("newFile");
   const suppressNewMenuCloseFocusRef = useRef(false);
   const [overflowIds, setOverflowIds] = useState<CommandOverflowId[]>([]);
 
   const sortColumn = useFinderStore((s) => s.sort.column);
   const sortDirection = useFinderStore((s) => s.sort.direction);
 
-  const canNewFolder = useFinderStore((s) =>
-    finderActions.newFolder.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canNewFile = useFinderStore((s) =>
-    finderActions.newFile.isEnabled(s, DEFAULT_CONFIG, EMPTY_ACTION_CTX)
-  );
-  const canCreateAny = canNewFolder || canNewFile;
+  const canCreateAny = newFolder.enabled || newFile.enabled;
 
   const updateOverflow = useCallback(() => {
     const el = barRef.current;
@@ -482,20 +440,20 @@ export const CommandBar = memo(function CommandBar() {
         >
           <WinDropdownMenuItem
             icon={<FolderAddRegular />}
-            disabled={!canNewFolder}
+            disabled={!newFolder.enabled}
             onSelect={() => {
               suppressNewMenuCloseFocusRef.current = true;
-              void operations.createFolder();
+              newFolder.run();
             }}
           >
             文件夹
           </WinDropdownMenuItem>
           <WinDropdownMenuItem
             icon={<DocumentRegular />}
-            disabled={!canNewFile}
+            disabled={!newFile.enabled}
             onSelect={() => {
               suppressNewMenuCloseFocusRef.current = true;
-              void operations.createTextFile();
+              newFile.run();
             }}
           >
             文本文档

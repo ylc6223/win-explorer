@@ -1,4 +1,9 @@
-import type { FileItem, FileSystemAdapter, FinderStoreOptions } from "@win-explorer/core";
+import type {
+  FileItem,
+  FileSystemAdapter,
+  FinderStoreOptions,
+  SelectionMode,
+} from "@win-explorer/core";
 import type { ReactNode } from "react";
 import { ExplorerEventsProvider } from "./ExplorerEventsContext";
 import { type ExplorerViewMode, ExplorerViewProvider } from "./ExplorerViewContext";
@@ -21,6 +26,8 @@ export interface FinderProviderProps {
   onSelectionChange?: (items: FileItem[]) => void;
   /** store 报告的错误 */
   onStoreError?: FinderStoreOptions["onError"];
+  /** 选择模式，仅首次挂载生效 */
+  selectionMode?: SelectionMode;
   children: ReactNode;
 }
 
@@ -41,10 +48,16 @@ export function FinderProvider({
   onOpenFile,
   onSelectionChange,
   onStoreError,
+  selectionMode,
   children,
 }: FinderProviderProps) {
   return (
-    <FinderStoreProvider adapter={adapter} initialPath={initialPath} onError={onStoreError}>
+    <FinderStoreProvider
+      adapter={adapter}
+      initialPath={initialPath}
+      selectionMode={selectionMode}
+      onError={onStoreError}
+    >
       <ExplorerViewProvider
         viewMode={viewMode}
         defaultViewMode={defaultViewMode}

@@ -7,7 +7,7 @@ import {
   useFinderStoreApi,
   useFinderViewMode,
 } from "../../context";
-import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
+import { useExplorerCommands, useExplorerDialogs } from "../../context/ExplorerOperationsContext";
 import { describeError } from "../../errors/messages";
 import { useExplorerKeyboard } from "../../hooks/useExplorerKeyboard";
 import { DetailsView } from "./DetailsView";
@@ -33,7 +33,8 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
   const [viewMode] = useFinderViewMode();
   const storeApi = useFinderStoreApi();
   const openFile = useFinderOpenFile();
-  const operations = useExplorerOperations();
+  const { commands, config } = useExplorerCommands();
+  const { hasOpenDialog } = useExplorerDialogs();
   // 为当前组件实例创建带缓存的 selector，避免每次渲染都生成新的列表数组
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
   // 订阅当前目录的元信息（加载状态、错误等）、搜索状态以及排序和筛选后的文件列表
@@ -76,8 +77,9 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
     storeApi,
     items,
     viewMode,
-    onActivateItem: handleActivateItem,
-    operations,
+    commands,
+    shortcuts: config.shortcuts,
+    hasOpenDialog,
   });
 
   // 加载出错时点击“重试”强制重新拉取当前目录
@@ -162,7 +164,7 @@ export function ExplorerContent({ isActive = true, showFocusRing = false }: Expl
       onKeyDown={handleKeyDown}
       className="we:flex we:min-h-0 we:min-w-0 we:flex-1 we:flex-col we:outline-none"
     >
-      <ExplorerContextMenu items={items} onActivateItem={handleActivateItem}>{body}</ExplorerContextMenu>
+      <ExplorerContextMenu items={items}>{body}</ExplorerContextMenu>
     </div>
   );
 }

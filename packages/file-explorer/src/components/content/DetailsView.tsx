@@ -16,7 +16,7 @@ import {
 import { FileIcon, WinCheckbox, cn } from "@win-explorer/ui";
 import { type CSSProperties, type MouseEvent, memo, useCallback, useMemo, useRef } from "react";
 import { useFinderStore, useFinderStoreApi } from "../../context";
-import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
+import { useExplorerCommands } from "../../context/ExplorerOperationsContext";
 import { useExplorerActiveSelector } from "../../hooks/useExplorerActive";
 import { useMarqueeSelection } from "../../hooks/useMarqueeSelection";
 import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
@@ -358,11 +358,11 @@ export function DetailsView({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const storeApi = useFinderStoreApi();
   const sort = useFinderStore((s) => s.sort);
-  const { startRename } = useExplorerOperations();
+  const { commands } = useExplorerCommands();
   const { scheduleRename, cancelPendingRename } = useSlowRenameClick((path) => {
     const state = storeApi.getState();
     if (state.selectedPaths.size === 1 && state.selectedPaths.has(path) && !state.editingPath) {
-      startRename(path);
+      commands.rename.run({ targetPath: path });
     }
   });
 

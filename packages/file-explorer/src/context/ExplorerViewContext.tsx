@@ -1,16 +1,13 @@
+import { useIsomorphicLayoutEffect } from "@win-explorer/ui";
 import {
   type ReactNode,
   createContext,
   useCallback,
   useContext,
-  useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /** 资源管理器视图模式（与 Windows 11 命名保持一致） */
 export type ExplorerViewMode = "details" | "large-icons";

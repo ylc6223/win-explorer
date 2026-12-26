@@ -1,4 +1,11 @@
-import type { FileItem, FileSystemAdapter, FinderStoreOptions } from "@win-explorer/core";
+import {
+  DEFAULT_CONFIG,
+  type FileItem,
+  type FileSystemAdapter,
+  type FinderConfig,
+  type FinderStoreOptions,
+  type SelectionMode,
+} from "@win-explorer/core";
 import {
   type MaterialPreset,
   type ThemePreset,
@@ -6,9 +13,14 @@ import {
   cn,
   useThemeTransitionGuard,
 } from "@win-explorer/ui";
-import { type ReactNode, useCallback, useRef } from "react";
+import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import { ExplorerLayout } from "./components/ExplorerLayout";
-import { ExplorerOperationsProvider, type ExplorerViewMode, FinderProvider } from "./context";
+import {
+  ExplorerOperationsProvider,
+  type ExplorerViewMode,
+  FinderProvider,
+  useFinderOpenFile,
+} from "./context";
 import { ExplorerToastProvider } from "./context/ExplorerToastContext";
 import { ExplorerErrorBoundary } from "./errors/ExplorerErrorBoundary";
 import {
@@ -45,6 +57,11 @@ export interface FileExplorerProps {
   /** 选中项集合变化时触发 */
   onSelectionChange?: (items: FileItem[]) => void;
   /**
+   * 选择模式（仅首次挂载生效），默认 `"multiple"`。
+   * `"single"` 时 Ctrl / Shift 加选、框选、全选都只会选中一项；`"none"` 时不能选中条目。
+   */
+  selectionMode?: SelectionMode;
+  /**
    * 出错时触发（读取目录、搜索、文件操作失败，以及组件内部渲染出错）。
    * 第二个参数说明是哪个操作、哪个位置、哪些路径出错，并附带内置提示的中文文案；
    * 返回 `false` 时不显示内置提示。
@@ -70,6 +87,7 @@ export function FileExplorer({
   density = "normal",
   onOpenFile,
   onSelectionChange,
+  selectionMode,
   onError,
   className,
   children,
@@ -99,6 +117,7 @@ export function FileExplorer({
               onViewModeChange={onViewModeChange}
               onOpenFile={onOpenFile}
               onSelectionChange={onSelectionChange}
+              selectionMode={selectionMode}
             >
               {children}
             </ExplorerInstance>
@@ -118,6 +137,7 @@ type ExplorerInstanceProps = Pick<
   | "onViewModeChange"
   | "onOpenFile"
   | "onSelectionChange"
+  | "selectionMode"
   | "children"
 >;
 
@@ -136,10 +156,26 @@ function ExplorerInstance({ children, ...props }: ExplorerInstanceProps) {
   return (
     <ExplorerErrorBoundary onRenderError={handleRenderError}>
       <FinderProvider {...props} onStoreError={handleStoreError}>
-        <ExplorerOperationsProvider>
+        <ExplorerCommandsBoundary selectionMode={props.selectionMode}>
           <ExplorerLayout>{children}</ExplorerLayout>
-        </ExplorerOperationsProvider>
+        </ExplorerCommandsBoundary>
       </FinderProvider>
     </ExplorerErrorBoundary>
   );
+}
+
+/** 把 Props 整理成 core 的 `FinderConfig`：选择模式，以及“打开普通文件”交给宿主的 onOpenFile */
+function ExplorerCommandsBoundary({
+  selectionMode = DEFAULT_CONFIG.selectionMode,
+  children,
+}: {
+  selectionMode?: SelectionMode;
+  children: ReactNode;
+}) {
+  const openFile = useFinderOpenFile();
+  const config = useMemo<FinderConfig>(
+    () => ({ ...DEFAULT_CONFIG, selectionMode, onOpen: openFile }),
+    [openFile, selectionMode]
+  );
+  return <ExplorerOperationsProvider config={config}>{children}</ExplorerOperationsProvider>;
 }

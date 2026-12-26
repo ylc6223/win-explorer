@@ -1,7 +1,7 @@
 import { cn } from "@win-explorer/ui";
 import { type KeyboardEvent, type ReactNode, useCallback, useRef } from "react";
 import { useFinderStoreApi } from "../context";
-import { useExplorerOperations } from "../context/ExplorerOperationsContext";
+import { useExplorerDialogs } from "../context/ExplorerOperationsContext";
 import { ExplorerToastViewport } from "../context/ExplorerToastContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
 import {
@@ -42,7 +42,7 @@ export function ExplorerLayout({ children }: ExplorerLayoutProps) {
     conflictRequest,
     resolveConflictDialog,
     cancelConflictDialog,
-  } = useExplorerOperations();
+  } = useExplorerDialogs();
 
   const focusContentImmediately = useCallback(() => {
     layoutRef.current

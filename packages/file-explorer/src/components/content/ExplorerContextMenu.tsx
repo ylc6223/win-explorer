@@ -13,13 +13,7 @@ import {
   RenameRegular,
   TextBulletListLtrRegular,
 } from "@fluentui/react-icons";
-import {
-  DEFAULT_CONFIG,
-  type FileItem,
-  type SortColumn,
-  type SortDirection,
-  finderActions,
-} from "@win-explorer/core";
+import type { ActionContext, FileItem, SortColumn, SortDirection } from "@win-explorer/core";
 import {
   WinContextMenu,
   WinContextMenuContent,
@@ -39,22 +33,22 @@ import {
   type MutableRefObject,
   type ReactNode,
   useCallback,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import {
   type ExplorerViewMode,
+  useExplorerCommand,
   useFinderStore,
   useFinderStoreApi,
   useFinderViewMode,
 } from "../../context";
-import { useExplorerOperations } from "../../context/ExplorerOperationsContext";
+import { isEditableTarget } from "../../utils/dom";
 
 export interface ExplorerContextMenuProps {
-  /** 当前目录可见条目（用于打开动作查找 FileItem） */
+  /** 当前目录可见条目（用于判断右键命中的是哪个条目） */
   items: readonly FileItem[];
-  /** 双击/打开回调 */
-  onActivateItem: (item: FileItem) => void;
   /** 被右键菜单包裹的内容区 */
   children: ReactNode;
 }
@@ -62,9 +56,10 @@ export interface ExplorerContextMenuProps {
 interface ExplorerContextMenuBodyProps {
   items: readonly FileItem[];
   contextPath: string | null;
-  onActivateItem: (item: FileItem) => void;
   suppressCloseFocusRef: MutableRefObject<boolean>;
 }
+
+const EMPTY_CTX: ActionContext = {};
 
 /**
  * 右键菜单内部内容：仅在菜单打开、Radix Portal 挂载时才订阅 store 状态与计算操作权限，
@@ -73,32 +68,34 @@ interface ExplorerContextMenuBodyProps {
 function ExplorerContextMenuBody({
   items,
   contextPath,
-  onActivateItem,
   suppressCloseFocusRef,
 }: ExplorerContextMenuBodyProps) {
   const storeApi = useFinderStoreApi();
   const [viewMode, setViewMode] = useFinderViewMode();
-  const operations = useExplorerOperations();
 
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const sort = useFinderStore((s) => s.sort);
-  const stateSnapshot = useFinderStore((s) => s);
 
   const contextItem = contextPath ? items.find((i) => i.path === contextPath) : undefined;
   const isItemMenu = Boolean(contextPath && contextItem);
-  const actionCtx = contextPath ? { targetPath: contextPath } : {};
+  const itemCtx = useMemo<ActionContext>(
+    () => (contextPath ? { targetPath: contextPath } : EMPTY_CTX),
+    [contextPath]
+  );
 
-  const canCut = finderActions.cut.isEnabled(stateSnapshot, DEFAULT_CONFIG, actionCtx);
-  const canCopy = finderActions.copy.isEnabled(stateSnapshot, DEFAULT_CONFIG, actionCtx);
-  const canRename = finderActions.rename.isEnabled(stateSnapshot, DEFAULT_CONFIG, actionCtx);
-  const canDelete = finderActions.delete.isEnabled(stateSnapshot, DEFAULT_CONFIG, actionCtx);
-  const canPasteHere = finderActions.paste.isEnabled(stateSnapshot, DEFAULT_CONFIG, {});
+  const cut = useExplorerCommand("cut", itemCtx);
+  const copy = useExplorerCommand("copy", itemCtx);
+  const rename = useExplorerCommand("rename", itemCtx);
+  const remove = useExplorerCommand("delete", itemCtx);
+  const open = useExplorerCommand("open", itemCtx);
+  const copyPath = useExplorerCommand("copyPath", itemCtx);
+  const pasteHere = useExplorerCommand("paste");
+  const pasteInto = useExplorerCommand("paste", itemCtx);
+  const refresh = useExplorerCommand("refresh");
+  const newFolder = useExplorerCommand("newFolder");
+  const newFile = useExplorerCommand("newFile");
   const canPasteIntoFolder =
-    contextItem?.kind === "directory" &&
-    selectedCount <= 1 &&
-    finderActions.paste.isEnabled(stateSnapshot, DEFAULT_CONFIG, { targetPath: contextItem.path });
-  const canNewFolder = finderActions.newFolder.isEnabled(stateSnapshot, DEFAULT_CONFIG, {});
-  const canNewFile = finderActions.newFile.isEnabled(stateSnapshot, DEFAULT_CONFIG, {});
+    contextItem?.kind === "directory" && selectedCount <= 1 && pasteInto.enabled;
 
   const handleSortColumnChange = (column: string) => {
     storeApi.getState().setSort({
@@ -121,31 +118,29 @@ function ExplorerContextMenuBody({
           <WinContextMenuQuickAction
             icon={<CutRegular />}
             label="剪切"
-            disabled={!canCut}
-            onSelect={() => operations.cutItems()}
+            disabled={!cut.enabled}
+            onSelect={() => cut.run()}
           />
           <WinContextMenuQuickAction
             icon={<CopyRegular />}
             label="复制"
-            disabled={!canCopy}
-            onSelect={() => operations.copyItems()}
+            disabled={!copy.enabled}
+            onSelect={() => copy.run()}
           />
           <WinContextMenuQuickAction
             icon={<RenameRegular />}
             label="重命名"
-            disabled={!canRename}
+            disabled={!rename.enabled}
             onSelect={() => {
               suppressCloseFocusRef.current = true;
-              operations.startRename(contextItem.path);
+              rename.run();
             }}
           />
           <WinContextMenuQuickAction
             icon={<DeleteRegular />}
             label="删除"
-            disabled={!canDelete}
-            onSelect={() => {
-              void operations.requestDelete();
-            }}
+            disabled={!remove.enabled}
+            onSelect={() => remove.run()}
           />
         </WinContextMenuQuickActions>
 
@@ -154,8 +149,8 @@ function ExplorerContextMenuBody({
         <WinContextMenuItem
           icon={<FolderOpenRegular />}
           shortcut="Enter"
-          disabled={selectedCount > 1}
-          onSelect={() => onActivateItem(contextItem)}
+          disabled={!open.enabled}
+          onSelect={() => open.run()}
         >
           打开
         </WinContextMenuItem>
@@ -165,9 +160,7 @@ function ExplorerContextMenuBody({
             icon={<ClipboardPasteRegular />}
             shortcut="Ctrl+V"
             disabled={!canPasteIntoFolder}
-            onSelect={() => {
-              void operations.pasteItems(contextItem.path);
-            }}
+            onSelect={() => pasteInto.run()}
           >
             粘贴到此文件夹
           </WinContextMenuItem>
@@ -175,9 +168,8 @@ function ExplorerContextMenuBody({
 
         <WinContextMenuItem
           icon={<LinkRegular />}
-          onSelect={() => {
-            void operations.copyItemPaths();
-          }}
+          disabled={!copyPath.enabled}
+          onSelect={() => copyPath.run()}
         >
           复制文件地址
         </WinContextMenuItem>
@@ -191,10 +183,8 @@ function ExplorerContextMenuBody({
         <WinContextMenuQuickAction
           icon={<ClipboardPasteRegular />}
           label="粘贴"
-          disabled={!canPasteHere}
-          onSelect={() => {
-            void operations.pasteItems();
-          }}
+          disabled={!pasteHere.enabled}
+          onSelect={() => pasteHere.run()}
         />
       </WinContextMenuQuickActions>
 
@@ -241,9 +231,8 @@ function ExplorerContextMenuBody({
 
       <WinContextMenuItem
         icon={<ArrowClockwiseRegular />}
-        onSelect={() => {
-          void storeApi.getState().refresh();
-        }}
+        disabled={!refresh.enabled}
+        onSelect={() => refresh.run()}
       >
         刷新
       </WinContextMenuItem>
@@ -253,27 +242,27 @@ function ExplorerContextMenuBody({
       <WinContextMenuSub>
         <WinContextMenuSubTrigger
           icon={<FolderAddRegular />}
-          disabled={!canNewFolder && !canNewFile}
+          disabled={!newFolder.enabled && !newFile.enabled}
         >
           新建
         </WinContextMenuSubTrigger>
         <WinContextMenuSubContent>
           <WinContextMenuItem
             icon={<FolderAddRegular />}
-            disabled={!canNewFolder}
+            disabled={!newFolder.enabled}
             onSelect={() => {
               suppressCloseFocusRef.current = true;
-              void operations.createFolder();
+              newFolder.run();
             }}
           >
             文件夹
           </WinContextMenuItem>
           <WinContextMenuItem
             icon={<DocumentRegular />}
-            disabled={!canNewFile}
+            disabled={!newFile.enabled}
             onSelect={() => {
               suppressCloseFocusRef.current = true;
-              void operations.createTextFile();
+              newFile.run();
             }}
           >
             文本文档
@@ -290,7 +279,7 @@ function ExplorerContextMenuBody({
  * - 条目右键：顶部快捷操作条（剪切/复制/重命名/删除）+ 打开、粘贴到文件夹、复制文件地址；
  * - 空白处右键：顶部粘贴 + 查看子菜单、排序方式子菜单、刷新、新建子菜单。
  */
-export function ExplorerContextMenu({ items, onActivateItem, children }: ExplorerContextMenuProps) {
+export function ExplorerContextMenu({ items, children }: ExplorerContextMenuProps) {
   const storeApi = useFinderStoreApi();
 
   // 记录本次右键命中的条目路径；null 表示右键落在空白区域
@@ -301,11 +290,7 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
     (event: MouseEvent<HTMLDivElement>) => {
       const target = event.target as HTMLElement | null;
       // 在重命名输入框等可编辑控件内点右键时，阻止触发文件右键菜单，保留浏览器原生文本菜单
-      if (
-        target &&
-        (target.isContentEditable ||
-          Boolean(target.closest("input, textarea, [contenteditable='true']")))
-      ) {
+      if (isEditableTarget(target)) {
         event.stopPropagation();
         return;
       }
@@ -349,7 +334,6 @@ export function ExplorerContextMenu({ items, onActivateItem, children }: Explore
         <ExplorerContextMenuBody
           items={items}
           contextPath={contextPath}
-          onActivateItem={onActivateItem}
           suppressCloseFocusRef={suppressCloseFocusRef}
         />
       </WinContextMenuContent>
