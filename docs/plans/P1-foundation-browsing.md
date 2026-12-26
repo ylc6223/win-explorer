@@ -27,12 +27,12 @@
 
 ## 第三批：五种内容视图与右侧预览详情面板（对应 P1-5 ~ P1-6）
 
-- [ ] **3.1 实现列表辅助模块**：拷贝并适配 `selectionHelpers.ts` 和 `formatters.ts` 到 `src/components/content/`，支持产品稿的中文日期、文件大小与目录大小格式化。
-- [ ] **3.2 实现图标与列表视图**：完成 `LargeIconsView`（大图标）、`MediumIconsView`（中图标）、`SmallIconsView`（小图标）和 `ListView`（列表）组件，统一处理选中胶囊态、剪切半透明态、悬停反馈和文件名换行/省略。
-- [ ] **3.3 实现详细信息视图 `DetailsView.tsx`**：基于 `@tanstack/react-table` 渲染名称、修改日期、类型、大小四列，支持斑马纹、点击表头排序及箭头指示、吸顶表头，并与其余四种视图共享排序规则和选中状态。
-- [ ] **3.4 实现内容容器 `ExplorerContent.tsx` 与底部状态栏 `StatusBar.tsx`**：处理加载中、空目录、出错重试三种状态；状态栏显示项目总数（及加载提示）。
-- [ ] **3.5 实现右侧预览与详情面板 `preview-pane/PreviewPane.tsx`**：支持空选提示、图片/缩略图大图预览或文件类型图标展示，读取标准字段与 `FileItem.meta`（分辨率、创建/修改时间、位置、自定义 `previewDetails`），跳过空值。
-- [ ] **3.6 批次校验与进度同步**：补充五种视图切换保留排序与选中、预览面板元信息渲染的单元测试，跑通 `build / typecheck / test / biome`。
+- [x] **3.1 实现列表辅助模块**：拷贝并适配 `selectionHelpers.ts` 和 `formatters.ts` 到 `src/components/content/`，支持产品稿的中文日期、文件大小与目录大小格式化。
+- [x] **3.2 实现图标与列表视图**：完成 `LargeIconsView`（大图标）、`MediumIconsView`（中图标）、`SmallIconsView`（小图标）和 `ListView`（列表）组件，统一处理选中胶囊态、剪切半透明态、悬停反馈和文件名换行/省略。
+- [x] **3.3 实现详细信息视图 `DetailsView.tsx`**：基于 `@tanstack/react-table` 渲染名称、修改日期、类型、大小四列，支持斑马纹、点击表头排序及箭头指示、吸顶表头，并与其余四种视图共享排序规则和选中状态。
+- [x] **3.4 实现内容容器 `ExplorerContent.tsx` 与底部状态栏 `StatusBar.tsx`**：处理加载中、空目录、出错重试三种状态；状态栏显示项目总数（及加载提示）。
+- [x] **3.5 实现右侧预览与详情面板 `preview-pane/PreviewPane.tsx`**：支持空选提示、图片/缩略图大图预览或文件类型图标展示，读取标准字段与 `FileItem.meta`（分辨率、创建/修改时间、位置、自定义 `previewDetails`），跳过空值。
+- [x] **3.6 批次校验与进度同步**：补充五种视图切换保留排序与选中、预览面板元信息渲染的单元测试，跑通 `build / typecheck / test / biome`。
 
 ## 第四批：核心交互、基础文件操作与 Playground 双场景接入（对应 P1-7）
 
