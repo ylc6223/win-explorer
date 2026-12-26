@@ -1,0 +1,155 @@
+{
+  "source": {
+    "fileKey": "oGv2YAHjeMNZKwwNMUTbBC",
+    "note": "LUBAN 文件管理 Figma 产品稿 06 Screens（1x 原始像素导出）"
+  },
+  "canvas": {
+    "window": {
+      "width": 1566,
+      "height": 960
+    },
+    "embedded": {
+      "width": 1920,
+      "height": 920,
+      "explorerBox": {
+        "x": 324,
+        "y": 131,
+        "width": 1572,
+        "height": 765
+      }
+    }
+  },
+  "regions": {
+    "titleBar": { "x": 0, "y": 0, "width": 1566, "height": 44 },
+    "sidebar": { "x": 0, "y": 44, "width": 260, "height": 916 },
+    "navigation": { "x": 260, "y": 44, "width": 1306, "height": 44 },
+    "command": { "x": 260, "y": 88, "width": 1306, "height": 48 },
+    "content": { "x": 260, "y": 136, "width": 1306, "height": 792 },
+    "contentWithPreview": { "x": 260, "y": 136, "width": 986, "height": 792 },
+    "preview": { "x": 1246, "y": 136, "width": 320, "height": 792 },
+    "status": { "x": 260, "y": 928, "width": 1306, "height": 32 }
+  },
+  "screens": [
+    {
+      "file": "A01-default.png",
+      "nodeId": "2003:12779",
+      "title": "A01 · 默认主界面",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "A04-preview-empty.png",
+      "nodeId": "2004:16384",
+      "title": "A04 · 预览（空）",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": true,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "A05-preview-detail.png",
+      "nodeId": "2004:16787",
+      "title": "A05 · 预览（详情）与操作菜单",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": true,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "A07-rename.png",
+      "nodeId": "2004:17933",
+      "title": "A07 · 原地重命名",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": true,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "B01-large-icons.png",
+      "nodeId": "2004:18368",
+      "title": "B01 · 大图标",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "large-icons",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "B02-medium-icons.png",
+      "nodeId": "2004:18847",
+      "title": "B02 · 中图标",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "B03-small-icons.png",
+      "nodeId": "2004:19326",
+      "title": "B03 · 小图标",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "small-icons",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "B04-list.png",
+      "nodeId": "2004:19861",
+      "title": "B04 · 列表",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "list",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "B05-details.png",
+      "nodeId": "2004:20676",
+      "title": "B05 · 详细信息",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "details",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "C02-new-menu.png",
+      "nodeId": "2004:22277",
+      "title": "C02 · 新建下拉菜单",
+      "scope": "p1",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "I01-embedded.png",
+      "nodeId": "2004:35331",
+      "title": "I01 · 调度系统网页内嵌",
+      "scope": "p1",
+      "layoutMode": "embedded",
+      "viewMode": "medium-icons",
+      "previewOpen": false,
+      "width": 1920,
+      "height": 920
+    }
+  ]
+}

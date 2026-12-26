@@ -342,8 +342,9 @@ export interface LubanFileExplorerProps {
 
 ### 验收方式说明
 
-LUBAN 版不建设 Win11 主线那种 `#/compare` 叠图对比页和 `pnpm visual:audit` 像素基准图检查。每个里程碑统一通过三项验收：
+LUBAN 版不复用 Win11 主线的 `#/compare` 与 `pnpm visual:audit`，而是维护一套**完全独立、以 Figma 产品稿为唯一参照物**的视觉还原与验证体系：
 
-1. **Playground 交互验收**：对照 `docs/acceptance/P<n>-<slug>.md` 逐项操作验证。
-2. **Figma 人工视觉核对**：对照产品设计稿检查配色、字号、间距、圆角、选中态与内嵌效果。
-3. **工程校验**：通过 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`。
+1. **图标资产隔离**：严禁使用 Win11 `<FileIcon />` 或 `@fluentui/react-icons`；全部文件与界面操作图标从 Figma 产品稿导出为离线 SVG，存放在 `packages/ui/src/icons/luban/`，清单见 [LUBAN-ASSETS-INVENTORY.md](LUBAN-ASSETS-INVENTORY.md)。
+2. **基准图与对比页**：1× Figma 基准截图与图层坐标存放在 `docs/measurements/luban-figma/`，在 Playground 的 `#/luban-compare` 中支持左右分栏与叠图对比；规范见 [LUBAN-VISUAL-BASELINE-GUIDE.md](LUBAN-VISUAL-BASELINE-GUIDE.md)。
+3. **自动化视觉体检**：通过 `pnpm visual:audit:luban --scope p1` 按标题栏、侧边栏、路径搜索栏、命令栏、内容区、预览面板、状态栏 7 个区域生成差异率报告与三联对比图，并配合 `.agents/skills/luban-visual-alignment-sop/SKILL.md` 迭代修复。
+4. **交互与工程校验**：对照 `docs/acceptance/P<n>-<slug>.md` 在 `#/luban-explorer` 与 `#/luban-embed` 完成交互验收，并跑通 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`。
