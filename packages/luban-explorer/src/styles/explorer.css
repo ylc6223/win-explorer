@@ -1,0 +1,15 @@
+/*
+ * LUBAN 文件管理器专属样式与自身 Tailwind v4 工具类编译入口：
+ * 仅扫描 packages/luban-explorer/src 自身源码，复用 @win-explorer/ui/luban-tokens-theme.css 语义映射，
+ * 避免底层 UI 包反向依赖上层文件管理器包。
+ */
+@layer theme, base, components, utilities, le-theme, le-base, le-components, le-utilities;
+@import "tailwindcss/theme.css" layer(le-theme) prefix(le);
+@import "tailwindcss/utilities.css" layer(le-utilities) prefix(le) source(none);
+@import "@win-explorer/ui/luban-tokens-theme.css";
+
+@source "../";
+
+.le-root.le-explorer {
+  container-type: inline-size;
+}

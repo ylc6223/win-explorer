@@ -1,0 +1,40 @@
+{
+  "name": "@win-explorer/luban-explorer",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/explorer.css"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup && tailwindcss -i src/styles/explorer.css -o dist/explorer.css --minify && node scripts/link-ui-styles.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "dependencies": {
+    "@fluentui/react-icons": "^2.0.347",
+    "@tanstack/react-table": "^9.3.1",
+    "@win-explorer/core": "workspace:*",
+    "@win-explorer/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.4",
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.1.4"
+  }
+}
