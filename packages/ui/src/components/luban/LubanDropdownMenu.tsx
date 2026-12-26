@@ -7,9 +7,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { CheckmarkRegular, ChevronRightRegular } from "@fluentui/react-icons";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type * as React from "react";
+import { LubanIcon } from "../../icons/luban";
 import { useLubanPortalContext } from "./LubanPortalContext";
 
 export function LubanDropdownMenu({
@@ -126,7 +126,7 @@ export function LubanDropdownMenuCheckboxItem({
     >
       <span className="le:pointer-events-none le:absolute le:left-2 le:flex le:size-4 le:items-center le:justify-center le:text-luban-accent">
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckmarkRegular className="le:size-3.5" />
+          <LubanIcon name="checkmark" size={14} />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       <span className="le:min-w-0 le:flex-1 le:truncate">{children}</span>
@@ -215,7 +215,7 @@ export function LubanDropdownMenuSubTrigger({
         </span>
       )}
       <span className="le:min-w-0 le:flex-1 le:truncate">{children}</span>
-      <ChevronRightRegular className="le:ml-3 le:size-3.5 le:shrink-0 le:text-luban-secondary" />
+      <LubanIcon name="breadcrumb-chevron" size={12} className="le:ml-3 le:shrink-0" />
     </DropdownMenuPrimitive.SubTrigger>
   );
 }

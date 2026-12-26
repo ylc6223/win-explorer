@@ -1,12 +1,6 @@
 import { cn } from "@/lib/utils";
-import {
-  CheckmarkCircleFilled,
-  DismissRegular,
-  ErrorCircleFilled,
-  InfoFilled,
-  WarningFilled,
-} from "@fluentui/react-icons";
 import type * as React from "react";
+import { LubanIcon } from "../../icons/luban";
 
 export type LubanToastTone = "info" | "success" | "warning" | "error";
 
@@ -26,13 +20,13 @@ const TONE_CLASSES: Record<LubanToastTone, string> = {
 function LubanToastIcon({ tone }: { tone: LubanToastTone }) {
   switch (tone) {
     case "success":
-      return <CheckmarkCircleFilled className="le:size-4 le:shrink-0 le:text-luban-success" />;
+      return <LubanIcon name="status-success" size={16} />;
     case "warning":
-      return <WarningFilled className="le:size-4 le:shrink-0 le:text-luban-warning" />;
+      return <LubanIcon name="status-warning" size={16} />;
     case "error":
-      return <ErrorCircleFilled className="le:size-4 le:shrink-0 le:text-luban-danger" />;
+      return <LubanIcon name="status-error" size={16} />;
     default:
-      return <InfoFilled className="le:size-4 le:shrink-0 le:text-luban-accent" />;
+      return <LubanIcon name="status-info" size={16} />;
   }
 }
 
@@ -80,7 +74,7 @@ export function LubanToastViewport({
             onClick={() => onDismiss(item.id)}
             className="le-focus-ring le:flex le:size-6 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-luban-6 le:border-0 le:bg-transparent le:p-0 le:text-luban-secondary le:transition-colors le:hover:bg-luban-hover le:hover:text-luban-primary"
           >
-            <DismissRegular className="le:size-3.5" />
+            <LubanIcon name="win-close" size={12} />
           </button>
         </div>
       ))}

@@ -7,9 +7,9 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
-import { CheckmarkRegular, ChevronRightRegular } from "@fluentui/react-icons";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import type * as React from "react";
+import { LubanIcon } from "../../icons/luban";
 import { useLubanPortalContext } from "./LubanPortalContext";
 
 export const LubanContextMenu = ContextMenu;
@@ -111,7 +111,7 @@ export function LubanContextMenuCheckboxItem({
     >
       <span className="le:pointer-events-none le:absolute le:left-2 le:flex le:size-4 le:items-center le:justify-center le:text-luban-accent">
         <ContextMenuPrimitive.ItemIndicator>
-          <CheckmarkRegular className="le:size-3.5" />
+          <LubanIcon name="checkmark" size={14} />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
       <span className="le:min-w-0 le:flex-1 le:truncate">{children}</span>
@@ -171,7 +171,7 @@ export function LubanContextMenuSubTrigger({
         </span>
       )}
       <span className="le:min-w-0 le:flex-1 le:truncate">{children}</span>
-      <ChevronRightRegular className="le:ml-3 le:size-3.5 le:shrink-0 le:text-luban-secondary" />
+      <LubanIcon name="breadcrumb-chevron" size={12} className="le:ml-3 le:shrink-0" />
     </ContextMenuPrimitive.SubTrigger>
   );
 }

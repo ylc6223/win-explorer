@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#229;&#137;&#170;&#229;&#136;&#135;">
+<g id="Rectangle 6">
+</g>
+<path id="Ellipse 1" d="M7.5 15C7.5 16.3807 6.38071 17.5 5 17.5C3.61929 17.5 2.5 16.3807 2.5 15C2.5 13.6193 3.61929 12.5 5 12.5C6.38071 12.5 7.5 13.6193 7.5 15Z" stroke-width="1.25" stroke-linecap="round" stroke="#999999"/>
+<path id="Ellipse 2" d="M17.5 15C17.5 16.3807 16.3807 17.5 15 17.5C13.6193 17.5 12.5 16.3807 12.5 15C12.5 13.6193 13.6193 12.5 15 12.5C16.3807 12.5 17.5 13.6193 17.5 15Z" stroke-width="1.25" stroke-linecap="round" stroke="#999999"/>
+<path id="Vector 3" d="M6.66667 12.5L15 2.5" stroke-width="1.25" stroke-linecap="round" stroke="#999999"/>
+<path id="Vector 4" d="M13.3333 12.5L5 2.5" stroke-width="1.25" stroke-linecap="round" stroke="#999999"/>
+</g>
+</svg>

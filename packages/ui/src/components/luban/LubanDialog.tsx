@@ -1,8 +1,8 @@
 import { Dialog, DialogClose, DialogPortal, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { DismissRegular } from "@fluentui/react-icons";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type * as React from "react";
+import { LubanIcon } from "../../icons/luban";
 import { useLubanPortalContext } from "./LubanPortalContext";
 
 export const LubanDialog = Dialog;
@@ -76,7 +76,7 @@ export function LubanDialogHeader({
           aria-label="关闭弹窗"
           className="le-focus-ring le:flex le:size-6 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-luban-6 le:border-0 le:bg-transparent le:p-0 le:text-luban-secondary le:transition-colors le:hover:bg-luban-hover le:hover:text-luban-primary"
         >
-          <DismissRegular className="le:size-4" />
+          <LubanIcon name="win-close" size={14} />
         </DialogClose>
       )}
     </div>

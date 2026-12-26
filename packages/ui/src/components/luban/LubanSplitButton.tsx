@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ChevronDownRegular } from "@fluentui/react-icons";
 import type * as React from "react";
+import { LubanIcon } from "../../icons/luban";
 
 export interface LubanSplitButtonProps {
   /** 主操作内容（图标与文字） */
@@ -67,7 +67,7 @@ export function LubanSplitButton({
           onClick={onDropdownClick}
           className="le-focus-ring le:flex le:h-full le:w-8 le:shrink-0 le:cursor-pointer le:items-center le:justify-center le:rounded-none le:border-0 le:bg-transparent le:p-0 le:text-inherit le:shadow-none le:hover:bg-luban-hover le:hover:text-inherit le:active:bg-luban-active le:disabled:pointer-events-none le:disabled:opacity-100"
         >
-          <ChevronDownRegular className="le:size-4 le:shrink-0" />
+          <LubanIcon name="dropdown-chevron" size={16} />
         </Button>
       )}
     </div>
