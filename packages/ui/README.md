@@ -55,4 +55,4 @@ import { Switch } from "@win-explorer/ui/shadcn";
 
 - `src/components/ui/` 是 shadcn CLI 生成的基础组件，**不要直接修改**；Win11 外观写在 `src/components/win11/` 的封装组件里。
 - 业务包（如 `@win-explorer/file-explorer`）只从主入口引入 Win11 组件。`pnpm check:treeshake` 会检查只导入 `FileExplorer` 时，产物里没有混入子路径的 shadcn 组件。
-- Win11 封装组件新组合一个 shadcn 基础组件时，要在 `src/styles/theme.css` 的 `@source` 列表和 `scripts/check-ui-treeshake.mjs` 的 `WIN11_BASE_COMPONENTS` 中各补一行，否则这个基础组件的样式不会进入 `styles.css`。
+- Win11 封装组件新组合一个 shadcn 基础组件时，要在 `src/styles/win11/theme.css` 的 `@source` 列表和 `scripts/check-ui-treeshake.mjs` 的 `WIN11_BASE_COMPONENTS` 中各补一行，否则这个基础组件的样式不会进入 `styles.css`。

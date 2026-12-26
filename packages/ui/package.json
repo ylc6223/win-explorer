@@ -17,13 +17,19 @@
       "types": "./dist/shadcn.d.ts",
       "import": "./dist/shadcn.js"
     },
+    "./luban": {
+      "types": "./dist/luban.d.ts",
+      "import": "./dist/luban.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./shadcn.css": "./dist/shadcn.css",
-    "./tokens-theme.css": "./dist/tokens-theme.css"
+    "./luban.css": "./dist/luban.css",
+    "./tokens-theme.css": "./dist/tokens-theme.css",
+    "./luban-tokens-theme.css": "./dist/luban-tokens-theme.css"
   },
   "files": ["dist", "LICENSE-shadcn.txt"],
   "scripts": {
-    "build": "tsup && tailwindcss -i src/styles/theme.css -o dist/styles.css --minify && tailwindcss -i src/styles/shadcn.css -o dist/shadcn.css --minify && node -e \"require('node:fs').copyFileSync('src/styles/tokens-theme.css','dist/tokens-theme.css')\"",
+    "build": "tsup && tailwindcss -i src/styles/win11/theme.css -o dist/styles.css --minify && tailwindcss -i src/styles/shadcn.css -o dist/shadcn.css --minify && tailwindcss -i src/styles/luban/theme.css -o dist/luban.css --minify && node -e \"require('node:fs').copyFileSync('src/styles/win11/tokens-theme.css','dist/tokens-theme.css');require('node:fs').copyFileSync('src/styles/luban/tokens-theme.css','dist/luban-tokens-theme.css')\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

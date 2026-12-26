@@ -1,0 +1,58 @@
+/*
+ * LUBAN 设计系统 Tailwind v4 语义映射（纯编译期配置，不直接输出 CSS 规则）：
+ * 供 @win-explorer/luban-ui 自身及上层业务包（如 @win-explorer/luban-explorer）在构建 CSS 时复用，
+ * 避免底层 UI 包反向扫描上层业务源码。
+ */
+@theme inline {
+  /* 表面层 */
+  --color-luban-window: var(--luban-surface-window);
+  --color-luban-panel: var(--luban-surface-panel);
+  --color-luban-content: var(--luban-surface-content);
+  --color-luban-smoke: var(--luban-bg-smoke);
+
+  /* 文字层 */
+  --color-luban-primary: var(--luban-text-primary);
+  --color-luban-secondary: var(--luban-text-secondary);
+  --color-luban-hint: var(--luban-text-hint);
+  --color-luban-inverse: var(--luban-text-inverse);
+  --color-luban-strong: var(--luban-text-strong);
+
+  /* 边框与图标 */
+  --color-luban-divider: var(--luban-border-divider);
+  --color-luban-icon-disabled: var(--luban-icon-disabled);
+
+  /* 强调与交互态 */
+  --color-luban-accent: var(--luban-accent-default);
+  --color-luban-accent-hover: var(--luban-accent-hover);
+  --color-luban-accent-active: var(--luban-accent-active);
+  --color-luban-hover: var(--luban-state-hover);
+  --color-luban-active: var(--luban-state-active);
+  --color-luban-selected: var(--luban-state-selected);
+  --color-luban-selected-hover: var(--luban-state-selected-hover);
+
+  /* 磁盘与彩色标签 */
+  --color-luban-drive-selected: var(--luban-drive-selected);
+  --color-luban-drive-title: var(--luban-drive-title);
+  --color-luban-drive-progress: var(--luban-drive-progress);
+  --color-luban-drive-track: var(--luban-drive-track);
+  --color-luban-tag-urgent: var(--luban-tag-urgent);
+  --color-luban-tag-pending: var(--luban-tag-pending);
+  --color-luban-tag-active: var(--luban-tag-active);
+  --color-luban-tag-reference: var(--luban-tag-reference);
+  --color-luban-tag-archive: var(--luban-tag-archive);
+
+  /* 状态反馈 */
+  --color-luban-danger: var(--luban-status-danger);
+  --color-luban-danger-bg: var(--luban-status-danger-bg);
+  --color-luban-success: var(--luban-status-success);
+  --color-luban-success-bg: var(--luban-status-success-bg);
+  --color-luban-warning: var(--luban-status-warning);
+  --color-luban-warning-bg: var(--luban-status-warning-bg);
+
+  /* 圆角与阴影 */
+  --radius-luban-6: var(--luban-radius-6);
+  --radius-luban-8: var(--luban-radius-8);
+  --radius-luban-16: var(--luban-radius-16);
+  --radius-luban-40: var(--luban-radius-40);
+  --shadow-luban-popup: var(--luban-shadow-popup);
+}

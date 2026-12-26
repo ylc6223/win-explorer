@@ -17,18 +17,18 @@
  * 只扫描 Win11 封装层、图标和 Hooks，以及封装层实际组合的 8 个 shadcn 基础组件，
  * 其余 shadcn 组件的工具类放在 shadcn.css。WinXxx 新组合一个基础组件时要在这里补一行。
  */
-@source "../components/win11";
-@source "../icons";
-@source "../hooks";
-@source "../lib";
-@source "../components/ui/breadcrumb.tsx";
-@source "../components/ui/button.tsx";
-@source "../components/ui/context-menu.tsx";
-@source "../components/ui/dialog.tsx";
-@source "../components/ui/dropdown-menu.tsx";
-@source "../components/ui/input.tsx";
-@source "../components/ui/separator.tsx";
-@source "../components/ui/tabs.tsx";
+@source "../../components/win11";
+@source "../../icons";
+@source "../../hooks";
+@source "../../lib";
+@source "../../components/ui/breadcrumb.tsx";
+@source "../../components/ui/button.tsx";
+@source "../../components/ui/context-menu.tsx";
+@source "../../components/ui/dialog.tsx";
+@source "../../components/ui/dropdown-menu.tsx";
+@source "../../components/ui/input.tsx";
+@source "../../components/ui/separator.tsx";
+@source "../../components/ui/tabs.tsx";
 
 @layer base {
   .we-root {

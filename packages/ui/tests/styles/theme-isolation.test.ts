@@ -3,12 +3,12 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const tokensThemeCss = readFileSync(
-  fileURLToPath(new URL("../../src/styles/tokens-theme.css", import.meta.url)),
+  fileURLToPath(new URL("../../src/styles/win11/tokens-theme.css", import.meta.url)),
   "utf8"
 );
 
 const themeCss = readFileSync(
-  fileURLToPath(new URL("../../src/styles/theme.css", import.meta.url)),
+  fileURLToPath(new URL("../../src/styles/win11/theme.css", import.meta.url)),
   "utf8"
 );
 

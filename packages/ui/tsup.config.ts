@@ -12,6 +12,7 @@ export default defineConfig({
   entry: [
     "src/index.ts",
     "src/shadcn.ts",
+    "src/luban.ts",
     "src/components/**/*.tsx",
     "src/icons/index.ts",
     "src/hooks/*.ts",
