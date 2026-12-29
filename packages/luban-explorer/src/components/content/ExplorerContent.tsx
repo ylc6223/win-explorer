@@ -5,11 +5,18 @@ import {
   sortItems,
 } from "@win-explorer/core";
 import { LubanButton } from "@win-explorer/ui/luban";
-import { type ReactNode, useCallback, useMemo, useRef } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
 import { useFinderOpenFile, useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
 import { useExplorerCommands, useExplorerDialogs } from "../../context/ExplorerOperationsContext";
 import { describeError } from "../../errors/messages";
 import { useExplorerKeyboard } from "../../hooks/useExplorerKeyboard";
+import { ColumnsView } from "./ColumnsView";
 import { DetailsView } from "./DetailsView";
 import { ExplorerContextMenu } from "./ExplorerContextMenu";
 import { LargeIconsView } from "./LargeIconsView";
@@ -36,6 +43,7 @@ export function ExplorerContent({
 }: ExplorerContentProps) {
   const localRef = useRef<HTMLDivElement>(null);
   const contentRef = containerRef ?? localRef;
+  const columnsKeyDownRef = useRef<((event: ReactKeyboardEvent<HTMLElement>) => void) | null>(null);
   const storeApi = useFinderStoreApi();
   const openFile = useFinderOpenFile();
   const { commands, config } = useExplorerCommands();
@@ -105,6 +113,7 @@ export function ExplorerContent({
     commands,
     shortcuts: config.shortcuts,
     hasOpenDialog,
+    columnsKeyDownRef,
   });
 
   let body: ReactNode;
@@ -153,7 +162,7 @@ export function ExplorerContent({
         <output className="le-text-body le:text-luban-secondary">正在加载...</output>
       </div>
     );
-  } else if (viewMode === "details" || viewMode === "columns") {
+  } else if (viewMode === "details") {
     body = (
       <DetailsView
         items={items}
@@ -169,6 +178,17 @@ export function ExplorerContent({
       <div className="le:flex le:flex-1 le:items-center le:justify-center le:p-6">
         <output className="le-text-body le:text-luban-hint">{emptyText}</output>
       </div>
+    );
+  } else if (viewMode === "columns") {
+    body = (
+      <ColumnsView
+        items={items}
+        isActive={isActive}
+        showFocusRing={showFocusRing}
+        onFocusContent={focusContent}
+        onActivateItem={handleActivateItem}
+        keyDownHandlerRef={columnsKeyDownRef}
+      />
     );
   } else if (viewMode === "medium-icons") {
     body = (

@@ -24,7 +24,7 @@ export interface CommandBarProps {
 }
 
 const VIEW_MODE_OPTIONS: ReadonlyArray<{
-  value: Exclude<LubanViewMode, "columns">;
+  value: LubanViewMode;
   label: string;
   icon: LubanIconName;
   activeIcon: LubanIconName;
@@ -58,6 +58,12 @@ const VIEW_MODE_OPTIONS: ReadonlyArray<{
     label: "详细信息",
     icon: "view-details",
     activeIcon: "view-details-active",
+  },
+  {
+    value: "columns",
+    label: "分栏",
+    icon: "view-columns",
+    activeIcon: "view-columns-active",
   },
 ];
 

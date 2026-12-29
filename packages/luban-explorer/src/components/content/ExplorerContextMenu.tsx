@@ -1,4 +1,10 @@
-import type { ActionContext, FileItem, SortColumn, SortDirection } from "@win-explorer/core";
+import {
+  type ActionContext,
+  type FileItem,
+  type SortColumn,
+  type SortDirection,
+  selectItem,
+} from "@win-explorer/core";
 import {
   LubanContextMenu,
   LubanContextMenuContent,
@@ -38,12 +44,13 @@ interface ExplorerContextMenuBodyProps {
 
 const EMPTY_CTX: ActionContext = {};
 
-const VIEW_OPTIONS: ReadonlyArray<{ value: Exclude<LubanViewMode, "columns">; label: string }> = [
+const VIEW_OPTIONS: ReadonlyArray<{ value: LubanViewMode; label: string }> = [
   { value: "large-icons", label: "大图标" },
   { value: "medium-icons", label: "中图标" },
   { value: "small-icons", label: "小图标" },
   { value: "list", label: "列表" },
   { value: "details", label: "详细信息" },
+  { value: "columns", label: "分栏" },
 ];
 
 function ExplorerContextMenuBody({
@@ -56,7 +63,12 @@ function ExplorerContextMenuBody({
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const sort = useFinderStore((s) => s.sort);
 
-  const contextItem = contextPath ? items.find((i) => i.path === contextPath) : undefined;
+  const cachedContextItem = useFinderStore((s) =>
+    contextPath ? selectItem(s, contextPath) : undefined
+  );
+  const contextItem = contextPath
+    ? (items.find((i) => i.path === contextPath) ?? cachedContextItem)
+    : undefined;
   const isItemMenu = Boolean(contextPath && contextItem);
   const itemCtx = useMemo<ActionContext>(
     () => (contextPath ? { targetPath: contextPath } : EMPTY_CTX),
@@ -307,7 +319,12 @@ export function ExplorerContextMenu({ items, children }: ExplorerContextMenuProp
     [storeApi]
   );
 
-  const isItemMenu = Boolean(contextPath && items.some((i) => i.path === contextPath));
+  const cachedContextItem = useFinderStore((s) =>
+    contextPath ? selectItem(s, contextPath) : undefined
+  );
+  const isItemMenu = Boolean(
+    contextPath && (items.some((i) => i.path === contextPath) || cachedContextItem)
+  );
 
   return (
     <LubanContextMenu>

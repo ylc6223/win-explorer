@@ -140,11 +140,13 @@ export interface UseExplorerKeyboardOptions {
   commands: ExplorerCommandTable;
   shortcuts: Parameters<typeof mergeShortcuts>[0];
   hasOpenDialog: boolean;
+  /** 分栏视图下的方向键与 Home/End 委托回调 */
+  columnsKeyDownRef?: RefObject<((event: ReactKeyboardEvent<HTMLElement>) => void) | null>;
 }
 
 /**
  * 按实例隔离的键盘导航与快捷键 Hook（仅绑定在主内容区容器，绝不监听全局 window）。
- * 适配大/中/小图标二维网格与列表/详细信息一维视图。
+ * 适配大/中/小图标二维网格、列表/详细信息一维视图与分栏视图委托。
  */
 export function useExplorerKeyboard({
   containerRef,
@@ -154,6 +156,7 @@ export function useExplorerKeyboard({
   commands,
   shortcuts,
   hasOpenDialog,
+  columnsKeyDownRef,
 }: UseExplorerKeyboardOptions): (event: ReactKeyboardEvent<HTMLElement>) => void {
   const shortcutMap = useMemo(() => mergeShortcuts(shortcuts), [shortcuts]);
 
@@ -197,6 +200,10 @@ export function useExplorerKeyboard({
 
       // 3. 方向键与 Home/End 导航
       if (event.altKey || !isNavigationKey(event.key)) return;
+      if (viewMode === "columns") {
+        columnsKeyDownRef?.current?.(event);
+        return;
+      }
       const isGrid = isGridViewMode(viewMode);
       if (!isGrid && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
         return;
@@ -228,6 +235,15 @@ export function useExplorerKeyboard({
       }
       scrollItemIntoView(containerRef.current, nextItem.path);
     },
-    [commands, containerRef, hasOpenDialog, items, shortcutMap, storeApi, viewMode]
+    [
+      columnsKeyDownRef,
+      commands,
+      containerRef,
+      hasOpenDialog,
+      items,
+      shortcutMap,
+      storeApi,
+      viewMode,
+    ]
   );
 }
