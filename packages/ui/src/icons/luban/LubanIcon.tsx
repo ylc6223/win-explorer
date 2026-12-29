@@ -5,6 +5,7 @@ import caretDownSvg from "./ui/caret-down.svg";
 import checkmarkSvg from "./ui/checkmark.svg";
 import chevronDownSvg from "./ui/chevron-down.svg";
 import chevronUpSvg from "./ui/chevron-up.svg";
+import columnChevronSvg from "./ui/column-chevron.svg";
 import copySvg from "./ui/copy.svg";
 import cutSvg from "./ui/cut.svg";
 import deleteSvg from "./ui/delete.svg";
@@ -44,6 +45,8 @@ import statusWarningSvg from "./ui/status-warning.svg";
 import tagAllSvg from "./ui/tag-all.svg";
 import toolsSvg from "./ui/tools.svg";
 import uploadSvg from "./ui/upload.svg";
+import viewColumnsActiveSvg from "./ui/view-columns-active.svg";
+import viewColumnsSvg from "./ui/view-columns.svg";
 import viewDetailsActiveSvg from "./ui/view-details-active.svg";
 import viewDetailsSvg from "./ui/view-details.svg";
 import viewLargeActiveSvg from "./ui/view-large-active.svg";
@@ -92,6 +95,9 @@ const LUBAN_ICON_URLS = {
   "view-list-active": viewListActiveSvg,
   "view-details": viewDetailsSvg,
   "view-details-active": viewDetailsActiveSvg,
+  "view-columns": viewColumnsSvg,
+  "view-columns-active": viewColumnsActiveSvg,
+  "column-chevron": columnChevronSvg,
   "sort-asc": sortAscSvg,
   "sort-asc-active": sortAscActiveSvg,
   "sort-desc": sortDescSvg,
