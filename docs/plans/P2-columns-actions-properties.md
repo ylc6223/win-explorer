@@ -10,10 +10,10 @@
 
 ## 第一批：P2 视觉基准与分栏视图（Miller Columns）（对应 P2-1）
 
-- [ ] **1.1 补齐 P2 Figma 1× 基准图与图标资产**：通过 Figma MCP 导出 `B06`、`E01`、`E02`、`E04`、`E05`、`F01`、`F02` 1× 基准图至 `docs/measurements/luban-figma/screenshots/` 并登记 `metrics.json`；导出 P2 所需的离线 SVG 图标（如扳手/属性、复制到/移动到、标签、颜色/色板、用户/用户组、新增/编辑/删除等）至 `packages/ui/src/icons/luban/`，同步更新 `LubanIcon.tsx` 与 `docs/specs/LUBAN-ASSETS-INVENTORY.md`。
-- [ ] **1.2 实现 `ColumnsView.tsx`**：在 `packages/luban-explorer/src/components/content/ColumnsView.tsx` 实现 Miller Columns 多列级联浏览，支持复用缓存与按需加载子目录、列间分隔线、选中路径高亮与目录右箭头指示、选中文件联动右侧预览面板、横向自动滚动、多选/右键菜单，以及方向键左右切列与上下移动。
-- [ ] **1.3 接入布局切换入口**：在 `CommandBar.tsx` 布局下拉、`ExplorerContextMenu.tsx` 空白右键布局子菜单与 `ExplorerContent.tsx` 中启用 `"columns"` 视图模式，保证切换视图时保留排序规则与选中状态。
-- [ ] **1.4 批次校验与进度同步**：补充 `packages/luban-explorer/tests/columns-view.test.tsx` 单元测试，跑通 `pnpm build && pnpm typecheck && pnpm test && pnpm check:treeshake && pnpm exec biome check packages apps` 并更新本清单。
+- [x] **1.1 补齐 P2 Figma 1× 基准图与图标资产**：通过 Figma MCP 导出 `B06`、`E01`、`E02`、`E04`、`E05`、`F01`、`F02` 1× 基准图至 `docs/measurements/luban-figma/screenshots/` 并登记 `metrics.json`；导出 P2 所需的离线 SVG 图标（如扳手/属性、复制到/移动到、标签、颜色/色板、用户/用户组、新增/编辑/删除等）至 `packages/ui/src/icons/luban/`，同步更新 `LubanIcon.tsx` 与 `docs/specs/LUBAN-ASSETS-INVENTORY.md`。
+- [x] **1.2 实现 `ColumnsView.tsx`**：在 `packages/luban-explorer/src/components/content/ColumnsView.tsx` 实现 Miller Columns 多列级联浏览，支持复用缓存与按需加载子目录、列间分隔线、选中路径高亮与目录右箭头指示、选中文件联动右侧预览面板、横向自动滚动、多选/右键菜单，以及方向键左右切列与上下移动。
+- [x] **1.3 接入布局切换入口**：在 `CommandBar.tsx` 布局下拉、`ExplorerContextMenu.tsx` 空白右键布局子菜单与 `ExplorerContent.tsx` 中启用 `"columns"` 视图模式，保证切换视图时保留排序规则与选中状态。
+- [x] **1.4 批次校验与进度同步**：补充 `packages/luban-explorer/tests/columns-view.test.tsx` 单元测试，跑通 `pnpm build && pnpm typecheck && pnpm test && pnpm check:treeshake && pnpm exec biome check packages apps` 并更新本清单。
 
 ## 第二批：复制到 / 移动到目录树弹窗与右键“打开方式”（对应 P2-2、P2-3）
 

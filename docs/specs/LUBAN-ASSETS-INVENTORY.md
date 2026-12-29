@@ -78,6 +78,8 @@ packages/ui/src/icons/luban/
 | `ui/view-small.svg` / `ui/view-small-active.svg` | `I2004:15895;37:1858` | 16 × 16 | 布局菜单“小图标”图标 |
 | `ui/view-list.svg` / `ui/view-list-active.svg` | `I2004:15896;37:1858` | 16 × 16 | 布局菜单“列表”图标 |
 | `ui/view-details.svg` / `ui/view-details-active.svg` | `I2004:15897;37:1858` | 16 × 16 | 布局菜单“详细信息”图标 |
+| `ui/view-columns.svg` / `ui/view-columns-active.svg` | `I2004:15898;37:1858` | 16 × 16 | 布局菜单“分栏”图标 |
+| `ui/column-chevron.svg` | `2004:21304` | 16 × 16 | 分栏视图文件夹右侧展开箭头 |
 | `ui/sort-asc.svg` / `ui/sort-asc-active.svg` | `81:11549` | 12 × 12 | 详细信息表头升序小三角 |
 | `ui/sort-desc.svg` / `ui/sort-desc-active.svg` | `81:11550` | 12 × 12 | 详细信息表头降序小三角 |
 

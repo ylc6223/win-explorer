@@ -150,6 +150,83 @@
       "previewOpen": false,
       "width": 1920,
       "height": 920
+    },
+    {
+      "file": "B06-columns.png",
+      "nodeId": "2004:21249",
+      "title": "B06 · 分栏视图",
+      "scope": "p2",
+      "layoutMode": "window",
+      "viewMode": "columns",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "E01-context-menu.png",
+      "nodeId": "2004:23683",
+      "title": "E01 · 右键菜单",
+      "scope": "p2",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": true,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "E02-tag-manager.png",
+      "nodeId": "2004:24404",
+      "title": "E02 · 所有标签管理",
+      "scope": "p2",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": true,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "E04-copy-to.png",
+      "nodeId": "2004:25818",
+      "title": "E04 · 复制到弹窗",
+      "scope": "p2",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": true,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "E05-move-to.png",
+      "nodeId": "2004:26591",
+      "title": "E05 · 移动到弹窗",
+      "scope": "p2",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": true,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "F01-properties-general.png",
+      "nodeId": "2004:28452",
+      "title": "F01 · 属性（常规）",
+      "scope": "p2",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
+    },
+    {
+      "file": "F02-properties-permissions.png",
+      "nodeId": "2004:29047",
+      "title": "F02 · 属性（权限）",
+      "scope": "p2",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": false,
+      "width": 1566,
+      "height": 960
     }
   ]
 }
