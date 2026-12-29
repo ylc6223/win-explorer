@@ -1,8 +1,33 @@
 import type { MaterialPreset, ThemePreset } from "@win-explorer/ui";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { FpsMeter } from "./components/FpsMeter";
 import { HomePage } from "./pages/HomePage";
-import { DEMO_ROUTES, navigateTo, readHashPath } from "./routes";
+import {
+  DEMO_ROUTES,
+  type DemoGroup,
+  getDemoGroupMeta,
+  navigateTo,
+  readHashPath,
+  routeSupportsWin11Appearance,
+} from "./routes";
+
+const HEADER_BADGE_STYLES: Record<DemoGroup, CSSProperties> = {
+  win11: {
+    color: "#0067c0",
+    backgroundColor: "rgba(0, 103, 192, 0.1)",
+    borderColor: "rgba(0, 103, 192, 0.25)",
+  },
+  luban: {
+    color: "#0f766e",
+    backgroundColor: "rgba(15, 118, 110, 0.1)",
+    borderColor: "rgba(15, 118, 110, 0.25)",
+  },
+  shared: {
+    color: "#6b21a8",
+    backgroundColor: "rgba(107, 33, 168, 0.08)",
+    borderColor: "rgba(107, 33, 168, 0.22)",
+  },
+};
 
 export function App() {
   const [theme, setTheme] = useState<ThemePreset>("win11-light");
@@ -20,6 +45,8 @@ export function App() {
   }, []);
 
   const activeRoute = DEMO_ROUTES.find((route) => route.path === currentPath);
+  const activeGroup = activeRoute ? getDemoGroupMeta(activeRoute.group) : undefined;
+  const showWin11AppearanceControls = routeSupportsWin11Appearance(activeRoute);
   const ActiveComponent = activeRoute?.component;
   const performanceSize = new URLSearchParams(window.location.search).get("perf-items");
   const isPerformanceRun =
@@ -42,7 +69,7 @@ export function App() {
           color: "#1a1a1a",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <button
             type="button"
             onClick={() => navigateTo("/")}
@@ -58,9 +85,24 @@ export function App() {
           >
             Win Explorer Playground
           </button>
-          {activeRoute && (
+          {activeRoute && activeGroup && (
             <>
               <span style={{ color: "#999" }}>/</span>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "1px 8px",
+                  borderRadius: "999px",
+                  border: "1px solid transparent",
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  lineHeight: 1.5,
+                  ...HEADER_BADGE_STYLES[activeGroup.id],
+                }}
+              >
+                {activeGroup.badge}
+              </span>
               <span style={{ fontWeight: 500 }}>{activeRoute.title}</span>
               <button type="button" onClick={() => navigateTo("/")}>
                 返回首页
@@ -71,15 +113,22 @@ export function App() {
 
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           {!isPerformanceRun && <FpsMeter />}
-          <button
-            type="button"
-            onClick={() => setTheme(theme === "win11-light" ? "win11-dark" : "win11-light")}
-          >
-            主题：{theme}
-          </button>
-          <button type="button" onClick={() => setMaterial(material === "mica" ? "solid" : "mica")}>
-            材质：{material}
-          </button>
+          {showWin11AppearanceControls && (
+            <>
+              <button
+                type="button"
+                onClick={() => setTheme(theme === "win11-light" ? "win11-dark" : "win11-light")}
+              >
+                主题：{theme}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMaterial(material === "mica" ? "solid" : "mica")}
+              >
+                材质：{material}
+              </button>
+            </>
+          )}
         </div>
       </header>
 
