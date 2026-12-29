@@ -165,7 +165,56 @@ describe("LubanFileExplorer 核心交互与文件操作", () => {
     fireEvent.click(instA.querySelector('[data-path="/alpha.txt"]') as HTMLElement);
     fireEvent.keyDown(contentA, { key: "a", ctrlKey: true });
 
+    // 同页双实例的选中项与快捷键互不干扰
     expect(instA.querySelectorAll('[data-selected="true"]').length).toBe(3);
     expect(instB.querySelectorAll('[data-selected="true"]').length).toBe(0);
+  });
+
+  it("右键“打开”经由 core 透传触发 onOpenFile，“复制文件地址”在有/无剪贴板 API 时给出对应提示", async () => {
+    const adapter = createFixture();
+    const onOpenFile = vi.fn();
+    const { container } = render(
+      <LubanFileExplorer adapter={adapter} defaultViewMode="details" onOpenFile={onOpenFile} />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("alpha.txt")).toBeTruthy();
+    });
+
+    const alphaRow = container.querySelector('[data-path="/alpha.txt"]') as HTMLElement;
+    fireEvent.contextMenu(alphaRow);
+    fireEvent.click(await screen.findByRole("menuitem", { name: "打开" }));
+    expect(onOpenFile).toHaveBeenCalledTimes(1);
+    expect(onOpenFile).toHaveBeenCalledWith(expect.objectContaining({ path: "/alpha.txt" }));
+
+    const originalClipboard = navigator.clipboard;
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    try {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText },
+      });
+      fireEvent.contextMenu(alphaRow);
+      fireEvent.click(await screen.findByRole("menuitem", { name: "复制文件地址" }));
+      await waitFor(() => {
+        expect(writeText).toHaveBeenCalledWith("/alpha.txt");
+        expect(screen.getByText("已复制文件地址")).toBeTruthy();
+      });
+
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: undefined,
+      });
+      fireEvent.contextMenu(alphaRow);
+      fireEvent.click(await screen.findByRole("menuitem", { name: "复制文件地址" }));
+      await waitFor(() => {
+        expect(screen.getByText("复制文件地址失败：当前浏览器不允许访问系统剪贴板")).toBeTruthy();
+      });
+    } finally {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: originalClipboard,
+      });
+    }
   });
 });

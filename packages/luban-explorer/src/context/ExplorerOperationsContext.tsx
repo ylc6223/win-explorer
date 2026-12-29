@@ -113,7 +113,6 @@ export function ExplorerOperationsProvider({
     configRef,
     notify,
     reportError,
-    openFile,
     confirmDelete: deleteDialog.ask,
     resolveConflicts: conflictDialog.ask,
   });
