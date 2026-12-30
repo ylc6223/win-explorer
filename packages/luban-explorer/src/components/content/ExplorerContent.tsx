@@ -6,7 +6,13 @@ import {
   useCallback,
   useRef,
 } from "react";
-import { useFinderOpenFile, useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
+import {
+  useFinderOpenFile,
+  useFinderStore,
+  useFinderStoreApi,
+  useLubanLayout,
+  useLubanTags,
+} from "../../context";
 import { useExplorerCommands, useExplorerDialogs } from "../../context/ExplorerOperationsContext";
 import { describeError } from "../../errors/messages";
 import { useDisplayedItems } from "../../hooks/useDisplayedItems";
@@ -43,7 +49,8 @@ export function ExplorerContent({
   const openFile = useFinderOpenFile();
   const { commands, config } = useExplorerCommands();
   const { hasOpenDialog } = useExplorerDialogs();
-  const { viewMode, setActiveTagId, tagFilterState } = useLubanView();
+  const { viewMode } = useLubanLayout();
+  const { setActiveTagId, tagFilterState } = useLubanTags();
   const { items, isTagMode, isSearchingMode } = useDisplayedItems();
 
   const directory = useFinderStore(selectDirectory);

@@ -27,7 +27,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { useExplorerCommand, useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
+import {
+  useExplorerCommand,
+  useFinderStore,
+  useFinderStoreApi,
+  useLubanLayout,
+} from "../../context";
 import type { LubanViewMode } from "../../types";
 import { isEditableTarget } from "../../utils/dom";
 
@@ -59,7 +64,7 @@ function ExplorerContextMenuBody({
   suppressCloseFocusRef,
 }: ExplorerContextMenuBodyProps) {
   const storeApi = useFinderStoreApi();
-  const { viewMode, setViewMode } = useLubanView();
+  const { viewMode, setViewMode } = useLubanLayout();
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const sort = useFinderStore((s) => s.sort);
 

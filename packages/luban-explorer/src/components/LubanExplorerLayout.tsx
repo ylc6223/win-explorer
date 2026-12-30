@@ -1,6 +1,6 @@
 import { cn } from "@win-explorer/ui/luban";
 import { type KeyboardEvent, useCallback, useRef } from "react";
-import { useFinderStoreApi, useLubanView } from "../context";
+import { useFinderStoreApi, useLubanLayout } from "../context";
 import { useExplorerDialogs } from "../context/ExplorerOperationsContext";
 import { ExplorerToastViewport } from "../context/ExplorerToastContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
@@ -50,7 +50,7 @@ export function LubanExplorerLayout({
   const addressBarRef = useRef<AddressBarHandle>(null);
   const searchBoxRef = useRef<SearchBoxHandle>(null);
   const storeApi = useFinderStoreApi();
-  const { layoutMode, sidebarOpen, previewOpen } = useLubanView();
+  const { layoutMode, sidebarOpen, previewOpen } = useLubanLayout();
   const {
     hasOpenDialog,
     deleteDialogItems,

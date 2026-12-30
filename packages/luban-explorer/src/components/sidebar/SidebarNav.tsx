@@ -1,6 +1,6 @@
 import { normalizePath } from "@win-explorer/core";
 import { useCallback, useMemo } from "react";
-import { useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
+import { useFinderStore, useFinderStoreApi, useLubanDrives, useLubanTags } from "../../context";
 import type { LubanDriveInfo } from "../../types";
 import { DriveCard } from "./DriveCard";
 import { SidebarSection } from "./SidebarSection";
@@ -44,11 +44,11 @@ export function matchActiveDriveId(
 export function SidebarNav({ width }: SidebarNavProps) {
   const storeApi = useFinderStoreApi();
   const currentPath = useFinderStore((s) => s.currentPath);
-  const { lubanAdapter, drives, tags, activeTagId, setActiveTagId, toggleActiveTag } =
-    useLubanView();
+  const { hasDrives, drives } = useLubanDrives();
+  const { hasTags, tags, activeTagId, setActiveTagId, toggleActiveTag } = useLubanTags();
 
-  const hasDrivesSection = Boolean(lubanAdapter?.drives);
-  const hasTagsSection = Boolean(lubanAdapter?.tags);
+  const hasDrivesSection = hasDrives;
+  const hasTagsSection = hasTags;
 
   const activeDriveId = useMemo(() => {
     if (activeTagId !== null) return null;

@@ -1,6 +1,6 @@
 import { cn } from "@win-explorer/ui/luban";
 import { useMemo } from "react";
-import { useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
+import { useFinderStore, useFinderStoreApi, useLubanLayout } from "../../context";
 import {
   resolveSelectedItems,
   summarizeSelectedItems,
@@ -13,7 +13,7 @@ import { formatSelectionSize } from "../content/formatters";
  */
 export function StatusBar() {
   const storeApi = useFinderStoreApi();
-  const { layoutMode } = useLubanView();
+  const { layoutMode } = useLubanLayout();
   const { items, isTagMode, isSearchingMode, isLoading } = useDisplayedItems();
   const selectedPaths = useFinderStore((s) => s.selectedPaths);
   const cache = useFinderStore((s) => s.cache);

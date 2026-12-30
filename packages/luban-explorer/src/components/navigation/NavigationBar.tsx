@@ -1,6 +1,6 @@
 import { LubanButton, LubanIcon, cn } from "@win-explorer/ui/luban";
 import type { Ref } from "react";
-import { useExplorerCommand, useLubanView } from "../../context";
+import { useExplorerCommand, useLubanLayout } from "../../context";
 import { AddressBar, type AddressBarHandle } from "./AddressBar";
 import { SearchBox, type SearchBoxHandle } from "./SearchBox";
 
@@ -14,7 +14,7 @@ export interface NavigationBarProps {
  * LUBAN 顶部导航栏（对齐 Figma `Navigation / 路径与搜索`：44px 高、无底边框、导航历史 176px 宽含分隔线）。
  */
 export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: NavigationBarProps) {
-  const { layoutMode } = useLubanView();
+  const { layoutMode } = useLubanLayout();
   const back = useExplorerCommand("back");
   const forward = useExplorerCommand("forward");
   const up = useExplorerCommand("up");

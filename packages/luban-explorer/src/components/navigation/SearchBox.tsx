@@ -8,7 +8,7 @@ import {
   useImperativeHandle,
   useRef,
 } from "react";
-import { useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
+import { useFinderStore, useFinderStoreApi, useLubanTags } from "../../context";
 
 export interface SearchBoxHandle {
   /** 当数据源支持搜索时，聚焦并全选搜索输入框 */
@@ -30,7 +30,7 @@ export interface SearchBoxProps {
  */
 export function SearchBox({ ref, onRestoreFocus, className }: SearchBoxProps) {
   const storeApi = useFinderStoreApi();
-  const { setActiveTagId } = useLubanView();
+  const { setActiveTagId } = useLubanTags();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const canSearch = useFinderStore((s) => s.capabilities.search);

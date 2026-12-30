@@ -1,4 +1,4 @@
-import type { FileItem, SortColumn, SortDirection } from "@win-explorer/core";
+import type { SortColumn, SortDirection } from "@win-explorer/core";
 import {
   LubanButton,
   LubanDropdownMenu,
@@ -15,8 +15,14 @@ import {
   cn,
 } from "@win-explorer/ui/luban";
 import { memo, useCallback, useRef, useState } from "react";
-import { useExplorerCommand, useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
-import { resolveSelectedItems, useDisplayedItems } from "../../hooks/useDisplayedItems";
+import {
+  useExplorerCommand,
+  useExplorerCommands,
+  useFinderStore,
+  useFinderStoreApi,
+  useLubanLayout,
+} from "../../context";
+import { resolveSelectedItems } from "../../hooks/useDisplayedItems";
 import type { LubanPrimaryAction, LubanViewMode } from "../../types";
 
 export interface CommandBarProps {
@@ -155,6 +161,7 @@ const CommandSelectionActions = memo(function CommandSelectionActions() {
  */
 export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBarProps) {
   const storeApi = useFinderStoreApi();
+  const { getDisplayedItems } = useExplorerCommands();
   const {
     layoutMode,
     sidebarOpen,
@@ -165,15 +172,12 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
     setShowHidden,
     viewMode,
     setViewMode,
-  } = useLubanView();
+  } = useLubanLayout();
 
   const newFolder = useExplorerCommand("newFolder");
   const newFile = useExplorerCommand("newFile");
   const selectAll = useExplorerCommand("selectAll");
   const refresh = useExplorerCommand("refresh");
-  const { items: displayedItems } = useDisplayedItems();
-  const displayedItemsRef = useRef<readonly FileItem[]>(displayedItems);
-  displayedItemsRef.current = displayedItems;
   const suppressNewMenuCloseFocusRef = useRef(false);
 
   const [newMenuOpen, setNewMenuOpen] = useState(false);
@@ -192,9 +196,9 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
     const state = storeApi.getState();
     primaryAction.onClick({
       currentPath: state.currentPath,
-      selectedItems: resolveSelectedItems(state, displayedItemsRef.current),
+      selectedItems: resolveSelectedItems(state, getDisplayedItems()),
     });
-  }, [primaryAction, storeApi]);
+  }, [getDisplayedItems, primaryAction, storeApi]);
 
   const handleSortColumnChange = useCallback(
     (column: string) => {
