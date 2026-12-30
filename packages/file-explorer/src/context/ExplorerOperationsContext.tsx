@@ -19,7 +19,7 @@ import {
 import type { ExplorerCommandName, ExplorerCommandTable } from "../commands/types";
 import { useCommandTable } from "../commands/useCommandTable";
 import type { PasteConflictRequest } from "../components/dialogs/ConflictResolutionDialog";
-import { useReportError } from "../errors/ExplorerErrorContext";
+import { useExplorerError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
 import { useExplorerNotify } from "./ExplorerToastContext";
 import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
@@ -99,7 +99,7 @@ export function ExplorerOperationsProvider({
 }: ExplorerOperationsProviderProps) {
   const storeApi = useFinderStoreApi();
   const notify = useExplorerNotify();
-  const reportError = useReportError();
+  const reportError = useExplorerError();
   const configRef = useRef(config);
   configRef.current = config;
 

@@ -26,7 +26,7 @@ import { ExplorerErrorBoundary } from "./errors/ExplorerErrorBoundary";
 import {
   ExplorerErrorProvider,
   type FileExplorerErrorHandler,
-  useReportError,
+  useExplorerError,
 } from "./errors/ExplorerErrorContext";
 
 export type { ExplorerViewMode } from "./context";
@@ -143,7 +143,7 @@ type ExplorerInstanceProps = Pick<
 
 /** 错误边界包住整个实例：点“重新加载”时连同 store 一起重建 */
 function ExplorerInstance({ children, ...props }: ExplorerInstanceProps) {
-  const reportError = useReportError();
+  const reportError = useExplorerError();
   const handleRenderError = useCallback(
     (error: unknown) => reportError(error, { operation: "render", locationId: null, paths: [] }),
     [reportError]

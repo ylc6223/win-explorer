@@ -35,7 +35,7 @@ const INLINE_OPERATIONS: ReadonlySet<ExplorerErrorOperation> = new Set([
   "render",
 ]);
 
-const ReportErrorContextValue = createContext<ReportError | null>(null);
+const ExplorerErrorContext = createContext<ReportError | null>(null);
 
 export interface ExplorerErrorProviderProps {
   onError?: FileExplorerErrorHandler;
@@ -69,17 +69,15 @@ export function ExplorerErrorProvider({ onError, children }: ExplorerErrorProvid
   );
 
   return (
-    <ReportErrorContextValue.Provider value={reportError}>
-      {children}
-    </ReportErrorContextValue.Provider>
+    <ExplorerErrorContext.Provider value={reportError}>{children}</ExplorerErrorContext.Provider>
   );
 }
 
 /** 获取当前实例的错误出口 */
-export function useReportError(): ReportError {
-  const reportError = useContext(ReportErrorContextValue);
+export function useExplorerError(): ReportError {
+  const reportError = useContext(ExplorerErrorContext);
   if (!reportError) {
-    throw new Error("useReportError 必须在 <ExplorerErrorProvider> 内部使用");
+    throw new Error("useExplorerError 必须在 <ExplorerErrorProvider> 内部使用");
   }
   return reportError;
 }
