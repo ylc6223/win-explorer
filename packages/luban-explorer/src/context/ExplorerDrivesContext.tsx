@@ -1,5 +1,5 @@
 import { type ReactNode, createContext, useContext, useEffect, useMemo, useState } from "react";
-import { useReportError } from "../errors/ExplorerErrorContext";
+import { useExplorerError } from "../errors/ExplorerErrorContext";
 import type { LubanDriveInfo, LubanExplorerAdapter } from "../types";
 import { useFinderMutationSeq, useFinderStoreApi } from "./FinderStoreContext";
 
@@ -21,7 +21,7 @@ export interface ExplorerDrivesProviderProps {
  */
 export function ExplorerDrivesProvider({ drivesApi, children }: ExplorerDrivesProviderProps) {
   const storeApi = useFinderStoreApi();
-  const reportError = useReportError();
+  const reportError = useExplorerError();
   const mutationSeq = useFinderMutationSeq();
   const [drives, setDrives] = useState<LubanDriveInfo[]>([]);
 

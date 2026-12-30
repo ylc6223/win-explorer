@@ -15,7 +15,7 @@
 ```tsx
 <ExplorerToastProvider>                 // 1. 容器内轻提示队列（notify 与列表视图拆分）
   <ExplorerErrorProvider>               // 2. 统一错误出口（依赖 notify）
-    <FinderStoreProvider>               // 3. core store 与通用文件变更序号 mutationSeq（错误桥接到 Error）
+    <FinderStoreProvider>               // 3. core store 与通用文件变更序号 mutationSeq（内部直接对接 reportError）
       <ExplorerViewProvider>            // 4. 布局与扩展数据（内部包含 Layout / Drives / Tags 三个独立 Context）
         <ExplorerEventsProvider>        // 5. 外部事件回调（onOpenFile / onSelectionChange / onNavigate）
           <ExplorerOperationsProvider>  // 6. 统一命令表与确认/冲突弹窗（Commands 与 Dialogs 拆分）
@@ -31,7 +31,7 @@
 这个嵌套顺序是有明确依赖约束的，调整时不能随意打乱：
 
 - `ExplorerErrorProvider` 在外层，需要调用 `ExplorerToastProvider` 提供的 `notify` 弹出错误轻提示。
-- `FinderStoreProvider` 通过 `StoreWithErrorBridge` 把 core 内部上报的错误交给 `ExplorerErrorProvider`。
+- `FinderStoreProvider` 内部直接调用 `useExplorerError()`，把 core 上报的错误交给 `ExplorerErrorProvider`。
 - `ExplorerDrivesProvider` 和 `ExplorerTagsProvider` 需要读取 store、通用变更信号 `mutationSeq` 以及 `reportError`，因此放在 `FinderStoreProvider` 内部。
 - `ExplorerOperationsProvider` 组装命令表时需要同时用到 `storeApi`、`notify`、`reportError`、`openFile` 和标签刷新方法，因此位于最内层。
 
@@ -81,12 +81,12 @@ flowchart LR
 
 | 文件 | 职责 | 常用 Hook / 导出 |
 | :--- | :--- | :--- |
-| `FinderProvider.tsx` | 组合全部 6 层 Provider，并桥接 store 与错误出口 | `FinderProvider` |
+| `FinderProvider.tsx` | 按依赖顺序组合全部 6 层 Provider | `FinderProvider` |
 | `FinderStoreContext.tsx` | 创建并管理实例级 `store` 生命周期，提供 `mutationSeq` 与隐藏文件判断 `isLubanHidden` | `useFinderStore`、`useFinderStoreApi`、`useFinderMutationSeq` |
-| `ExplorerViewContext.tsx` | 管理视图模式（支持受控/非受控）、侧栏/预览开关、隐藏文件开关，并挂载磁盘与标签 Provider | `useLubanLayout`、`useFinderViewMode`、`useLubanView` |
+| `ExplorerViewContext.tsx` | 管理视图模式、侧栏/预览开关、隐藏文件开关，并挂载磁盘与标签 Provider | `useLubanLayout`、`useFinderViewMode`、`useLubanView` |
 | `ExplorerDrivesContext.tsx` | 管理左侧磁盘空间扩展数据，随 `mutationSeq` 按需重拉 | `useLubanDrives` |
 | `ExplorerTagsContext.tsx` | 管理标签列表与按标签筛选状态，目录切换时自动清空标签筛选，支持 `AbortController` 取消过期请求 | `useLubanTags` |
-| `ExplorerEventsContext.tsx` | 订阅 store 变化触发 `onSelectionChange` 与 `onNavigate`，并提供稳定的 `openFile` 调度 | `useFinderOpenFile` |
+| `ExplorerEventsContext.tsx` | 通过 `useSelectedItems` 与 store 订阅触发 `onSelectionChange` 和 `onNavigate`，并提供稳定的 `openFile` 调度 | `useFinderOpenFile` |
 | `ExplorerToastContext.tsx` | 管理容器内轻提示队列（最多同时显示 3 条，默认 3.5 秒自动消失） | `useExplorerNotify`、`ExplorerToastViewport` |
 | `ExplorerOperationsContext.tsx` | 组装统一命令表、行内重命名提交逻辑，以及基于 Promise 的删除确认/同名冲突弹窗状态 | `useExplorerCommand`、`useExplorerCommands`、`useExplorerDialogs` |
 | `index.ts` | 目录统一出口，集中再导出内部 Provider 与 Hook | — |

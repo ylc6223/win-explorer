@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useReportError } from "../errors/ExplorerErrorContext";
+import { useExplorerError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
 import { type LubanExplorerAdapter, type LubanTagItem, getLubanMeta } from "../types";
 import {
@@ -51,7 +51,7 @@ export interface ExplorerTagsProviderProps {
 export function ExplorerTagsProvider({ tagsApi, children }: ExplorerTagsProviderProps) {
   const storeApi = useFinderStoreApi();
   const mutationSeq = useFinderMutationSeq();
-  const reportError = useReportError();
+  const reportError = useExplorerError();
   const showHidden = useFinderStore((s) => s.showHidden);
   const currentPath = useFinderStore((s) => s.currentPath);
   const currentDirItems = useFinderStore((s) => selectChildren(s, s.currentPath));

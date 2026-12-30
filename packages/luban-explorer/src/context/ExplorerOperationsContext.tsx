@@ -24,7 +24,7 @@ import type {
   TransferTargetRequest,
 } from "../commands/types";
 import { useCommandTable } from "../commands/useCommandTable";
-import { useReportError } from "../errors/ExplorerErrorContext";
+import { useExplorerError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
 import { useDisplayedItems } from "../hooks/useDisplayedItems";
 import { useFinderOpenFile } from "./ExplorerEventsContext";
@@ -117,7 +117,7 @@ export function ExplorerOperationsProvider({
 }: ExplorerOperationsProviderProps) {
   const storeApi = useFinderStoreApi();
   const notify = useExplorerNotify();
-  const reportError = useReportError();
+  const reportError = useExplorerError();
   const openFile = useFinderOpenFile();
   const { lubanAdapter } = useLubanLayout();
   const lubanAdapterRef = useRef(lubanAdapter);

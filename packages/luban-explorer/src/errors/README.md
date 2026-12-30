@@ -10,7 +10,7 @@
 
 | 文件 | 职责 | 主要导出 |
 | :--- | :--- | :--- |
-| `ExplorerErrorContext.tsx` | 提供实例级错误上报上下文，负责异常归一化、同实例去重、调用宿主 `onError` 和弹出轻提示 | `ExplorerErrorProvider`、`useReportError`、`LubanErrorInfo`、`LubanFileExplorerErrorHandler` |
+| `ExplorerErrorContext.tsx` | 提供实例级错误上报上下文，负责异常归一化、同实例去重、调用宿主 `onError` 和弹出轻提示 | `ExplorerErrorProvider`、`useExplorerError`、`LubanErrorInfo`、`LubanFileExplorerErrorHandler` |
 | `messages.ts` | 定义所有可上报的操作名 `ExplorerErrorOperation`，并把 `FinderError` 和错误码映射为通俗的中文文案 | `ExplorerErrorOperation`、`asFinderError`、`describeErrorReason`、`describeError` |
 
 ---

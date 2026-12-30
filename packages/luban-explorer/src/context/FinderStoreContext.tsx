@@ -3,7 +3,6 @@ import {
   type FileSystemAdapter,
   type FinderStore,
   type FinderStoreApi,
-  type FinderStoreOptions,
   createFinderStore,
   isHiddenName,
 } from "@win-explorer/core";
@@ -16,6 +15,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useExplorerError } from "../errors/ExplorerErrorContext";
 import { getLubanMeta } from "../types";
 
 export interface FinderStoreProviderProps {
@@ -23,8 +23,6 @@ export interface FinderStoreProviderProps {
   adapter: FileSystemAdapter;
   /** 首次挂载时的初始路径，默认为根目录 "/" */
   initialPath?: string;
-  /** store 报告的错误（读取目录、搜索、文件操作失败），始终调用最新传入的函数 */
-  onError?: FinderStoreOptions["onError"];
   children: ReactNode;
 }
 
@@ -58,13 +56,13 @@ function isDevEnvironment(): boolean {
 export function FinderStoreProvider({
   adapter,
   initialPath = "/",
-  onError,
   children,
 }: FinderStoreProviderProps) {
+  const reportError = useExplorerError();
   const [initialAdapter] = useState(adapter);
   const [mutationSeq, setMutationSeq] = useState(0);
-  const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
+  const reportErrorRef = useRef(reportError);
+  reportErrorRef.current = reportError;
   const [store] = useState<FinderStoreApi>(() =>
     createFinderStore({
       adapter,
@@ -76,7 +74,7 @@ export function FinderStoreProvider({
       defaultNames: LUBAN_DEFAULT_NAMES,
       showHidden: false,
       isHidden: isLubanHidden,
-      onError: (error, context) => onErrorRef.current?.(error, context),
+      onError: (error, context) => reportErrorRef.current(error, context),
       onOperation: (event) => {
         if (event.result.ok.length > 0) {
           setMutationSeq((seq) => seq + 1);

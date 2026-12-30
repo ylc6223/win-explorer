@@ -83,7 +83,7 @@ export function Demo() {
 
 1. **组件只走统一命令表**：业务组件不直接调用 store 的写操作和刷新/前进/后退，统一通过 `useExplorerCommand(name).run(ctx)` 触发（允许直接调用的少数例外记录在 [commands/README.md](src/commands/README.md)）。
 2. **显示列表只有一份来源**：列表视图、状态栏、预览面板、键盘导航和选区计算都从 `useDisplayedItems()` 读取，避免在组件里各自判断目录/搜索/标签模式。
-3. **错误统一上报**：所有异步失败都交给 `useReportError()`，不要用空 `.catch(() => {})` 吞掉异常。
+3. **错误统一上报**：所有异步失败都交给 `useExplorerError()`，不要用空 `.catch(() => {})` 吞掉异常。
 4. **读取扩展元数据用工具函数**：读取 `FileItem.meta` 统一通过 `getLubanMeta(item)`，不在业务代码里手写类型断言。
 5. **只消费 `@win-explorer/ui/luban`**：界面控件统一来自 `@win-explorer/ui/luban`，不直接引入 `@win-explorer/ui/shadcn`。
 

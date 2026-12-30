@@ -34,7 +34,7 @@ import {
   useFinderStoreApi,
   useLubanLayout,
 } from "../../context";
-import { useReportError } from "../../errors/ExplorerErrorContext";
+import { useExplorerError } from "../../errors/ExplorerErrorContext";
 import type { LubanOpenWithOption, LubanViewMode } from "../../types";
 import { isEditableTarget } from "../../utils/dom";
 
@@ -66,7 +66,7 @@ function ExplorerContextMenuBody({
   suppressCloseFocusRef,
 }: ExplorerContextMenuBodyProps) {
   const storeApi = useFinderStoreApi();
-  const reportError = useReportError();
+  const reportError = useExplorerError();
   const { viewMode, setViewMode, lubanAdapter } = useLubanLayout();
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const sort = useFinderStore((s) => s.sort);

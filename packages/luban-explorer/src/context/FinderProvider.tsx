@@ -1,9 +1,8 @@
-import type { FileItem, FinderStoreOptions } from "@win-explorer/core";
+import type { FileItem } from "@win-explorer/core";
 import type { ReactNode } from "react";
 import {
   ExplorerErrorProvider,
   type LubanFileExplorerErrorHandler,
-  useReportError,
 } from "../errors/ExplorerErrorContext";
 import type { LubanFileSystemAdapter, LubanViewMode } from "../types";
 import { ExplorerEventsProvider } from "./ExplorerEventsContext";
@@ -26,23 +25,6 @@ export interface FinderProviderProps {
   children: ReactNode;
 }
 
-function StoreWithErrorBridge({
-  adapter,
-  initialPath,
-  children,
-}: Pick<FinderProviderProps, "adapter" | "initialPath" | "children">) {
-  const reportError = useReportError();
-  const handleStoreError: FinderStoreOptions["onError"] = (error, context) => {
-    reportError(error, context);
-  };
-
-  return (
-    <FinderStoreProvider adapter={adapter} initialPath={initialPath} onError={handleStoreError}>
-      {children}
-    </FinderStoreProvider>
-  );
-}
-
 /**
  * 单个 LUBAN 文件管理器实例的统一上下文入口。
  * 嵌套顺序：Toast → Error → Store → View → Events → Operations
@@ -63,7 +45,7 @@ export function FinderProvider({
   return (
     <ExplorerToastProvider>
       <ExplorerErrorProvider onError={onError}>
-        <StoreWithErrorBridge adapter={adapter} initialPath={initialPath}>
+        <FinderStoreProvider adapter={adapter} initialPath={initialPath}>
           <ExplorerViewProvider
             lubanAdapter={adapter}
             defaultSidebarOpen={defaultSidebarOpen}
@@ -79,7 +61,7 @@ export function FinderProvider({
               <ExplorerOperationsProvider>{children}</ExplorerOperationsProvider>
             </ExplorerEventsProvider>
           </ExplorerViewProvider>
-        </StoreWithErrorBridge>
+        </FinderStoreProvider>
       </ExplorerErrorProvider>
     </ExplorerToastProvider>
   );
