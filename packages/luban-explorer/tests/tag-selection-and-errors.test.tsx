@@ -344,7 +344,7 @@ describe("P0-3 内联错误去重与宿主 onError 接管", () => {
       },
     });
 
-    const first = render(<LubanFileExplorer adapter={failingAdapter} />);
+    const first = render(<LubanFileExplorer adapter={failingAdapter} defaultSidebarOpen />);
     await waitFor(() => {
       expect(screen.getByText(/加载磁盘列表失败/)).toBeTruthy();
       expect(screen.getByText(/加载标签列表失败/)).toBeTruthy();
@@ -353,7 +353,7 @@ describe("P0-3 内联错误去重与宿主 onError 接管", () => {
     first.unmount();
 
     const onError = vi.fn(() => false);
-    render(<LubanFileExplorer adapter={failingAdapter} onError={onError} />);
+    render(<LubanFileExplorer adapter={failingAdapter} defaultSidebarOpen onError={onError} />);
     await waitFor(() => {
       expect(onError).toHaveBeenCalledWith(
         expect.anything(),

@@ -11,9 +11,10 @@ import {
 } from "react";
 import { useExplorerError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
-import { type LubanExplorerAdapter, type LubanTagItem, getLubanMeta } from "../types";
+import { type LubanTagItem, getLubanMeta } from "../types";
 import {
   isLubanHidden,
+  useExplorerAdapter,
   useFinderMutationSeq,
   useFinderStore,
   useFinderStoreApi,
@@ -40,7 +41,6 @@ export interface ExplorerTagsContextValue {
 const ExplorerTagsContext = createContext<ExplorerTagsContextValue | null>(null);
 
 export interface ExplorerTagsProviderProps {
-  tagsApi?: LubanExplorerAdapter["tags"];
   children: ReactNode;
 }
 
@@ -48,8 +48,9 @@ export interface ExplorerTagsProviderProps {
  * 独立管理左侧“标签”可选扩展与按标签筛选状态。
  * 拆分后，标签加载中/加载完成不会牵动命令栏、导航栏等无关组件重新渲染。
  */
-export function ExplorerTagsProvider({ tagsApi, children }: ExplorerTagsProviderProps) {
+export function ExplorerTagsProvider({ children }: ExplorerTagsProviderProps) {
   const storeApi = useFinderStoreApi();
+  const { tags: tagsApi } = useExplorerAdapter();
   const mutationSeq = useFinderMutationSeq();
   const reportError = useExplorerError();
   const showHidden = useFinderStore((s) => s.showHidden);

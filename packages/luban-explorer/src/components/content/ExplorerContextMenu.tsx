@@ -29,10 +29,10 @@ import {
   useState,
 } from "react";
 import {
+  useExplorerAdapter,
   useExplorerCommand,
   useFinderStore,
   useFinderStoreApi,
-  useLubanAdapter,
   useLubanLayout,
 } from "../../context";
 import { useExplorerError } from "../../errors/ExplorerErrorContext";
@@ -69,7 +69,7 @@ function ExplorerContextMenuBody({
   const storeApi = useFinderStoreApi();
   const reportError = useExplorerError();
   const { viewMode, setViewMode } = useLubanLayout();
-  const lubanAdapter = useLubanAdapter();
+  const { openWith: openWithApi } = useExplorerAdapter();
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const sort = useFinderStore((s) => s.sort);
 
@@ -103,8 +103,7 @@ function ExplorerContextMenuBody({
   const canPasteIntoFolder =
     contextItem?.kind === "directory" && selectedCount <= 1 && pasteInto.enabled;
 
-  // “打开方式”动态选项（仅在接入 lubanAdapter.openWith 且右键普通文件时加载）
-  const openWithApi = lubanAdapter?.openWith;
+  // “打开方式”动态选项（仅在接入 adapter.openWith 且右键普通文件时加载）
   const [openWithState, setOpenWithState] = useState<{
     status: "idle" | "loading" | "loaded" | "error";
     options: LubanOpenWithOption[];

@@ -35,7 +35,7 @@ const LUBAN_DEFAULT_NAMES = {
 };
 
 const FinderStoreContext = createContext<FinderStoreApi | null>(null);
-const LubanAdapterContext = createContext<LubanFileSystemAdapter | null>(null);
+const ExplorerAdapterContext = createContext<LubanFileSystemAdapter | null>(null);
 
 /**
  * 记录文件发生变化的次数。
@@ -120,19 +120,19 @@ export function FinderStoreProvider({
   }, [store]);
 
   return (
-    <LubanAdapterContext.Provider value={adapter}>
+    <ExplorerAdapterContext.Provider value={adapter}>
       <FinderStoreContext.Provider value={store}>
         <MutationSeqContext.Provider value={mutationSeq}>{children}</MutationSeqContext.Provider>
       </FinderStoreContext.Provider>
-    </LubanAdapterContext.Provider>
+    </ExplorerAdapterContext.Provider>
   );
 }
 
 /** 获取当前实例传入的文件系统与扩展能力适配器。 */
-export function useLubanAdapter(): LubanFileSystemAdapter {
-  const adapter = useContext(LubanAdapterContext);
+export function useExplorerAdapter(): LubanFileSystemAdapter {
+  const adapter = useContext(ExplorerAdapterContext);
   if (!adapter) {
-    throw new Error("useLubanAdapter 必须在 <FinderProvider> 内使用");
+    throw new Error("useExplorerAdapter 必须在 <FinderProvider> 内使用");
   }
   return adapter;
 }
