@@ -79,6 +79,7 @@ flowchart LR
 | 侧栏磁盘卡片点击 | `components/sidebar/SidebarNav.tsx` | `navigate` | 跳转到磁盘卡片指定的 `rootPath` |
 | 双击进入目录 | `components/content/ExplorerContent.tsx` | `navigate` | 按双击条目直接进入子目录 |
 | 分栏视图展开子列 / 强制重载子列 | `components/content/ColumnsView.tsx` | `loadDirectory` | 加载并缓存子列数据，不改变当前目录路径 |
+| 目标目录选择弹窗展开子目录 | `components/dialogs/TransferTargetDialog.tsx` | `loadDirectory` | 懒加载目录树分支，不改变当前目录路径 |
 | 排序字段与方向切换 | `CommandBar.tsx`、`DetailsView.tsx`、`ExplorerContextMenu.tsx` | `setSort` | 纯视图排序状态，不触发文件写操作 |
 | 搜索框输入与清空 | `components/navigation/SearchBox.tsx` | `setQuery`、`clearSearch` | 防抖搜索输入流 |
 | 点击空白区域清空选区 | `IconGridView.tsx`、`ListView.tsx`、`DetailsView.tsx`、`ColumnsView.tsx` | `clearSelection` | 仅清理界面选中态 |

@@ -26,6 +26,8 @@ export type ExplorerErrorOperation =
   | "tagFilter"
   | "drivesList"
   | "tagsList"
+  | "openWithList"
+  | "openWith"
   | "render";
 
 /** 每个操作失败时提示的开头 */
@@ -46,6 +48,8 @@ const OPERATION_LABELS: Record<ExplorerErrorOperation, string> = {
   tagFilter: "加载标签文件失败",
   drivesList: "加载磁盘列表失败",
   tagsList: "加载标签列表失败",
+  openWithList: "加载打开方式失败",
+  openWith: "打开方式失败",
   render: "文件管理器出现问题",
 };
 

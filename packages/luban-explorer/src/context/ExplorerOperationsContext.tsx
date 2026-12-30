@@ -1,11 +1,11 @@
 import {
-  type ActionContext,
   type ConflictResolution,
   DEFAULT_CONFIG,
   type FileItem,
   type FinderConfig,
   basename,
   normalizeName,
+  normalizePath,
 } from "@win-explorer/core";
 import {
   type ReactNode,
@@ -17,9 +17,11 @@ import {
   useState,
 } from "react";
 import type {
+  ExplorerCommandContext,
   ExplorerCommandName,
   ExplorerCommandTable,
   PasteConflictRequest,
+  TransferTargetRequest,
 } from "../commands/types";
 import { useCommandTable } from "../commands/useCommandTable";
 import { useReportError } from "../errors/ExplorerErrorContext";
@@ -28,6 +30,7 @@ import { useDisplayedItems } from "../hooks/useDisplayedItems";
 import { useFinderOpenFile } from "./ExplorerEventsContext";
 import { useLubanTags } from "./ExplorerTagsContext";
 import { useExplorerNotify } from "./ExplorerToastContext";
+import { useLubanLayout } from "./ExplorerViewContext";
 import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
 
 export interface RenameCommitResult {
@@ -47,7 +50,7 @@ export interface ExplorerCommandsValue {
   tagSelectAllEnabled: boolean | null;
 }
 
-/** 删除确认和同名冲突两个弹窗的状态 */
+/** 删除确认、同名冲突和复制/移动目标目录弹窗的状态 */
 export interface ExplorerDialogsValue {
   hasOpenDialog: boolean;
   deleteDialogItems: readonly FileItem[] | null;
@@ -56,6 +59,18 @@ export interface ExplorerDialogsValue {
   conflictRequest: PasteConflictRequest | null;
   resolveConflictDialog: (resolution: ConflictResolution) => void;
   cancelConflictDialog: () => void;
+  transferTargetRequest: TransferTargetRequest | null;
+  confirmTransferTargetDialog: (destPath: string) => void;
+  cancelTransferTargetDialog: () => void;
+  createFolderInDirectory: (
+    parentPath: string,
+    rawName: string
+  ) => Promise<{ ok: true; item: FileItem } | { ok: false; error: string }>;
+  renameFolderInDirectory: (
+    path: string,
+    rawName: string
+  ) => Promise<{ ok: true; item: FileItem } | { ok: false; error: string }>;
+  deleteFolderInDirectory: (path: string) => Promise<boolean>;
 }
 
 const ExplorerCommandsContext = createContext<ExplorerCommandsValue | null>(null);
@@ -104,6 +119,9 @@ export function ExplorerOperationsProvider({
   const notify = useExplorerNotify();
   const reportError = useReportError();
   const openFile = useFinderOpenFile();
+  const { lubanAdapter } = useLubanLayout();
+  const lubanAdapterRef = useRef(lubanAdapter);
+  lubanAdapterRef.current = lubanAdapter;
   const { setActiveTagId, refreshActiveTag } = useLubanTags();
   const clearActiveTag = useCallback(() => {
     setActiveTagId(null);
@@ -125,10 +143,12 @@ export function ExplorerOperationsProvider({
 
   const deleteDialog = usePendingAnswer<readonly FileItem[], boolean>(false);
   const conflictDialog = usePendingAnswer<PasteConflictRequest, ConflictResolution | null>(null);
+  const transferTargetDialog = usePendingAnswer<TransferTargetRequest, string | null>(null);
 
   const commands = useCommandTable({
     storeApi,
     configRef,
+    lubanAdapterRef,
     displayedItemsRef,
     isTagModeRef,
     clearActiveTag,
@@ -137,6 +157,7 @@ export function ExplorerOperationsProvider({
     reportError,
     confirmDelete: deleteDialog.ask,
     resolveConflicts: conflictDialog.ask,
+    selectTransferTarget: transferTargetDialog.ask,
   });
 
   const commitRename = useCallback(
@@ -161,6 +182,62 @@ export function ExplorerOperationsProvider({
     storeApi.getState().stopEditing();
   }, [storeApi]);
 
+  const createFolderInDirectory = useCallback(
+    async (
+      parentPath: string,
+      rawName: string
+    ): Promise<{ ok: true; item: FileItem } | { ok: false; error: string }> => {
+      try {
+        const created = await storeApi
+          .getState()
+          .createDirectory({ parent: normalizePath(parentPath), name: rawName });
+        return { ok: true, item: created };
+      } catch (error) {
+        return {
+          ok: false,
+          error: describeErrorReason(asFinderError(error), "createDirectory"),
+        };
+      }
+    },
+    [storeApi]
+  );
+
+  const renameFolderInDirectory = useCallback(
+    async (
+      path: string,
+      rawName: string
+    ): Promise<{ ok: true; item: FileItem } | { ok: false; error: string }> => {
+      const normalized = normalizePath(path);
+      if (normalizeName(rawName, { rules: "windows" }) === basename(normalized)) {
+        const existing =
+          storeApi.getState().cache[storeApi.getState().currentLocationId]?.entries[normalized];
+        return {
+          ok: true,
+          item: existing ?? { path: normalized, name: basename(normalized), kind: "directory" },
+        };
+      }
+      try {
+        const renamed = await storeApi.getState().rename(normalized, rawName);
+        return { ok: true, item: renamed };
+      } catch (error) {
+        return {
+          ok: false,
+          error: describeErrorReason(asFinderError(error), "rename"),
+        };
+      }
+    },
+    [storeApi]
+  );
+
+  const deleteFolderInDirectory = useCallback(
+    async (path: string): Promise<boolean> => {
+      const normalized = normalizePath(path);
+      const result = await storeApi.getState().deleteItems([normalized]);
+      return result.ok.length > 0;
+    },
+    [storeApi]
+  );
+
   const commandsValue = useMemo<ExplorerCommandsValue>(
     () => ({
       commands,
@@ -175,17 +252,37 @@ export function ExplorerOperationsProvider({
 
   const { answer: answerDelete } = deleteDialog;
   const { answer: answerConflict } = conflictDialog;
+  const { answer: answerTransferTarget } = transferTargetDialog;
   const dialogsValue = useMemo<ExplorerDialogsValue>(
     () => ({
-      hasOpenDialog: Boolean(deleteDialog.request?.length) || Boolean(conflictDialog.request),
+      hasOpenDialog:
+        Boolean(deleteDialog.request?.length) ||
+        Boolean(conflictDialog.request) ||
+        Boolean(transferTargetDialog.request),
       deleteDialogItems: deleteDialog.request,
       confirmDeleteDialog: () => answerDelete(true),
       cancelDeleteDialog: () => answerDelete(false),
       conflictRequest: conflictDialog.request,
       resolveConflictDialog: (resolution) => answerConflict(resolution),
       cancelConflictDialog: () => answerConflict(null),
+      transferTargetRequest: transferTargetDialog.request,
+      confirmTransferTargetDialog: (destPath) => answerTransferTarget(destPath),
+      cancelTransferTargetDialog: () => answerTransferTarget(null),
+      createFolderInDirectory,
+      renameFolderInDirectory,
+      deleteFolderInDirectory,
     }),
-    [answerConflict, answerDelete, conflictDialog.request, deleteDialog.request]
+    [
+      answerConflict,
+      answerDelete,
+      answerTransferTarget,
+      conflictDialog.request,
+      createFolderInDirectory,
+      deleteFolderInDirectory,
+      deleteDialog.request,
+      renameFolderInDirectory,
+      transferTargetDialog.request,
+    ]
   );
 
   return (
@@ -215,22 +312,22 @@ export function useExplorerDialogs(): ExplorerDialogsValue {
   return ctx;
 }
 
-const EMPTY_CTX: ActionContext = {};
+const EMPTY_CTX: ExplorerCommandContext = {};
 
 /**
  * 订阅单条命令：`enabled` 跟随 store 变化，`run` 按调用时传入的上下文执行。
  */
 export function useExplorerCommand(
   name: ExplorerCommandName,
-  ctx: ActionContext = EMPTY_CTX
-): { enabled: boolean; run: (override?: ActionContext) => unknown } {
+  ctx: ExplorerCommandContext = EMPTY_CTX
+): { enabled: boolean; run: (override?: ExplorerCommandContext) => unknown } {
   const { commands, config, tagSelectAllEnabled } = useExplorerCommands();
   const command = commands[name];
   const storeEnabled = useFinderStore((state) => command.isEnabled(state, config, ctx));
   const enabled =
     name === "selectAll" && tagSelectAllEnabled !== null ? tagSelectAllEnabled : storeEnabled;
   const run = useCallback(
-    (override?: ActionContext) => command.run(override ?? ctx),
+    (override?: ExplorerCommandContext) => command.run(override ?? ctx),
     [command, ctx]
   );
   return { enabled, run };

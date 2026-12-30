@@ -17,11 +17,18 @@ import {
 import { type MutableRefObject, useMemo } from "react";
 import type { ExplorerNotify } from "../context/ExplorerToastContext";
 import type { ReportError } from "../errors/ExplorerErrorContext";
-import type { ExplorerCommand, ExplorerCommandTable, PasteConflictRequest } from "./types";
+import type { LubanExplorerAdapter } from "../types";
+import type {
+  ExplorerCommand,
+  ExplorerCommandTable,
+  PasteConflictRequest,
+  TransferTargetRequest,
+} from "./types";
 
 export interface CommandTableDeps {
   storeApi: FinderStoreApi;
   configRef: MutableRefObject<FinderConfig>;
+  lubanAdapterRef: MutableRefObject<LubanExplorerAdapter | undefined>;
   displayedItemsRef: MutableRefObject<readonly FileItem[]>;
   isTagModeRef: MutableRefObject<boolean>;
   clearActiveTag: () => void;
@@ -30,6 +37,8 @@ export interface CommandTableDeps {
   reportError: ReportError;
   confirmDelete: (items: readonly FileItem[]) => Promise<boolean>;
   resolveConflicts: (request: PasteConflictRequest) => Promise<ConflictResolution | null>;
+  selectTransferTarget: (request: TransferTargetRequest) => Promise<string | null>;
+  openPropertiesDialog?: (item: FileItem) => void;
 }
 
 interface CommandRuntime extends Omit<CommandTableDeps, "configRef"> {
@@ -268,14 +277,141 @@ function createCopyPathCommand(runtime: CommandRuntime): ExplorerCommand {
   };
 }
 
+function notifyTransferResult(
+  notify: ExplorerNotify,
+  mode: "copy" | "move",
+  okCount: number,
+  failedCount: number
+): void {
+  if (okCount === 0) return;
+  const verb = mode === "move" ? "移动" : "复制";
+  if (failedCount > 0) {
+    notify("warning", `已${verb} ${okCount} 个项目，${failedCount} 个未能${verb}`);
+    return;
+  }
+  notify("success", `已${verb} ${okCount} 个项目`);
+}
+
+/** 弹窗选择目标目录后执行复制或移动，按需加载目标目录并处理同名冲突 */
+function createTransferToCommand(runtime: CommandRuntime, mode: "copy" | "move"): ExplorerCommand {
+  const { storeApi, selectTransferTarget, resolveConflicts, notify, reportError } = runtime;
+  return {
+    isEnabled: (state, _config, ctx) => {
+      if (actionTargets(state, ctx).length === 0) return false;
+      return mode === "move" ? state.capabilities.move : state.capabilities.copy;
+    },
+    run: async (ctx) => {
+      const initialState = storeApi.getState();
+      const canRun =
+        mode === "move" ? initialState.capabilities.move : initialState.capabilities.copy;
+      const targets = actionTargets(initialState, ctx);
+      if (!canRun || targets.length === 0) return;
+
+      const selectedDest = await selectTransferTarget({ mode, sourcePaths: targets });
+      if (!selectedDest) return;
+
+      const dest = normalizePath(selectedDest);
+      const beforeLoadState = storeApi.getState();
+      const dir = beforeLoadState.cache[beforeLoadState.currentLocationId]?.directories[dest];
+      if (!dir || dir.status === "idle") {
+        await beforeLoadState.loadDirectory(dest);
+      }
+
+      const afterLoadState = storeApi.getState();
+      const conflicts = previewTransferConflicts(afterLoadState, targets, dest);
+      let resolution: ConflictResolution | undefined;
+      if (conflicts.length > 0) {
+        const chosen = await resolveConflicts({
+          conflictNames: conflicts.map(basename),
+          mode: mode === "move" ? "cut" : "copy",
+        });
+        if (!chosen) return;
+        resolution = chosen;
+      }
+
+      const latestState = storeApi.getState();
+      try {
+        const opts = resolution ? { conflictResolution: resolution } : undefined;
+        const result =
+          mode === "move"
+            ? await latestState.move(targets, dest, opts)
+            : await latestState.copy(targets, dest, opts);
+        notifyTransferResult(notify, mode, result.ok.length, result.failed.length);
+      } catch (error) {
+        reportError(error, {
+          operation: mode,
+          locationId: storeApi.getState().currentLocationId,
+          paths: targets,
+        });
+      }
+    },
+  };
+}
+
+/** 通过外部 `lubanAdapter.openWith` 以指定应用打开单个普通文件 */
+function createOpenWithCommand(runtime: CommandRuntime): ExplorerCommand {
+  const { storeApi, lubanAdapterRef, displayedItemsRef, reportError } = runtime;
+  return {
+    isEnabled: (state, _config, ctx) => {
+      if (!lubanAdapterRef.current?.openWith) return false;
+      const targets = actionTargets(state, ctx);
+      if (targets.length !== 1) return false;
+      const path = targets[0];
+      if (!path) return false;
+      const item = findDisplayedItem(displayedItemsRef.current, path) ?? selectItem(state, path);
+      return item?.kind === "file";
+    },
+    run: async (ctx) => {
+      const openWithApi = lubanAdapterRef.current?.openWith;
+      if (!openWithApi || !ctx.optionId) return;
+      const state = storeApi.getState();
+      const targets = actionTargets(state, ctx);
+      if (targets.length !== 1) return;
+      const path = targets[0];
+      if (!path) return;
+      const item = findDisplayedItem(displayedItemsRef.current, path) ?? selectItem(state, path);
+      if (!item || item.kind !== "file") return;
+
+      try {
+        await openWithApi.open(item, ctx.optionId);
+      } catch (error) {
+        reportError(error, {
+          operation: "openWith",
+          locationId: storeApi.getState().currentLocationId,
+          paths: [item.path],
+        });
+      }
+    },
+  };
+}
+
+/** 打开单个选中条目的属性弹窗（第四批接入弹窗本体） */
+function createOpenPropertiesCommand(runtime: CommandRuntime): ExplorerCommand {
+  const { storeApi, displayedItemsRef, openPropertiesDialog } = runtime;
+  return {
+    isEnabled: (state, _config, ctx) => actionTargets(state, ctx).length === 1,
+    run: (ctx) => {
+      const state = storeApi.getState();
+      const targets = actionTargets(state, ctx);
+      if (targets.length !== 1) return;
+      const path = targets[0];
+      if (!path) return;
+      const item = findDisplayedItem(displayedItemsRef.current, path) ?? selectItem(state, path);
+      if (!item) return;
+      openPropertiesDialog?.(item);
+    },
+  };
+}
+
 /**
  * 组装 LUBAN 实例的命令表。大多数命令直接复用 core 的 `finderActions`；
- * 删除（先确认）、粘贴（先处理同名）、复制地址（写系统剪贴板）由独立构建函数编排。
+ * 删除（先确认）、粘贴（先处理同名）、复制/移动到（先选目标目录）、打开方式、复制地址由独立构建函数编排。
  * 判断能不能执行一律用 core 的 `isEnabled`，保证各入口看到的可用状态一致。
  */
 export function useCommandTable({
   storeApi,
   configRef,
+  lubanAdapterRef,
   displayedItemsRef,
   isTagModeRef,
   clearActiveTag,
@@ -284,11 +420,14 @@ export function useCommandTable({
   reportError,
   confirmDelete,
   resolveConflicts,
+  selectTransferTarget,
+  openPropertiesDialog,
 }: CommandTableDeps): ExplorerCommandTable {
   return useMemo<ExplorerCommandTable>(() => {
     const runtime: CommandRuntime = {
       storeApi,
       getConfig: () => configRef.current,
+      lubanAdapterRef,
       displayedItemsRef,
       isTagModeRef,
       clearActiveTag,
@@ -297,6 +436,8 @@ export function useCommandTable({
       reportError,
       confirmDelete,
       resolveConflicts,
+      selectTransferTarget,
+      openPropertiesDialog,
     };
 
     return {
@@ -305,6 +446,8 @@ export function useCommandTable({
       up: createNavigationCommand(runtime, "up"),
       refresh: createRefreshCommand(runtime),
       open: passthroughAction(runtime, "open"),
+      openWith: createOpenWithCommand(runtime),
+      openProperties: createOpenPropertiesCommand(runtime),
       newFile: createCreateAndRenameCommand(runtime, "newFile"),
       newFolder: createCreateAndRenameCommand(runtime, "newFolder"),
       rename: passthroughAction(runtime, "rename"),
@@ -314,6 +457,8 @@ export function useCommandTable({
       clearSelection: passthroughAction(runtime, "clearSelection"),
       delete: createDeleteCommand(runtime),
       paste: createPasteCommand(runtime),
+      copyTo: createTransferToCommand(runtime, "copy"),
+      moveTo: createTransferToCommand(runtime, "move"),
       copyPath: createCopyPathCommand(runtime),
     };
   }, [
@@ -322,10 +467,13 @@ export function useCommandTable({
     confirmDelete,
     displayedItemsRef,
     isTagModeRef,
+    lubanAdapterRef,
     notify,
+    openPropertiesDialog,
     refreshActiveTag,
     reportError,
     resolveConflicts,
+    selectTransferTarget,
     storeApi,
   ]);
 }

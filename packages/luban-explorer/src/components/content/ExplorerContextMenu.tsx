@@ -23,6 +23,7 @@ import {
   type MutableRefObject,
   type ReactNode,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -33,7 +34,8 @@ import {
   useFinderStoreApi,
   useLubanLayout,
 } from "../../context";
-import type { LubanViewMode } from "../../types";
+import { useReportError } from "../../errors/ExplorerErrorContext";
+import type { LubanOpenWithOption, LubanViewMode } from "../../types";
 import { isEditableTarget } from "../../utils/dom";
 
 export interface ExplorerContextMenuProps {
@@ -64,7 +66,8 @@ function ExplorerContextMenuBody({
   suppressCloseFocusRef,
 }: ExplorerContextMenuBodyProps) {
   const storeApi = useFinderStoreApi();
-  const { viewMode, setViewMode } = useLubanLayout();
+  const reportError = useReportError();
+  const { viewMode, setViewMode, lubanAdapter } = useLubanLayout();
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const sort = useFinderStore((s) => s.sort);
 
@@ -85,6 +88,10 @@ function ExplorerContextMenuBody({
   const rename = useExplorerCommand("rename", itemCtx);
   const remove = useExplorerCommand("delete", itemCtx);
   const open = useExplorerCommand("open", itemCtx);
+  const openWith = useExplorerCommand("openWith", itemCtx);
+  const openProperties = useExplorerCommand("openProperties", itemCtx);
+  const copyTo = useExplorerCommand("copyTo", itemCtx);
+  const moveTo = useExplorerCommand("moveTo", itemCtx);
   const copyPath = useExplorerCommand("copyPath", itemCtx);
   const pasteHere = useExplorerCommand("paste");
   const pasteInto = useExplorerCommand("paste", itemCtx);
@@ -93,6 +100,41 @@ function ExplorerContextMenuBody({
   const newFile = useExplorerCommand("newFile");
   const canPasteIntoFolder =
     contextItem?.kind === "directory" && selectedCount <= 1 && pasteInto.enabled;
+
+  // “打开方式”动态选项（仅在接入 lubanAdapter.openWith 且右键普通文件时加载）
+  const openWithApi = lubanAdapter?.openWith;
+  const [openWithState, setOpenWithState] = useState<{
+    status: "idle" | "loading" | "loaded" | "error";
+    options: LubanOpenWithOption[];
+  }>({ status: "idle", options: [] });
+
+  useEffect(() => {
+    if (!openWithApi || !contextItem || contextItem.kind !== "file" || selectedCount > 1) {
+      setOpenWithState({ status: "idle", options: [] });
+      return;
+    }
+    let cancelled = false;
+    setOpenWithState({ status: "loading", options: [] });
+    void openWithApi
+      .listOptions(contextItem)
+      .then((options) => {
+        if (!cancelled) {
+          setOpenWithState({ status: "loaded", options });
+        }
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setOpenWithState({ status: "error", options: [] });
+        reportError(error, {
+          operation: "openWithList",
+          locationId: storeApi.getState().currentLocationId,
+          paths: [contextItem.path],
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [contextItem, openWithApi, reportError, selectedCount, storeApi]);
 
   const handleSortColumnChange = (column: string) => {
     storeApi.getState().setSort({
@@ -113,7 +155,7 @@ function ExplorerContextMenuBody({
       <>
         <div
           data-slot="context-menu-quick-bar"
-          className="le:flex le:h-12 le:items-center le:gap-4 le:border-0 le:border-b le:border-solid le:border-luban-divider le:px-3"
+          className="le:flex le:h-12 le:items-center le:justify-between le:border-0 le:border-b le:border-solid le:border-luban-divider le:px-3"
         >
           <LubanContextMenuItem
             aria-label="剪切"
@@ -173,6 +215,18 @@ function ExplorerContextMenuBody({
               <LubanIcon name="delete" size={20} />
             </span>
           </LubanContextMenuItem>
+          <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />
+          <LubanContextMenuItem
+            aria-label="属性"
+            title="属性"
+            disabled={!openProperties.enabled}
+            onSelect={() => openProperties.run()}
+            className="le:size-8 le:shrink-0 le:justify-center le:rounded-luban-6 le:p-0 le:data-[disabled]:opacity-35"
+          >
+            <span className="le:flex le:items-center le:justify-center">
+              <LubanIcon name="tools" size={20} />
+            </span>
+          </LubanContextMenuItem>
         </div>
 
         <div className="le:flex le:flex-col le:gap-1 le:p-2">
@@ -183,6 +237,73 @@ function ExplorerContextMenuBody({
           >
             打开
           </LubanContextMenuItem>
+
+          {openWithApi && (
+            <LubanContextMenuSub>
+              <LubanContextMenuSubTrigger
+                icon={<LubanIcon name="open-with" size={16} />}
+                disabled={!openWith.enabled}
+              >
+                打开方式
+              </LubanContextMenuSubTrigger>
+              <LubanContextMenuSubContent>
+                {openWithState.status === "loading" && (
+                  <LubanContextMenuItem disabled>正在加载…</LubanContextMenuItem>
+                )}
+                {openWithState.status === "error" && (
+                  <LubanContextMenuItem disabled>加载失败</LubanContextMenuItem>
+                )}
+                {openWithState.status === "loaded" && openWithState.options.length === 0 && (
+                  <LubanContextMenuItem disabled>无可用应用</LubanContextMenuItem>
+                )}
+                {openWithState.status === "loaded" &&
+                  openWithState.options.map((option) => (
+                    <LubanContextMenuItem
+                      key={option.id}
+                      icon={option.icon ?? <LubanIcon name="open" size={16} />}
+                      onSelect={() =>
+                        void openWith.run({
+                          targetPath: contextItem.path,
+                          optionId: option.id,
+                        })
+                      }
+                    >
+                      {option.label}
+                    </LubanContextMenuItem>
+                  ))}
+              </LubanContextMenuSubContent>
+            </LubanContextMenuSub>
+          )}
+
+          <LubanContextMenuSeparator className="le:mx-2 le:my-1" />
+
+          <LubanContextMenuSub>
+            <LubanContextMenuSubTrigger
+              icon={<LubanIcon name="file-move" size={16} />}
+              disabled={!copyTo.enabled && !moveTo.enabled}
+            >
+              复制到/移动到...
+            </LubanContextMenuSubTrigger>
+            <LubanContextMenuSubContent className="le:min-w-[128px] le:p-1">
+              <LubanContextMenuItem
+                icon={<LubanIcon name="copy" size={16} />}
+                disabled={!copyTo.enabled}
+                onSelect={() => void copyTo.run()}
+                className="le:h-7 le:rounded-luban-6"
+              >
+                复制到...
+              </LubanContextMenuItem>
+              <LubanContextMenuItem
+                icon={<LubanIcon name="file-move" size={16} />}
+                disabled={!moveTo.enabled}
+                onSelect={() => void moveTo.run()}
+                className="le:h-7 le:rounded-luban-6"
+              >
+                移动到...
+              </LubanContextMenuItem>
+            </LubanContextMenuSubContent>
+          </LubanContextMenuSub>
+
           <LubanContextMenuItem
             icon={<LubanIcon name="link" size={16} />}
             disabled={!copyPath.enabled}
