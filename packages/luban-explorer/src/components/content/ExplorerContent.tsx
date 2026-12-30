@@ -7,13 +7,14 @@ import {
   useRef,
 } from "react";
 import {
+  useExplorerCommands,
   useExplorerLayout,
+  useExplorerOpenFile,
   useExplorerTags,
-  useFinderOpenFile,
   useFinderStore,
   useFinderStoreApi,
+  useHasOpenDialog,
 } from "../../context";
-import { useExplorerCommands, useExplorerDialogs } from "../../context/ExplorerOperationsContext";
 import { describeError } from "../../errors/messages";
 import { useDisplayedItems } from "../../hooks/useDisplayedItems";
 import { useExplorerKeyboard } from "../../hooks/useExplorerKeyboard";
@@ -46,9 +47,9 @@ export function ExplorerContent({
   const contentRef = containerRef ?? localRef;
   const columnsKeyDownRef = useRef<((event: ReactKeyboardEvent<HTMLElement>) => void) | null>(null);
   const storeApi = useFinderStoreApi();
-  const openFile = useFinderOpenFile();
+  const openFile = useExplorerOpenFile();
   const { commands, config } = useExplorerCommands();
-  const { hasOpenDialog } = useExplorerDialogs();
+  const hasOpenDialog = useHasOpenDialog();
   const { viewMode } = useExplorerLayout();
   const { setActiveTagId, tagFilterState } = useExplorerTags();
   const { items, isTagMode, isSearchingMode } = useDisplayedItems();

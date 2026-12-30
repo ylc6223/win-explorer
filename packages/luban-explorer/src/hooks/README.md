@@ -13,6 +13,7 @@
 | `useDisplayedItems.ts` | 统一合并“目录 / 搜索 / 标签筛选”三种显示来源，并提供统一选区读取与大小汇总能力 | `useDisplayedItems`、`useSelectedItems`、`resolveSelectedItems`、`summarizeSelectedItems` |
 | `useExplorerActive.ts` | 追踪单个实例是否处于激活焦点状态，以及当前是鼠标操作还是键盘导航 | `useExplorerActive`、`useExplorerActiveSelector`、`ExplorerActiveContext` |
 | `useExplorerKeyboard.ts` | 实例级键盘导航与快捷键分发（仅绑定在主内容区容器，不监听全局 `window`） | `useExplorerKeyboard`、`getNextNavigationIndex`、`measureGridColumns` |
+| `useLatestRef.ts` | 始终在 ref 中保存最新值，供事件订阅或稳定回调读取，避免重复书写同步样板 | `useLatestRef` |
 | `useMarqueeSelection.ts` | 空白区域拖拽框选，复用于五种内容视图，支持修饰键模式、`Esc` 取消恢复与边缘自动滚动 | `useMarqueeSelection`、`rectsIntersect`、`computeMarqueeSelection` |
 | `useSidebarResize.ts` | 左侧边栏拖拽调宽，按容器宽度动态限幅（最多占容器 50%），双击分隔线恢复默认宽度 | `useSidebarResize`、`clampSidebarWidth` |
 | `useSlowRenameClick.ts` | 管理“单击已选条目名称 500ms 后进入重命名”的定时器，避免与双击打开冲突 | `useSlowRenameClick` |

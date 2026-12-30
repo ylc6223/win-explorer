@@ -1,7 +1,7 @@
 import type { FileItem } from "@win-explorer/core";
-import { useIsomorphicLayoutEffect } from "@win-explorer/ui/luban";
 import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { useSelectedItems } from "../hooks/useDisplayedItems";
+import { useLatestRef } from "../hooks/useLatestRef";
 import { useFinderStoreApi } from "./FinderStoreContext";
 
 function sameSelectionItems(a: readonly FileItem[], b: readonly FileItem[]): boolean {
@@ -31,7 +31,7 @@ const ExplorerEventsContext = createContext<ExplorerEventsContextValue | null>(n
 
 /**
  * 承载宿主传入的外部交互事件回调（onOpenFile、onSelectionChange、onNavigate）。
- * 内部通过 ref 读取最新回调，避免宿主传入内联函数引发子树重渲染。
+ * 通过 ref 读取最新回调，避免宿主传入内联函数引发子树重渲染。
  */
 export function ExplorerEventsProvider({
   onOpenFile,
@@ -41,29 +41,17 @@ export function ExplorerEventsProvider({
 }: ExplorerEventsProviderProps) {
   const storeApi = useFinderStoreApi();
   const selectedItems = useSelectedItems();
-  const onOpenFileRef = useRef(onOpenFile);
-  const onSelectionChangeRef = useRef(onSelectionChange);
-  const onNavigateRef = useRef(onNavigate);
+  const onOpenFileRef = useLatestRef(onOpenFile);
+  const onSelectionChangeRef = useLatestRef(onSelectionChange);
+  const onNavigateRef = useLatestRef(onNavigate);
   const lastSelectedRef = useRef<FileItem[]>(selectedItems);
-
-  useIsomorphicLayoutEffect(() => {
-    onOpenFileRef.current = onOpenFile;
-  }, [onOpenFile]);
-
-  useIsomorphicLayoutEffect(() => {
-    onSelectionChangeRef.current = onSelectionChange;
-  }, [onSelectionChange]);
-
-  useIsomorphicLayoutEffect(() => {
-    onNavigateRef.current = onNavigate;
-  }, [onNavigate]);
 
   useEffect(() => {
     if (!sameSelectionItems(lastSelectedRef.current, selectedItems)) {
       lastSelectedRef.current = selectedItems;
       onSelectionChangeRef.current?.(selectedItems);
     }
-  }, [selectedItems]);
+  }, [onSelectionChangeRef, selectedItems]);
 
   useEffect(() => {
     let lastPath = storeApi.getState().currentPath;
@@ -73,7 +61,7 @@ export function ExplorerEventsProvider({
         onNavigateRef.current?.(lastPath);
       }
     });
-  }, [storeApi]);
+  }, [onNavigateRef, storeApi]);
 
   const events = useMemo<ExplorerEventsContextValue>(
     () => ({
@@ -81,17 +69,17 @@ export function ExplorerEventsProvider({
         onOpenFileRef.current?.(item);
       },
     }),
-    []
+    [onOpenFileRef]
   );
 
   return <ExplorerEventsContext.Provider value={events}>{children}</ExplorerEventsContext.Provider>;
 }
 
 /** 获取当前实例用于触发“打开普通文件”的稳定回调 */
-export function useFinderOpenFile(): (item: FileItem) => void {
+export function useExplorerOpenFile(): (item: FileItem) => void {
   const ctx = useContext(ExplorerEventsContext);
   if (!ctx) {
-    throw new Error("useFinderOpenFile 必须在 <FinderProvider> 内使用");
+    throw new Error("useExplorerOpenFile 必须在 <FinderProvider> 内使用");
   }
   return ctx.openFile;
 }

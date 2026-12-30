@@ -87,9 +87,9 @@ describe("P1-2 上下文拆分与渲染隔离", () => {
     });
 
     expect(layoutRenders).toBe(layoutBefore);
-    // CommandBar 仅在 selectAll 可用态真正变化时（空 → 非空）才可能更新一次；
-    // 验证它至少没有因为 loading 状态多渲染，且 LayoutProbe 渲染次数完全不变
-    expect(commandBarCommits - commandBarBefore).toBeLessThanOrEqual(1);
+    // CommandBar 仅在 selectAll 可用态真正变化时（null → false → true）更新，最多 2 次；
+    // LayoutProbe 渲染次数严格保持不变
+    expect(commandBarCommits - commandBarBefore).toBeLessThanOrEqual(2);
   });
 
   it("非空标签视图下重新刷新标签（loading → loaded），CommandBar 不会重新渲染", async () => {

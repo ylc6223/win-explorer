@@ -1,9 +1,10 @@
-export { ExplorerEventsProvider, useFinderOpenFile } from "./ExplorerEventsContext";
+export { ExplorerEventsProvider, useExplorerOpenFile } from "./ExplorerEventsContext";
 export {
   ExplorerOperationsProvider,
   useExplorerCommand,
   useExplorerCommands,
   useExplorerDialogs,
+  useHasOpenDialog,
   type ExplorerCommandsValue,
   type ExplorerDialogsValue,
   type RenameCommitResult,

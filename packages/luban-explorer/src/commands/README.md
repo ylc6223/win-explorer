@@ -19,6 +19,8 @@
 | :--- | :--- |
 | `types.ts` | 定义命令名联合类型 `ExplorerCommandName`、单条命令接口 `ExplorerCommand`、命令表类型 `ExplorerCommandTable`，以及粘贴同名冲突请求参数 `PasteConflictRequest`。 |
 | `useCommandTable.ts` | 组装并缓存整个命令表（由 `ExplorerOperationsProvider` 调用一次）。内部按“直接复用 `core` 动作”“包一层界面交互”“纯界面命令”拆成几个独立小函数，避免把所有异步逻辑塞进同一个大函数里。 |
+| `useInlineRename.ts` | 封装列表行内重命名的提交与取消逻辑（`commitRename`、`cancelRename`），导出 `RenameCommitResult` 类型。 |
+| `useDialogFolderActions.ts` | 封装目标目录选择弹窗专用的就地新建、重命名与删除文件夹动作（`createFolderInDirectory`、`renameFolderInDirectory`、`deleteFolderInDirectory`）。 |
 
 ## 一条命令是如何运转的
 

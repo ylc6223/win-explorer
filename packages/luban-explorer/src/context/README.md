@@ -86,9 +86,9 @@ flowchart LR
 | `FinderStoreContext.tsx` | 创建并管理实例级 `store` 生命周期，提供 `adapter`、`mutationSeq` 与隐藏文件判断 `isLubanHidden` | `useFinderStore`、`useFinderStoreApi`、`useFinderMutationSeq`、`useExplorerAdapter` |
 | `ExplorerViewContext.tsx` | 管理视图模式、侧栏/预览开关和隐藏文件设置 | `useExplorerLayout` |
 | `ExplorerTagsContext.tsx` | 管理标签列表与按标签筛选状态，目录切换时自动清空标签筛选，支持 `AbortController` 取消过期请求 | `useExplorerTags` |
-| `ExplorerEventsContext.tsx` | 通过 `useSelectedItems` 与 store 订阅触发 `onSelectionChange` 和 `onNavigate`，并提供稳定的 `openFile` 调度 | `useFinderOpenFile` |
+| `ExplorerEventsContext.tsx` | 通过 `useSelectedItems` 与 store 订阅触发 `onSelectionChange` 和 `onNavigate`，并提供稳定的 `openFile` 调度 | `useExplorerOpenFile` |
 | `ExplorerToastContext.tsx` | 管理容器内轻提示队列（最多同时显示 3 条，默认 3.5 秒自动消失） | `useExplorerNotify`、`ExplorerToastViewport` |
-| `ExplorerOperationsContext.tsx` | 组装统一命令表、行内重命名提交逻辑，以及基于 Promise 的删除确认/同名冲突弹窗状态 | `useExplorerCommand`、`useExplorerCommands`、`useExplorerDialogs` |
+| `ExplorerOperationsContext.tsx` | 装配统一命令表与操作弹窗状态（写操作具体实现归属 `commands/`，弹窗 UI 渲染归属 `<ExplorerDialogs />`） | `useExplorerCommand`、`useExplorerCommands`、`useExplorerDialogs`、`useHasOpenDialog` |
 | `index.ts` | 目录统一出口，集中再导出内部 Provider 与 Hook | — |
 
 ---
