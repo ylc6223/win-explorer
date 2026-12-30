@@ -12,6 +12,7 @@ import {
   useMemo,
 } from "react";
 import type { ExplorerCommandName, ExplorerCommandTable } from "../commands/types";
+import { selectRangeInItems } from "../components/content/selectionHelpers";
 import type { LubanViewMode } from "../types";
 import { isEditableTarget } from "../utils/dom";
 
@@ -180,7 +181,7 @@ export function useExplorerKeyboard({
             : items[0]?.path;
         if (!targetPath) return;
         if (event.shiftKey) {
-          store.selectRange(targetPath);
+          selectRangeInItems(storeApi, items, targetPath);
         } else {
           store.toggleSelection(targetPath);
         }
@@ -223,7 +224,7 @@ export function useExplorerKeyboard({
 
       const mod = event.ctrlKey || event.metaKey;
       if (event.shiftKey) {
-        store.selectRange(nextItem.path, { additive: mod });
+        selectRangeInItems(storeApi, items, nextItem.path, { additive: mod });
       } else if (mod) {
         store.setFocusedPath(nextItem.path);
       } else {

@@ -1,40 +1,39 @@
-import {
-  createVisibleItemsSelector,
-  selectIsLoading,
-  selectSelectionSummary,
-} from "@win-explorer/core";
 import { cn } from "@win-explorer/ui/luban";
 import { useMemo } from "react";
-import { useFinderStore, useLubanView } from "../../context";
+import { useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
+import {
+  resolveSelectedItems,
+  summarizeSelectedItems,
+  useDisplayedItems,
+} from "../../hooks/useDisplayedItems";
 import { formatSelectionSize } from "../content/formatters";
 
 /**
  * LUBAN 底部状态栏（对齐 Figma `StatusBar / 项目统计`：32px 高、无顶边框、计数右侧带竖分隔线）。
  */
 export function StatusBar() {
-  const { layoutMode, activeTagId, tagFilterState } = useLubanView();
-  const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
-  const dirItems = useFinderStore((s) => selectVisibleItems(s, s.currentPath));
-  const isLoading = useFinderStore((s) => selectIsLoading(s));
-  const canSearch = useFinderStore((s) => s.capabilities.search);
-  const searchStatus = useFinderStore((s) => s.search.status);
-  const searchQuery = useFinderStore((s) => s.search.query);
-  const selectionSummary = useFinderStore(selectSelectionSummary);
+  const storeApi = useFinderStoreApi();
+  const { layoutMode } = useLubanView();
+  const { items, isTagMode, isSearchingMode, isLoading } = useDisplayedItems();
+  const selectedPaths = useFinderStore((s) => s.selectedPaths);
+  const cache = useFinderStore((s) => s.cache);
 
-  const isTagMode = activeTagId !== null;
-  const isSearching =
-    !isTagMode && canSearch && searchQuery.trim().length > 0 && searchStatus === "searching";
-  const count = isTagMode ? tagFilterState.items.length : dirItems.length;
+  const selectionSummary = useMemo(() => {
+    void selectedPaths;
+    void cache;
+    const selectedItems = resolveSelectedItems(storeApi.getState(), items);
+    return summarizeSelectedItems(selectedItems);
+  }, [cache, items, selectedPaths, storeApi]);
 
   const statusText = isTagMode
-    ? tagFilterState.status === "loading"
+    ? isLoading
       ? "正在加载..."
-      : `${count} 个项目文件`
-    : isSearching
+      : `${items.length} 个项目文件`
+    : isSearchingMode && isLoading
       ? "正在搜索..."
       : isLoading
         ? "正在加载..."
-        : `${count} 个项目文件`;
+        : `${items.length} 个项目文件`;
 
   const selectionSizeText =
     selectionSummary.totalSize !== null ? formatSelectionSize(selectionSummary.totalSize) : null;

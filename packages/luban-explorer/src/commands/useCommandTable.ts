@@ -22,6 +22,8 @@ import type { ExplorerCommand, ExplorerCommandTable, PasteConflictRequest } from
 export interface CommandTableDeps {
   storeApi: FinderStoreApi;
   configRef: MutableRefObject<FinderConfig>;
+  displayedItemsRef: MutableRefObject<readonly FileItem[]>;
+  isTagModeRef: MutableRefObject<boolean>;
   notify: ExplorerNotify;
   reportError: ReportError;
   confirmDelete: (items: readonly FileItem[]) => Promise<boolean>;
@@ -97,14 +99,22 @@ function notifyDeleteResult(
   notify("success", okCount === 1 ? `已删除“${items[0]?.name ?? ""}”` : `已删除 ${okCount} 个项目`);
 }
 
+function findDisplayedItem(
+  displayedItems: readonly FileItem[],
+  path: string
+): FileItem | undefined {
+  return displayedItems.find((item) => item.path === path);
+}
+
 /** 删除前先弹确认框；失败条目已由 store 的 onError 报告，这里只提示成功结果 */
 function createDeleteCommand(runtime: CommandRuntime): ExplorerCommand {
-  const { storeApi, confirmDelete, notify } = runtime;
+  const { storeApi, displayedItemsRef, confirmDelete, notify } = runtime;
   return guardCoreAction(runtime, "delete", async (ctx) => {
     const initialState = storeApi.getState();
     const targets = actionTargets(initialState, ctx);
     const items = targets.map(
       (path): FileItem =>
+        findDisplayedItem(displayedItemsRef.current, path) ??
         selectItem(initialState, path) ?? { path, name: basename(path), kind: "file" }
     );
     if (!(await confirmDelete(items))) return;
@@ -112,6 +122,34 @@ function createDeleteCommand(runtime: CommandRuntime): ExplorerCommand {
     const result = await storeApi.getState().deleteItems(targets);
     notifyDeleteResult(notify, items, result.ok.length, result.failed.length);
   });
+}
+
+/** 全选：标签筛选模式下仅选中屏幕上显示的条目；其他模式沿用 core 的全选逻辑 */
+function createSelectAllCommand(runtime: CommandRuntime): ExplorerCommand {
+  const { storeApi, displayedItemsRef, isTagModeRef } = runtime;
+  const coreSelectAll = finderActions.selectAll;
+  return {
+    isEnabled: (state, config, ctx) => {
+      if (isTagModeRef.current) {
+        return displayedItemsRef.current.length > 0;
+      }
+      return coreSelectAll.isEnabled(state, config, ctx);
+    },
+    run: (ctx) => {
+      if (isTagModeRef.current) {
+        const paths = displayedItemsRef.current.map((item) => item.path);
+        if (paths.length === 0) return;
+        const first = paths[0] ?? null;
+        storeApi.getState().setSelection(new Set(paths), {
+          anchorPath: first,
+          focusedPath: first,
+        });
+        return;
+      }
+      if (!coreSelectAll.isEnabled(storeApi.getState(), runtime.getConfig(), ctx)) return;
+      return coreSelectAll.run(storeApi, runtime.getConfig(), ctx);
+    },
+  };
 }
 
 /** 粘贴前按需加载目标目录并处理同名冲突，异步等待后重新核对最新剪贴板状态 */
@@ -203,6 +241,8 @@ function createCopyPathCommand(runtime: CommandRuntime): ExplorerCommand {
 export function useCommandTable({
   storeApi,
   configRef,
+  displayedItemsRef,
+  isTagModeRef,
   notify,
   reportError,
   confirmDelete,
@@ -212,6 +252,8 @@ export function useCommandTable({
     const runtime: CommandRuntime = {
       storeApi,
       getConfig: () => configRef.current,
+      displayedItemsRef,
+      isTagModeRef,
       notify,
       reportError,
       confirmDelete,
@@ -229,11 +271,20 @@ export function useCommandTable({
       rename: passthroughAction(runtime, "rename"),
       copy: passthroughAction(runtime, "copy"),
       cut: passthroughAction(runtime, "cut"),
-      selectAll: passthroughAction(runtime, "selectAll"),
+      selectAll: createSelectAllCommand(runtime),
       clearSelection: passthroughAction(runtime, "clearSelection"),
       delete: createDeleteCommand(runtime),
       paste: createPasteCommand(runtime),
       copyPath: createCopyPathCommand(runtime),
     };
-  }, [configRef, confirmDelete, notify, reportError, resolveConflicts, storeApi]);
+  }, [
+    configRef,
+    confirmDelete,
+    displayedItemsRef,
+    isTagModeRef,
+    notify,
+    reportError,
+    resolveConflicts,
+    storeApi,
+  ]);
 }

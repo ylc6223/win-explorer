@@ -1,20 +1,15 @@
-import {
-  type FileItem,
-  createVisibleItemsSelector,
-  selectDirectory,
-  sortItems,
-} from "@win-explorer/core";
+import { type FileItem, selectDirectory } from "@win-explorer/core";
 import { LubanButton } from "@win-explorer/ui/luban";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useCallback,
-  useMemo,
   useRef,
 } from "react";
 import { useFinderOpenFile, useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
 import { useExplorerCommands, useExplorerDialogs } from "../../context/ExplorerOperationsContext";
 import { describeError } from "../../errors/messages";
+import { useDisplayedItems } from "../../hooks/useDisplayedItems";
 import { useExplorerKeyboard } from "../../hooks/useExplorerKeyboard";
 import { ColumnsView } from "./ColumnsView";
 import { DetailsView } from "./DetailsView";
@@ -48,32 +43,11 @@ export function ExplorerContent({
   const openFile = useFinderOpenFile();
   const { commands, config } = useExplorerCommands();
   const { hasOpenDialog } = useExplorerDialogs();
-  const { viewMode, activeTagId, setActiveTagId, tagFilterState, refreshActiveTag } =
-    useLubanView();
+  const { viewMode, setActiveTagId, tagFilterState, refreshActiveTag } = useLubanView();
+  const { items, isTagMode, isSearchingMode } = useDisplayedItems();
 
-  const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
   const directory = useFinderStore(selectDirectory);
-  const canSearch = useFinderStore((s) => s.capabilities.search);
   const search = useFinderStore((s) => s.search);
-  const sort = useFinderStore((s) => s.sort);
-  const foldersFirst = useFinderStore((s) => s.foldersFirst);
-  const rawItems = useFinderStore((s) => selectVisibleItems(s, s.currentPath));
-
-  const isTagMode = activeTagId !== null;
-  const isSearchingMode = !isTagMode && canSearch && search.query.trim().length > 0;
-  const isSearchError = isSearchingMode && search.status === "error";
-
-  const lastValidItemsRef = useRef<FileItem[]>(rawItems);
-  if (!isSearchingMode || search.status === "done") {
-    lastValidItemsRef.current = rawItems;
-  }
-
-  const items = useMemo(() => {
-    if (isTagMode) {
-      return sortItems(tagFilterState.items, sort, foldersFirst);
-    }
-    return isSearchError ? lastValidItemsRef.current : rawItems;
-  }, [foldersFirst, isSearchError, isTagMode, rawItems, sort, tagFilterState.items]);
 
   const emptyText = isTagMode
     ? "该标签下暂无文件"

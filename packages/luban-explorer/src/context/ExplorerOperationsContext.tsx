@@ -24,6 +24,7 @@ import type {
 import { useCommandTable } from "../commands/useCommandTable";
 import { useReportError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
+import { useDisplayedItems } from "../hooks/useDisplayedItems";
 import { useFinderOpenFile } from "./ExplorerEventsContext";
 import { useExplorerNotify } from "./ExplorerToastContext";
 import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
@@ -39,6 +40,8 @@ export interface ExplorerCommandsValue {
   config: FinderConfig;
   commitRename: (path: string, newName: string) => Promise<RenameCommitResult>;
   cancelRename: () => void;
+  /** 标签模式下覆盖 selectAll 命令的启用状态，非标签模式为 null */
+  tagSelectAllEnabled: boolean | null;
 }
 
 /** 删除确认和同名冲突两个弹窗的状态（弹窗 UI 在第四批接入） */
@@ -98,6 +101,13 @@ export function ExplorerOperationsProvider({
   const notify = useExplorerNotify();
   const reportError = useReportError();
   const openFile = useFinderOpenFile();
+  const { items: displayedItems, isTagMode } = useDisplayedItems();
+  const displayedItemsRef = useRef<readonly FileItem[]>(displayedItems);
+  displayedItemsRef.current = displayedItems;
+  const isTagModeRef = useRef(isTagMode);
+  isTagModeRef.current = isTagMode;
+  const tagSelectAllEnabled = isTagMode ? displayedItems.length > 0 : null;
+
   const mergedConfig = useMemo<FinderConfig>(
     () => ({ ...config, onOpen: config.onOpen ?? openFile }),
     [config, openFile]
@@ -111,6 +121,8 @@ export function ExplorerOperationsProvider({
   const commands = useCommandTable({
     storeApi,
     configRef,
+    displayedItemsRef,
+    isTagModeRef,
     notify,
     reportError,
     confirmDelete: deleteDialog.ask,
@@ -140,8 +152,8 @@ export function ExplorerOperationsProvider({
   }, [storeApi]);
 
   const commandsValue = useMemo<ExplorerCommandsValue>(
-    () => ({ commands, config: mergedConfig, commitRename, cancelRename }),
-    [commands, mergedConfig, commitRename, cancelRename]
+    () => ({ commands, config: mergedConfig, commitRename, cancelRename, tagSelectAllEnabled }),
+    [commands, mergedConfig, commitRename, cancelRename, tagSelectAllEnabled]
   );
 
   const { answer: answerDelete } = deleteDialog;
@@ -195,9 +207,11 @@ export function useExplorerCommand(
   name: ExplorerCommandName,
   ctx: ActionContext = EMPTY_CTX
 ): { enabled: boolean; run: (override?: ActionContext) => unknown } {
-  const { commands, config } = useExplorerCommands();
+  const { commands, config, tagSelectAllEnabled } = useExplorerCommands();
   const command = commands[name];
-  const enabled = useFinderStore((state) => command.isEnabled(state, config, ctx));
+  const storeEnabled = useFinderStore((state) => command.isEnabled(state, config, ctx));
+  const enabled =
+    name === "selectAll" && tagSelectAllEnabled !== null ? tagSelectAllEnabled : storeEnabled;
   const run = useCallback(
     (override?: ActionContext) => command.run(override ?? ctx),
     [command, ctx]

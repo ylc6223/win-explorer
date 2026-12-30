@@ -81,6 +81,7 @@ interface DetailsRowProps {
   showFocusRing: boolean;
   onFocusContent?: () => void;
   onActivateItem?: (item: FileItem) => void;
+  onSelectItem: (path: string, event: Pick<MouseEvent, "ctrlKey" | "metaKey" | "shiftKey">) => void;
   scheduleRename: (path: string) => void;
   cancelPendingRename: () => void;
 }
@@ -93,6 +94,7 @@ const DetailsRow = memo(function DetailsRow({
   showFocusRing,
   onFocusContent,
   onActivateItem,
+  onSelectItem,
   scheduleRename,
   cancelPendingRename,
 }: DetailsRowProps) {
@@ -131,7 +133,7 @@ const DetailsRow = memo(function DetailsRow({
           !event.shiftKey &&
           currentSelected.size === 1 &&
           currentSelected.has(item.path);
-        handleItemSelectionClick(storeApi, item.path, event);
+        onSelectItem(item.path, event);
         onFocusContent?.();
         if (wasSoleSelected && !isEditing && event.detail === 1) {
           const target = event.target as HTMLElement | null;
@@ -215,9 +217,18 @@ export function DetailsView({
   emptyText = "此文件夹为空",
 }: DetailsViewProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const itemsRef = useRef<readonly FileItem[]>(items);
+  itemsRef.current = items;
   const storeApi = useFinderStoreApi();
   const sort = useFinderStore((s) => s.sort);
   const { commands } = useExplorerCommands();
+
+  const handleSelectItem = useCallback(
+    (path: string, event: Pick<MouseEvent, "ctrlKey" | "metaKey" | "shiftKey">) => {
+      handleItemSelectionClick(storeApi, path, event, itemsRef.current);
+    },
+    [storeApi]
+  );
 
   const { scheduleRename, cancelPendingRename } = useSlowRenameClick((path) => {
     const state = storeApi.getState();
@@ -361,6 +372,7 @@ export function DetailsView({
               showFocusRing={showFocusRing}
               onFocusContent={onFocusContent}
               onActivateItem={onActivateItem}
+              onSelectItem={handleSelectItem}
               scheduleRename={scheduleRename}
               cancelPendingRename={cancelPendingRename}
             />

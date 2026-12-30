@@ -1,19 +1,60 @@
-import type { FinderStoreApi } from "@win-explorer/core";
+import type { FileItem, FinderStoreApi } from "@win-explorer/core";
 import { cn } from "@win-explorer/ui/luban";
 import type { MouseEvent } from "react";
 
 /**
+ * 按给定的显示顺序执行 Shift 连选（用于标签筛选、分栏视图等屏幕列表与 core 当前目录不一致的场景）。
+ * 若锚点或目标不在列表中，则退回单选或切换选中。
+ */
+export function selectRangeInItems(
+  storeApi: FinderStoreApi,
+  orderedItems: readonly FileItem[],
+  targetPath: string,
+  options?: { additive?: boolean }
+): void {
+  const store = storeApi.getState();
+  const additive = options?.additive ?? false;
+  const anchor = store.anchorPath;
+  const anchorIdx = anchor ? orderedItems.findIndex((item) => item.path === anchor) : -1;
+  const targetIdx = orderedItems.findIndex((item) => item.path === targetPath);
+
+  if (anchorIdx >= 0 && targetIdx >= 0) {
+    const start = Math.min(anchorIdx, targetIdx);
+    const end = Math.max(anchorIdx, targetIdx);
+    const next = additive ? new Set(store.selectedPaths) : new Set<string>();
+    for (let i = start; i <= end; i++) {
+      const entry = orderedItems[i];
+      if (entry) next.add(entry.path);
+    }
+    store.setSelection(next, { anchorPath: anchor, focusedPath: targetPath });
+    return;
+  }
+
+  if (additive) {
+    store.toggleSelection(targetPath);
+    return;
+  }
+  store.selectSingle(targetPath);
+}
+
+/**
  * 统一处理文件列表项的鼠标点选（单击单选、Ctrl/Cmd 切换、Shift 连选、Ctrl+Shift 追加连选）。
+ * 传入 `orderedItems` 时，Shift 连选严格按屏幕显示顺序计算，避免扩展筛选模式下选错条目。
  */
 export function handleItemSelectionClick(
   storeApi: FinderStoreApi,
   path: string,
-  event: Pick<MouseEvent, "ctrlKey" | "metaKey" | "shiftKey">
+  event: Pick<MouseEvent, "ctrlKey" | "metaKey" | "shiftKey">,
+  orderedItems?: readonly FileItem[]
 ): void {
   const store = storeApi.getState();
   const mod = event.ctrlKey || event.metaKey;
   if (event.shiftKey) {
-    store.selectRange(path, { additive: mod });
+    if (orderedItems) {
+      selectRangeInItems(storeApi, orderedItems, path, { additive: mod });
+    } else {
+      store.selectRange(path, { additive: mod });
+    }
     return;
   }
   if (mod) {

@@ -1,5 +1,6 @@
 import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
 import type { ReactNode } from "react";
+import type { LubanFileExplorerErrorHandler } from "../errors/ExplorerErrorContext";
 import type { LubanExplorerAdapter } from "./adapter";
 
 /** LUBAN 版支持的文件视图模式（分栏视图将在 P2 实现） */
@@ -58,6 +59,8 @@ export interface LubanFileExplorerProps {
   onSelectionChange?: (items: FileItem[]) => void;
   /** 导航路径变化回调 */
   onNavigate?: (path: string) => void;
+  /** 错误处理回调；返回 `false` 时隐藏内置错误轻提示，由宿主接管 */
+  onError?: LubanFileExplorerErrorHandler;
   /** 自定义外层类名 */
   className?: string;
 }

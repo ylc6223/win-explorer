@@ -2,7 +2,9 @@ export { LubanFileExplorer } from "./LubanFileExplorer";
 export type {
   LubanAclEntry,
   LubanDriveInfo,
+  LubanErrorInfo,
   LubanExplorerAdapter,
+  LubanFileExplorerErrorHandler,
   LubanFileExplorerProps,
   LubanFileMeta,
   LubanLayoutMode,

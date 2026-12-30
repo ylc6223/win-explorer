@@ -27,6 +27,7 @@ export function LubanFileExplorer({
   onOpenFile,
   onSelectionChange,
   onNavigate,
+  onError,
   className,
 }: LubanFileExplorerProps) {
   // 通过回调 ref 记录根节点，确保首帧挂载后 Portal 浮层也能落在 `.le-root` 作用域内
@@ -57,6 +58,7 @@ export function LubanFileExplorer({
           onOpenFile={onOpenFile}
           onSelectionChange={onSelectionChange}
           onNavigate={onNavigate}
+          onError={onError}
         >
           <LubanExplorerLayout
             title={title}

@@ -5,7 +5,11 @@ import type {
   SelectionMode,
 } from "@win-explorer/core";
 import type { ReactNode } from "react";
-import { ExplorerErrorProvider, useReportError } from "../errors/ExplorerErrorContext";
+import {
+  ExplorerErrorProvider,
+  type LubanFileExplorerErrorHandler,
+  useReportError,
+} from "../errors/ExplorerErrorContext";
 import type { LubanExplorerAdapter, LubanLayoutMode, LubanViewMode } from "../types";
 import { ExplorerEventsProvider } from "./ExplorerEventsContext";
 import { ExplorerOperationsProvider } from "./ExplorerOperationsContext";
@@ -27,6 +31,7 @@ export interface FinderProviderProps {
   onOpenFile?: (item: FileItem) => void;
   onSelectionChange?: (items: FileItem[]) => void;
   onNavigate?: (path: string) => void;
+  onError?: LubanFileExplorerErrorHandler;
   selectionMode?: SelectionMode;
   children: ReactNode;
 }
@@ -77,12 +82,13 @@ export function FinderProvider({
   onOpenFile,
   onSelectionChange,
   onNavigate,
+  onError,
   selectionMode,
   children,
 }: FinderProviderProps) {
   return (
     <ExplorerToastProvider>
-      <ExplorerErrorProvider>
+      <ExplorerErrorProvider onError={onError}>
         <StoreWithErrorBridge
           adapter={adapter}
           initialPath={initialPath}

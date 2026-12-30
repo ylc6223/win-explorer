@@ -1,13 +1,12 @@
-import {
-  type FileItem,
-  dirname,
-  formatItemType,
-  selectSelectedItems,
-  selectSelectionSummary,
-} from "@win-explorer/core";
+import { type FileItem, dirname, formatItemType } from "@win-explorer/core";
 import { LubanFileIcon, LubanIcon, cn } from "@win-explorer/ui/luban";
 import { useMemo } from "react";
-import { useFinderStore, useLubanView } from "../../context";
+import { useFinderStore, useFinderStoreApi } from "../../context";
+import {
+  resolveSelectedItems,
+  summarizeSelectedItems,
+  useDisplayedItems,
+} from "../../hooks/useDisplayedItems";
 import type { LubanFileMeta } from "../../types";
 import {
   formatItemCreatedAt,
@@ -55,16 +54,17 @@ function buildDetailEntries(item: FileItem): DetailEntry[] {
  * - 单选时展示 288×200 预览框（大图缩略图或 120×120 类型图标）、16px 标题与 92px 标签列元信息。
  */
 export function PreviewPane() {
-  const { activeTagId, tagFilterState } = useLubanView();
+  const storeApi = useFinderStoreApi();
+  const { items: displayedItems } = useDisplayedItems();
   const selectedPaths = useFinderStore((s) => s.selectedPaths);
-  const storeSelectedItems = useFinderStore(selectSelectedItems);
-  const selectionSummary = useFinderStore(selectSelectionSummary);
+  const cache = useFinderStore((s) => s.cache);
 
   const selectedItems = useMemo(() => {
-    if (storeSelectedItems.length > 0 || !activeTagId) return storeSelectedItems;
-    // 标签筛选模式下兜底匹配当前 tagFilterState 中的选中条目
-    return tagFilterState.items.filter((item) => selectedPaths.has(item.path));
-  }, [activeTagId, selectedPaths, storeSelectedItems, tagFilterState.items]);
+    void selectedPaths;
+    void cache;
+    return resolveSelectedItems(storeApi.getState(), displayedItems);
+  }, [cache, displayedItems, selectedPaths, storeApi]);
+  const selectionSummary = useMemo(() => summarizeSelectedItems(selectedItems), [selectedItems]);
 
   const singleItem = selectedItems.length === 1 ? selectedItems[0] : null;
   const details = useMemo(() => (singleItem ? buildDetailEntries(singleItem) : []), [singleItem]);

@@ -1,3 +1,7 @@
+export type {
+  LubanErrorInfo,
+  LubanFileExplorerErrorHandler,
+} from "../errors/ExplorerErrorContext";
 export type { LubanThemePreset } from "@win-explorer/ui/luban";
 export type {
   LubanDriveInfo,
