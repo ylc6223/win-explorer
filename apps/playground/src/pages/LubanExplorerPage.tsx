@@ -40,6 +40,21 @@ export function LubanExplorerPage() {
           onOpenFile={(item) => {
             console.info("[LubanFileExplorer] 打开文件", item.path);
           }}
+          // 统一错误回调：用于记录日志、上报监控，或按需接管内置错误提示
+          onError={(error, info) => {
+            console.error(`[LubanFileExplorer] ${info.operation} 失败`, {
+              code: error.code,
+              paths: info.paths,
+              message: info.message,
+              error,
+            });
+
+            // 若需使用宿主自己的提示框或做权限/登录跳转，返回 false 即可拦截组件内置轻提示：
+            // if (error.code === "permission") {
+            //   message.warning(info.message);
+            //   return false;
+            // }
+          }}
         />
       </LubanWindow>
     </div>
