@@ -23,6 +23,8 @@
 
 ## 按场景快速查找
 
+- **复核 AI 提出的代码问题**：查看[标准验证流程](../.agents/skills/bug-investigation/SKILL.md)和 [Core 五个可复现实验](research/CORE-KNOWN-ISSUES.md)。
+
 - **想先了解项目全貌和代码怎么组织**：先读 [ROADMAP.md](./ROADMAP.md)，再读 [handover/01-global-map.md](./handover/01-global-map.md) 和 [FILE-EXPLORER-ARCHITECTURE.md](./FILE-EXPLORER-ARCHITECTURE.md)。
 - **想看当前开发到哪一步、接下来做什么**：在 [ROADMAP.md](./ROADMAP.md) 的总表里看各里程碑状态，再到对应 `plans/` 文档看详细批次进度。
 - **想接入或扩展数据源与组件接口**：看 `specs/` 目录，重点关注 [ADAPTER-SPEC.md](./specs/ADAPTER-SPEC.md) 和 [API-DRAFT.md](./specs/API-DRAFT.md)。
