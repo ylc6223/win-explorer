@@ -27,6 +27,7 @@ export function LubanExplorerPage() {
       >
         <LubanFileExplorer
           adapter={lubanDemoAdapter}
+          defaultSidebarOpen
           defaultPreviewOpen
           renderCommandBarActions={({ currentPath, selectedItems }) => (
             <WebAppProAction

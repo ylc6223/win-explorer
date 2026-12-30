@@ -21,14 +21,13 @@ import {
   useLubanTags,
 } from "./ExplorerTagsContext";
 import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
-import { useIsInsideLubanWindow } from "./LubanWindowContext";
 
 export type { LubanTagFilterState };
 
 export interface ExplorerViewProviderProps {
   /** LUBAN 扩展能力适配器（可选） */
   lubanAdapter?: LubanExplorerAdapter;
-  /** 默认是否展开左侧边栏（不传时：位于 `<LubanWindow>` 内为 true，独立使用为 false） */
+  /** 默认是否展开左侧边栏，默认为 false */
   defaultSidebarOpen?: boolean;
   /** 默认是否展开右侧预览面板 */
   defaultPreviewOpen?: boolean;
@@ -70,14 +69,13 @@ const ExplorerLayoutContext = createContext<LubanLayoutContextValue | null>(null
  */
 export function ExplorerViewProvider({
   lubanAdapter,
-  defaultSidebarOpen,
+  defaultSidebarOpen = false,
   defaultPreviewOpen = false,
   defaultViewMode = "large-icons",
   onViewModeChange,
   children,
 }: ExplorerViewProviderProps) {
   const storeApi = useFinderStoreApi();
-  const isInsideWindow = useIsInsideLubanWindow();
   const showHidden = useFinderStore((s) => s.showHidden);
 
   // 视图模式由组件内部维护，切换时通知外部回调
@@ -98,7 +96,7 @@ export function ExplorerViewProvider({
   }, []);
 
   // 面板开关
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(defaultSidebarOpen ?? isInsideWindow);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(defaultSidebarOpen);
   const [previewOpen, setPreviewOpen] = useState<boolean>(defaultPreviewOpen);
 
   const toggleSidebar = useCallback(() => {

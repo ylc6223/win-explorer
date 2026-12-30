@@ -33,10 +33,6 @@ export {
   type LubanLayoutContextValue,
   type LubanViewContextValue,
 } from "./ExplorerViewContext";
-export {
-  LubanWindowContext,
-  useIsInsideLubanWindow,
-} from "./LubanWindowContext";
 export { FinderProvider, type FinderProviderProps } from "./FinderProvider";
 export {
   FinderStoreProvider,

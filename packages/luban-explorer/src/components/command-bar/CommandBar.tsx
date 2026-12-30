@@ -19,10 +19,9 @@ import {
   useExplorerCommand,
   useFinderStore,
   useFinderStoreApi,
-  useIsInsideLubanWindow,
   useLubanLayout,
 } from "../../context";
-import { resolveSelectedItems, useDisplayedItems } from "../../hooks/useDisplayedItems";
+import { useSelectedItems } from "../../hooks/useDisplayedItems";
 import type { LubanCommandBarActionsRenderer, LubanViewMode } from "../../types";
 
 export interface CommandBarProps {
@@ -83,20 +82,16 @@ const CommandBarSlotActions = memo(function CommandBarSlotActions({
 }: {
   renderActions: LubanCommandBarActionsRenderer;
 }) {
-  const storeApi = useFinderStoreApi();
   const currentPath = useFinderStore((s) => s.currentPath);
-  const selectedPaths = useFinderStore((s) => s.selectedPaths);
-  const cache = useFinderStore((s) => s.cache);
-  const { items: displayedItems } = useDisplayedItems();
+  const selectedItems = useSelectedItems();
 
-  const context = useMemo(() => {
-    void selectedPaths;
-    void cache;
-    return {
+  const context = useMemo(
+    () => ({
       currentPath,
-      selectedItems: resolveSelectedItems(storeApi.getState(), displayedItems),
-    };
-  }, [cache, currentPath, displayedItems, selectedPaths, storeApi]);
+      selectedItems,
+    }),
+    [currentPath, selectedItems]
+  );
 
   const content = renderActions(context);
   if (content === null || content === undefined || content === false) return null;
@@ -189,7 +184,6 @@ const CommandSelectionActions = memo(function CommandSelectionActions() {
  */
 export const CommandBar = memo(function CommandBar({ renderCommandBarActions }: CommandBarProps) {
   const storeApi = useFinderStoreApi();
-  const isInsideWindow = useIsInsideLubanWindow();
   const {
     sidebarOpen,
     toggleSidebar,
@@ -216,7 +210,6 @@ export const CommandBar = memo(function CommandBar({ renderCommandBarActions }: 
   const sortDirection = useFinderStore((s) => s.sort.direction);
 
   const canCreateAny = newFolder.enabled || newFile.enabled;
-  const sidebarActiveHighlight = !isInsideWindow && sidebarOpen;
 
   const handleSortColumnChange = useCallback(
     (column: string) => {
@@ -241,12 +234,7 @@ export const CommandBar = memo(function CommandBar({ renderCommandBarActions }: 
   return (
     <div
       data-slot="command-bar"
-      className={cn(
-        "le:flex le:h-[var(--luban-size-48)] le:min-w-0 le:shrink-0 le:items-center le:gap-6 le:overflow-hidden le:px-4",
-        !isInsideWindow
-          ? "le:border-0 le:border-b le:border-solid le:border-luban-divider le:bg-luban-content"
-          : "le:bg-luban-panel"
-      )}
+      className="le:flex le:h-[var(--luban-size-48)] le:min-w-0 le:shrink-0 le:items-center le:gap-6 le:overflow-hidden le:border-0 le:border-b le:border-solid le:border-luban-divider le:bg-luban-content le:px-4 le:in-[[data-slot=luban-window]]:border-b-0 le:in-[[data-slot=luban-window]]:bg-luban-panel"
     >
       <LubanButton
         variant="ghost"
@@ -256,15 +244,27 @@ export const CommandBar = memo(function CommandBar({ renderCommandBarActions }: 
         title={sidebarOpen ? "收起侧边栏" : "展开侧边栏"}
         onClick={toggleSidebar}
         className={cn(
-          sidebarActiveHighlight
-            ? "le:-mx-2 le:h-8 le:w-9 le:rounded-luban-6 le:bg-luban-hover le:hover:bg-luban-hover"
+          sidebarOpen
+            ? "le:-mx-2 le:h-8 le:w-9 le:rounded-luban-6 le:bg-luban-hover le:hover:bg-luban-hover le:in-[[data-slot=luban-window]]:-mx-1 le:in-[[data-slot=luban-window]]:size-7 le:in-[[data-slot=luban-window]]:bg-transparent"
             : "le:-mx-1 le:size-7"
         )}
       >
-        <LubanIcon
-          name={sidebarActiveHighlight ? "sidebar-left-active" : "sidebar-left"}
-          size={20}
-        />
+        {sidebarOpen ? (
+          <>
+            <LubanIcon
+              name="sidebar-left-active"
+              size={20}
+              className="le:in-[[data-slot=luban-window]]:hidden"
+            />
+            <LubanIcon
+              name="sidebar-left"
+              size={20}
+              className="le:hidden le:in-[[data-slot=luban-window]]:inline-flex"
+            />
+          </>
+        ) : (
+          <LubanIcon name="sidebar-left" size={20} />
+        )}
       </LubanButton>
 
       <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />

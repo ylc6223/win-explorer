@@ -41,6 +41,5 @@ describe("LubanFileExplorer 骨架与协议类型", () => {
     const root = container.firstElementChild;
     expect(root?.classList.contains("le-root")).toBe(true);
     expect(root?.getAttribute("data-theme")).toBe("luban-light");
-    expect(root?.getAttribute("data-layout-mode")).toBe("embedded");
   });
 });

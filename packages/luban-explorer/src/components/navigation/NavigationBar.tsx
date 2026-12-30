@@ -1,6 +1,6 @@
-import { LubanButton, LubanIcon, cn } from "@win-explorer/ui/luban";
+import { LubanButton, LubanIcon } from "@win-explorer/ui/luban";
 import type { Ref } from "react";
-import { useExplorerCommand, useIsInsideLubanWindow } from "../../context";
+import { useExplorerCommand } from "../../context";
 import { AddressBar, type AddressBarHandle } from "./AddressBar";
 import { SearchBox, type SearchBoxHandle } from "./SearchBox";
 
@@ -14,7 +14,6 @@ export interface NavigationBarProps {
  * LUBAN 顶部导航栏（对齐 Figma `Navigation / 路径与搜索`：44px 高、无底边框、导航历史 176px 宽含分隔线）。
  */
 export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: NavigationBarProps) {
-  const isInsideWindow = useIsInsideLubanWindow();
   const back = useExplorerCommand("back");
   const forward = useExplorerCommand("forward");
   const up = useExplorerCommand("up");
@@ -23,10 +22,7 @@ export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: N
   return (
     <div
       data-slot="navigation-bar"
-      className={cn(
-        "le:flex le:h-[var(--luban-size-44)] le:min-w-0 le:shrink-0 le:items-center le:gap-2 le:border-0 le:border-b le:border-solid le:border-luban-divider le:px-4",
-        !isInsideWindow ? "le:bg-luban-content" : "le:bg-luban-panel"
-      )}
+      className="le:flex le:h-[var(--luban-size-44)] le:min-w-0 le:shrink-0 le:items-center le:gap-2 le:border-0 le:border-b le:border-solid le:border-luban-divider le:bg-luban-content le:px-4 le:in-[[data-slot=luban-window]]:bg-luban-panel"
     >
       <div className="le:flex le:min-w-0 le:flex-1 le:items-center le:gap-8">
         <div className="le:flex le:w-[176px] le:shrink-0 le:items-center le:justify-between">

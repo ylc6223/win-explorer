@@ -29,7 +29,7 @@ export interface LubanFileExplorerProps {
   adapter: LubanFileSystemAdapter;
   /** 初始路径，默认为 "/" */
   initialPath?: string;
-  /** 默认是否显示左侧边栏（不传时：位于 `<LubanWindow>` 内默认为 true，独立内嵌时默认为 false） */
+  /** 默认是否显示左侧边栏，默认为 false */
   defaultSidebarOpen?: boolean;
   /** 默认是否显示右侧预览与详情面板 */
   defaultPreviewOpen?: boolean;

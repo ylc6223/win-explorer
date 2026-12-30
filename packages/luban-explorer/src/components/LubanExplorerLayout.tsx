@@ -1,6 +1,6 @@
 import { cn } from "@win-explorer/ui/luban";
 import { type KeyboardEvent, useCallback, useRef } from "react";
-import { useFinderStoreApi, useIsInsideLubanWindow, useLubanLayout } from "../context";
+import { useFinderStoreApi, useLubanLayout } from "../context";
 import { useExplorerDialogs } from "../context/ExplorerOperationsContext";
 import { ExplorerToastViewport } from "../context/ExplorerToastContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
@@ -39,7 +39,6 @@ export function LubanExplorerLayout({ renderCommandBarActions }: LubanExplorerLa
   const addressBarRef = useRef<AddressBarHandle>(null);
   const searchBoxRef = useRef<SearchBoxHandle>(null);
   const storeApi = useFinderStoreApi();
-  const isInsideWindow = useIsInsideLubanWindow();
   const { sidebarOpen, previewOpen } = useLubanLayout();
   const {
     hasOpenDialog,
@@ -154,13 +153,7 @@ export function LubanExplorerLayout({ renderCommandBarActions }: LubanExplorerLa
             />
             <CommandBar renderCommandBarActions={renderCommandBarActions} />
 
-            <div
-              className={cn(
-                "le:relative le:flex le:min-h-0 le:flex-1 le:overflow-hidden le:bg-luban-content",
-                isInsideWindow &&
-                  "le:rounded-tl-luban-16 le:rounded-bl-luban-16 le:border le:border-solid le:border-luban-divider"
-              )}
-            >
+            <div className="le:relative le:flex le:min-h-0 le:flex-1 le:overflow-hidden le:bg-luban-content le:in-[[data-slot=luban-window]]:rounded-tl-luban-16 le:in-[[data-slot=luban-window]]:rounded-bl-luban-16 le:in-[[data-slot=luban-window]]:border le:in-[[data-slot=luban-window]]:border-solid le:in-[[data-slot=luban-window]]:border-luban-divider">
               <main className="le:flex le:min-h-0 le:min-w-0 le:flex-1 le:flex-col le:overflow-hidden">
                 <ExplorerContent
                   containerRef={contentRef}

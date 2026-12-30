@@ -1,10 +1,8 @@
-import { cn } from "@win-explorer/ui/luban";
 import { useMemo } from "react";
-import { useFinderStore, useFinderStoreApi, useIsInsideLubanWindow } from "../../context";
 import {
-  resolveSelectedItems,
   summarizeSelectedItems,
   useDisplayedItems,
+  useSelectedItems,
 } from "../../hooks/useDisplayedItems";
 import { formatSelectionSize } from "../content/formatters";
 
@@ -12,18 +10,10 @@ import { formatSelectionSize } from "../content/formatters";
  * LUBAN 底部状态栏（对齐 Figma `StatusBar / 项目统计`：32px 高、无顶边框、计数右侧带竖分隔线）。
  */
 export function StatusBar() {
-  const storeApi = useFinderStoreApi();
-  const isInsideWindow = useIsInsideLubanWindow();
   const { items, isTagMode, isSearchingMode, isLoading } = useDisplayedItems();
-  const selectedPaths = useFinderStore((s) => s.selectedPaths);
-  const cache = useFinderStore((s) => s.cache);
+  const selectedItems = useSelectedItems();
 
-  const selectionSummary = useMemo(() => {
-    void selectedPaths;
-    void cache;
-    const selectedItems = resolveSelectedItems(storeApi.getState(), items);
-    return summarizeSelectedItems(selectedItems);
-  }, [cache, items, selectedPaths, storeApi]);
+  const selectionSummary = useMemo(() => summarizeSelectedItems(selectedItems), [selectedItems]);
 
   const statusText = isTagMode
     ? isLoading
@@ -41,10 +31,7 @@ export function StatusBar() {
   return (
     <footer
       data-slot="status-bar"
-      className={cn(
-        "le-text-body le:flex le:h-[var(--luban-size-32)] le:shrink-0 le:items-center le:gap-4 le:bg-luban-panel le:px-4 le:text-luban-secondary",
-        !isInsideWindow && "le:border-0 le:border-t le:border-solid le:border-luban-divider"
-      )}
+      className="le-text-body le:flex le:h-[var(--luban-size-32)] le:shrink-0 le:items-center le:gap-4 le:border-0 le:border-t le:border-solid le:border-luban-divider le:bg-luban-panel le:px-4 le:text-luban-secondary le:in-[[data-slot=luban-window]]:border-t-0"
     >
       <span className="le:shrink-0 le:tabular-nums">{statusText}</span>
       <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />

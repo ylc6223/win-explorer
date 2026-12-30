@@ -83,11 +83,11 @@ function createFixture() {
 }
 
 describe("LubanFileExplorer 独立窗口壳与内嵌模式", () => {
-  it("包在 LubanWindow 内时显示标题栏且默认展开侧栏，独立使用时隐藏标题栏且默认收起侧栏", () => {
+  it("包在 LubanWindow 内时显示标题栏，侧栏默认状态由 defaultSidebarOpen 显式控制", () => {
     const { adapter } = createFixture();
     const { container, rerender } = render(
       <LubanWindow title="LUBAN 文件管理">
-        <LubanFileExplorer adapter={adapter} />
+        <LubanFileExplorer adapter={adapter} defaultSidebarOpen />
       </LubanWindow>
     );
 
