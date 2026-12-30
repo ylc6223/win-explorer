@@ -2,6 +2,8 @@
 
 这份文档记录了一次针对 `feat/luban-explorer` 分支的只读架构审查，包含三部分：疑似问题清单（第二～五节）、渐进式重构路线图（第六节）和后续 AI 开发规范草案（第七节）。**每一条都还需要逐项核对**，有些可能是审查方和设计意图没对齐造成的误判。核对方式见[第八节](#八核对方式与多方审查记录)，支持多位审查者（例如人工和 Gemini）分别填写结论。本文属于一次性评审归档，不作为进度表勾选。
 
+> **最终定稿已整理至**：[LUBAN-ARCHITECTURE-REVIEW-FINAL.md](./LUBAN-ARCHITECTURE-REVIEW-FINAL.md)（包含 3 处代码核查补充与纠偏、`mutationSeq` 解耦刷新方案、微调后的 5 阶段路线图及 R1～R10 定稿规范）。
+>
 > 审查基于提交 `d1f8624`（`feat/luban-explorer`，比 `origin/master` 多 26 个提交）。审查只阅读代码与文档，没有安装依赖，也没有运行测试，所以下面的结论都是根据代码推导出来的，没有运行验证。
 
 ---
@@ -78,20 +80,20 @@
 
 | 编号 | 级别 | 问题 | 核对结论 |
 | :--- | :--- | :--- | :--- |
-| P0-1 | P0 | 标签模式下全选、连选作用在当前目录，而不是屏幕上显示的条目 | 确认问题（标签视图需要支持全选与批量删除） |
-| P0-2 | P0 | 标签模式下做完文件操作，标签结果和侧栏计数不刷新 | 待核对 |
-| P0-3 | P0 | 错误提示会重复出现，宿主无法接管 | 待核对 |
-| P1-1 | P1 | 标签模式的刷新、上一级等逻辑分散在多个组件里手写 | 待核对 |
-| P1-2 | P1 | `ExplorerViewContext` 承担了过多职责 | 待核对 |
-| P1-3 | P1 | `FileItem.meta` 靠 `as` 强转读取，P2 写入元数据缺少统一流程 | 待核对 |
-| P1-4 | P1 | `@win-explorer/ui/luban` 子路径没有打包体积检查 | 待核对 |
-| P1-5 | P1 | LUBAN 版没有端到端测试 | 待核对 |
-| P2-1 | P2 | 磁盘和标签列表加载失败时错误被静默吞掉 | 待核对 |
-| P2-2 | P2 | `FinderProvider` 的 `selectionMode` 参数上层从来不会传 | 待核对 |
-| P2-3 | P2 | `ExplorerOperationsContext` 中有过时注释 | 待核对 |
-| P2-4 | P2 | P3 才实现的协议类型已经对外导出 | 待核对 |
-| P2-5 | P2 | 预览服务启动函数在脚本和 e2e 中写了 5 份 | 待核对 |
-| P2-6 | P2 | 列表空白区点击有 15 处相同的 `biome-ignore` | 待核对 |
+| P0-1 | P0 | 标签模式下全选、连选作用在当前目录，而不是屏幕上显示的条目 | 确认问题（标签视图需支持全选与批量删除；补齐键盘连选与选区汇总） |
+| P0-2 | P0 | 标签模式下做完文件操作，标签结果和侧栏计数不刷新 | 确认问题（采用通用 `mutationSeq` 变更信号解耦刷新） |
+| P0-3 | P0 | 错误提示会重复出现，宿主无法接管 | 确认问题（`list`/`rename`/`tagFilter`/`render` 去重 + 补宿主 `onError`） |
+| P1-1 | P1 | 标签模式的刷新、上一级等逻辑分散在多个组件里手写 | 确认问题 |
+| P1-2 | P1 | `ExplorerViewContext` 承担了过多职责 | 确认问题 |
+| P1-3 | P1 | `FileItem.meta` 靠 `as` 强转读取，P2 写入元数据缺少统一流程 | 确认问题（封装 `getLubanMeta()` + `invalidate` + `mutationSeq`，暂不改 core） |
+| P1-4 | P1 | `@win-explorer/ui/luban` 子路径没有打包体积检查 | 确认问题 |
+| P1-5 | P1 | LUBAN 版没有端到端测试 | 确认问题 |
+| P2-1 | P2 | 磁盘和标签列表加载失败时错误被静默吞掉 | 确认问题（经 `reportError` 弹轻提示，侧栏分组保持隐藏或空态） |
+| P2-2 | P2 | `FinderProvider` 的 `selectionMode` 参数上层从来不会传 | 确认问题（删除闲置参数） |
+| P2-3 | P2 | `ExplorerOperationsContext` 中有过时注释 | 确认问题 |
+| P2-4 | P2 | P3 才实现的协议类型已经对外导出 | 确认问题（保留导出，标注 `@experimental`） |
+| P2-5 | P2 | 预览服务启动函数在脚本和 e2e 中写了 5 份 | 确认问题 |
+| P2-6 | P2 | 列表空白区点击有 15 处相同的 `biome-ignore` | 设计如此（实际仅 10 处，静态检查无法靠抽 Hook 消除） |
 
 ---
 
@@ -302,11 +304,11 @@ P2 的打标（`tags.assign`）、只读与隐藏属性（`permissions.updateAtt
 
 | 阶段 | 对应问题 | 目标 | 建议时机 | 审查结论 |
 | :--- | :--- | :--- | :--- | :--- |
-| 阶段 1 | P0-1、P0-3 | 标签模式下的全选和连选改为作用在屏幕上的条目；错误提示不重复，宿主能接管 | 立即 | 待核对 |
-| 阶段 2 | P0-2、P1-1 | 用一处统一的数据决定“当前显示哪些条目”；操作后自动刷新标签数据 | 阶段 1 之后 | 待核对 |
-| 阶段 3 | P1-2、P1-3 | 拆分 `ExplorerViewContext`；统一读取和写入元数据的方式 | P2 第二批开工前 | 待核对 |
-| 阶段 4 | P1-4、P1-5 | 补齐 LUBAN 的打包体积检查和端到端测试 | 可以和 P2 开发同时进行 | 待核对 |
-| 阶段 5 | P2-1 ～ P2-6 | 顺手清理 | 随时，可以拆开做 | 待核对 |
+| 阶段 1 | P0-1、P0-3 | 标签模式下的全选和连选改为作用在屏幕上的条目；错误提示不重复，宿主能接管 | 立即 | 确认（提前抽出 `useDisplayedItems()`，见定稿文档） |
+| 阶段 2 | P0-2、P1-1 | 用一处统一的数据决定“当前显示哪些条目”；操作后自动刷新标签数据 | 阶段 1 之后 | 确认（改为 `mutationSeq` 解耦 + 命令表收口，见定稿文档） |
+| 阶段 3 | P1-2、P1-3 | 拆分 `ExplorerViewContext`；统一读取和写入元数据的方式 | P2 第二批开工前 | 确认 |
+| 阶段 4 | P1-4、P1-5 | 补齐 LUBAN 的打包体积检查和端到端测试 | 可以和 P2 开发同时进行 | 确认 |
+| 阶段 5 | P2-1 ～ P2-5 | 顺手清理 | 随时，可以拆开做 | 确认（剔除 P2-6） |
 
 ### 阶段 1：修复标签模式选区与错误提示（P0-1、P0-3）
 
@@ -406,16 +408,16 @@ P2 的打标（`tags.assign`）、只读与隐藏属性（`permissions.updateAtt
 
 | 编号 | 规则 | 来源问题 | 审查结论 |
 | :--- | :--- | :--- | :--- |
-| R1 | **组件里不能直接调用 store 的导航和写操作**：`packages/luban-explorer/src/components/**` 中不得出现 `storeApi.getState()` 后面紧跟 `refresh`、`goBack`、`goForward`、`deleteItems`、`paste`、`rename`、`move`、`copy`、`createFile`、`createDirectory` 的写法，一律改成 `useExplorerCommand(name).run(ctx)`。确实需要例外的（如地址栏输入跳转），必须写进 `commands/README.md` 的例外清单。 | P1-1 | 待核对 |
-| R2 | **“当前显示哪些条目”只能有一个来源**：列表视图、状态栏、预览面板、键盘导航、全选和连选都从同一个 Hook 读取。以后新增任何筛选模式（标签、搜索、收藏等），只能扩展这个 Hook，不能在组件里再写 `if (某某模式)`。 | P0-1、P1-1 | 待核对 |
-| R3 | **扩展层的条目要单独处理选区**：显示的条目不在 core 的当前目录中时（例如扩展接口返回的结果），全选和连选必须按屏幕上的显示顺序计算。对这些条目执行写入操作前，要有测试证明操作的目标就是屏幕上选中的条目。 | P0-1 | 待核对 |
-| R4 | **错误只有一个出口**：所有异步操作的失败都要经过 `reportError(error, { operation, ... })`，不允许写 `.catch(() => {})` 或 `.catch(() => setX([]))` 这样把错误直接丢掉的代码。新增 `operation` 时，要同时在 `errors/messages.ts` 中补上文案，并决定它是否属于“已在界面内显示、不再弹提示”的操作。 | P0-3、P2-1 | 待核对 |
-| R5 | **写入扩展数据后必须触发刷新**：调用 `lubanAdapter` 的任何写入接口（`tags.assign/create/update/remove`、`permissions.*` 等）成功后，都要通过统一的版本号或 core 的 `invalidate` 刷新相关数据，不能在组件里另外保存一份临时覆盖的数据。 | P0-2、P1-3 | 待核对 |
-| R6 | **读取扩展元数据要经过有类型的函数**：读取 `FileItem.meta` 只能通过 `getLubanMeta()` 这类函数，业务代码里不写 `item.meta as 某类型`。 | P1-3 | 待核对 |
-| R7 | **一个 Context 只管一类内容**：视图与面板、磁盘、标签、传输等分别放在不同的 Context 中，单个 Context 对外提供的字段不超过 10 个。单个组件或 Hook 超过 400 行时，先拆分，再继续加功能。 | P1-2 | 待核对 |
-| R8 | **还没实现的协议不对外导出**：`types/` 中不属于当前里程碑的协议（目前是 P3 的 `transfers`、`archive`、`share`），不从包入口导出，或者标注 `@experimental`。修改已经导出的类型，要写进当前里程碑的验收文档。 | P2-4 | 待核对 |
-| R9 | **两套风格的 UI 检查保持对称**：在 `packages/ui/src/components/win11/` 或 `components/luban/` 中组合新的基础组件时，都要同时登记对应风格 `theme.css` 的 `@source` 和 `check-ui-treeshake.mjs` 中对应风格的白名单。 | P1-4 | 待核对 |
-| R10 | **新增交互功能要有真实浏览器测试**：LUBAN 新增的交互功能，至少要有一条 `e2e/luban-*.mjs` 用例在真实浏览器中覆盖主要流程。依赖尺寸、滚动、焦点的行为，不能只靠 jsdom 单元测试验证。 | P1-5 | 待核对 |
+| R1 | **组件里不能直接调用 store 的导航和写操作**：`packages/luban-explorer/src/components/**` 中不得出现 `storeApi.getState()` 后面紧跟 `refresh`、`goBack`、`goForward`、`deleteItems`、`paste`、`rename`、`move`、`copy`、`createFile`、`createDirectory` 的写法，一律改成 `useExplorerCommand(name).run(ctx)`。确实需要例外的（如地址栏输入跳转），必须写进 `commands/README.md` 的例外清单。 | P1-1 | 采纳 |
+| R2 | **“当前显示哪些条目”只能有一个来源**：列表视图、状态栏、预览面板、键盘导航、全选和连选都从同一个 Hook 读取。以后新增任何筛选模式（标签、搜索、收藏等），只能扩展这个 Hook，不能在组件里再写 `if (某某模式)`。 | P0-1、P1-1 | 采纳 |
+| R3 | **扩展层的条目要单独处理选区**：显示的条目不在 core 的当前目录中时（例如扩展接口返回的结果），全选和连选必须按屏幕上的显示顺序计算。对这些条目执行写入操作前，要有测试证明操作的目标就是屏幕上选中的条目。 | P0-1 | 采纳 |
+| R4 | **错误只有一个出口**：所有异步操作的失败都要经过 `reportError(error, { operation, ... })`，不允许写 `.catch(() => {})` 或 `.catch(() => setX([]))` 这样把错误直接丢掉的代码。新增 `operation` 时，要同时在 `errors/messages.ts` 中补上文案，并决定它是否属于“已在界面内显示、不再弹提示”的操作。 | P0-3、P2-1 | 采纳 |
+| R5 | **写入扩展数据后必须触发刷新**：调用 `lubanAdapter` 的任何写入接口（`tags.assign/create/update/remove`、`permissions.*` 等）成功后，都要通过统一的版本号或 core 的 `invalidate` 刷新相关数据，不能在组件里另外保存一份临时覆盖的数据。 | P0-2、P1-3 | 采纳 |
+| R6 | **读取扩展元数据要经过有类型的函数**：读取 `FileItem.meta` 只能通过 `getLubanMeta()` 这类函数，业务代码里不写 `item.meta as 某类型`。 | P1-3 | 采纳 |
+| R7 | **一个 Context 只管一类内容**：视图与面板、磁盘、标签、传输等分别放在不同的 Context 中，单个 Context 对外提供的字段不超过 10 个。单个组件或 Hook 超过 400 行时，先拆分，再继续加功能。 | P1-2 | 采纳（微调：去掉硬性数字限制，见定稿文档） |
+| R8 | **还没实现的协议不对外导出**：`types/` 中不属于当前里程碑的协议（目前是 P3 的 `transfers`、`archive`、`share`），不从包入口导出，或者标注 `@experimental`。修改已经导出的类型，要写进当前里程碑的验收文档。 | P2-4 | 采纳 |
+| R9 | **两套风格的 UI 检查保持对称**：在 `packages/ui/src/components/win11/` 或 `components/luban/` 中组合新的基础组件时，都要同时登记对应风格 `theme.css` 的 `@source` 和 `check-ui-treeshake.mjs` 中对应风格的白名单。 | P1-4 | 采纳 |
+| R10 | **新增交互功能要有真实浏览器测试**：LUBAN 新增的交互功能，至少要有一条 `e2e/luban-*.mjs` 用例在真实浏览器中覆盖主要流程。依赖尺寸、滚动、焦点的行为，不能只靠 jsdom 单元测试验证。 | P1-5 | 采纳（微调：限定主流程/布局滚动焦点类交互，见定稿文档） |
 
 ---
 
@@ -436,6 +438,23 @@ P2 的打标（`tags.assign`）、只读与隐藏属性（`permissions.updateAtt
 | 条目编号 | 审查者 | 结论 | 理由或补充说明 |
 | :--- | :--- | :--- | :--- |
 | P0-1 | 需求方 | 确认问题 | 标签视图需要支持全选和批量删除 |
+| P0-1（补充项） | Antigravity + 需求方 | 确认问题 | 核查补出 `hooks/useExplorerKeyboard.ts`（第 174、214 行）空格+Shift/方向键+Shift 同样直接调 `store.selectRange`，且 `StatusBar.tsx`（第 22 行 `selectSelectionSummary`）与 `CommandBar.tsx`（第 190～194 行 `primaryAction` 的 `selectSelectedItems`）需一并按当前显示条目计算 |
+| P0-2 | Antigravity + 需求方 | 确认问题 | 避免在核心层写死标签/磁盘概念：`FinderStoreProvider` 接 `packages/core/src/core/store/operations.ts`（第 377 行）`onOperation`，操作成功（`result.ok.length > 0`）时递增通用 `mutationSeq`；传了 `lubanAdapter.tags` / `drives` 时对应模块按需监听并重拉 |
+| P0-3 | Antigravity + 需求方 | 确认问题 | 补出 `tagFilter` 同样重复报错（`ExplorerContent.tsx` 第 126～135 行与 `ExplorerViewContext.tsx` 第 244～248 行）；`INLINE_OPERATIONS` 需含 `list`/`rename`/`tagFilter`/`render`，并在 `LubanFileExplorerProps` 补齐宿主 `onError` |
+| P1-1 | Antigravity + 需求方 | 确认问题 | `NavigationBar.tsx`、`CommandBar.tsx`、`ExplorerContextMenu.tsx`、`ExplorerContent.tsx` 分散判断 `activeTagId` 且 `SHORTCUT_COMMANDS` 缺刷新；同意建 `useDisplayedItems()` 并收进命令表 |
+| P1-2 | Antigravity + 需求方 | 确认问题 | `ExplorerViewContext.tsx`（335 行、20 个字段）混放视图/面板、隐藏文件桥接、磁盘、标签；同意按职责与更新频率拆分为独立 Context，保留 `useLubanView` 兼容组合 |
+| P1-3 | Antigravity + 需求方 | 确认问题 | 存在 3 处 `meta as LubanFileMeta`（`FinderStoreContext.tsx`、`ExplorerViewContext.tsx`、`PreviewPane.tsx`）；同意封装 `getLubanMeta()`，写入走“调扩展适配器 → core `invalidate` → 递增 `mutationSeq`”，暂不改 core |
+| P1-4 | Antigravity + 需求方 | 确认问题 | `scripts/check-ui-treeshake.mjs` 目前仅覆盖 Win11；同意补充 `@win-explorer/ui/luban` 与 `@win-explorer/luban-explorer` 用例、白名单及 `AGENTS.md` 对称规则 |
+| P1-5 | Antigravity + 需求方 | 确认问题 | 根目录 `package.json` 的 `test:e2e` 未覆盖 LUBAN 页面；同意新增 `e2e/luban-*.mjs` 覆盖框选、分栏自动滚动、标签全选等主流程 |
+| P2-1 | Antigravity + 需求方 | 确认问题 | `ExplorerViewContext.tsx` 第 166、185 行静默吞掉 `drives.list()`/`tags.list()` 错误；改为经 `reportError` 弹轻提示，侧栏分组保持隐藏或空态 |
+| P2-2 | Antigravity + 需求方 | 确认问题 | `FinderProvider.tsx` 与 `FinderStoreContext.tsx` 的 `selectionMode` 未在 `LubanFileExplorerProps` 暴露，同意删除闲置参数 |
+| P2-3 | Antigravity + 需求方 | 确认问题 | `ExplorerOperationsContext.tsx` 第 44 行“弹窗 UI 在第四批接入”已过时，同意删除 |
+| P2-4 | Antigravity + 需求方 | 确认问题 | `types/adapter.ts` 与 `src/index.ts` 已导出 P3 协议类型；保留导出并统一标注 `@experimental` |
+| P2-5 | Antigravity + 需求方 | 确认问题 | `ensurePreviewServer` 在 `scripts/measure/` 与 `e2e/` 重复 5 份，同意抽到 `scripts/lib/` 共用 |
+| P2-6 | Antigravity + 需求方 | 设计如此 | 实际仅 10 处 `biome-ignore lint/a11y/useKeyWithClickEvents`（列表项 4 处、空白区 5 处、地址栏空白 1 处）；Biome 静态 JSX 检查无法靠抽 Hook 消除，保留现状 |
+| 阶段 1～5 | Antigravity + 需求方 | 确认 | 阶段 1 提前抽出 `useDisplayedItems()` 供 P0-1 复用；阶段 2 做命令表收口与 `mutationSeq` 自动刷新；阶段 3～4 按原方案确认；阶段 5 剔除 P2-6 |
+| R1～R6、R8、R9 | Antigravity + 需求方 | 采纳 | 按核实后的表述写入定稿文档（R5 对齐 `mutationSeq` 通用信号，R8 明确 `@experimental` 可行） |
+| R7、R10 | Antigravity + 需求方 | 采纳（微调） | R7 去掉“10 个字段 / 400 行”硬性数字限制，改按职责与更新频率拆分；R10 限定为涉及真实布局、滚动、焦点或跨组件主流程的交互补 E2E |
 
 > **提示**：交给其他 AI 审查时，建议明确要求它：先读第一节的两条设计前提；每条结论都要给出具体的文件路径和代码依据；只追加记录，不修改已有的结论。
 
