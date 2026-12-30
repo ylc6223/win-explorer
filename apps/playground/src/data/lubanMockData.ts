@@ -2,8 +2,8 @@ import type { FileItem } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import type {
   LubanDriveInfo,
-  LubanExplorerAdapter,
   LubanFileMeta,
+  LubanFileSystemAdapter,
   LubanTagItem,
 } from "@win-explorer/luban-explorer";
 
@@ -152,67 +152,94 @@ const DEMO_TAGS: LubanTagItem[] = [
   { id: "archive", name: "归档", color: "var(--luban-tag-archive)", count: 2 },
 ];
 
-export function createLubanDemoAdapters(): {
-  adapter: MemoryAdapter;
-  lubanAdapter: LubanExplorerAdapter;
-} {
-  const adapter = new MemoryAdapter({
-    seed: {
-      项目文档: {
-        "技术规范.pdf": "pdf",
-        "会议纪要.md": "# 会议纪要",
-      },
-      三维模型: {
-        "主楼结构.glb": "glb",
-      },
-      "disk-z": {
-        "历史归档.zip": "zip",
-        "备份说明.txt": "backup notes",
-      },
-      "主场景渲染图.png": "png",
-      "厂区总平面图.png": "png",
-      "进度周报.docx": "docx",
-      "BIM 审查清单.xlsx": "xlsx",
-      ".sync-cache": "cache",
-    },
-  });
+const DEMO_SEED = {
+  项目文档: {
+    "技术规范.pdf": "pdf",
+    "会议纪要.md": "# 会议纪要",
+  },
+  三维模型: {
+    "主楼结构.glb": "glb",
+  },
+  "disk-z": {
+    "历史归档.zip": "zip",
+    "备份说明.txt": "backup notes",
+  },
+  "主场景渲染图.png": "png",
+  "厂区总平面图.png": "png",
+  "进度周报.docx": "docx",
+  "BIM 审查清单.xlsx": "xlsx",
+  ".sync-cache": "cache",
+};
 
-  const rawList = adapter.list.bind(adapter);
-  adapter.list = async (path, opts) => {
-    const result = await rawList(path, opts);
-    return { ...result, items: result.items.map(enrichItem) };
-  };
+const mainFs = new MemoryAdapter({ seed: DEMO_SEED });
+const embedFs = new MemoryAdapter({ seed: DEMO_SEED });
+const leftFs = new MemoryAdapter({ seed: DEMO_SEED });
+const rightFs = new MemoryAdapter({ seed: DEMO_SEED });
 
-  const rawStat = adapter.stat.bind(adapter);
-  adapter.stat = async (path, opts) => enrichItem(await rawStat(path, opts));
+/** 独立窗口演示页专用适配器 */
+export const lubanDemoAdapter: LubanFileSystemAdapter = {
+  list: async (path, opts) => {
+    const res = await mainFs.list(path, opts);
+    return { ...res, items: res.items.map(enrichItem) };
+  },
+  stat: async (path, opts) => enrichItem(await mainFs.stat(path, opts)),
+  createDirectory: (path, opts) => mainFs.createDirectory(path, opts),
+  createFile: (path, opts) => mainFs.createFile(path, opts),
+  delete: (path, opts) => mainFs.delete(path, opts),
+  move: (from, to, opts) => mainFs.move(from, to, opts),
+  copy: (from, to, opts) => mainFs.copy(from, to, opts),
+  search: (query, opts) => mainFs.search(query, opts),
+  drives: { list: async () => DEMO_DRIVES },
+  tags: { list: async () => DEMO_TAGS },
+};
 
-  const collectAllItems = async (dirPath: string): Promise<FileItem[]> => {
-    const res = await adapter.list(dirPath);
-    const out: FileItem[] = [];
-    for (const item of res.items) {
-      out.push(item);
-      if (item.kind === "directory") {
-        out.push(...(await collectAllItems(item.path)));
-      }
-    }
-    return out;
-  };
+/** 网页内嵌演示页专用适配器 */
+export const lubanEmbedDemoAdapter: LubanFileSystemAdapter = {
+  list: async (path, opts) => {
+    const res = await embedFs.list(path, opts);
+    return { ...res, items: res.items.map(enrichItem) };
+  },
+  stat: async (path, opts) => enrichItem(await embedFs.stat(path, opts)),
+  createDirectory: (path, opts) => embedFs.createDirectory(path, opts),
+  createFile: (path, opts) => embedFs.createFile(path, opts),
+  delete: (path, opts) => embedFs.delete(path, opts),
+  move: (from, to, opts) => embedFs.move(from, to, opts),
+  copy: (from, to, opts) => embedFs.copy(from, to, opts),
+  search: (query, opts) => embedFs.search(query, opts),
+  drives: { list: async () => DEMO_DRIVES },
+  tags: { list: async () => DEMO_TAGS },
+};
 
-  const lubanAdapter: LubanExplorerAdapter = {
-    drives: {
-      list: async () => DEMO_DRIVES,
-    },
-    tags: {
-      list: async () => DEMO_TAGS,
-      listFilesByTag: async (tagId) => {
-        const all = await collectAllItems("/");
-        return all.filter((item) => {
-          const meta = item.meta as LubanFileMeta | undefined;
-          return Boolean(meta?.tagIds?.includes(tagId));
-        });
-      },
-    },
-  };
+/** 双实例演示页（左侧）专用适配器 */
+export const lubanLeftDemoAdapter: LubanFileSystemAdapter = {
+  list: async (path, opts) => {
+    const res = await leftFs.list(path, opts);
+    return { ...res, items: res.items.map(enrichItem) };
+  },
+  stat: async (path, opts) => enrichItem(await leftFs.stat(path, opts)),
+  createDirectory: (path, opts) => leftFs.createDirectory(path, opts),
+  createFile: (path, opts) => leftFs.createFile(path, opts),
+  delete: (path, opts) => leftFs.delete(path, opts),
+  move: (from, to, opts) => leftFs.move(from, to, opts),
+  copy: (from, to, opts) => leftFs.copy(from, to, opts),
+  search: (query, opts) => leftFs.search(query, opts),
+  drives: { list: async () => DEMO_DRIVES },
+  tags: { list: async () => DEMO_TAGS },
+};
 
-  return { adapter, lubanAdapter };
-}
+/** 双实例演示页（右侧）专用适配器 */
+export const lubanRightDemoAdapter: LubanFileSystemAdapter = {
+  list: async (path, opts) => {
+    const res = await rightFs.list(path, opts);
+    return { ...res, items: res.items.map(enrichItem) };
+  },
+  stat: async (path, opts) => enrichItem(await rightFs.stat(path, opts)),
+  createDirectory: (path, opts) => rightFs.createDirectory(path, opts),
+  createFile: (path, opts) => rightFs.createFile(path, opts),
+  delete: (path, opts) => rightFs.delete(path, opts),
+  move: (from, to, opts) => rightFs.move(from, to, opts),
+  copy: (from, to, opts) => rightFs.copy(from, to, opts),
+  search: (query, opts) => rightFs.search(query, opts),
+  drives: { list: async () => DEMO_DRIVES },
+  tags: { list: async () => DEMO_TAGS },
+};

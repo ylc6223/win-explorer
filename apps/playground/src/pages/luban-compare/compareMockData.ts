@@ -1,10 +1,11 @@
 import type { FileItem } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
-import type {
-  LubanDriveInfo,
-  LubanExplorerAdapter,
-  LubanFileMeta,
-  LubanTagItem,
+import {
+  type LubanDriveInfo,
+  type LubanFileMeta,
+  type LubanFileSystemAdapter,
+  type LubanTagItem,
+  createLubanAdapter,
 } from "@win-explorer/luban-explorer";
 
 const CAR_MODEL_THUMB = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -50,8 +51,7 @@ function makeLocalTs(year: number, month: number, day: number, hour: number, min
 }
 
 export interface LubanCompareFixture {
-  adapter: MemoryAdapter;
-  lubanAdapter: LubanExplorerAdapter;
+  adapter: LubanFileSystemAdapter;
   initialPath: string;
   primaryActionDisabled: boolean;
 }
@@ -61,7 +61,7 @@ export interface LubanCompareFixture {
  * 对齐 Figma 基准画板的磁盘、标签、路径与条目数量，避免噪声干扰 UI 像素还原度判断；
  * 不修改也不影响组件本体及 #/luban-explorer、#/luban-embed 演示数据。
  */
-export function createLubanCompareAdapters(screenFile: string): LubanCompareFixture {
+export function createLubanCompareFixture(screenFile: string): LubanCompareFixture {
   const isLdbScreen =
     screenFile === "A04-preview-empty.png" ||
     screenFile === "A05-preview-detail.png" ||
@@ -94,7 +94,7 @@ export function createLubanCompareAdapters(screenFile: string): LubanCompareFixt
     targetDir[`C仿真平台基座产品宣传手册修订版${suffix}.PDF`] = "pdf";
   }
 
-  const adapter = new MemoryAdapter({
+  const baseAdapter = new MemoryAdapter({
     seed: {
       User: {
         huangfusen: targetDir,
@@ -182,27 +182,26 @@ export function createLubanCompareAdapters(screenFile: string): LubanCompareFixt
     };
   };
 
-  const rawList = adapter.list.bind(adapter);
-  adapter.list = async (path, opts) => {
+  const rawList = baseAdapter.list.bind(baseAdapter);
+  baseAdapter.list = async (path, opts) => {
     const result = await rawList(path, opts);
     return { ...result, items: result.items.map(enrich) };
   };
 
-  const rawStat = adapter.stat.bind(adapter);
-  adapter.stat = async (path, opts) => enrich(await rawStat(path, opts));
+  const rawStat = baseAdapter.stat.bind(baseAdapter);
+  baseAdapter.stat = async (path, opts) => enrich(await rawStat(path, opts));
 
-  const lubanAdapter: LubanExplorerAdapter = {
+  const adapter = createLubanAdapter(baseAdapter, {
     drives: {
       list: async () => COMPARE_DRIVES,
     },
     tags: {
       list: async () => COMPARE_TAGS,
     },
-  };
+  });
 
   return {
     adapter,
-    lubanAdapter,
     initialPath: basePath,
     primaryActionDisabled: DISABLED_PRIMARY_SCREENS.has(screenFile),
   };

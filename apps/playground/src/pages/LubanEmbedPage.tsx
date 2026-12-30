@@ -1,7 +1,7 @@
 import { LubanFileExplorer } from "@win-explorer/luban-explorer";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { WebAppProAction } from "../components/WebAppProAction";
-import { createLubanDemoAdapters } from "../data/lubanMockData";
+import { lubanEmbedDemoAdapter } from "../data/lubanMockData";
 
 interface NavGroup {
   label: string;
@@ -24,7 +24,6 @@ const SIDEBAR_GROUPS: NavGroup[] = [
  * 左侧深蓝导航栏（#0b1833）+ 右侧白底面包屑顶栏 + #f3f6fb 画布底 + 24px 留白 + 12px 圆角卡片。
  */
 export function LubanEmbedPage() {
-  const demo = useMemo(() => createLubanDemoAdapters(), []);
   const [lastEvent, setLastEvent] = useState<string>("");
 
   return (
@@ -274,8 +273,7 @@ export function LubanEmbedPage() {
             }}
           >
             <LubanFileExplorer
-              adapter={demo.adapter}
-              lubanAdapter={demo.lubanAdapter}
+              adapter={lubanEmbedDemoAdapter}
               defaultViewMode="medium-icons"
               renderCommandBarActions={({ currentPath, selectedItems }) => (
                 <WebAppProAction

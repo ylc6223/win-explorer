@@ -1,7 +1,7 @@
 import { LubanFileExplorer, LubanWindow } from "@win-explorer/luban-explorer";
 import { useEffect, useMemo, useState } from "react";
 import { WebAppProAction } from "../components/WebAppProAction";
-import { createLubanCompareAdapters } from "./luban-compare/compareMockData";
+import { createLubanCompareFixture } from "./luban-compare/compareMockData";
 import { LUBAN_METRICS, LUBAN_REFERENCES } from "./luban-compare/references";
 
 type CompareMode = "split" | "overlay";
@@ -54,7 +54,7 @@ export function LubanComparePage() {
 
   // 每次切换基准画板时创建与 Figma 基准图对齐的对比用数据适配器
   const demo = useMemo(() => {
-    return createLubanCompareAdapters(reference?.file ?? "A01-default.png");
+    return createLubanCompareFixture(reference?.file ?? "A01-default.png");
   }, [reference?.file]);
 
   useEffect(() => {
@@ -83,7 +83,6 @@ export function LubanComparePage() {
     <LubanFileExplorer
       key={reference.file}
       adapter={demo.adapter}
-      lubanAdapter={demo.lubanAdapter}
       initialPath={demo.initialPath}
       defaultViewMode={reference.viewMode}
       defaultPreviewOpen={reference.previewOpen}

@@ -1,14 +1,10 @@
 import { LubanFileExplorer, LubanWindow } from "@win-explorer/luban-explorer";
-import { useMemo } from "react";
-import { createLubanDemoAdapters } from "../data/lubanMockData";
+import { lubanLeftDemoAdapter, lubanRightDemoAdapter } from "../data/lubanMockData";
 
 /**
  * LUBAN 双实例隔离验证演示页（#/luban-multi-instance）。
  */
 export function LubanMultiInstancePage() {
-  const leftDemo = useMemo(() => createLubanDemoAdapters(), []);
-  const rightDemo = useMemo(() => createLubanDemoAdapters(), []);
-
   return (
     <div
       style={{
@@ -47,8 +43,7 @@ export function LubanMultiInstancePage() {
         >
           <LubanWindow title="实例 A（详细信息）">
             <LubanFileExplorer
-              adapter={leftDemo.adapter}
-              lubanAdapter={leftDemo.lubanAdapter}
+              adapter={lubanLeftDemoAdapter}
               defaultViewMode="details"
               defaultSidebarOpen={false}
             />
@@ -67,8 +62,7 @@ export function LubanMultiInstancePage() {
         >
           <LubanWindow title="实例 B（中图标）">
             <LubanFileExplorer
-              adapter={rightDemo.adapter}
-              lubanAdapter={rightDemo.lubanAdapter}
+              adapter={lubanRightDemoAdapter}
               defaultViewMode="medium-icons"
               defaultSidebarOpen={false}
             />

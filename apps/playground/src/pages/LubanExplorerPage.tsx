@@ -1,7 +1,6 @@
 import { LubanFileExplorer, LubanWindow } from "@win-explorer/luban-explorer";
-import { useMemo } from "react";
 import { WebAppProAction } from "../components/WebAppProAction";
-import { createLubanDemoAdapters } from "../data/lubanMockData";
+import { lubanDemoAdapter } from "../data/lubanMockData";
 
 const DEMO_CAE_APPS = ["CATIA", "ANSYS", "HyperMesh", "ABAQUS"] as const;
 
@@ -9,8 +8,6 @@ const DEMO_CAE_APPS = ["CATIA", "ANSYS", "HyperMesh", "ABAQUS"] as const;
  * LUBAN 独立窗口模式演示页（#/luban-explorer）。
  */
 export function LubanExplorerPage() {
-  const mainDemo = useMemo(() => createLubanDemoAdapters(), []);
-
   return (
     <div
       style={{
@@ -29,8 +26,7 @@ export function LubanExplorerPage() {
         }}
       >
         <LubanFileExplorer
-          adapter={mainDemo.adapter}
-          lubanAdapter={mainDemo.lubanAdapter}
+          adapter={lubanDemoAdapter}
           defaultPreviewOpen
           renderCommandBarActions={({ currentPath, selectedItems }) => (
             <WebAppProAction
