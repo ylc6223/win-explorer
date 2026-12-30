@@ -13,7 +13,7 @@ LUBAN 版与 Win11 主线视觉体系完全独立。遇到样式、布局或图�
 | **骨架、尺寸、间距、圆角与排版** | `docs/measurements/luban-figma/screenshots/` 与 `metrics.json` | 直接取自 Figma 产品稿（`oGv2YAHjeMNZKwwNMUTbBC`）1× 导出图与图层坐标。 |
 | **主题色、文字层级与控件尺寸** | `packages/ui/src/styles/luban/theme.css` 中的 `--luban-*` 变量 | 对应 Figma `02 Foundations` / `04 Dimensions` 变量体系，禁止使用 Win11 的 `--we-*` 变量。 |
 | **文件与界面操作图标** | `packages/ui/src/icons/luban/` 下的离线 SVG | **严禁使用 Win11 的 `<FileIcon />` 或 `@fluentui/react-icons`**；全部图标必须从 Figma 产品稿 `03 Icons` / `05 Explorer Components` 导出。 |
-| **功能边界与扩展协议** | [LUBAN-EXPLORER-SPEC.md](LUBAN-EXPLORER-SPEC.md) 与当前里程碑验收文档 | 命令栏主业务按钮等通过 `primaryAction` 等 Props 注入，不把演示文案写死在组件库内。 |
+| **功能边界与扩展协议** | [LUBAN-EXPLORER-SPEC.md](LUBAN-EXPLORER-SPEC.md) 与当前里程碑验收文档 | 命令栏主业务按钮等通过 `renderCommandBarActions` 插槽传入，不把演示文案写死在组件库内。 |
 
 ---
 
@@ -27,7 +27,7 @@ LUBAN 版与 Win11 主线视觉体系完全独立。遇到样式、布局或图�
    - 默认为**左右分栏**，左边是真实 `<LubanFileExplorer />`（配好与设计稿一致的 Mock 数据），右边是 Figma 1× 基准图；需要逐像素检查对齐时，切到**叠图对比**模式。
    - 按当前里程碑逐张核对（P1 覆盖 `A01`、`A04`、`A05`、`A07`、`B01 ~ B05`、`C02`、`I01`）。
 2. **验交互：`#/luban-explorer` 与 `#/luban-embed`**
-   - 按当前里程碑的验收文档核对窗口/内嵌双模式、侧栏折叠与调宽、五种视图切换、预览面板、右键菜单、重命名、删除、冲突处理与双实例隔离。
+   - 按当前里程碑的验收文档核对窗口/内嵌双模式、侧栏折叠与调宽、P1 五种基础视图及 P2 分栏视图的切换、预览面板、右键菜单、重命名、删除、冲突处理与双实例隔离。
 
 ### 2. 自动化视觉检查：`pnpm visual:audit:luban`
 

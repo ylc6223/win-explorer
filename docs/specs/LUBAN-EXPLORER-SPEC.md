@@ -80,15 +80,18 @@ packages/luban-explorer/             # 第 3 层：LUBAN 文件管理器（对�
 │   └── link-ui-styles.mjs           # 构建后在 dist/explorer.css 顶部引用 @win-explorer/ui/luban.css
 └── src/
     ├── index.ts                     # 纯导出入口（只做 re-export）
+    ├── LubanWindow.tsx              # 可选窗口外壳与标题栏
     ├── LubanFileExplorer.tsx        # 对外主组件装配入口
     ├── styles/
     │   └── explorer.css             # 业务包 le: 工具类与布局尺寸变量
     ├── types/                       # 按领域拆分的纯 TS 协议与类型
     │   ├── meta.ts                  # FileItem.meta 约定（LubanFileMeta、ACL、预览详情）
     │   ├── adapter.ts               # 可选能力扩展协议（LubanExplorerAdapter）
-    │   ├── explorer.ts              # 视图模式、布局模式、主按钮与组件 Props
+    │   ├── explorer.ts              # 视图模式、命令栏插槽与组件 Props
     │   └── index.ts
-    ├── context/                     # 从 file-explorer 拷贝并按需调整的上下文（按实例隔离）
+    ├── commands/                    # 命令表、行内改名与目标目录操作
+    ├── errors/                      # 错误上报、去重与提示文案
+    ├── context/                     # 按实例隔离的上下文
     ├── hooks/                       # 从 file-explorer 拷贝并按需调整的交互 Hook
     └── components/
         ├── ExplorerLayout.tsx
@@ -96,10 +99,10 @@ packages/luban-explorer/             # 第 3 层：LUBAN 文件管理器（对�
         ├── sidebar/                 # 磁盘空间卡片、彩色标签栏与折叠控制
         ├── navigation/              # 前进/后退/上一级/刷新、分段面包屑路径栏、搜索框
         ├── command-bar/             # 侧栏开关、新建分裂按钮、主业务按钮、编辑/排序/布局、预览开关
-        ├── content/                 # 大/中/小图标、列表、详细信息（P2 增加分栏视图）
+        ├── content/                 # 大/中/小图标、列表、详细信息与分栏视图
         ├── preview-pane/            # 右侧预览与详情面板
         ├── status-bar/              # 底部项目计数栏
-        └── dialogs/                 # 基础确认/冲突弹窗（P2/P3 增加复制移动、属性、传输、压缩、共享）
+        └── dialogs/                 # 删除确认、同名冲突与复制或移动的目标目录选择
 ```
 
 ### 从 `packages/file-explorer` 拷贝复用的交互逻辑
@@ -180,7 +183,11 @@ export interface LubanFileMeta {
 
 ### 2. 业务能力扩展协议（`LubanExplorerAdapter`）
 
-基础浏览与文件 CRUD 仍然走必填的 `FileSystemAdapter`。磁盘容量、标签、传输、压缩、共享和权限等产品能力在 `packages/luban-explorer` 内定义成一组**全部可选**的扩展适配器。业务方只实现自己用到的部分，对应入口才会启用；未提供的入口会自动禁用或隐藏。
+组件只接收一个 `adapter`，类型为 `LubanFileSystemAdapter = FileSystemAdapter & LubanExplorerAdapter`。基础文件操作由 `FileSystemAdapter` 提供。宿主可以直接实现可选字段，也可以用 `createLubanAdapter(baseAdapter, extensions)` 为现有适配器添加能力。完整签名见 [adapter.ts](../../packages/luban-explorer/src/types/adapter.ts)。
+
+- 侧边栏展开且提供了 `drives.list` 时才读取磁盘容量。文件写入成功后，已挂载的侧边栏会刷新容量。
+- `tags.list` 提供标签和计数。提供 `tags.listFilesByTag` 时可跨目录筛选，否则只按当前目录条目的 `meta.tagIds` 筛选。
+- `openWith` 提供打开方式。标签写入和权限编辑属于 P2 后续工作。`transfers`、`archive`、`share` 是标有 `@experimental` 的 P3 预览协议，正式实现前签名可能调整。
 
 ```ts
 export interface LubanDriveInfo {
@@ -280,60 +287,21 @@ export interface LubanExplorerAdapter {
 }
 ```
 
-### 3. `<LubanFileExplorer />` 对外 Props 草案
+### 3. 文件管理器与窗口外壳
 
-```ts
-export type LubanViewMode =
-  | "large-icons"
-  | "medium-icons"
-  | "small-icons"
-  | "list"
-  | "details"
-  | "columns"; // 分栏视图在 P2 实现
+直接渲染 `<LubanFileExplorer />` 即可嵌入网页。需要独立标题栏时，在外层包裹 `<LubanWindow>`，由它接收 `title`、`onMinimize`、`onMaximize`、`onClose`、`className`、`style` 和 `children`。窗口外壳不改变侧边栏的初始状态。
 
-export type LubanLayoutMode = "window" | "embedded";
+| 文件管理器属性 | 用法 |
+| --- | --- |
+| `adapter`、`initialPath` | 必须提供适配器。初始路径默认为 `/`，切换数据源时请更换组件的 `key`。 |
+| `defaultSidebarOpen`、`defaultPreviewOpen` | 侧边栏和预览面板默认关闭，按需分别设为 `true`。 |
+| `defaultViewMode`、`onViewModeChange` | 默认使用 `large-icons`。组件自行管理视图，宿主可在回调中保存偏好。隐藏文件由界面中的开关控制。 |
+| `renderCommandBarActions` | 接收 `{ currentPath, selectedItems }`，返回命令栏中要显示的内容。省略时不占位。 |
+| `onOpenFile`、`onSelectionChange`、`onNavigate` | 分别接收打开的文件、选中的条目列表和导航后的路径。选区包含跨目录标签结果中选中的条目。 |
+| `onError` | 接收错误和操作信息。返回 `false` 可关闭本次内置错误轻提示。 |
+| `className` | 为文件管理器根元素添加类名。 |
 
-export interface LubanPrimaryAction {
-  label: string;
-  icon?: React.ReactNode;
-  disabled?: boolean;
-  onClick: (context: { currentPath: string; selectedItems: import("@win-explorer/core").FileItem[] }) => void;
-}
-
-export interface LubanFileExplorerProps {
-  /** 基础文件系统适配器（必填，来自 @win-explorer/core） */
-  adapter: import("@win-explorer/core").FileSystemAdapter;
-  /** LUBAN 版扩展能力适配器（可选；未接入的能力自动隐藏或禁用） */
-  lubanAdapter?: LubanExplorerAdapter;
-  /** 初始路径，默认为 "/" */
-  initialPath?: string;
-  /** 窗口标题，仅在 layoutMode="window" 时展示 */
-  title?: string;
-  /** 布局模式：window 为独立窗口（含标题栏与默认展开的左侧栏），embedded 适配业务网页内嵌 */
-  layoutMode?: LubanLayoutMode;
-  /** 默认是否显示左侧边栏（不传时：window 为 true，embedded 为 false） */
-  defaultSidebarOpen?: boolean;
-  /** 默认是否显示右侧预览与详情面板 */
-  defaultPreviewOpen?: boolean;
-  /** 默认是否显示隐藏文件 */
-  defaultShowHidden?: boolean;
-  /** 受控 / 非受控视图模式 */
-  viewMode?: LubanViewMode;
-  defaultViewMode?: LubanViewMode;
-  onViewModeChange?: (mode: LubanViewMode) => void;
-  /** 命令栏主业务按钮扩展位（如产品稿里的“WebApp Pro”按钮，不写死在组件内部） */
-  primaryAction?: LubanPrimaryAction;
-  /** 窗口控制按钮回调（仅 layoutMode="window" 且传入时显示对应行为） */
-  onWindowMinimize?: () => void;
-  onWindowMaximize?: () => void;
-  onWindowClose?: () => void;
-  /** 通用事件回调 */
-  onOpenFile?: (item: import("@win-explorer/core").FileItem) => void;
-  onSelectionChange?: (items: import("@win-explorer/core").FileItem[]) => void;
-  onNavigate?: (path: string) => void;
-  className?: string;
-}
-```
+完整类型见 [LubanFileExplorerProps](../../packages/luban-explorer/src/types/explorer.ts) 和 [LubanWindowProps](../../packages/luban-explorer/src/LubanWindow.tsx)。接入示例见 [包使用说明](../../packages/luban-explorer/README.md)。
 
 ## 四、LUBAN 版里程碑拆分总览
 

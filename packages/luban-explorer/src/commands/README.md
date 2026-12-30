@@ -48,11 +48,13 @@ flowchart LR
 `useCommandTable.ts` 里的命令分为三类：
 
 1. **直接复用 `core` 标准动作**（`passthroughAction`）  
-   适用于不需要额外弹窗或提示的操作，如 `back`、`forward`、`up`、`refresh`、`open`、`rename`、`copy`、`cut`、`selectAll`、`clearSelection`。
+   适用于不需要额外弹窗或提示的操作，如 `open`、`rename`、`copy`、`cut`、`clearSelection`。
 2. **在 `core` 动作外加上界面流程**（`guardCoreAction` + 独立构建函数）  
    适用于既要复用 `core` 可用性判断、又需要弹窗或错误/结果提示的操作，如 `createCreateAndRenameCommand`、`createDeleteCommand`、`createPasteCommand`。
 3. **只在界面层存在的命令**（独立构建函数）  
-   适用于 `core` 里没有对应动作的操作，如当前的 `createCopyPathCommand`（写入系统剪贴板）。后续 P2 新增的“复制到…”“移动到…”“打开方式”“属性”也属于这一类。
+   `createCopyPathCommand` 复制路径，`createTransferToCommand` 处理复制到和移动到，`createOpenWithCommand` 调用适配器打开文件。`openProperties` 已有命令入口，属性弹窗待接入。
+
+导航、刷新和全选也有独立处理逻辑。后退、前进和上一级会退出标签筛选，标签模式下刷新重新请求筛选结果，全选按屏幕上的条目计算。
 
 ### 新增一条命令的步骤
 

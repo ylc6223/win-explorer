@@ -66,7 +66,7 @@ win-explorer/
 - **R4 错误只有一个出口**：所有异步失败都经过 `reportError(error, { operation, ... })`，禁止用 `.catch(() => {})` 或 `.catch(() => setX([]))` 吞错。新增 `operation` 时，同步在 `errors/messages.ts` 补文案，并决定是否加入 `INLINE_OPERATIONS`（已在界面原位提示、不再弹轻提示）。
 - **R5 写入后通过通用信号解耦刷新**：核心层只负责在文件操作成功后发出通用变更信号（`mutationSeq`），不得写死假设标签、磁盘等可选扩展必然存在。各可选扩展模块自行按需监听 `mutationSeq` 或在写入成功后调用 core 的 `invalidate`，不要在组件里另存一份临时覆盖数据。
 - **R6 读取扩展元数据走有类型函数**：读取 `FileItem.meta` 只能通过 `getLubanMeta()` 这类工具函数，业务代码里不写 `item.meta as 某类型`。
-- **R7 按职责和更新频率拆分 Context 与组件**：视图与面板开关、磁盘、标签、传输等分别放入独立 Context，避免无关状态变动牵动整个界面重新渲染。当单个组件或 Hook 承担多类职责且明显偏长时，先拆分再继续加功能（不设死板的字段数或行数红线）。
+- **R7 按职责和更新频率拆分 Context 与组件**：视图与面板开关、标签、传输等共享状态分别放入独立 Context。仅在侧边栏使用的磁盘列表由侧边栏内部 Hook 管理。当单个组件或 Hook 承担多类职责且明显偏长时，先拆分再继续加功能（不设死板的字段数或行数红线）。
 - **R8 未实现协议明确标记或延后导出**：属于后续里程碑的未实现协议（如 P3 的 `transfers`、`archive`、`share`），须标注 `@experimental` 注明正式实现前可能调整，或等对应里程碑开工再导出。修改已导出类型时，同步记录到当前里程碑验收文档。
 - **R9 两套风格的 UI 检查保持对称**：在 `packages/ui/src/components/win11/` 或 `packages/ui/src/components/luban/` 组合新的基础组件时，须同步登记对应风格 `theme.css` 的 `@source` 和 `scripts/check-ui-treeshake.mjs` 的对应白名单。
 - **R10 关键交互补真实浏览器测试**：LUBAN 新增涉及真实布局、滚动、焦点或跨组件主流程的交互时，至少补一条 `e2e/luban-*.mjs` 用例在真实浏览器中覆盖主流程。纯逻辑或简单表单弹窗仍以 jsdom 单元测试为主。
@@ -75,7 +75,8 @@ win-explorer/
 - **禁止使用 `void` 表达式规避静态检查**：不得写 `void asyncFn()` / `void promise.then(...)` 来忽略 Promise 返回值，也不得写 `void dep;` 来凑 `useEffect` / `useMemo` 依赖数组（容易触发 SonarQube / ESLint `no-void` 等代码扫描告警且降低可读性）。
   - 在 `useEffect` 中发起异步请求时，优先定义具名 `async function` 并用 `try / catch` 完整处理异常后直接调用；
   - 确需额外信号变量（如 `mutationSeq`）触发副作用重跑时，通过针对性的 `biome-ignore` 注释说明业务意图，而不是写无意义的 `void` 语句。
-- **内部 Hook 与上下文命名保持通用一致**：跨区域复用的内部 Hook 统一使用 `useExplorer*` 前缀（如 `useExplorerError`、`useExplorerAdapter`、`useExplorerLayout`、`useExplorerTags`），避免把具体产品/主题名称写进通用内部 Hook 名。
+- **按需拆分组件和 Hook**。把相关的状态、操作和计算放在一起，方便读者顺着代码理解整个流程。只有在逻辑有独立职责、需要管理复杂的生命周期、有实际复用需求或能带来明确的性能收益时，才考虑拆分。避免单纯为了缩短函数或文件而增加抽象层次。
+- **内部实现按职责命名，对外 API 保留产品前缀**。文件管理器内部的组件、Context、Hook、类型、函数、变量和常量使用通用名称，如 `TagFilterState`、`isHiddenItem`。跨区域复用的内部 Hook 统一使用 `useExplorer*` 前缀，如 `useExplorerAdapter`。对外公开的产品组件、类型和函数保留产品标识，如 `LubanFileExplorer`、`LubanTagItem`、`getLubanMeta`。内部引用公开 API 或 UI Kit 组件时沿用原名，无需另起别名。
 
 ---
 

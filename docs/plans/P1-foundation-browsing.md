@@ -11,19 +11,19 @@
 ## 第一批：包骨架初始化、主题变量与基础控件封装（对应 P1-1）
 
 - [x] **1.1 初始化 `packages/luban-explorer` 工程骨架**：创建 `package.json`、`tsconfig.json`、`tsup.config.ts`、`vitest.config.ts`、纯导出入口 `src/index.ts`、主组件装配 `src/LubanFileExplorer.tsx` 及 `scripts/link-ui-styles.mjs`（构建后自动引用 `@win-explorer/ui/luban.css`）。
-- [x] **1.2 按领域拆分 LUBAN 协议类型**：在 `packages/luban-explorer/src/types/` 下拆分为 `meta.ts`（`LubanFileMeta` 等）、`adapter.ts`（`LubanExplorerAdapter` 等）、`explorer.ts`（视图/布局/主按钮/Props）和聚合出口 `index.ts`。
+- [x] **1.2 按领域拆分 LUBAN 协议类型**：在 `packages/luban-explorer/src/types/` 下拆分为 `meta.ts`（`LubanFileMeta` 等）、`adapter.ts`（`LubanExplorerAdapter` 等）、`explorer.ts`（视图模式、命令栏插槽和组件属性）和聚合出口 `index.ts`。
 - [x] **1.3 新增独立 LUBAN 主题样式**：在 `packages/ui/src/styles/luban/`（与 `win11/` 同级）中新增 `tokens-theme.css`（`@theme inline` 映射）与 `theme.css`（`.le-root` 作用域、独立 `le:` 前缀、57 个 `--luban-*` 变量与 5 组文字样式）；`packages/luban-explorer/src/styles/explorer.css` 仅扫描自身源码并复用 `@win-explorer/ui/luban-tokens-theme.css`。
 - [x] **1.4 在 `packages/ui` 新增与 `win11/` 同级的 LUBAN 基础控件**：在 `packages/ui/src/components/luban/` 中封装 `LubanButton`、`LubanSplitButton`、`LubanInput`、`LubanDropdownMenu`、`LubanContextMenu`、`LubanDialog`、`LubanCheckbox`、`LubanSwitch`、`LubanTooltip`、`LubanToast` 及 `LubanPortalContext`，通过 `src/luban.ts`（`@win-explorer/ui/luban`）独立导出。
 - [x] **1.5 批次校验与进度同步**：补充 `packages/ui/tests/luban*.test.*` 与 `packages/luban-explorer/tests/` 的功能和边界测试，跑通 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps` 与 `pnpm check:treeshake`。
 
 ## 第二批：双模式布局壳、侧边栏、路径栏、搜索与命令栏（对应 P1-2 ~ P1-4）
 
-- [x] **2.1 拷贝并适配上下文与基础 Hooks**：将 `packages/file-explorer` 的 `context/`（`FinderStoreContext`、`FinderProvider`、`ExplorerViewContext`、`ExplorerOperationsContext`、`ExplorerEventsContext`）和 `hooks/useSidebarResize.ts`、`hooks/useExplorerActive.ts` 复制到新包对应目录，改为使用新包的类型、控件与 `.le-root` / `le:` 类名；在视图状态中扩展 `showHidden`、`sidebarOpen`、`previewOpen`、`activeTagId` 和五种视图模式。
-- [x] **2.2 实现双模式布局框架 `LubanExplorerLayout.tsx`**：支持 `layoutMode="window"`（显示标题栏 `title-bar/`，默认展开侧边栏）与 `layoutMode="embedded"`（隐藏标题栏，默认收起侧边栏）；支持左侧栏拖拽调整宽度与双击复位。
-- [x] **2.3 实现左侧边栏 `sidebar/`**：完成可折叠的“磁盘空间”卡片分组（盘符名称、已用/总容量进度条、选中态与点击跳转）和“标签”分组（五色标签圆点、计数、点击筛选与取消筛选），缺失对应 `lubanAdapter` 能力时自动隐藏。
+- [x] **2.1 拷贝并适配上下文与基础 Hooks**：将 `packages/file-explorer` 的 `context/`（`FinderStoreContext`、`FinderProvider`、`ExplorerViewContext`、`ExplorerOperationsContext`、`ExplorerEventsContext`）和 `hooks/useSidebarResize.ts`、`hooks/useExplorerActive.ts` 复制到新包对应目录，改为使用新包的类型、控件与 `.le-root` / `le:` 类名；视图上下文管理布局和隐藏文件开关，标签状态由 `ExplorerTagsProvider` 管理。
+- [x] **2.2 组合窗口与内嵌布局**。`ExplorerLayout.tsx` 负责主体布局，`LubanWindow.tsx` 提供可选标题栏。`defaultSidebarOpen` 控制侧边栏初始状态，`SidebarResizer.tsx` 支持拖拽调宽和双击复位。
+- [x] **2.3 实现左侧边栏 `sidebar/`**：完成可折叠的“磁盘空间”卡片分组（盘符名称、已用/总容量进度条、选中态与点击跳转）和“标签”分组（五色标签圆点、计数、点击筛选与取消筛选），缺失对应 `adapter` 能力时自动隐藏。
 - [x] **2.4 实现顶部导航栏 `navigation/`**：完成后退、前进、上一级、刷新按钮、可点击的分段面包屑路径栏（点空白切换编辑态、`Enter` 跳转、`Esc` 取消）以及搜索框（支持搜索等待、空结果与清空）。
-- [x] **2.5 实现产品命令栏 `command-bar/`**：左侧侧栏折叠开关、“新建文件夹”分裂按钮、可配置的 `primaryAction` 主按钮槽位（不写死业务文案）、剪切/复制/粘贴/重命名/删除编辑组、“操作”（含显示隐藏文件开关）/“排序”/“布局”三个下拉菜单，以及最右侧预览面板开关。
-- [x] **2.6 批次校验与进度同步**：补充侧栏筛选、隐藏文件过滤、双模式默认展开状态的单元测试，跑通 `build / typecheck / test / biome`。
+- [x] **2.5 实现产品命令栏 `command-bar/`**：左侧侧栏折叠开关、“新建文件夹”分裂按钮、可配置的 `renderCommandBarActions` 主按钮槽位（不写死业务文案）、剪切/复制/粘贴/重命名/删除编辑组、“操作”（含显示隐藏文件开关）/“排序”/“布局”三个下拉菜单，以及最右侧预览面板开关。
+- [x] **2.6 批次校验与进度同步**：补充侧栏筛选、隐藏文件过滤、侧栏初始状态的单元测试，跑通 `build / typecheck / test / biome`。
 
 ## 第三批：五种内容视图与右侧预览详情面板（对应 P1-5 ~ P1-6）
 
@@ -38,6 +38,6 @@
 
 - [x] **4.1 拷贝并适配交互 Hooks**：将 `packages/file-explorer` 的 `hooks/useExplorerKeyboard.ts`、`hooks/useMarqueeSelection.ts`、`hooks/useSlowRenameClick.ts` 复制到新包 `src/hooks/`，适配五种视图的容器选择器与键盘移动逻辑，确保快捷键仅在组件获焦时生效。
 - [x] **4.2 实现基础菜单、重命名与弹窗**：完成 `InlineRenameInput`（默认选中主干不含扩展名、非法名与重名校验）、`ExplorerContextMenu`（条目与空白处两套 LUBAN 风格右键菜单，含防溢出）、`DeleteConfirmDialog`、`ConflictResolutionDialog` 和 `LubanToast` 轻提示。
-- [x] **4.3 导出主组件 `<LubanFileExplorer />`**：在 `src/index.tsx` 完善对外导出（主组件、Props 类型与扩展协议类型），不暴露内部 Store Hook。
-- [x] **4.4 在 Playground 接入独立窗口与内嵌演示页**：新增 `apps/playground/src/pages/LubanExplorerPage.tsx`（`#/luban-explorer`，含 Mock 磁盘/标签/隐藏文件/分辨率数据、`primaryAction` 演示“WebApp Pro”及双实例隔离测试区域）和 `apps/playground/src/pages/LubanEmbedPage.tsx`（`#/luban-embed`，模拟“调度系统——文件管理”内嵌框架），并在 `apps/playground/src/routes.ts` 注册入口。
+- [x] **4.3 导出主组件 `<LubanFileExplorer />`**：在 `src/index.ts` 完善对外导出（主组件、Props 类型与扩展协议类型），不暴露内部 Store Hook。
+- [x] **4.4 在 Playground 接入独立窗口与内嵌演示页**：新增 `apps/playground/src/pages/LubanExplorerPage.tsx`（`#/luban-explorer`，含 Mock 磁盘/标签/隐藏文件/分辨率数据、`renderCommandBarActions` 演示“WebApp Pro”）和 `apps/playground/src/pages/LubanEmbedPage.tsx`（`#/luban-embed`，模拟“调度系统——文件管理”内嵌框架），双实例隔离示例独立放在 `#/luban-multi-instance`，各入口在 `apps/playground/src/routes.ts` 注册。
 - [x] **4.5 全量校验与 P1 验收准备**：补充关键交互单元测试，完整跑通 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`，逐项自查 `docs/acceptance/P1-foundation-browsing.md` 与 Figma A/B/C/D/I 分区后交由用户确认验收。

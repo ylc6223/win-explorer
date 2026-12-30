@@ -8,7 +8,7 @@
 
 | 路径 | 放什么 | 更新节奏 |
 | :--- | :--- | :--- |
-| [ROADMAP.md](./ROADMAP.md) | 项目定位、技术选型、V1 需求清单与 M1~M6 里程碑状态总表 | 只在开启新里程碑、调整大范围或收尾归档时更新 |
+| [ROADMAP.md](./ROADMAP.md) | 项目定位、技术选型、V1 需求清单与 Win11 M1～M6 与 LUBAN P1～P3 里程碑状态总表 | 只在开启新里程碑、调整大范围或收尾归档时更新 |
 | [FILE-EXPLORER-ARCHITECTURE.md](./FILE-EXPLORER-ARCHITECTURE.md) | `@win-explorer/file-explorer` 的整体分层、组件结构、数据流与样式隔离机制 | 架构发生较大调整时更新 |
 | `plans/` | 各里程碑的分批实施计划与**日常开发进度**（唯一打钩处） | 每完成一个开发子项或批次时更新；里程碑结束后冻结 |
 | `acceptance/` | 各里程碑的验收清单（用户视角的功能、视觉与工程检查及结论） | 里程碑开工前定稿，批次交付或收尾验收时勾选确认 |
@@ -22,6 +22,8 @@
 ---
 
 ## 按场景快速查找
+
+- **接入或维护 LUBAN 文件管理器**。先看[包使用说明](../packages/luban-explorer/README.md)和[组件与适配器规范](specs/LUBAN-EXPLORER-SPEC.md)。开发进度见 [P1 基础浏览](plans/P1-foundation-browsing.md)和 [P2 分栏与目录操作](plans/P2-columns-actions-properties.md)。
 
 - **复核 AI 提出的代码问题**：查看[标准验证流程](../.agents/skills/bug-investigation/SKILL.md)和 [Core 五个可复现实验](research/CORE-KNOWN-ISSUES.md)。
 
