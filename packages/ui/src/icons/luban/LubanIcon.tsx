@@ -11,6 +11,7 @@ import cutSvg from "./ui/cut.svg";
 import deleteSvg from "./ui/delete.svg";
 import driveSvg from "./ui/drive.svg";
 import dropdownChevronSvg from "./ui/dropdown-chevron.svg";
+import fileMoveSvg from "./ui/file-move.svg";
 import fileNewSvg from "./ui/file-new.svg";
 import folderNewSvg from "./ui/folder-new.svg";
 import hiddenFileActiveSvg from "./ui/hidden-file-active.svg";
@@ -23,6 +24,7 @@ import navBackSvg from "./ui/nav-back.svg";
 import navForwardSvg from "./ui/nav-forward.svg";
 import navRefreshSvg from "./ui/nav-refresh.svg";
 import navUpSvg from "./ui/nav-up.svg";
+import openWithSvg from "./ui/open-with.svg";
 import openSvg from "./ui/open.svg";
 import pasteSvg from "./ui/paste.svg";
 import previewEmptySvg from "./ui/preview-empty.svg";
@@ -104,6 +106,7 @@ const LUBAN_ICON_URLS = {
   "sort-desc-active": sortDescActiveSvg,
   "folder-new": folderNewSvg,
   "file-new": fileNewSvg,
+  "file-move": fileMoveSvg,
   webapp: webappSvg,
   cut: cutSvg,
   copy: copySvg,
@@ -117,6 +120,7 @@ const LUBAN_ICON_URLS = {
   "menu-layout": menuLayoutSvg,
   "dropdown-chevron": dropdownChevronSvg,
   open: openSvg,
+  "open-with": openWithSvg,
   checkmark: checkmarkSvg,
   spinner: spinnerSvg,
   "select-all": selectAllSvg,

@@ -181,9 +181,11 @@ export interface LubanContextMenuSubContentProps
   portalContainer?: HTMLElement | null;
 }
 
-/** LUBAN 通用右键菜单子菜单浮层 */
+/** LUBAN 通用右键菜单子菜单浮层（默认 sideOffset=10，紧贴一级菜单外边缘不重合） */
 export function LubanContextMenuSubContent({
   className,
+  sideOffset = 10,
+  alignOffset = -4,
   collisionPadding = 8,
   collisionBoundary,
   portalContainer,
@@ -197,6 +199,8 @@ export function LubanContextMenuSubContent({
       <ContextMenuPrimitive.SubContent
         data-slot="luban-context-menu-sub-content"
         data-theme={theme}
+        sideOffset={sideOffset}
+        alignOffset={alignOffset}
         collisionPadding={collisionPadding}
         collisionBoundary={collisionBoundary ?? container ?? undefined}
         className={cn(
