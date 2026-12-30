@@ -58,14 +58,15 @@ it("空名、重名阻止提交，改名、换色与新增保存后同步侧栏"
   fireEvent.change(input, { target: { value: " 待处理 " } });
   fireEvent.change(dialog.getByLabelText("标签名称 1"), { target: { value: "已完成" } });
   fireEvent.click(dialog.getByLabelText("修改颜色 已完成"));
-  fireEvent.click(
-    within(await screen.findByRole("dialog", { name: "选择颜色" })).getByLabelText("绿色")
-  );
+  const picker = within(await screen.findByRole("dialog", { name: "选择颜色" }));
+  fireEvent.change(picker.getByLabelText("HEX 色值"), { target: { value: "#0B962B" } });
+  fireEvent.click(picker.getByText("确定"));
   fireEvent.click(save);
   await screen.findByText("待处理");
   expect(screen.getByText("已完成")).toBeTruthy();
-  expect(update).toHaveBeenCalledWith("a", { name: "已完成", color: "var(--luban-tag-active)" });
+  expect(update).toHaveBeenCalledWith("a", { name: "已完成", color: "#0B962B" });
   expect(create).toHaveBeenCalledTimes(1);
+  expect(create).toHaveBeenCalledWith({ name: "待处理", color: "#C71D1D" });
 });
 
 it("取消不删除，保存删除当前标签后退出筛选并显示目录", async () => {
@@ -171,7 +172,17 @@ it("自定义色值支持缩写并校验 HEX、RGB，确定后只修改草稿", 
   expect(ok?.disabled).toBe(true);
   fireEvent.change(red, { target: { value: "15" } });
   expect(picker.getByDisplayValue("#0FAAFF")).toBeTruthy();
-  fireEvent.click(picker.getByText("确定"));
+  fireEvent.click(picker.getByText("取消"));
+  expect(screen.queryByRole("dialog", { name: "选择颜色" })).toBeNull();
+  fireEvent.click(dialog.getByLabelText("修改颜色 紧急"));
+  const reopenAfterCancel = within(await screen.findByRole("dialog", { name: "选择颜色" }));
+  fireEvent.change(reopenAfterCancel.getByLabelText("HEX 色值"), { target: { value: "#112233" } });
+  fireEvent.click(reopenAfterCancel.getByLabelText("关闭选择颜色"));
+  expect(screen.queryByRole("dialog", { name: "选择颜色" })).toBeNull();
+  fireEvent.click(dialog.getByLabelText("修改颜色 紧急"));
+  const reopenAfterClose = within(await screen.findByRole("dialog", { name: "选择颜色" }));
+  fireEvent.change(reopenAfterClose.getByLabelText("HEX 色值"), { target: { value: "#0FAAFF" } });
+  fireEvent.click(reopenAfterClose.getByText("确定"));
   expect(update).not.toHaveBeenCalled();
   fireEvent.click(dialog.getByText("保存"));
   await waitFor(() => expect(update).toHaveBeenCalledWith("a", { name: "紧急", color: "#0FAAFF" }));

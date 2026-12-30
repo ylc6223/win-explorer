@@ -14,14 +14,7 @@ import { useRef, useState } from "react";
 import type { TagChange } from "../../commands/types";
 import { useExplorerAdapter, useExplorerCommand, useExplorerTags } from "../../context";
 
-const colors = [
-  ["红色", "var(--luban-tag-urgent)"],
-  ["黄色", "var(--luban-tag-pending)"],
-  ["绿色", "var(--luban-tag-active)"],
-  ["紫色", "var(--luban-tag-reference)"],
-  ["灰色", "var(--luban-tag-archive)"],
-  ["蓝色", "var(--luban-accent-default)"],
-] as const;
+const DEFAULT_TAG_COLOR = "#C71D1D";
 
 interface Draft {
   key: string;
@@ -31,7 +24,7 @@ interface Draft {
 }
 
 function newRow(key: number): Draft {
-  return { key: `new-${key}`, name: "", color: colors[0][1] };
+  return { key: `new-${key}`, name: "", color: DEFAULT_TAG_COLOR };
 }
 
 interface Props {
@@ -110,7 +103,7 @@ export function TagManagerDialog({ startNew, onClose, onCloseAutoFocus }: Props)
       <LubanDialogContent
         aria-describedby={undefined}
         data-tag-manager=""
-        className="le:w-[min(400px,calc(100%-2rem))] le:border-0!"
+        className="le:h-[min(308px,calc(100%-2rem))] le:w-[min(400px,calc(100%-2rem))] le:border-0!"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onCloseAutoFocus?.();
@@ -146,17 +139,20 @@ export function TagManagerDialog({ startNew, onClose, onCloseAutoFocus }: Props)
             </LubanButton>
           )}
         </LubanDialogHeader>
-        <LubanDialogBody className="le:gap-1! le:px-4! le:pt-3! le:pb-8!">
+        <LubanDialogBody className="le:mt-3 le:max-h-[176px] le:snap-y le:snap-mandatory le:gap-1! le:px-4! le:py-0!">
           {rows.length === 0 && <span className="le-text-body le:text-luban-hint">暂无标签</span>}
           {rows.map((row, index) => {
             const editable = !row.id || Boolean(api?.update);
             return (
-              <div key={row.key} className="le:shrink-0 le:rounded-luban-8 le:bg-luban-panel">
+              <div
+                key={row.key}
+                data-tag-row=""
+                className="le:shrink-0 le:snap-start le:rounded-luban-8 le:bg-luban-panel"
+              >
                 <div className="le:flex le:h-8 le:items-center le:pr-1.5 le:pl-1.5">
                   <LubanColorPicker
                     label={`选择第${index + 1}个标签颜色`}
                     align="start"
-                    colors={colors}
                     value={row.color}
                     disabled={!editable || saving}
                     onValueChange={(color) => update(row.key, { color })}
@@ -179,14 +175,16 @@ export function TagManagerDialog({ startNew, onClose, onCloseAutoFocus }: Props)
                         focusNew.current
                       ) {
                         focusNew.current = false;
+                        input.scrollIntoView?.({ block: "nearest" });
                         input.focus();
                       }
                     }}
                   />
                   {editable && (
                     <LubanColorPicker
-                      label={`修改颜色 ${row.name}`}
-                      colors={colors}
+                      label={
+                        row.name.trim() ? `修改颜色 ${row.name}` : `修改第${index + 1}个标签颜色`
+                      }
                       value={row.color}
                       disabled={saving}
                       onValueChange={(color) => update(row.key, { color })}
@@ -212,13 +210,15 @@ export function TagManagerDialog({ startNew, onClose, onCloseAutoFocus }: Props)
               </div>
             );
           })}
+        </LubanDialogBody>
+        <div className="le:flex le:h-6 le:shrink-0 le:items-center le:px-4">
           {error && (
-            <span role="alert" className="le-text-body le:text-luban-danger">
+            <span role="alert" className="le-text-body le:truncate le:text-luban-danger">
               {error}
             </span>
           )}
-        </LubanDialogBody>
-        <LubanDialogFooter className="le:gap-3! le:px-4! le:pb-3!">
+        </div>
+        <LubanDialogFooter className="le:gap-3! le:px-4! le:pt-2! le:pb-3!">
           <LubanButton
             disabled={saving}
             variant="outline"

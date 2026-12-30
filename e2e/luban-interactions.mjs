@@ -153,12 +153,13 @@ describe("LUBAN 文件管理器核心交互端到端验证", () => {
     await context.close();
   });
 
-  it("标签色板浮在列表上方，不挤动行或弹窗，Esc 和选色后焦点回到对应入口", async () => {
+  it("调色盘浮在列表上方，不挤动行或弹窗，关闭入口和焦点恢复正常", async () => {
     await page.getByRole("button", { name: "所有标签" }).click();
     const manager = page.getByRole("dialog", { name: "标签管理" });
     const palette = page.getByRole("dialog", { name: "选择颜色" });
     const bucket = manager.getByRole("button", { name: "修改颜色 紧急" });
     const dot = manager.getByRole("button", { name: "选择第1个标签颜色" });
+    const hex = palette.getByLabel("HEX 色值");
     const geometry = () =>
       Promise.all([
         manager.boundingBox(),
@@ -169,35 +170,38 @@ describe("LUBAN 文件管理器核心交互端到端验证", () => {
     const before = await geometry();
     await bucket.click();
     await palette.waitFor();
-    const swatches = await palette
-      .locator("button[aria-pressed] > span")
-      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
-    assert.deepEqual(swatches, [
-      "rgb(199, 29, 29)",
-      "rgb(227, 183, 9)",
-      "rgb(11, 150, 43)",
-      "rgb(83, 43, 226)",
-      "rgb(71, 85, 105)",
-      "rgb(16, 88, 238)",
-    ]);
     assert.deepEqual(await geometry(), before);
-    assert.equal(
-      await palette.getByRole("button", { pressed: true }).getAttribute("aria-label"),
-      "红色"
-    );
+    assert.equal(await hex.inputValue(), "#C71D1D");
+    assert.ok(await palette.getByRole("button", { name: "关闭选择颜色" }).isVisible());
+    assert.ok(await palette.getByRole("button", { name: "取消" }).isVisible());
+    assert.ok(await palette.getByRole("button", { name: "确定" }).isVisible());
+    // 按 Esc 关闭，焦点回到取色桶
     await page.keyboard.press("Escape");
     await palette.waitFor({ state: "hidden" });
     await bucket.and(page.locator(":focus")).waitFor({ timeout: 3000 });
+    // 点右上角关闭按钮放弃修改，焦点回到取色桶
+    await bucket.click();
+    await hex.fill("#22AA44");
+    await palette.getByRole("button", { name: "关闭选择颜色" }).click();
+    await palette.waitFor({ state: "hidden" });
+    await bucket.and(page.locator(":focus")).waitFor({ timeout: 3000 });
+    // 从行首圆点打开点「取消」放弃修改，焦点回到行首圆点
     await dot.click();
-    await palette.getByRole("button", { name: "绿色" }).click();
+    assert.equal(await hex.inputValue(), "#C71D1D");
+    await hex.fill("#0B962B");
+    await palette.getByRole("button", { name: "取消" }).click();
+    await palette.waitFor({ state: "hidden" });
+    await dot.and(page.locator(":focus")).waitFor({ timeout: 3000 });
+    // 从行首圆点修改并确定后，从取色桶打开可看到更新后的草稿色
+    await dot.click();
+    assert.equal(await hex.inputValue(), "#C71D1D");
+    await hex.fill("#0B962B");
+    await palette.getByRole("button", { name: "确定" }).click();
     await palette.waitFor({ state: "hidden" });
     await dot.and(page.locator(":focus")).waitFor({ timeout: 3000 });
     assert.deepEqual(await geometry(), before);
     await bucket.click();
-    assert.equal(
-      await palette.getByRole("button", { pressed: true }).getAttribute("aria-label"),
-      "绿色"
-    );
+    assert.equal(await hex.inputValue(), "#0B962B");
     await manager.getByLabel("标签名称 1").click();
     await palette.waitFor({ state: "hidden" });
     assert.deepEqual(await geometry(), before);
@@ -242,6 +246,87 @@ describe("LUBAN 文件管理器核心交互端到端验证", () => {
     await open.click();
     await trigger.click();
     assert.equal(await hex.inputValue(), "#1240EF");
+    await context.close();
+  });
+
+  it("标签管理弹窗固定 308px 高，列表视口精确展示 5 整行且滚动不露半行", async () => {
+    await page.getByRole("button", { name: "所有标签" }).click();
+    const manager = page.getByRole("dialog", { name: "标签管理" });
+    await manager.waitFor();
+    const body = manager.locator('[data-slot="luban-dialog-body"]');
+    const initialBox = await manager.boundingBox();
+    assert.ok(initialBox);
+    assert.equal(Math.round(initialBox.height), 308);
+    assert.equal(await body.evaluate((el) => el.clientHeight), 176);
+    assert.equal(await body.evaluate((el) => el.scrollHeight > el.clientHeight), false);
+
+    const addButton = manager.getByRole("button", { name: /新标签/ });
+    for (let i = 0; i < 4; i++) {
+      await addButton.click();
+    }
+
+    const afterAddBox = await manager.boundingBox();
+    assert.ok(afterAddBox);
+    assert.equal(Math.round(afterAddBox.height), 308);
+    const metrics = await body.evaluate((el) => ({
+      clientHeight: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+    }));
+    assert.equal(metrics.clientHeight, 176);
+    assert.equal(metrics.scrollHeight, 320);
+    await manager.getByLabel("标签名称 9").and(page.locator(":focus")).waitFor({ timeout: 3000 });
+
+    const assertNoPartialRows = async (expectedFirst, expectedLast) => {
+      const check = await body.evaluate((el) => {
+        const vp = el.getBoundingClientRect();
+        const rows = [...el.querySelectorAll("[data-tag-row]")].map((row, index) => {
+          const rect = row.getBoundingClientRect();
+          return {
+            index: index + 1,
+            top: rect.top - vp.top,
+            bottom: rect.bottom - vp.top,
+          };
+        });
+        const full = rows.filter((r) => r.top >= -0.5 && r.bottom <= vp.height + 0.5);
+        const partial = rows.filter(
+          (r) =>
+            r.bottom > 0.5 &&
+            r.top < vp.height - 0.5 &&
+            (r.top < -0.5 || r.bottom > vp.height + 0.5)
+        );
+        return { full: full.map((r) => r.index), partial };
+      });
+      assert.deepEqual(
+        check.partial,
+        [],
+        `存在显示不完整的半截标签行: ${JSON.stringify(check.partial)}`
+      );
+      assert.deepEqual(
+        check.full,
+        Array.from({ length: expectedLast - expectedFirst + 1 }, (_, i) => expectedFirst + i)
+      );
+    };
+
+    // 滚到底部：完整展示第 5~9 行
+    await body.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await assertNoPartialRows(5, 9);
+
+    // 回到顶部：完整展示第 1~5 行，第 6 行完全不露头
+    await body.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await assertNoPartialRows(1, 5);
+
+    await manager.getByRole("button", { name: "保存" }).click();
+    const alert = manager.getByRole("alert");
+    assert.equal(await alert.isVisible(), true);
+    assert.equal((await alert.textContent())?.trim(), "标签名称不能为空");
+    assert.equal(await body.evaluate((el) => el.clientHeight), 176);
+    const afterErrorBox = await manager.boundingBox();
+    assert.ok(afterErrorBox);
+    assert.equal(Math.round(afterErrorBox.height), 308);
     await context.close();
   });
 
