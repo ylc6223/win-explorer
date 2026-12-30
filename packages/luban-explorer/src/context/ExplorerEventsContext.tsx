@@ -1,7 +1,16 @@
-import { type FileItem, selectSelectedItems } from "@win-explorer/core";
+import type { FileItem } from "@win-explorer/core";
 import { useIsomorphicLayoutEffect } from "@win-explorer/ui/luban";
-import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef } from "react";
-import { useFinderStoreApi } from "./FinderStoreContext";
+import {
+  type MutableRefObject,
+  type ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
+import { resolveSelectedItems, useDisplayedItems } from "../hooks/useDisplayedItems";
+import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
 
 function sameSelectionItems(a: readonly FileItem[], b: readonly FileItem[]): boolean {
   if (a === b) return true;
@@ -15,7 +24,7 @@ function sameSelectionItems(a: readonly FileItem[], b: readonly FileItem[]): boo
 export interface ExplorerEventsProviderProps {
   /** 用户双击或打开普通文件时触发 */
   onOpenFile?: (item: FileItem) => void;
-  /** 选中项集合变化时触发 */
+  /** 选中项集合变化时触发（按当前屏幕实际显示列表解析，兼容目录、搜索与标签筛选） */
   onSelectionChange?: (items: FileItem[]) => void;
   /** 当前目录路径变化时触发（初始挂载不误触发） */
   onNavigate?: (path: string) => void;
@@ -27,6 +36,37 @@ interface ExplorerEventsContextValue {
 }
 
 const ExplorerEventsContext = createContext<ExplorerEventsContextValue | null>(null);
+
+/**
+ * 独立的选区监听桥接组件：
+ * 订阅当前屏幕实际显示的条目列表与选区路径，与命令栏插槽保持同一解析口径，
+ * 且不触发外层 ExplorerEventsProvider 重渲染。
+ */
+function SelectionChangeBridge({
+  onSelectionChangeRef,
+}: {
+  onSelectionChangeRef: MutableRefObject<((items: FileItem[]) => void) | undefined>;
+}) {
+  const storeApi = useFinderStoreApi();
+  const selectedPaths = useFinderStore((s) => s.selectedPaths);
+  const cache = useFinderStore((s) => s.cache);
+  const { items: displayedItems } = useDisplayedItems();
+  const lastSelectedRef = useRef<FileItem[]>(
+    resolveSelectedItems(storeApi.getState(), displayedItems)
+  );
+
+  useEffect(() => {
+    void selectedPaths;
+    void cache;
+    const nextSelected = resolveSelectedItems(storeApi.getState(), displayedItems);
+    if (!sameSelectionItems(lastSelectedRef.current, nextSelected)) {
+      lastSelectedRef.current = nextSelected;
+      onSelectionChangeRef.current?.(nextSelected);
+    }
+  }, [cache, displayedItems, onSelectionChangeRef, selectedPaths, storeApi]);
+
+  return null;
+}
 
 /**
  * 承载宿主传入的外部交互事件回调（onOpenFile、onSelectionChange、onNavigate）。
@@ -56,14 +96,8 @@ export function ExplorerEventsProvider({
   }, [onNavigate]);
 
   useEffect(() => {
-    let lastSelected = selectSelectedItems(storeApi.getState());
     let lastPath = storeApi.getState().currentPath;
     return storeApi.subscribe((state) => {
-      const nextSelected = selectSelectedItems(state);
-      if (!sameSelectionItems(lastSelected, nextSelected)) {
-        lastSelected = nextSelected;
-        onSelectionChangeRef.current?.(nextSelected);
-      }
       if (state.currentPath !== lastPath) {
         lastPath = state.currentPath;
         onNavigateRef.current?.(lastPath);
@@ -80,7 +114,12 @@ export function ExplorerEventsProvider({
     []
   );
 
-  return <ExplorerEventsContext.Provider value={events}>{children}</ExplorerEventsContext.Provider>;
+  return (
+    <ExplorerEventsContext.Provider value={events}>
+      <SelectionChangeBridge onSelectionChangeRef={onSelectionChangeRef} />
+      {children}
+    </ExplorerEventsContext.Provider>
+  );
 }
 
 /** 获取当前实例用于触发“打开普通文件”的稳定回调 */

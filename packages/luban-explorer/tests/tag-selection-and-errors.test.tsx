@@ -177,6 +177,51 @@ describe("P0-1 标签模式选区、连选、删除确认与汇总", () => {
     expect(statusBar.textContent).toContain("已选择 2 项");
     expect(statusBar.textContent).toContain("15 B");
   });
+
+  it("标签模式下点选或全选跨目录条目时，onSelectionChange 也能收到完整的屏幕选中项", async () => {
+    const { adapter } = createCrossDirTagFixture();
+    const onSelectionChange = vi.fn();
+    const { container } = render(
+      <LubanFileExplorer
+        adapter={adapter}
+        defaultSidebarOpen
+        defaultViewMode="details"
+        onSelectionChange={onSelectionChange}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("root-only-1.txt")).toBeTruthy();
+    });
+
+    // 切到“紧急”标签视图
+    fireEvent.click(await screen.findByRole("button", { name: /紧急/ }));
+    await waitFor(() => {
+      expect(screen.getByText("model.glb")).toBeTruthy();
+    });
+
+    // 点选尚未加载目录缓存的子目录文件
+    const modelRow = container.querySelector('[data-path="/sub/model.glb"]') as HTMLElement;
+    fireEvent.click(modelRow);
+
+    await waitFor(() => {
+      const lastCall = onSelectionChange.mock.calls.at(-1)?.[0] as FileItem[] | undefined;
+      expect(lastCall?.map((item) => item.path)).toEqual(["/sub/model.glb"]);
+    });
+
+    // Ctrl+A 全选时，回调收到全部 3 个屏幕条目
+    const content = container.querySelector('[data-slot="explorer-content"]') as HTMLElement;
+    fireEvent.keyDown(content, { key: "a", ctrlKey: true });
+
+    await waitFor(() => {
+      const lastCall = onSelectionChange.mock.calls.at(-1)?.[0] as FileItem[] | undefined;
+      expect(lastCall?.map((item) => item.path).sort()).toEqual([
+        "/other/spec.pdf",
+        "/sub/model.glb",
+        "/urgent-root.png",
+      ]);
+    });
+  });
 });
 
 describe("P0-3 内联错误去重与宿主 onError 接管", () => {
