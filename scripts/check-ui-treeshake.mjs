@@ -1,10 +1,9 @@
 /**
  * 按需裁剪（Tree-shaking）实测脚本：
- * 模拟业务方只导入少量 @win-explorer/ui 组件，用 esbuild 打包后检查产物里实际混进了哪些第三方包。
+ * 模拟业务方只导入少量 @win-explorer/ui（Win11 或 LUBAN）组件，用 esbuild 打包后检查产物里实际混进了哪些第三方包。
  * 用法：先执行 pnpm build，再执行 node scripts/check-ui-treeshake.mjs
- * 只导入 Win11 封装组件时，若产物中出现下列重型依赖，脚本以非零状态码退出。
- * 同时检查产物里没有 `@win-explorer/ui/shadcn` 子路径的代码：主入口不再导出 shadcn 组件，
- * 如果 Win11 封装层或 file-explorer 误从子路径引入，会把整份 shadcn 组件和依赖带进宿主。
+ * 只导入 Win11 或 LUBAN 封装组件时，若产物中出现下列重型依赖或白名单外 shadcn 组件，脚本以非零状态码退出。
+ * 同时检查 LUBAN 产物未混入 Win11 专属的 `@fluentui/react-icons`。
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -19,7 +18,7 @@ const requireFromRoot = createRequire(join(root, "package.json"));
 const requireFromTsup = createRequire(requireFromRoot.resolve("tsup/package.json"));
 const { build } = requireFromTsup("esbuild");
 
-/** 只用 Win11 封装组件时，绝不应该出现在产物里的重型依赖 */
+/** 只用 Win11 或 LUBAN 封装组件时，绝不应该出现在产物里的重型依赖 */
 const FORBIDDEN = [
   "recharts",
   "next-themes",
@@ -48,11 +47,23 @@ const WIN11_BASE_COMPONENTS = new Set([
   "tabs",
 ]);
 
+/** LUBAN 封装层实际组合的 shadcn 基础组件，它们出现在产物里是正常的 */
+const LUBAN_BASE_COMPONENTS = new Set([
+  "button",
+  "checkbox",
+  "context-menu",
+  "dialog",
+  "dropdown-menu",
+  "input",
+  "switch",
+  "tooltip",
+]);
+
 /**
  * 产物里来自 `packages/ui` 的 shadcn 组件（按源码文件判断）。
  * 产物由 ui 的 dist 打包而来，组件代码会被 tsup 合进共享 chunk，所以靠 sourcemap 里的源文件名识别。
  */
-function shadcnComponentsIn(outputs) {
+function shadcnComponentsIn(outputs, allowedBaseComponents) {
   const found = new Set();
   for (const output of Object.values(outputs)) {
     for (const [input, info] of Object.entries(output.inputs)) {
@@ -60,7 +71,7 @@ function shadcnComponentsIn(outputs) {
       const map = JSON.parse(readFileSync(join(root, `${input}.map`), "utf8"));
       for (const source of map.sources) {
         const match = source.match(/components\/ui\/([a-z-]+)\.tsx$/);
-        if (match && !WIN11_BASE_COMPONENTS.has(match[1])) found.add(match[1]);
+        if (match && !allowedBaseComponents.has(match[1])) found.add(match[1]);
       }
     }
   }
@@ -71,14 +82,38 @@ const CASES = [
   {
     name: "只导入 WinButton",
     code: `import { WinButton } from "@win-explorer/ui"; console.log(WinButton);`,
+    allowedBaseComponents: WIN11_BASE_COMPONENTS,
+    extraForbidden: [],
   },
   {
     name: "导入全部 Win11 封装组件",
     code: `import * as ui from "@win-explorer/ui"; console.log(ui);`,
+    allowedBaseComponents: WIN11_BASE_COMPONENTS,
+    extraForbidden: [],
   },
   {
     name: "只导入 FileExplorer",
     code: `import { FileExplorer } from "@win-explorer/file-explorer"; console.log(FileExplorer);`,
+    allowedBaseComponents: WIN11_BASE_COMPONENTS,
+    extraForbidden: [],
+  },
+  {
+    name: "只导入 LubanButton",
+    code: `import { LubanButton } from "@win-explorer/ui/luban"; console.log(LubanButton);`,
+    allowedBaseComponents: LUBAN_BASE_COMPONENTS,
+    extraForbidden: ["@fluentui/react-icons"],
+  },
+  {
+    name: "导入全部 LUBAN 封装组件",
+    code: `import * as ui from "@win-explorer/ui/luban"; console.log(ui);`,
+    allowedBaseComponents: LUBAN_BASE_COMPONENTS,
+    extraForbidden: ["@fluentui/react-icons"],
+  },
+  {
+    name: "只导入 LubanFileExplorer",
+    code: `import { LubanFileExplorer } from "@win-explorer/luban-explorer"; console.log(LubanFileExplorer);`,
+    allowedBaseComponents: LUBAN_BASE_COMPONENTS,
+    extraForbidden: ["@fluentui/react-icons"],
   },
 ];
 
@@ -107,7 +142,7 @@ try {
       metafile: true,
       logLevel: "silent",
       external: ["react", "react-dom", "react/jsx-runtime"],
-      // 从 apps/playground 解析，等同于一个真实依赖了两个包的业务项目
+      // 从 apps/playground 解析，等同于一个真实依赖了这些包的业务项目
       nodePaths: [join(root, "apps/playground/node_modules")],
       loader: { ".css": "empty" },
     });
@@ -122,23 +157,27 @@ try {
         if (name) packages.add(name);
       }
     }
-    const leaked = FORBIDDEN.filter((name) => packages.has(name));
-    const shadcnLeaked = shadcnComponentsIn(result.metafile.outputs);
+    const forbidden = [...FORBIDDEN, ...testCase.extraForbidden];
+    const leaked = forbidden.filter((name) => packages.has(name));
+    const shadcnLeaked = shadcnComponentsIn(
+      result.metafile.outputs,
+      testCase.allowedBaseComponents
+    );
     console.log(`\n【${testCase.name}】产物 ${(bytes / 1024).toFixed(1)} KB（已压缩）`);
     console.log(`  打包进来的第三方包：${[...packages].sort().join(", ") || "无"}`);
     if (leaked.length > 0) {
       failed = true;
-      console.log(`  ✗ 混入了不该出现的重型依赖：${leaked.join(", ")}`);
+      console.log(`  ✗ 混入了不该出现的重型依赖或跨风格依赖：${leaked.join(", ")}`);
     } else {
-      console.log("  ✓ 未混入重型依赖");
+      console.log("  ✓ 未混入不该出现的依赖");
     }
     if (shadcnLeaked.size > 0) {
       failed = true;
       console.log(
-        `  ✗ 混入了 @win-explorer/ui/shadcn 子路径的组件：${[...shadcnLeaked].join(", ")}`
+        `  ✗ 混入了白名单外的 @win-explorer/ui/shadcn 组件：${[...shadcnLeaked].join(", ")}`
       );
     } else {
-      console.log("  ✓ 未混入 shadcn 子路径的组件");
+      console.log("  ✓ 未混入白名单外的 shadcn 组件");
     }
   }
 } finally {
