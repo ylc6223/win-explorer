@@ -17,7 +17,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { LubanFileMeta } from "../types";
+import { getLubanMeta } from "../types";
 
 export interface FinderStoreProviderProps {
   /** 文件系统适配器，仅在首次挂载时生效；如需切换数据源，请变更组件 key */
@@ -41,7 +41,7 @@ const LUBAN_DEFAULT_NAMES = { file: "新建文本文档.txt", directory: "新建
  * 优先读取 `FileItem.meta.hidden` 布尔字段；未提供时回退 `isHiddenName(item.name)`。
  */
 export function isLubanHidden(item: FileItem): boolean {
-  const hidden = (item.meta as LubanFileMeta | undefined)?.hidden;
+  const hidden = getLubanMeta(item)?.hidden;
   if (typeof hidden === "boolean") return hidden;
   return isHiddenName(item.name);
 }

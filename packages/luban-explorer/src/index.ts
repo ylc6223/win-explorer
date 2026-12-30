@@ -1,4 +1,5 @@
 export { LubanFileExplorer } from "./LubanFileExplorer";
+export { getLubanMeta } from "./types";
 export type {
   LubanAclEntry,
   LubanDriveInfo,

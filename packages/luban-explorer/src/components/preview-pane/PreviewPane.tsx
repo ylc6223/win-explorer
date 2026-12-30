@@ -7,7 +7,7 @@ import {
   summarizeSelectedItems,
   useDisplayedItems,
 } from "../../hooks/useDisplayedItems";
-import type { LubanFileMeta } from "../../types";
+import { getLubanMeta } from "../../types";
 import {
   formatItemCreatedAt,
   formatItemModifiedAt,
@@ -22,7 +22,7 @@ interface DetailEntry {
 }
 
 function buildDetailEntries(item: FileItem): DetailEntry[] {
-  const meta = item.meta as LubanFileMeta | undefined;
+  const meta = getLubanMeta(item);
   const entries: Array<{ key: string; label: string; value: string | undefined }> = [
     { key: "type", label: "类型", value: formatItemType(item) },
     { key: "size", label: "大小", value: formatPreviewItemSize(item) },

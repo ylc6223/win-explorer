@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useReportError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
-import type { LubanExplorerAdapter, LubanFileMeta, LubanTagItem } from "../types";
+import { type LubanExplorerAdapter, type LubanTagItem, getLubanMeta } from "../types";
 import {
   isLubanHidden,
   useFinderMutationSeq,
@@ -146,7 +146,7 @@ export function ExplorerTagsProvider({ tagsApi, children }: ExplorerTagsProvider
       : {
           status: "loaded",
           items: currentDirItems.filter((item) => {
-            const meta = item.meta as LubanFileMeta | undefined;
+            const meta = getLubanMeta(item);
             return Boolean(meta?.tagIds?.includes(activeTagId));
           }),
         };

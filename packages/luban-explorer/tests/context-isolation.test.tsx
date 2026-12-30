@@ -5,6 +5,7 @@ import { Profiler } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CommandBar } from "../src/components/command-bar/CommandBar";
 import { FinderProvider, useLubanLayout, useLubanTags } from "../src/context";
+import { getLubanMeta } from "../src/types";
 
 afterEach(cleanup);
 
@@ -172,5 +173,18 @@ describe("P1-2 上下文拆分与渲染隔离", () => {
     // 此处断言主要验证刷新不会引发异常且状态完整恢复，同时 LayoutProbe 在上一条测试中已验证严格 0 次重渲染
     expect(commitsDuringLoading - commitsBeforeRefresh).toBeLessThanOrEqual(1);
     expect(commandBarCommits - commitsBeforeRefresh).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("P1-3 getLubanMeta 扩展元数据读取", () => {
+  it("空值、非对象和数组均返回 undefined，合法对象正常返回元数据", () => {
+    expect(getLubanMeta(undefined)).toBeUndefined();
+    expect(getLubanMeta(null)).toBeUndefined();
+    expect(getLubanMeta({ meta: undefined })).toBeUndefined();
+    expect(getLubanMeta({ meta: "invalid" as unknown as Record<string, unknown> })).toBeUndefined();
+    expect(getLubanMeta({ meta: [] as unknown as Record<string, unknown> })).toBeUndefined();
+
+    const meta = { hidden: true, tagIds: ["urgent"], resolution: "1920 × 1080" };
+    expect(getLubanMeta({ meta })).toEqual(meta);
   });
 });

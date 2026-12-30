@@ -173,6 +173,11 @@ export interface LubanFileMeta {
 }
 ```
 
+**扩展元数据的读取与写入刷新约定：**
+
+- **统一读取**：业务代码一律通过 `@win-explorer/luban-explorer` 导出的 `getLubanMeta(item)` 读取扩展字段，不在组件里分散写 `item.meta as LubanFileMeta`。
+- **统一写入刷新（P2 打标、属性与权限修改）**：调用对应扩展适配器（如 `tags.assign`、`permissions.updateAttributes`）成功后，对受影响的目录调用 core 的 `invalidate` 并触发通用变更信号 `mutationSeq`（让按需监听的标签、磁盘等扩展模块自行重拉数据），不要在组件里另存一份临时覆盖状态。当前阶段不修改 `packages/core`；只有未来确需单条局部更新而不刷新整个目录时，再按 [CORE-UPSTREAM-DIFF.md](CORE-UPSTREAM-DIFF.md) 单独评估。
+
 ### 2. 业务能力扩展协议（`LubanExplorerAdapter`）
 
 基础浏览与文件 CRUD 仍然走必填的 `FileSystemAdapter`。磁盘容量、标签、传输、压缩、共享和权限等产品能力在 `packages/luban-explorer` 内定义成一组**全部可选**的扩展适配器。业务方只实现自己用到的部分，对应入口才会启用；未提供的入口会自动禁用或隐藏。
@@ -348,3 +353,4 @@ LUBAN 版不复用 Win11 主线的 `#/compare` 与 `pnpm visual:audit`，而是�
 2. **基准图与对比页**：1× Figma 基准截图与图层坐标存放在 `docs/measurements/luban-figma/`，在 Playground 的 `#/luban-compare` 中支持左右分栏与叠图对比；规范见 [LUBAN-VISUAL-BASELINE-GUIDE.md](LUBAN-VISUAL-BASELINE-GUIDE.md)。
 3. **自动化视觉体检**：通过 `pnpm visual:audit:luban --scope p1` 按标题栏、侧边栏、路径搜索栏、命令栏、内容区、预览面板、状态栏 7 个区域生成差异率报告与三联对比图，并配合 `.agents/skills/luban-visual-alignment-sop/SKILL.md` 迭代修复。
 4. **交互与工程校验**：对照 `docs/acceptance/P<n>-<slug>.md` 在 `#/luban-explorer` 与 `#/luban-embed` 完成交互验收，并跑通 `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm exec biome check packages apps`。
+5. **可访问性忽略注释说明**：`packages/luban-explorer/src/components/` 中的 10 处 `biome-ignore lint/a11y/useKeyWithClickEvents`（列表项点击、空白区点击、地址栏空白点击）是因为键盘交互已由外层容器统一承接；Biome 的该规则为静态 JSX 检查，抽成 Hook 无法消除，因此按设计现状保留带原因说明的注释。

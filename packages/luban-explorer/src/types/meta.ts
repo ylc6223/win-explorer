@@ -1,3 +1,5 @@
+import type { FileItem } from "@win-explorer/core";
+
 /** 权限详情条目（P2 属性“权限”页签使用） */
 export interface LubanAclEntry {
   id: string;
@@ -30,4 +32,17 @@ export interface LubanFileMeta {
   aclEntries?: LubanAclEntry[];
   /** 预览面板补充的键值信息，按顺序展示 */
   previewDetails?: LubanPreviewDetailItem[];
+}
+
+/**
+ * 统一读取 `FileItem.meta` 中的 LUBAN 扩展元数据，避免在业务代码里分散使用 `as` 强转。
+ */
+export function getLubanMeta(
+  item: Pick<FileItem, "meta"> | null | undefined
+): LubanFileMeta | undefined {
+  const meta = item?.meta;
+  if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
+    return undefined;
+  }
+  return meta as LubanFileMeta;
 }

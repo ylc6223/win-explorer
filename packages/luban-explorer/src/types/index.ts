@@ -17,4 +17,9 @@ export type {
   LubanPrimaryAction,
   LubanViewMode,
 } from "./explorer";
-export type { LubanAclEntry, LubanFileMeta, LubanPreviewDetailItem } from "./meta";
+export {
+  getLubanMeta,
+  type LubanAclEntry,
+  type LubanFileMeta,
+  type LubanPreviewDetailItem,
+} from "./meta";
