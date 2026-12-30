@@ -14,6 +14,7 @@ import { CommandBar } from "./command-bar/CommandBar";
 import { ExplorerContent } from "./content/ExplorerContent";
 import { ConflictResolutionDialog } from "./dialogs/ConflictResolutionDialog";
 import { DeleteConfirmDialog } from "./dialogs/DeleteConfirmDialog";
+import { TransferTargetDialog } from "./dialogs/TransferTargetDialog";
 import type { AddressBarHandle } from "./navigation/AddressBar";
 import { NavigationBar } from "./navigation/NavigationBar";
 import type { SearchBoxHandle } from "./navigation/SearchBox";
@@ -59,6 +60,12 @@ export function LubanExplorerLayout({
     conflictRequest,
     resolveConflictDialog,
     cancelConflictDialog,
+    transferTargetRequest,
+    confirmTransferTargetDialog,
+    cancelTransferTargetDialog,
+    createFolderInDirectory,
+    renameFolderInDirectory,
+    deleteFolderInDirectory,
   } = useExplorerDialogs();
 
   const focusContentImmediately = useCallback(() => {
@@ -201,6 +208,15 @@ export function LubanExplorerLayout({
           request={conflictRequest}
           onResolve={resolveConflictDialog}
           onCancel={cancelConflictDialog}
+          onCloseAutoFocus={focusContentImmediately}
+        />
+        <TransferTargetDialog
+          request={transferTargetRequest}
+          onConfirm={confirmTransferTargetDialog}
+          onCancel={cancelTransferTargetDialog}
+          onCreateFolder={createFolderInDirectory}
+          onRenameFolder={renameFolderInDirectory}
+          onDeleteFolder={deleteFolderInDirectory}
           onCloseAutoFocus={focusContentImmediately}
         />
       </div>

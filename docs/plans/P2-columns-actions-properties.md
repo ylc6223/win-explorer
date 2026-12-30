@@ -17,10 +17,10 @@
 
 ## 第二批：复制到 / 移动到目录树弹窗与右键“打开方式”（对应 P2-2、P2-3）
 
-- [ ] **2.1 实现目标目录选择弹窗 `TransferTargetDialog.tsx`**：在 `packages/luban-explorer/src/components/dialogs/TransferTargetDialog.tsx` 实现支持 `copy` / `move` 双模式的目录树弹窗，含懒加载子目录与展开状态、目标目录高亮、左下角就地新建子目录、防自循环校验，并接入现有 `previewTransferConflicts` 与 `ConflictResolutionDialog`。
-- [ ] **2.2 扩展命令表与操作上下文**：在 `ExplorerOperationsContext.tsx` 与 `useCommandTable.ts` 中新增 `copyTo`、`moveTo`、`openWith`、`openProperties` 命令与弹窗请求状态。
-- [ ] **2.3 升级右键菜单 `ExplorerContextMenu.tsx`**：补齐顶部快捷操作条第 6 个属性（扳手）入口、新增“打开方式 >”动态子菜单（消费 `lubanAdapter.openWith`）、新增“复制到/移动到… >”二级子菜单（无写权限时禁用）。
-- [ ] **2.4 批次校验与进度同步**：补充复制/移动弹窗与打开方式子菜单单元测试，跑通全量校验并更新本清单。
+- [x] **2.1 实现目标目录选择弹窗 `TransferTargetDialog.tsx`**：在 `packages/luban-explorer/src/components/dialogs/TransferTargetDialog.tsx` 实现支持 `copy` / `move` 双模式的目录树弹窗，含懒加载子目录与展开状态、目标目录高亮、左下角就地新建子目录、防自循环校验，并接入现有 `previewTransferConflicts` 与 `ConflictResolutionDialog`。
+- [x] **2.2 扩展命令表与操作上下文**：在 `ExplorerOperationsContext.tsx` 与 `useCommandTable.ts` 中新增 `copyTo`、`moveTo`、`openWith`、`openProperties` 命令与弹窗请求状态。
+- [x] **2.3 升级右键菜单 `ExplorerContextMenu.tsx`**：补齐顶部快捷操作条第 6 个属性（扳手）入口、新增“打开方式 >”动态子菜单（消费 `lubanAdapter.openWith`）、新增“复制到/移动到… >”二级子菜单（无写权限时禁用）。
+- [x] **2.4 批次校验与进度同步**：补充复制/移动弹窗与打开方式子菜单单元测试，跑通全量校验并更新本清单。
 
 ## 第三批：右键文件打标与“所有标签”管理弹窗（对应 P2-4）
 
