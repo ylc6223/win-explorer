@@ -12,24 +12,16 @@ export type LubanViewMode =
   | "details"
   | "columns";
 
-/** 命令栏主业务按钮下拉菜单项 */
-export interface LubanPrimaryActionItem {
-  id: string;
-  label: string;
-  icon?: ReactNode;
-  disabled?: boolean;
-  onSelect: (context: { currentPath: string; selectedItems: FileItem[] }) => void;
+/** 命令栏业务扩展插槽上下文 */
+export interface LubanCommandBarSlotContext {
+  /** 当前打开的目录路径 */
+  currentPath: string;
+  /** 当前选中的条目列表（包含跨目录标签筛选中的条目） */
+  selectedItems: FileItem[];
 }
 
-/** 命令栏主业务按钮扩展位（支持普通点击按钮或类似 Ant Design Dropdown 的下拉菜单按钮） */
-export interface LubanPrimaryAction {
-  label: string;
-  icon?: ReactNode;
-  disabled?: boolean;
-  onClick?: (context: { currentPath: string; selectedItems: FileItem[] }) => void;
-  /** 传入下拉菜单项时呈现下拉按钮形态，点击展开菜单 */
-  items?: readonly LubanPrimaryActionItem[];
-}
+/** 命令栏业务扩展区渲染函数（位于“新建文件夹”与编辑按钮组之间） */
+export type LubanCommandBarActionsRenderer = (context: LubanCommandBarSlotContext) => ReactNode;
 
 /** `<LubanFileExplorer />` 对外属性（专注文件管理本体；独立窗口外壳请使用 `<LubanWindow />`） */
 export interface LubanFileExplorerProps {
@@ -51,8 +43,8 @@ export interface LubanFileExplorerProps {
   defaultViewMode?: LubanViewMode;
   /** 视图模式变化回调 */
   onViewModeChange?: (mode: LubanViewMode) => void;
-  /** 命令栏主业务按钮扩展位（如产品稿里的“WebApp Pro”按钮，不写死在组件内部） */
-  primaryAction?: LubanPrimaryAction;
+  /** 命令栏业务扩展区插槽（位于“新建文件夹”与编辑按钮组之间，接收当前路径与实时选中条目） */
+  renderCommandBarActions?: LubanCommandBarActionsRenderer;
   /** 双击或打开普通文件时触发 */
   onOpenFile?: (item: FileItem) => void;
   /** 选中项变化回调 */

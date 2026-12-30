@@ -117,7 +117,7 @@ describe("P0-1 标签模式选区、连选、删除确认与汇总", () => {
     });
   });
 
-  it("鼠标与键盘 Shift 连选均按屏幕顺序跨目录生效，primaryAction 拿到完整子目录条目", async () => {
+  it("鼠标与键盘 Shift 连选均按屏幕顺序跨目录生效，命令栏业务插槽拿到完整子目录条目", async () => {
     const { adapter, lubanAdapter } = createCrossDirTagFixture();
     const onPrimaryClick = vi.fn();
     const { container } = render(
@@ -126,7 +126,11 @@ describe("P0-1 标签模式选区、连选、删除确认与汇总", () => {
         lubanAdapter={lubanAdapter}
         defaultSidebarOpen
         defaultViewMode="details"
-        primaryAction={{ label: "打开工具", onClick: onPrimaryClick }}
+        renderCommandBarActions={(ctx) => (
+          <button type="button" onClick={() => onPrimaryClick(ctx)}>
+            打开工具
+          </button>
+        )}
       />
     );
 

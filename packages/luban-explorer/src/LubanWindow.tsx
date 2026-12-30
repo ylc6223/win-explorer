@@ -1,5 +1,5 @@
 import { cn } from "@win-explorer/ui/luban";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { TitleBar } from "./components/title-bar/TitleBar";
 import { LubanWindowContext } from "./context/LubanWindowContext";
 
@@ -14,6 +14,8 @@ export interface LubanWindowProps {
   onClose?: () => void;
   /** 自定义外层类名 */
   className?: string;
+  /** 自定义外层行内样式 */
+  style?: CSSProperties;
   /** 窗口内容（通常放 `<LubanFileExplorer />`） */
   children: ReactNode;
 }
@@ -29,6 +31,7 @@ export function LubanWindow({
   onMaximize,
   onClose,
   className,
+  style,
   children,
 }: LubanWindowProps) {
   return (
@@ -36,6 +39,7 @@ export function LubanWindow({
       <div
         data-slot="luban-window"
         data-theme="luban-light"
+        style={style}
         className={cn(
           "le-root le:flex le:h-full le:w-full le:flex-col le:overflow-hidden le:bg-luban-panel le:text-luban-primary",
           className

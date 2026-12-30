@@ -1,6 +1,6 @@
 import { LubanFileExplorer } from "@win-explorer/luban-explorer";
-import { LubanIcon } from "@win-explorer/ui/luban";
 import { useMemo, useState } from "react";
+import { WebAppProAction } from "../components/WebAppProAction";
 import { createLubanDemoAdapters } from "../data/lubanMockData";
 
 interface NavGroup {
@@ -277,13 +277,14 @@ export function LubanEmbedPage() {
               adapter={demo.adapter}
               lubanAdapter={demo.lubanAdapter}
               defaultViewMode="medium-icons"
-              primaryAction={{
-                label: "WebApp Pro",
-                icon: <LubanIcon name="webapp" size={20} />,
-                onClick: ({ currentPath, selectedItems }) => {
-                  setLastEvent(`WebApp Pro：${currentPath}（已选 ${selectedItems.length} 项）`);
-                },
-              }}
+              renderCommandBarActions={({ currentPath, selectedItems }) => (
+                <WebAppProAction
+                  apps={["CATIA", "ANSYS", "HyperMesh", "ABAQUS"]}
+                  onSelectApp={(app) =>
+                    setLastEvent(`${app}：${currentPath}（已选 ${selectedItems.length} 项）`)
+                  }
+                />
+              )}
               onOpenFile={(item) => setLastEvent(`打开文件：${item.name}`)}
               onNavigate={(path) => setLastEvent(`当前目录：${path}`)}
             />

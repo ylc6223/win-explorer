@@ -3,6 +3,8 @@ export { LubanWindow, type LubanWindowProps } from "./LubanWindow";
 export { getLubanMeta } from "./types";
 export type {
   LubanAclEntry,
+  LubanCommandBarActionsRenderer,
+  LubanCommandBarSlotContext,
   LubanDriveInfo,
   LubanErrorInfo,
   LubanExplorerAdapter,
@@ -11,8 +13,6 @@ export type {
   LubanFileMeta,
   LubanOpenWithOption,
   LubanPreviewDetailItem,
-  LubanPrimaryAction,
-  LubanPrimaryActionItem,
   LubanShareInfo,
   LubanTagItem,
   LubanThemePreset,

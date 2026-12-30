@@ -1,6 +1,6 @@
 import { LubanFileExplorer, LubanWindow } from "@win-explorer/luban-explorer";
-import { LubanIcon } from "@win-explorer/ui/luban";
 import { useEffect, useMemo, useState } from "react";
+import { WebAppProAction } from "../components/WebAppProAction";
 import { createLubanCompareAdapters } from "./luban-compare/compareMockData";
 import { LUBAN_METRICS, LUBAN_REFERENCES } from "./luban-compare/references";
 
@@ -88,12 +88,7 @@ export function LubanComparePage() {
       defaultViewMode={reference.viewMode}
       defaultPreviewOpen={reference.previewOpen}
       defaultSidebarOpen={reference.layoutMode === "window"}
-      primaryAction={{
-        label: "WebApp Pro",
-        icon: <LubanIcon name="webapp" size={20} />,
-        disabled: demo.primaryActionDisabled,
-        onClick: () => {},
-      }}
+      renderCommandBarActions={() => <WebAppProAction disabled={demo.primaryActionDisabled} />}
     />
   );
 

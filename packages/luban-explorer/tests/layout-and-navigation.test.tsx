@@ -286,24 +286,25 @@ describe("LubanFileExplorer 隐藏文件过滤、导航与命令栏", () => {
     });
   });
 
-  it("primaryAction 传入时渲染并回传上下文，未传入时不占位", async () => {
+  it("renderCommandBarActions 插槽传入时渲染并回传上下文，未传入时不占位", async () => {
     const { adapter } = createFixture();
     const onPrimaryClick = vi.fn();
     const { container, rerender } = render(
       <LubanFileExplorer adapter={adapter} initialPath="/docs" />
     );
 
-    expect(container.querySelector('[data-slot="primary-action-button"]')).toBeNull();
+    expect(container.querySelector('[data-slot="command-bar-biz-actions"]')).toBeNull();
 
     rerender(
       <LubanFileExplorer
         key="with-action"
         adapter={adapter}
         initialPath="/docs"
-        primaryAction={{
-          label: "WebApp Pro",
-          onClick: onPrimaryClick,
-        }}
+        renderCommandBarActions={(ctx) => (
+          <button type="button" onClick={() => onPrimaryClick(ctx)}>
+            WebApp Pro
+          </button>
+        )}
       />
     );
 

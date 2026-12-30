@@ -9,7 +9,7 @@ import {
   MIN_SIDEBAR_WIDTH,
   useSidebarResize,
 } from "../hooks/useSidebarResize";
-import type { LubanPrimaryAction } from "../types";
+import type { LubanCommandBarActionsRenderer } from "../types";
 import { CommandBar } from "./command-bar/CommandBar";
 import { ExplorerContent } from "./content/ExplorerContent";
 import { ConflictResolutionDialog } from "./dialogs/ConflictResolutionDialog";
@@ -23,8 +23,8 @@ import { SidebarNav } from "./sidebar/SidebarNav";
 import { StatusBar } from "./status-bar/StatusBar";
 
 export interface LubanExplorerLayoutProps {
-  /** 命令栏主业务按钮扩展位 */
-  primaryAction?: LubanPrimaryAction;
+  /** 命令栏业务扩展区插槽 */
+  renderCommandBarActions?: LubanCommandBarActionsRenderer;
 }
 
 /**
@@ -33,7 +33,7 @@ export interface LubanExplorerLayoutProps {
  * - 独立使用时采用扁平白底内嵌风格；
  * - 支持侧栏拖拽调宽（双击复位）、实例级快捷键（Alt+D / Ctrl+L / Ctrl+F）、六种视图、预览面板与状态栏。
  */
-export function LubanExplorerLayout({ primaryAction }: LubanExplorerLayoutProps) {
+export function LubanExplorerLayout({ renderCommandBarActions }: LubanExplorerLayoutProps) {
   const layoutRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const addressBarRef = useRef<AddressBarHandle>(null);
@@ -152,7 +152,7 @@ export function LubanExplorerLayout({ primaryAction }: LubanExplorerLayoutProps)
               searchBoxRef={searchBoxRef}
               onRestoreFocus={restoreContentFocus}
             />
-            <CommandBar primaryAction={primaryAction} />
+            <CommandBar renderCommandBarActions={renderCommandBarActions} />
 
             <div
               className={cn(

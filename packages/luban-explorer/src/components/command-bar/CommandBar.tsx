@@ -14,21 +14,20 @@ import {
   LubanSplitButton,
   cn,
 } from "@win-explorer/ui/luban";
-import { memo, useCallback, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import {
   useExplorerCommand,
-  useExplorerCommands,
   useFinderStore,
   useFinderStoreApi,
   useIsInsideLubanWindow,
   useLubanLayout,
 } from "../../context";
-import { resolveSelectedItems } from "../../hooks/useDisplayedItems";
-import type { LubanPrimaryAction, LubanViewMode } from "../../types";
+import { resolveSelectedItems, useDisplayedItems } from "../../hooks/useDisplayedItems";
+import type { LubanCommandBarActionsRenderer, LubanViewMode } from "../../types";
 
 export interface CommandBarProps {
-  /** 命令栏主业务按钮扩展位（不传时不渲染、不占位） */
-  primaryAction?: LubanPrimaryAction;
+  /** 命令栏业务扩展区插槽（不传时不渲染、不占位） */
+  renderCommandBarActions?: LubanCommandBarActionsRenderer;
 }
 
 const VIEW_MODE_OPTIONS: ReadonlyArray<{
@@ -75,14 +74,42 @@ const VIEW_MODE_OPTIONS: ReadonlyArray<{
   },
 ];
 
-const PRIMARY_BG_ENABLED =
-  "linear-gradient(107.86deg, rgb(16, 165, 238) 18.82%, rgb(15, 88, 237) 81.18%)";
-const PRIMARY_BG_DISABLED =
-  "linear-gradient(107.86deg, rgb(185, 188, 190) 18.82%, rgb(153, 158, 168) 81.18%)";
-const PRIMARY_ICON_BG_ENABLED =
-  "linear-gradient(147.65deg, rgb(58, 134, 245) 7.11%, rgb(56, 39, 207) 92.89%)";
-const PRIMARY_ICON_BG_DISABLED =
-  "linear-gradient(147.65deg, rgb(177, 177, 177) 7.11%, rgb(141, 141, 141) 92.89%)";
+/**
+ * 命令栏业务扩展区插槽容器：
+ * 独立订阅当前目录与选中条目，点选文件时只局部刷新业务扩展按钮，不牵动命令栏其余菜单重新渲染。
+ */
+const CommandBarSlotActions = memo(function CommandBarSlotActions({
+  renderActions,
+}: {
+  renderActions: LubanCommandBarActionsRenderer;
+}) {
+  const storeApi = useFinderStoreApi();
+  const currentPath = useFinderStore((s) => s.currentPath);
+  const selectedPaths = useFinderStore((s) => s.selectedPaths);
+  const cache = useFinderStore((s) => s.cache);
+  const { items: displayedItems } = useDisplayedItems();
+
+  const context = useMemo(() => {
+    void selectedPaths;
+    void cache;
+    return {
+      currentPath,
+      selectedItems: resolveSelectedItems(storeApi.getState(), displayedItems),
+    };
+  }, [cache, currentPath, displayedItems, selectedPaths, storeApi]);
+
+  const content = renderActions(context);
+  if (content === null || content === undefined || content === false) return null;
+
+  return (
+    <div
+      data-slot="command-bar-biz-actions"
+      className="le:flex le:shrink-0 le:items-center le:gap-3"
+    >
+      {content}
+    </div>
+  );
+});
 
 /**
  * 编辑按钮组（剪切/复制/粘贴/重命名/删除）：独立订阅自身禁用态，避免选区变化牵动其余菜单。
@@ -158,11 +185,10 @@ const CommandSelectionActions = memo(function CommandSelectionActions() {
 
 /**
  * LUBAN 产品命令栏：
- * 侧栏开关 | 分隔线 | 新建文件夹分裂按钮 | 可配置 primaryAction | 分隔线 | 编辑组 | 右侧（操作/排序/布局/预览开关）。
+ * 侧栏开关 | 分隔线 | 新建文件夹分裂按钮 | 业务扩展插槽 | 分隔线 | 编辑组 | 右侧（操作/排序/布局/预览开关）。
  */
-export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBarProps) {
+export const CommandBar = memo(function CommandBar({ renderCommandBarActions }: CommandBarProps) {
   const storeApi = useFinderStoreApi();
-  const { getDisplayedItems } = useExplorerCommands();
   const isInsideWindow = useIsInsideLubanWindow();
   const {
     sidebarOpen,
@@ -182,7 +208,6 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
   const suppressNewMenuCloseFocusRef = useRef(false);
 
   const [newMenuOpen, setNewMenuOpen] = useState(false);
-  const [primaryMenuOpen, setPrimaryMenuOpen] = useState(false);
   const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
@@ -192,19 +217,6 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
 
   const canCreateAny = newFolder.enabled || newFile.enabled;
   const sidebarActiveHighlight = !isInsideWindow && sidebarOpen;
-
-  const buildPrimaryActionContext = useCallback(() => {
-    const state = storeApi.getState();
-    return {
-      currentPath: state.currentPath,
-      selectedItems: resolveSelectedItems(state, getDisplayedItems()),
-    };
-  }, [getDisplayedItems, storeApi]);
-
-  const handlePrimaryActionClick = useCallback(() => {
-    if (!primaryAction || primaryAction.disabled || !primaryAction.onClick) return;
-    primaryAction.onClick(buildPrimaryActionContext());
-  }, [buildPrimaryActionContext, primaryAction]);
 
   const handleSortColumnChange = useCallback(
     (column: string) => {
@@ -325,106 +337,7 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
         <span>新建文件夹</span>
       </LubanSplitButton>
 
-      {primaryAction &&
-        (primaryAction.items && primaryAction.items.length > 0 ? (
-          <LubanDropdownMenu open={primaryMenuOpen} onOpenChange={setPrimaryMenuOpen}>
-            <LubanDropdownMenuTrigger asChild>
-              <LubanButton
-                variant="primary"
-                size="md"
-                data-slot="primary-action-button"
-                disabled={primaryAction.disabled}
-                className={cn(
-                  "le-text-action le:h-[var(--luban-size-32)] le:gap-2.5 le:overflow-hidden le:rounded-luban-6 le:border-0 le:disabled:opacity-100"
-                )}
-                style={{
-                  paddingLeft: primaryAction.icon ? 0 : 12,
-                  paddingRight: 10,
-                  backgroundImage: primaryAction.disabled
-                    ? PRIMARY_BG_DISABLED
-                    : PRIMARY_BG_ENABLED,
-                }}
-              >
-                {primaryAction.icon && (
-                  <span
-                    className="le:flex le:size-8 le:shrink-0 le:items-center le:justify-center le:rounded-l-luban-6 le:rounded-r-none"
-                    style={{
-                      backgroundImage: primaryAction.disabled
-                        ? PRIMARY_ICON_BG_DISABLED
-                        : PRIMARY_ICON_BG_ENABLED,
-                    }}
-                  >
-                    {primaryAction.icon}
-                  </span>
-                )}
-                <span
-                  className={cn(
-                    "le:flex le:items-center le:gap-1.5",
-                    primaryAction.disabled && "le:opacity-50"
-                  )}
-                >
-                  <span>{primaryAction.label}</span>
-                  <LubanIcon
-                    name="dropdown-chevron"
-                    size={14}
-                    className={cn(
-                      "le:brightness-0 le:invert le:transition-transform le:duration-150",
-                      primaryMenuOpen && "le:rotate-180"
-                    )}
-                  />
-                </span>
-              </LubanButton>
-            </LubanDropdownMenuTrigger>
-            <LubanDropdownMenuContent
-              align="start"
-              style={{
-                width: "var(--radix-dropdown-menu-trigger-width)",
-                minWidth: 0,
-                maxWidth: "var(--radix-dropdown-menu-trigger-width)",
-              }}
-            >
-              {primaryAction.items.map((item) => (
-                <LubanDropdownMenuItem
-                  key={item.id}
-                  disabled={item.disabled}
-                  onSelect={() => item.onSelect(buildPrimaryActionContext())}
-                >
-                  {item.label}
-                </LubanDropdownMenuItem>
-              ))}
-            </LubanDropdownMenuContent>
-          </LubanDropdownMenu>
-        ) : (
-          <LubanButton
-            variant="primary"
-            size="md"
-            data-slot="primary-action-button"
-            disabled={primaryAction.disabled}
-            onClick={handlePrimaryActionClick}
-            className="le-text-action le:h-[var(--luban-size-32)] le:gap-3 le:overflow-hidden le:rounded-luban-6 le:border-0 le:disabled:opacity-100"
-            style={{
-              paddingLeft: primaryAction.icon ? 0 : 12,
-              paddingRight: 12,
-              backgroundImage: primaryAction.disabled ? PRIMARY_BG_DISABLED : PRIMARY_BG_ENABLED,
-            }}
-          >
-            {primaryAction.icon && (
-              <span
-                className="le:flex le:size-8 le:shrink-0 le:items-center le:justify-center le:rounded-l-luban-6 le:rounded-r-none"
-                style={{
-                  backgroundImage: primaryAction.disabled
-                    ? PRIMARY_ICON_BG_DISABLED
-                    : PRIMARY_ICON_BG_ENABLED,
-                }}
-              >
-                {primaryAction.icon}
-              </span>
-            )}
-            <span className={cn(primaryAction.disabled && "le:opacity-50")}>
-              {primaryAction.label}
-            </span>
-          </LubanButton>
-        ))}
+      {renderCommandBarActions && <CommandBarSlotActions renderActions={renderCommandBarActions} />}
 
       <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />
 

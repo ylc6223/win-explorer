@@ -12,9 +12,9 @@ export type {
   LubanTransferTask,
 } from "./adapter";
 export type {
+  LubanCommandBarActionsRenderer,
+  LubanCommandBarSlotContext,
   LubanFileExplorerProps,
-  LubanPrimaryAction,
-  LubanPrimaryActionItem,
   LubanViewMode,
 } from "./explorer";
 export {

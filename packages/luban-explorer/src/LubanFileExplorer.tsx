@@ -19,7 +19,7 @@ export function LubanFileExplorer({
   viewMode,
   defaultViewMode = "large-icons",
   onViewModeChange,
-  primaryAction,
+  renderCommandBarActions,
   onOpenFile,
   onSelectionChange,
   onNavigate,
@@ -56,7 +56,7 @@ export function LubanFileExplorer({
           onNavigate={onNavigate}
           onError={onError}
         >
-          <LubanExplorerLayout primaryAction={primaryAction} />
+          <LubanExplorerLayout renderCommandBarActions={renderCommandBarActions} />
         </FinderProvider>
       </LubanPortalProvider>
     </div>
