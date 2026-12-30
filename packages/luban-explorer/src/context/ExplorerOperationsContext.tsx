@@ -28,7 +28,7 @@ import { useExplorerError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
 import { useDisplayedItems } from "../hooks/useDisplayedItems";
 import { useFinderOpenFile } from "./ExplorerEventsContext";
-import { useLubanTags } from "./ExplorerTagsContext";
+import { useExplorerTags } from "./ExplorerTagsContext";
 import { useExplorerNotify } from "./ExplorerToastContext";
 import { useExplorerAdapter, useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
 
@@ -121,7 +121,7 @@ export function ExplorerOperationsProvider({
   const lubanAdapter = useExplorerAdapter();
   const lubanAdapterRef = useRef(lubanAdapter);
   lubanAdapterRef.current = lubanAdapter;
-  const { setActiveTagId, refreshActiveTag } = useLubanTags();
+  const { setActiveTagId, refreshActiveTag } = useExplorerTags();
   const clearActiveTag = useCallback(() => {
     setActiveTagId(null);
   }, [setActiveTagId]);

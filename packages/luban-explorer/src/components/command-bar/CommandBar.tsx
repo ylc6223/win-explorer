@@ -17,9 +17,9 @@ import {
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import {
   useExplorerCommand,
+  useExplorerLayout,
   useFinderStore,
   useFinderStoreApi,
-  useLubanLayout,
 } from "../../context";
 import { useSelectedItems } from "../../hooks/useDisplayedItems";
 import type { LubanCommandBarActionsRenderer, LubanViewMode } from "../../types";
@@ -193,7 +193,7 @@ export const CommandBar = memo(function CommandBar({ renderCommandBarActions }: 
     setShowHidden,
     viewMode,
     setViewMode,
-  } = useLubanLayout();
+  } = useExplorerLayout();
 
   const newFolder = useExplorerCommand("newFolder");
   const newFile = useExplorerCommand("newFile");

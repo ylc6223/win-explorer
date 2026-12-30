@@ -7,11 +7,11 @@ import {
   useRef,
 } from "react";
 import {
+  useExplorerLayout,
+  useExplorerTags,
   useFinderOpenFile,
   useFinderStore,
   useFinderStoreApi,
-  useLubanLayout,
-  useLubanTags,
 } from "../../context";
 import { useExplorerCommands, useExplorerDialogs } from "../../context/ExplorerOperationsContext";
 import { describeError } from "../../errors/messages";
@@ -49,8 +49,8 @@ export function ExplorerContent({
   const openFile = useFinderOpenFile();
   const { commands, config } = useExplorerCommands();
   const { hasOpenDialog } = useExplorerDialogs();
-  const { viewMode } = useLubanLayout();
-  const { setActiveTagId, tagFilterState } = useLubanTags();
+  const { viewMode } = useExplorerLayout();
+  const { setActiveTagId, tagFilterState } = useExplorerTags();
   const { items, isTagMode, isSearchingMode } = useDisplayedItems();
 
   const directory = useFinderStore(selectDirectory);

@@ -30,7 +30,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useFinderStore, useFinderStoreApi, useLubanTags } from "../../context";
+import { useExplorerTags, useFinderStore, useFinderStoreApi } from "../../context";
 import { useExplorerNotify } from "../../context/ExplorerToastContext";
 
 const DROPDOWN_SORT = { column: "name", direction: "ascending" } as const;
@@ -136,7 +136,7 @@ export function AddressBar({ ref, onRestoreFocus, className }: AddressBarProps) 
   const notify = useExplorerNotify();
   const breadcrumbs = useFinderStore((s) => selectBreadcrumbs(s));
   const currentPath = useFinderStore((s) => s.currentPath);
-  const { tags, activeTagId, setActiveTagId } = useLubanTags();
+  const { tags, activeTagId, setActiveTagId } = useExplorerTags();
 
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(currentPath);

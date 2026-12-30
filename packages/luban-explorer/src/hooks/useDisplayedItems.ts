@@ -7,7 +7,7 @@ import {
   sortItems,
 } from "@win-explorer/core";
 import { useMemo, useRef } from "react";
-import { useFinderStore, useLubanTags } from "../context";
+import { useExplorerTags, useFinderStore } from "../context";
 
 export type DisplayedItemsMode = "directory" | "search" | "tag";
 
@@ -27,7 +27,7 @@ export interface DisplayedItemsResult {
  * 列表视图、状态栏、预览面板、键盘导航、全选和连选都应从这里读取同一份列表。
  */
 export function useDisplayedItems(): DisplayedItemsResult {
-  const { activeTagId, tagFilterState } = useLubanTags();
+  const { activeTagId, tagFilterState } = useExplorerTags();
   const selectVisibleItems = useMemo(() => createVisibleItemsSelector(), []);
 
   const rawItems = useFinderStore((s) => selectVisibleItems(s, s.currentPath));

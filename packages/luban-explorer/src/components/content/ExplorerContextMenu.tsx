@@ -31,9 +31,9 @@ import {
 import {
   useExplorerAdapter,
   useExplorerCommand,
+  useExplorerLayout,
   useFinderStore,
   useFinderStoreApi,
-  useLubanLayout,
 } from "../../context";
 import { useExplorerError } from "../../errors/ExplorerErrorContext";
 import type { LubanOpenWithOption, LubanViewMode } from "../../types";
@@ -68,7 +68,7 @@ function ExplorerContextMenuBody({
 }: ExplorerContextMenuBodyProps) {
   const storeApi = useFinderStoreApi();
   const reportError = useExplorerError();
-  const { viewMode, setViewMode } = useLubanLayout();
+  const { viewMode, setViewMode } = useExplorerLayout();
   const { openWith: openWithApi } = useExplorerAdapter();
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const sort = useFinderStore((s) => s.sort);

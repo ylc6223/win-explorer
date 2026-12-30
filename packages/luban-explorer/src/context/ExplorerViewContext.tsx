@@ -26,7 +26,7 @@ export interface ExplorerViewProviderProps {
 /**
  * 视图布局相关的状态与操作（包含视图模式、面板开关和隐藏文件设置）。
  */
-export interface LubanLayoutContextValue {
+export interface ExplorerLayoutContextValue {
   viewMode: LubanViewMode;
   setViewMode: (mode: LubanViewMode) => void;
   sidebarOpen: boolean;
@@ -37,7 +37,7 @@ export interface LubanLayoutContextValue {
   setShowHidden: (show: boolean) => void;
 }
 
-const ExplorerLayoutContext = createContext<LubanLayoutContextValue | null>(null);
+const ExplorerLayoutContext = createContext<ExplorerLayoutContextValue | null>(null);
 
 /** 管理视图模式，并在切换时通知外部回调，同时保持 `setViewMode` 引用稳定。 */
 function useViewModeState(
@@ -102,7 +102,7 @@ export function ExplorerViewProvider({
   const [previewOpen, togglePreview] = useToggleState(defaultPreviewOpen);
   const { showHidden, setShowHidden } = useShowHiddenState();
 
-  const layoutValue = useMemo<LubanLayoutContextValue>(
+  const layoutValue = useMemo<ExplorerLayoutContextValue>(
     () => ({
       viewMode,
       setViewMode,
@@ -133,10 +133,10 @@ export function ExplorerViewProvider({
 /**
  * 读取视图模式、面板开关和隐藏文件状态。
  */
-export function useLubanLayout(): LubanLayoutContextValue {
+export function useExplorerLayout(): ExplorerLayoutContextValue {
   const layout = useContext(ExplorerLayoutContext);
   if (!layout) {
-    throw new Error("useLubanLayout 必须在 <FinderProvider> 内使用");
+    throw new Error("useExplorerLayout 必须在 <FinderProvider> 内使用");
   }
   return layout;
 }

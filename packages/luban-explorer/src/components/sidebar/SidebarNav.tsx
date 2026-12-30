@@ -1,6 +1,6 @@
 import { normalizePath } from "@win-explorer/core";
 import { useCallback, useMemo } from "react";
-import { useFinderStore, useFinderStoreApi, useLubanTags } from "../../context";
+import { useExplorerTags, useFinderStore, useFinderStoreApi } from "../../context";
 import type { LubanDriveInfo } from "../../types";
 import { DriveCard } from "./DriveCard";
 import { SidebarSection } from "./SidebarSection";
@@ -46,7 +46,7 @@ export function SidebarNav({ width }: SidebarNavProps) {
   const storeApi = useFinderStoreApi();
   const currentPath = useFinderStore((s) => s.currentPath);
   const { hasDrives, drives } = useExplorerDrives();
-  const { hasTags, tags, activeTagId, setActiveTagId, toggleActiveTag } = useLubanTags();
+  const { hasTags, tags, activeTagId, setActiveTagId, toggleActiveTag } = useExplorerTags();
 
   const hasDrivesSection = hasDrives;
   const hasTagsSection = hasTags;

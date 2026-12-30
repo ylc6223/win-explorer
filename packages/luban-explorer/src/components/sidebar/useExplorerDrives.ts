@@ -19,19 +19,19 @@ export function useExplorerDrives(): ExplorerDrivesResult {
   const mutationSeq = useFinderMutationSeq();
   const [drives, setDrives] = useState<LubanDriveInfo[]>([]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mutationSeq 递增表示文件发生写操作，需要重新拉取磁盘容量
   useEffect(() => {
     if (!drivesApi) {
       setDrives([]);
       return;
     }
-    void mutationSeq;
     let cancelled = false;
-    void drivesApi
-      .list()
-      .then((list) => {
-        if (!cancelled) setDrives(list);
-      })
-      .catch((error) => {
+
+    async function loadDrives() {
+      try {
+        const list = await drivesApi?.list();
+        if (!cancelled && list) setDrives(list);
+      } catch (error) {
         if (cancelled) return;
         setDrives([]);
         reportError(error, {
@@ -39,7 +39,10 @@ export function useExplorerDrives(): ExplorerDrivesResult {
           locationId: storeApi.getState().currentLocationId,
           paths: [],
         });
-      });
+      }
+    }
+
+    loadDrives();
     return () => {
       cancelled = true;
     };

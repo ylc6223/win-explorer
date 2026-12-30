@@ -21,9 +21,9 @@ import {
 import {
   isLubanHidden,
   useExplorerCommands,
+  useExplorerTags,
   useFinderStore,
   useFinderStoreApi,
-  useLubanTags,
 } from "../../context";
 import { describeError } from "../../errors/messages";
 import { useExplorerActiveSelector } from "../../hooks/useExplorerActive";
@@ -334,7 +334,7 @@ export function ColumnsView({
 }: ColumnsViewProps) {
   const storeApi = useFinderStoreApi();
   const { commands } = useExplorerCommands();
-  const { activeTagId } = useLubanTags();
+  const { activeTagId } = useExplorerTags();
   const currentPath = useFinderStore((s) => s.currentPath);
   const cacheDirectories = useFinderStore((s) => {
     const loc = s.cache[s.currentLocationId];

@@ -4,7 +4,7 @@ import { MemoryAdapter } from "@win-explorer/core/memory";
 import { Profiler } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CommandBar } from "../src/components/command-bar/CommandBar";
-import { FinderProvider, useLubanLayout, useLubanTags } from "../src/context";
+import { FinderProvider, useExplorerLayout, useExplorerTags } from "../src/context";
 import { createLubanAdapter, getLubanMeta } from "../src/types";
 
 afterEach(cleanup);
@@ -18,7 +18,7 @@ function deferred<T>() {
 }
 
 describe("P1-2 上下文拆分与渲染隔离", () => {
-  it("标签筛选从 loading 切换到 loaded 时，只订阅 useLubanLayout 的组件不会重新渲染", async () => {
+  it("标签筛选从 loading 切换到 loaded 时，只订阅 useExplorerLayout 的组件不会重新渲染", async () => {
     const adapter = new MemoryAdapter({ seed: { "a.txt": "a" } });
     const req = deferred<FileItem[]>();
     const listTags = vi.fn(async () => [
@@ -28,13 +28,13 @@ describe("P1-2 上下文拆分与渲染隔离", () => {
 
     let layoutRenders = 0;
     function LayoutProbe() {
-      const { viewMode } = useLubanLayout();
+      const { viewMode } = useExplorerLayout();
       layoutRenders += 1;
       return <div data-testid="layout-probe">{viewMode}</div>;
     }
 
     function TagTrigger() {
-      const { setActiveTagId, tagFilterState } = useLubanTags();
+      const { setActiveTagId, tagFilterState } = useExplorerTags();
       return (
         <div>
           <button type="button" onClick={() => setActiveTagId("urgent")}>
@@ -107,7 +107,7 @@ describe("P1-2 上下文拆分与渲染隔离", () => {
     });
 
     function TagTrigger() {
-      const { setActiveTagId, refreshActiveTag, tagFilterState } = useLubanTags();
+      const { setActiveTagId, refreshActiveTag, tagFilterState } = useExplorerTags();
       return (
         <div>
           <button type="button" onClick={() => setActiveTagId("urgent")}>
