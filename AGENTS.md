@@ -40,8 +40,9 @@ win-explorer/
    - 这一层只负责基础结构、Radix ARIA 无障碍与焦点管理，保持与官方 CLI 同步，避免升级冲突。
    - **全量集成是刻意设计**：`@win-explorer/ui` 是给其他项目使用的公共包，必须保留 shadcn/ui 全部组件及其依赖，即使当前只用到其中一部分。不得以“未使用”为由删除组件或其依赖；按需加载通过导出路径与样式拆分解决（见 [接管评审第五批](docs/research/TAKEOVER-REVIEW.md#第五批ui-kit-收尾方案已确认)）。
    - **shadcn 组件一律从子路径 `@win-explorer/ui/shadcn` 引入**，样式对应 `@win-explorer/ui/shadcn.css`；主入口 `@win-explorer/ui` 只导出 Win11 封装组件、图标、Hooks 和 `cn`。
-2. **第 2 层：Win11 UI Kit 封装层（`packages/ui/src/components/win11/`）—— 组合基础组件，整理高频控件**
+2. **第 2 层：UI Kit 封装层（`packages/ui/src/components/win11/` 与 `packages/ui/src/components/luban/`）—— 组合基础组件，整理高频控件**
    - 所有 Win11 视觉封装（如 `WinButton`、`WinInput`、`WinDivider`，以及后续按需新增的 `WinDropdownMenu`、`WinContextMenu`、`WinDialog` 等）必须通过**引入并组合 `components/ui/` 基础组件**实现，统一从 `@win-explorer/ui` 主入口导出。封装组件新组合一个基础组件时，同步在 `packages/ui/src/styles/win11/theme.css` 的 `@source` 列表和 `scripts/check-ui-treeshake.mjs` 的 `WIN11_BASE_COMPONENTS` 中登记。
+   - 对称地，`packages/ui/src/components/luban/` 与 `components/win11/` 并列，通过 `@win-explorer/ui/luban` 独立导出。LUBAN 封装组件新组合一个基础组件时，同步在 `packages/ui/src/styles/luban/theme.css` 的 `@source` 列表和 `scripts/check-ui-treeshake.mjs` 的 LUBAN 白名单中登记（见下述 R9）。
    - 按实际业务需要渐进封装，不提前堆砌未使用的空壳组件。
 3. **第 3 层：FileExplorer 业务应用层（`packages/file-explorer/src/components/`）—— 按功能目录拆分，只消费封装层**
    - 按区域组织目录：`navigation/`、`command-bar/`、`sidebar/`、`content/`、`status-bar/`（单文件保持职责单一，避免过大的单文件组件）。
@@ -55,6 +56,20 @@ win-explorer/
 ### 4. Core 维护范围
 - Win Explorer 独立维护 `packages/core`。修改前先查 [Core 上游实现与本地扩展对照表](docs/specs/CORE-UPSTREAM-DIFF.md)，按本次涉及的行为确定范围。沿用上游的部分默认保持稳定，优先使用已有接口解决需求。
 - 同一文件可以同时包含上游逻辑和本地扩展。修改时只追踪相关函数、状态和调用方，避免顺带重写无关部分。新增或改变本地行为时，同步更新对照表中的原因和验证入口，补充或更新相关测试。
+
+### 5. LUBAN 文件管理器开发约束（R1～R10）
+改动 `packages/luban-explorer` 或 `packages/ui/src/components/luban/` 前，须先阅读 `.agents/skills/luban-dev-sop/SKILL.md`（涉及视觉还原时配合 `luban-visual-alignment-sop`）。以下 10 条规则源于 [LUBAN 架构审查定稿](docs/research/LUBAN-ARCHITECTURE-REVIEW-FINAL.md)，须严格遵守：
+
+- **R1 组件不直接调用 store 的导航和写操作**：`packages/luban-explorer/src/components/**` 中不得直接调用 `storeApi.getState()` 的 `refresh`、`goBack`、`goForward`、`deleteItems`、`paste`、`rename`、`move`、`copy`、`createFile`、`createDirectory`，统一改为 `useExplorerCommand(name).run(ctx)`。确需例外（如地址栏输入跳转）的，须写入 `packages/luban-explorer/src/commands/README.md` 的例外清单。
+- **R2 显示条目来源唯一**：列表视图、状态栏、预览面板、键盘导航、全选和连选都从 `useDisplayedItems()` 读取。新增筛选模式（标签、搜索、收藏等）只能扩展该 Hook，不在组件里分散写 `if (某某模式)`。
+- **R3 扩展条目单独处理选区**：显示的条目不在 core 当前目录中时，全选、鼠标/键盘连选和选区汇总都须按屏幕显示顺序与条目集合计算。对这些条目执行写入操作前，须有测试证明操作目标与屏幕选中项一致。
+- **R4 错误只有一个出口**：所有异步失败都经过 `reportError(error, { operation, ... })`，禁止用 `.catch(() => {})` 或 `.catch(() => setX([]))` 吞错。新增 `operation` 时，同步在 `errors/messages.ts` 补文案，并决定是否加入 `INLINE_OPERATIONS`（已在界面原位提示、不再弹轻提示）。
+- **R5 写入后通过通用信号解耦刷新**：核心层只负责在文件操作成功后发出通用变更信号（`mutationSeq`），不得写死假设标签、磁盘等可选扩展必然存在。各可选扩展模块自行按需监听 `mutationSeq` 或在写入成功后调用 core 的 `invalidate`，不要在组件里另存一份临时覆盖数据。
+- **R6 读取扩展元数据走有类型函数**：读取 `FileItem.meta` 只能通过 `getLubanMeta()` 这类工具函数，业务代码里不写 `item.meta as 某类型`。
+- **R7 按职责和更新频率拆分 Context 与组件**：视图与面板开关、磁盘、标签、传输等分别放入独立 Context，避免无关状态变动牵动整个界面重新渲染。当单个组件或 Hook 承担多类职责且明显偏长时，先拆分再继续加功能（不设死板的字段数或行数红线）。
+- **R8 未实现协议明确标记或延后导出**：属于后续里程碑的未实现协议（如 P3 的 `transfers`、`archive`、`share`），须标注 `@experimental` 注明正式实现前可能调整，或等对应里程碑开工再导出。修改已导出类型时，同步记录到当前里程碑验收文档。
+- **R9 两套风格的 UI 检查保持对称**：在 `packages/ui/src/components/win11/` 或 `packages/ui/src/components/luban/` 组合新的基础组件时，须同步登记对应风格 `theme.css` 的 `@source` 和 `scripts/check-ui-treeshake.mjs` 的对应白名单。
+- **R10 关键交互补真实浏览器测试**：LUBAN 新增涉及真实布局、滚动、焦点或跨组件主流程的交互时，至少补一条 `e2e/luban-*.mjs` 用例在真实浏览器中覆盖主流程。纯逻辑或简单表单弹窗仍以 jsdom 单元测试为主。
 
 ---
 
