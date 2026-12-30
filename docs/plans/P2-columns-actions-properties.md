@@ -32,7 +32,7 @@
 
 2026-12-30 复核时，构建、类型检查、393 项单元测试、按需打包检查和 Biome 均通过。8 项 LUBAN 浏览器测试覆盖分栏子目录打标、右键新建标签的焦点与取消、连续打标与清空、跨目录选区和删除后刷新。E02 画板修正弹窗定位后，整图差异从 4.13% 降到 2.85%，内容区从 3.89% 降到 1.47%。预览缩略图和字体渲染仍与设计稿有差异。
 
-第三批补充了 [E02-A 自定义调色盘](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2123-29457)。`LubanColorPicker` 参考 [shadcn-color-picker](https://github.com/nightspite/shadcn-color-picker)，用 shadcn Popover 与 `react-colorful` 提供预设色、拖动调色、HEX 和 RGB 输入。浏览器测试覆盖两处入口、焦点恢复、色值联动、非法输入、取消和保存。五行标签时，色板展开前后的弹窗高度均为 308 px。E02-A 整图差异为 2.89%，调色盘区域（258 × 274 px）的差异为 1.02%。
+第三批补充了 [E02-A 自定义调色盘](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2123-29457)。`LubanColorPicker` 参考 [shadcn-color-picker](https://github.com/nightspite/shadcn-color-picker)，用 shadcn Popover 与 `react-colorful` 提供拖动调色、HEX 和 RGB 输入，并移除预设色块、补充顶部关闭按钮和底部“取消 / 确定”操作栏。标签管理弹窗固定为 400 × 308 px，列表视口固定 176 px（完整展示 5 整行，超出按整行吸附滚动不露半截行），下方预留 24 px 固定报错槽，新建标签自动滚入可视区且默认色为 `#C71D1D`。浏览器测试覆盖两处入口、关闭入口、焦点恢复、色值联动、非法输入、取消、保存及多行整行滚动。E02-A 整图差异为 2.92%，调色盘区域（258 × 304 px）的差异为 1.46%。
 
 ## 第四批：文件属性弹窗（常规 / 权限）、Playground 接入与 P2 视觉对齐（对应 P2-5）
 
