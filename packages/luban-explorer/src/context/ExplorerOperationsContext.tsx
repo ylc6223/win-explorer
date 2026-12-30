@@ -30,8 +30,7 @@ import { useDisplayedItems } from "../hooks/useDisplayedItems";
 import { useFinderOpenFile } from "./ExplorerEventsContext";
 import { useLubanTags } from "./ExplorerTagsContext";
 import { useExplorerNotify } from "./ExplorerToastContext";
-import { useLubanLayout } from "./ExplorerViewContext";
-import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
+import { useFinderStore, useFinderStoreApi, useLubanAdapter } from "./FinderStoreContext";
 
 export interface RenameCommitResult {
   ok: boolean;
@@ -119,7 +118,7 @@ export function ExplorerOperationsProvider({
   const notify = useExplorerNotify();
   const reportError = useExplorerError();
   const openFile = useFinderOpenFile();
-  const { lubanAdapter } = useLubanLayout();
+  const lubanAdapter = useLubanAdapter();
   const lubanAdapterRef = useRef(lubanAdapter);
   lubanAdapterRef.current = lubanAdapter;
   const { setActiveTagId, refreshActiveTag } = useLubanTags();

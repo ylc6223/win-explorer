@@ -1,6 +1,5 @@
 import {
   type FileItem,
-  type FileSystemAdapter,
   type FinderStore,
   type FinderStoreApi,
   createFinderStore,
@@ -16,14 +15,14 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useExplorerError } from "../errors/ExplorerErrorContext";
-import { getLubanMeta } from "../types";
+import { type LubanFileSystemAdapter, getLubanMeta } from "../types";
 
 export interface FinderStoreProviderProps {
   /**
-   * 用来读写文件的数据源。
+   * 用来读写文件与扩展能力的数据源。
    * 它只在组件第一次渲染时生效；如果你想切换数据源，可以给组件换一个新的 `key`。
    */
-  adapter: FileSystemAdapter;
+  adapter: LubanFileSystemAdapter;
   /** 首次打开时默认显示的目录路径，不传则从根目录 `"/"` 开始。 */
   initialPath?: string;
   children: ReactNode;
@@ -36,6 +35,7 @@ const LUBAN_DEFAULT_NAMES = {
 };
 
 const FinderStoreContext = createContext<FinderStoreApi | null>(null);
+const LubanAdapterContext = createContext<LubanFileSystemAdapter | null>(null);
 
 /**
  * 记录文件发生变化的次数。
@@ -61,7 +61,7 @@ function isDevEnvironment(): boolean {
 }
 
 /** 在开发模式下，如果传入的 `adapter` 在中途变了，在控制台提醒你一次。 */
-function useWarnOnAdapterChange(adapter: FileSystemAdapter): void {
+function useWarnOnAdapterChange(adapter: LubanFileSystemAdapter): void {
   const [initialAdapter] = useState(adapter);
   const hasWarnedRef = useRef(false);
 
@@ -120,10 +120,21 @@ export function FinderStoreProvider({
   }, [store]);
 
   return (
-    <FinderStoreContext.Provider value={store}>
-      <MutationSeqContext.Provider value={mutationSeq}>{children}</MutationSeqContext.Provider>
-    </FinderStoreContext.Provider>
+    <LubanAdapterContext.Provider value={adapter}>
+      <FinderStoreContext.Provider value={store}>
+        <MutationSeqContext.Provider value={mutationSeq}>{children}</MutationSeqContext.Provider>
+      </FinderStoreContext.Provider>
+    </LubanAdapterContext.Provider>
   );
+}
+
+/** 获取当前实例传入的文件系统与扩展能力适配器。 */
+export function useLubanAdapter(): LubanFileSystemAdapter {
+  const adapter = useContext(LubanAdapterContext);
+  if (!adapter) {
+    throw new Error("useLubanAdapter 必须在 <FinderProvider> 内使用");
+  }
+  return adapter;
 }
 
 /**

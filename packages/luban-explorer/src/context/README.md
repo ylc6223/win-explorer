@@ -10,18 +10,22 @@
 
 ## 整体嵌套结构
 
-每个 `<LubanFileExplorer />` 都会渲染一个 `<FinderProvider>`，它把 6 层上下文按依赖关系从外到内组装在一起：
+每个 `<LubanFileExplorer />` 都会渲染一个 `<FinderProvider>`，它把各层上下文按依赖关系从外到内组装在一起：
 
 ```tsx
-<ExplorerToastProvider>                 // 1. 容器内轻提示队列（notify 与列表视图拆分）
-  <ExplorerErrorProvider>               // 2. 统一错误出口（依赖 notify）
-    <FinderStoreProvider>               // 3. core store 与通用文件变更序号 mutationSeq（内部直接对接 reportError）
-      <ExplorerViewProvider>            // 4. 布局与扩展数据（内部包含 Layout / Drives / Tags 三个独立 Context）
-        <ExplorerEventsProvider>        // 5. 外部事件回调（onOpenFile / onSelectionChange / onNavigate）
-          <ExplorerOperationsProvider>  // 6. 统一命令表与确认/冲突弹窗（Commands 与 Dialogs 拆分）
-            {children}
-          </ExplorerOperationsProvider>
-        </ExplorerEventsProvider>
+<ExplorerToastProvider>                     // 1. 容器内轻提示队列（notify 与列表视图拆分）
+  <ExplorerErrorProvider>                   // 2. 统一错误出口（依赖 notify）
+    <FinderStoreProvider>                   // 3. core store、adapter 与通用变更序号 mutationSeq
+      <ExplorerViewProvider>                // 4. 视图模式、面板开关与隐藏文件设置
+        <ExplorerDrivesProvider>            // 5. 左侧磁盘容量列表
+          <ExplorerTagsProvider>            // 6. 左侧标签列表与标签筛选状态
+            <ExplorerEventsProvider>        // 7. 外部事件回调（onOpenFile / onSelectionChange / onNavigate）
+              <ExplorerOperationsProvider>  // 8. 统一命令表与确认/冲突弹窗（Commands 与 Dialogs 拆分）
+                {children}
+              </ExplorerOperationsProvider>
+            </ExplorerEventsProvider>
+          </ExplorerTagsProvider>
+        </ExplorerDrivesProvider>
       </ExplorerViewProvider>
     </FinderStoreProvider>
   </ExplorerErrorProvider>
@@ -54,8 +58,6 @@
    - `ExplorerOperationsProvider` 把命令表（`ExplorerCommandsContext`）和弹窗状态（`ExplorerDialogsContext`）拆成两个 Context，打开或关闭删除确认框、冲突弹窗时，不会让命令栏和右键菜单重新渲染。
 4. **外部事件回调（`ExplorerEventsContext`）**：通过 `ref` 持有最新的 `onOpenFile`、`onSelectionChange`、`onNavigate`，即使宿主每次渲染都传入内联箭头函数，也不会引发子树重新渲染。
 
-> **提示**：`useLubanView()` 是为了兼容早期调用方保留的组合 Hook，它会同时订阅布局、磁盘和标签三份状态。编写新组件时，请优先按需使用 `useLubanLayout()`、`useLubanDrives()` 或 `useLubanTags()`。
-
 ---
 
 ## 文件写入后，扩展模块如何联动刷新
@@ -81,9 +83,9 @@ flowchart LR
 
 | 文件 | 职责 | 常用 Hook / 导出 |
 | :--- | :--- | :--- |
-| `FinderProvider.tsx` | 按依赖顺序组合全部 6 层 Provider | `FinderProvider` |
-| `FinderStoreContext.tsx` | 创建并管理实例级 `store` 生命周期，提供 `mutationSeq` 与隐藏文件判断 `isLubanHidden` | `useFinderStore`、`useFinderStoreApi`、`useFinderMutationSeq` |
-| `ExplorerViewContext.tsx` | 管理视图模式、侧栏/预览开关、隐藏文件开关，并挂载磁盘与标签 Provider | `useLubanLayout`、`useFinderViewMode`、`useLubanView` |
+| `FinderProvider.tsx` | 按依赖顺序组合全部内部 Provider | `FinderProvider` |
+| `FinderStoreContext.tsx` | 创建并管理实例级 `store` 生命周期，提供 `adapter`、`mutationSeq` 与隐藏文件判断 `isLubanHidden` | `useFinderStore`、`useFinderStoreApi`、`useFinderMutationSeq`、`useLubanAdapter` |
+| `ExplorerViewContext.tsx` | 管理视图模式、侧栏/预览开关和隐藏文件设置 | `useLubanLayout` |
 | `ExplorerDrivesContext.tsx` | 管理左侧磁盘空间扩展数据，随 `mutationSeq` 按需重拉 | `useLubanDrives` |
 | `ExplorerTagsContext.tsx` | 管理标签列表与按标签筛选状态，目录切换时自动清空标签筛选，支持 `AbortController` 取消过期请求 | `useLubanTags` |
 | `ExplorerEventsContext.tsx` | 通过 `useSelectedItems` 与 store 订阅触发 `onSelectionChange` 和 `onNavigate`，并提供稳定的 `openFile` 调度 | `useFinderOpenFile` |

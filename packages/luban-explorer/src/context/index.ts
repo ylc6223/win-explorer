@@ -27,11 +27,8 @@ export {
 } from "./ExplorerTagsContext";
 export {
   ExplorerViewProvider,
-  useFinderViewMode,
   useLubanLayout,
-  useLubanView,
   type LubanLayoutContextValue,
-  type LubanViewContextValue,
 } from "./ExplorerViewContext";
 export { FinderProvider, type FinderProviderProps } from "./FinderProvider";
 export {
@@ -40,5 +37,6 @@ export {
   useFinderMutationSeq,
   useFinderStore,
   useFinderStoreApi,
+  useLubanAdapter,
   type FinderStoreProviderProps,
 } from "./FinderStoreContext";

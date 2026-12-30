@@ -5,8 +5,10 @@ import {
   type LubanFileExplorerErrorHandler,
 } from "../errors/ExplorerErrorContext";
 import type { LubanFileSystemAdapter, LubanViewMode } from "../types";
+import { ExplorerDrivesProvider } from "./ExplorerDrivesContext";
 import { ExplorerEventsProvider } from "./ExplorerEventsContext";
 import { ExplorerOperationsProvider } from "./ExplorerOperationsContext";
+import { ExplorerTagsProvider } from "./ExplorerTagsContext";
 import { ExplorerToastProvider } from "./ExplorerToastContext";
 import { ExplorerViewProvider } from "./ExplorerViewContext";
 import { FinderStoreProvider } from "./FinderStoreContext";
@@ -27,7 +29,7 @@ export interface FinderProviderProps {
 
 /**
  * 单个 LUBAN 文件管理器实例的统一上下文入口。
- * 嵌套顺序：Toast → Error → Store → View → Events → Operations
+ * 嵌套顺序：Toast → Error → Store → View → Drives → Tags → Events → Operations
  */
 export function FinderProvider({
   adapter,
@@ -47,19 +49,22 @@ export function FinderProvider({
       <ExplorerErrorProvider onError={onError}>
         <FinderStoreProvider adapter={adapter} initialPath={initialPath}>
           <ExplorerViewProvider
-            lubanAdapter={adapter}
             defaultSidebarOpen={defaultSidebarOpen}
             defaultPreviewOpen={defaultPreviewOpen}
             defaultViewMode={defaultViewMode}
             onViewModeChange={onViewModeChange}
           >
-            <ExplorerEventsProvider
-              onOpenFile={onOpenFile}
-              onSelectionChange={onSelectionChange}
-              onNavigate={onNavigate}
-            >
-              <ExplorerOperationsProvider>{children}</ExplorerOperationsProvider>
-            </ExplorerEventsProvider>
+            <ExplorerDrivesProvider drivesApi={adapter.drives}>
+              <ExplorerTagsProvider tagsApi={adapter.tags}>
+                <ExplorerEventsProvider
+                  onOpenFile={onOpenFile}
+                  onSelectionChange={onSelectionChange}
+                  onNavigate={onNavigate}
+                >
+                  <ExplorerOperationsProvider>{children}</ExplorerOperationsProvider>
+                </ExplorerEventsProvider>
+              </ExplorerTagsProvider>
+            </ExplorerDrivesProvider>
           </ExplorerViewProvider>
         </FinderStoreProvider>
       </ExplorerErrorProvider>

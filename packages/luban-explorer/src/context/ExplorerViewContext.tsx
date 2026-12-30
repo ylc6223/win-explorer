@@ -8,81 +8,46 @@ import {
   useRef,
   useState,
 } from "react";
-import type { LubanExplorerAdapter, LubanViewMode } from "../types";
-import {
-  type ExplorerDrivesContextValue,
-  ExplorerDrivesProvider,
-  useLubanDrives,
-} from "./ExplorerDrivesContext";
-import {
-  type ExplorerTagsContextValue,
-  ExplorerTagsProvider,
-  type LubanTagFilterState,
-  useLubanTags,
-} from "./ExplorerTagsContext";
+import type { LubanViewMode } from "../types";
 import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
 
-export type { LubanTagFilterState };
-
 export interface ExplorerViewProviderProps {
-  /** LUBAN 扩展能力适配器（可选） */
-  lubanAdapter?: LubanExplorerAdapter;
-  /** 默认是否展开左侧边栏，默认为 false */
+  /** 首次打开时是否展开左侧边栏，默认收起（`false`）。 */
   defaultSidebarOpen?: boolean;
-  /** 默认是否展开右侧预览面板 */
+  /** 首次打开时是否展开右侧预览面板，默认收起（`false`）。 */
   defaultPreviewOpen?: boolean;
-  /** 默认视图模式，默认为 "large-icons" */
+  /** 首次打开时的默认视图模式，默认为 `"large-icons"`。 */
   defaultViewMode?: LubanViewMode;
-  /** 视图模式切换回调 */
+  /** 当视图模式发生变化时触发的回调。 */
   onViewModeChange?: (mode: LubanViewMode) => void;
   children: ReactNode;
 }
 
-/** 仅包含视图模式、面板开关与隐藏文件桥接，不随磁盘/标签异步请求变化 */
+/**
+ * 视图布局相关的状态与操作（包含视图模式、面板开关和隐藏文件设置）。
+ */
 export interface LubanLayoutContextValue {
   viewMode: LubanViewMode;
   setViewMode: (mode: LubanViewMode) => void;
   sidebarOpen: boolean;
-  setSidebarOpen: (open: boolean) => void;
   toggleSidebar: () => void;
   previewOpen: boolean;
-  setPreviewOpen: (open: boolean) => void;
   togglePreview: () => void;
   showHidden: boolean;
   setShowHidden: (show: boolean) => void;
-  toggleShowHidden: () => void;
-  lubanAdapter?: LubanExplorerAdapter;
 }
-
-/** 兼容旧调用方的组合视图状态（新组件请优先按需使用 useLubanLayout / useLubanDrives / useLubanTags） */
-export type LubanViewContextValue = LubanLayoutContextValue &
-  Omit<ExplorerDrivesContextValue, "hasDrives"> &
-  Omit<ExplorerTagsContextValue, "hasTags">;
 
 const ExplorerLayoutContext = createContext<LubanLayoutContextValue | null>(null);
 
-/**
- * 组合单个 LUBAN 实例的视图布局、磁盘扩展、标签扩展三个独立 Provider：
- * - `ExplorerLayoutContext`：视图模式、面板开关、隐藏文件桥接；
- * - `ExplorerDrivesProvider`：左侧磁盘空间列表；
- * - `ExplorerTagsProvider`：左侧标签列表与当前标签筛选态。
- */
-export function ExplorerViewProvider({
-  lubanAdapter,
-  defaultSidebarOpen = false,
-  defaultPreviewOpen = false,
-  defaultViewMode = "large-icons",
-  onViewModeChange,
-  children,
-}: ExplorerViewProviderProps) {
-  const storeApi = useFinderStoreApi();
-  const showHidden = useFinderStore((s) => s.showHidden);
-
-  // 视图模式由组件内部维护，切换时通知外部回调
+/** 管理视图模式，并在切换时通知外部回调，同时保持 `setViewMode` 引用稳定。 */
+function useViewModeState(
+  defaultViewMode: LubanViewMode,
+  onViewModeChange?: (mode: LubanViewMode) => void
+) {
   const [viewMode, setViewModeState] = useState<LubanViewMode>(defaultViewMode);
-
   const currentViewModeRef = useRef(viewMode);
   const onViewModeChangeRef = useRef(onViewModeChange);
+
   useIsomorphicLayoutEffect(() => {
     currentViewModeRef.current = viewMode;
     onViewModeChangeRef.current = onViewModeChange;
@@ -95,19 +60,23 @@ export function ExplorerViewProvider({
     onViewModeChangeRef.current?.(nextMode);
   }, []);
 
-  // 面板开关
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(defaultSidebarOpen);
-  const [previewOpen, setPreviewOpen] = useState<boolean>(defaultPreviewOpen);
+  return [viewMode, setViewMode] as const;
+}
 
-  const toggleSidebar = useCallback(() => {
-    setSidebarOpen((prev) => !prev);
+/** 管理一个简单的开关状态，额外提供一个引用稳定的 `toggle` 方法。 */
+function useToggleState(initialValue: boolean) {
+  const [isOpen, setIsOpen] = useState<boolean>(initialValue);
+  const toggle = useCallback(() => {
+    setIsOpen((prev) => !prev);
   }, []);
+  return [isOpen, toggle] as const;
+}
 
-  const togglePreview = useCallback(() => {
-    setPreviewOpen((prev) => !prev);
-  }, []);
+/** 读取并修改核心 store 中的“显示隐藏文件”开关。 */
+function useShowHiddenState() {
+  const storeApi = useFinderStoreApi();
+  const showHidden = useFinderStore((state) => state.showHidden);
 
-  // 隐藏文件开关（桥接到 core store）
   const setShowHidden = useCallback(
     (next: boolean) => {
       storeApi.getState().setShowHidden(next);
@@ -115,25 +84,34 @@ export function ExplorerViewProvider({
     [storeApi]
   );
 
-  const toggleShowHidden = useCallback(() => {
-    const state = storeApi.getState();
-    state.setShowHidden(!state.showHidden);
-  }, [storeApi]);
+  return { showHidden, setShowHidden };
+}
+
+/**
+ * 为当前文件管理器提供视图布局状态（视图模式、侧边栏/预览面板开关、隐藏文件设置）。
+ */
+export function ExplorerViewProvider({
+  defaultSidebarOpen = false,
+  defaultPreviewOpen = false,
+  defaultViewMode = "large-icons",
+  onViewModeChange,
+  children,
+}: ExplorerViewProviderProps) {
+  const [viewMode, setViewMode] = useViewModeState(defaultViewMode, onViewModeChange);
+  const [sidebarOpen, toggleSidebar] = useToggleState(defaultSidebarOpen);
+  const [previewOpen, togglePreview] = useToggleState(defaultPreviewOpen);
+  const { showHidden, setShowHidden } = useShowHiddenState();
 
   const layoutValue = useMemo<LubanLayoutContextValue>(
     () => ({
       viewMode,
       setViewMode,
       sidebarOpen,
-      setSidebarOpen,
       toggleSidebar,
       previewOpen,
-      setPreviewOpen,
       togglePreview,
       showHidden,
       setShowHidden,
-      toggleShowHidden,
-      lubanAdapter,
     }),
     [
       viewMode,
@@ -144,62 +122,21 @@ export function ExplorerViewProvider({
       togglePreview,
       showHidden,
       setShowHidden,
-      toggleShowHidden,
-      lubanAdapter,
     ]
   );
 
   return (
-    <ExplorerLayoutContext.Provider value={layoutValue}>
-      <ExplorerDrivesProvider drivesApi={lubanAdapter?.drives}>
-        <ExplorerTagsProvider tagsApi={lubanAdapter?.tags}>{children}</ExplorerTagsProvider>
-      </ExplorerDrivesProvider>
-    </ExplorerLayoutContext.Provider>
+    <ExplorerLayoutContext.Provider value={layoutValue}>{children}</ExplorerLayoutContext.Provider>
   );
 }
 
-/** 仅订阅视图模式、面板开关与隐藏文件状态（不受磁盘/标签异步请求影响） */
+/**
+ * 读取视图模式、面板开关和隐藏文件状态。
+ */
 export function useLubanLayout(): LubanLayoutContextValue {
-  const ctx = useContext(ExplorerLayoutContext);
-  if (!ctx) {
+  const layout = useContext(ExplorerLayoutContext);
+  if (!layout) {
     throw new Error("useLubanLayout 必须在 <FinderProvider> 内使用");
   }
-  return ctx;
-}
-
-/** 兼容旧调用方的组合 Hook；新组件请优先按需使用 useLubanLayout / useLubanDrives / useLubanTags */
-export function useLubanView(): LubanViewContextValue {
-  const layout = useLubanLayout();
-  const { drives } = useLubanDrives();
-  const { tags, activeTagId, setActiveTagId, toggleActiveTag, tagFilterState, refreshActiveTag } =
-    useLubanTags();
-
-  return useMemo<LubanViewContextValue>(
-    () => ({
-      ...layout,
-      drives,
-      tags,
-      activeTagId,
-      setActiveTagId,
-      toggleActiveTag,
-      tagFilterState,
-      refreshActiveTag,
-    }),
-    [
-      layout,
-      drives,
-      tags,
-      activeTagId,
-      setActiveTagId,
-      toggleActiveTag,
-      tagFilterState,
-      refreshActiveTag,
-    ]
-  );
-}
-
-/** 获取并切换当前实例的视图模式 */
-export function useFinderViewMode(): [LubanViewMode, (mode: LubanViewMode) => void] {
-  const { viewMode, setViewMode } = useLubanLayout();
-  return [viewMode, setViewMode];
+  return layout;
 }
