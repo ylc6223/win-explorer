@@ -1,4 +1,3 @@
-import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { platform, release } from "node:os";
@@ -6,6 +5,7 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pixelmatch from "pixelmatch";
 import { type Locator, type Page, chromium } from "playwright";
+import { ensurePreviewServer } from "../lib/preview-server.mjs";
 import { type Image, cropImage, decodePng, encodePng } from "./pixels.mts";
 import {
   type Box,
@@ -257,83 +257,6 @@ async function webRegions(explorer: Locator): Promise<Record<Region, Box | undef
       status: bounds(element.querySelector("footer")),
     };
   });
-}
-
-async function isServerAlive(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(1500) });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-/** 若本地未启动预览服务，自动拉起 playground 的 vite preview 并在结束后关闭 */
-async function ensurePreviewServer(baseUrl: string): Promise<(() => Promise<void>) | null> {
-  if (await isServerAlive(baseUrl)) {
-    return null;
-  }
-  const parsed = new URL(baseUrl);
-  const port = parsed.port || "5178";
-  const host = parsed.hostname || "127.0.0.1";
-  const distIndex = join(root, "apps", "playground", "dist", "index.html");
-  if (!existsSync(distIndex)) {
-    throw new Error(
-      `未检测到运行中的 Playground 服务 (${baseUrl})，且尚未构建 apps/playground/dist。请先运行 pnpm -r build。`
-    );
-  }
-
-  console.log(`未检测到运行中的服务，自动启动临时预览服务 ${baseUrl} ...`);
-  const child: ChildProcess = spawn(
-    "pnpm",
-    [
-      "--filter",
-      "@win-explorer/playground",
-      "exec",
-      "vite",
-      "preview",
-      "--host",
-      host,
-      "--port",
-      port,
-      "--strictPort",
-    ],
-    {
-      cwd: root,
-      stdio: ["ignore", "pipe", "pipe"],
-    }
-  );
-
-  let stderr = "";
-  child.stderr?.on("data", (chunk) => {
-    stderr += String(chunk);
-  });
-
-  const deadline = Date.now() + 15_000;
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null) {
-      throw new Error(`临时预览服务启动失败（退出码 ${child.exitCode}）：${stderr.trim()}`);
-    }
-    if (await isServerAlive(baseUrl)) {
-      return async () => {
-        child.kill("SIGTERM");
-        await new Promise<void>((resolve) => {
-          const timer = setTimeout(() => {
-            child.kill("SIGKILL");
-            resolve();
-          }, 3000);
-          child.once("exit", () => {
-            clearTimeout(timer);
-            resolve();
-          });
-        });
-      };
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-
-  child.kill("SIGKILL");
-  throw new Error(`等待临时预览服务就绪超时 (${baseUrl})：${stderr.trim()}`);
 }
 
 async function selectCompareCase(page: Page, filename: string) {
@@ -595,7 +518,7 @@ async function run() {
   const reportPath = join(outputRoot, "report.json");
   const previousReport = existsSync(reportPath) ? json<{ cases?: CaseReport[] }>(reportPath) : null;
 
-  const stopPreview = await ensurePreviewServer(cli.url);
+  const stopPreview = await ensurePreviewServer(cli.url, { root, log: true });
   const targetUrl = new URL("#/compare", cli.url);
   const requestedChannel = process.env.EXPLORER_VISUAL_CHANNEL;
   let actualChannel = requestedChannel ?? "chromium";

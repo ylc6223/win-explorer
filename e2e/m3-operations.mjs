@@ -1,89 +1,10 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { ensurePreviewServer } from "../scripts/lib/preview-server.mjs";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE_URL = process.env.EXPLORER_E2E_URL ?? "http://127.0.0.1:5178";
 const EXPLORER_URL = new URL("#/explorer", BASE_URL).href;
-
-async function isServerAlive(url) {
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(1500) });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function ensurePreviewServer(baseUrl) {
-  if (await isServerAlive(baseUrl)) {
-    return null;
-  }
-  const parsed = new URL(baseUrl);
-  const port = parsed.port || "5178";
-  const host = parsed.hostname || "127.0.0.1";
-  const distIndex = join(root, "apps", "playground", "dist", "index.html");
-  if (!existsSync(distIndex)) {
-    throw new Error(
-      `未检测到运行中的 Playground 服务 (${baseUrl})，且尚未构建 apps/playground/dist。请先运行 pnpm build。`
-    );
-  }
-
-  const child = spawn(
-    "pnpm",
-    [
-      "--filter",
-      "@win-explorer/playground",
-      "exec",
-      "vite",
-      "preview",
-      "--host",
-      host,
-      "--port",
-      port,
-      "--strictPort",
-    ],
-    {
-      cwd: root,
-      stdio: ["ignore", "pipe", "pipe"],
-    }
-  );
-
-  let stderr = "";
-  child.stderr?.on("data", (chunk) => {
-    stderr += String(chunk);
-  });
-
-  const deadline = Date.now() + 15_000;
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null) {
-      throw new Error(`临时预览服务启动失败（退出码 ${child.exitCode}）：${stderr.trim()}`);
-    }
-    if (await isServerAlive(baseUrl)) {
-      return async () => {
-        child.kill("SIGTERM");
-        await new Promise((resolve) => {
-          const timer = setTimeout(() => {
-            child.kill("SIGKILL");
-            resolve();
-          }, 3000);
-          child.once("exit", () => {
-            clearTimeout(timer);
-            resolve();
-          });
-        });
-      };
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-
-  child.kill("SIGKILL");
-  throw new Error(`等待临时预览服务就绪超时 (${baseUrl})：${stderr.trim()}`);
-}
 
 async function launchBrowser() {
   const requestedChannel = process.env.EXPLORER_E2E_CHANNEL;

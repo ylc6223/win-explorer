@@ -1,9 +1,9 @@
-import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pixelmatch from "pixelmatch";
 import { chromium } from "playwright";
+import { ensurePreviewServer } from "../lib/preview-server.mjs";
 import { type Image, cropImage, decodePng, encodePng, readPng } from "./pixels.mts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -98,45 +98,6 @@ function parseCliArgs(argv: string[]): CliOptions {
   }
 
   return { scope, only, url, interactions };
-}
-
-async function isServerUp(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, { method: "GET" });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function ensurePreviewServer(url: string): Promise<ChildProcess | null> {
-  if (await isServerUp(url)) return null;
-
-  const parsed = new URL(url);
-  const port = parsed.port || "5178";
-  const host = parsed.hostname || "127.0.0.1";
-  const child = spawn(
-    "pnpm",
-    [
-      "--filter",
-      "@win-explorer/playground",
-      "preview",
-      "--",
-      "--host",
-      host,
-      "--port",
-      port,
-      "--strictPort",
-    ],
-    { cwd: root, stdio: "ignore" }
-  );
-
-  for (let i = 0; i < 60; i++) {
-    if (await isServerUp(url)) return child;
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  child.kill("SIGTERM");
-  throw new Error(`无法在 ${url} 启动 Playground 预览服务`);
 }
 
 function buildRegionsForScreen(
@@ -306,7 +267,10 @@ async function captureInteractionsGallery(
   // 2. 多选 2 项选中态
   await loadBase("A01-default.png");
   await page.locator("[data-path]").nth(0).click();
-  await page.locator("[data-path]").nth(1).click({ modifiers: ["ControlOrMeta"] });
+  await page
+    .locator("[data-path]")
+    .nth(1)
+    .click({ modifiers: ["ControlOrMeta"] });
   await page.waitForTimeout(120);
   await snap("02-selected.png");
   entries.push({ file: "02-selected.png", label: "多选 2 项选中态（中性灰底 + 灰描边）" });
@@ -378,7 +342,10 @@ async function captureInteractionsGallery(
   // 9. 删除确认弹窗
   await loadBase("A01-default.png");
   await page.locator("[data-path]").nth(0).click();
-  await page.locator("[data-path]").nth(1).click({ modifiers: ["ControlOrMeta"] });
+  await page
+    .locator("[data-path]")
+    .nth(1)
+    .click({ modifiers: ["ControlOrMeta"] });
   await page.locator('[data-slot="explorer-content"]').press("Delete");
   await page.locator('[data-slot="luban-dialog-content"]').waitFor({ state: "visible" });
   await page.waitForTimeout(120);
@@ -393,7 +360,10 @@ async function captureInteractionsGallery(
   await page
     .locator('[data-path="/User/huangfusen/install/setup.exe"]')
     .waitFor({ state: "visible", timeout: 10000 });
-  await page.locator('button[aria-label="新建文件夹"], button:has-text("新建文件夹")').first().click();
+  await page
+    .locator('button[aria-label="新建文件夹"], button:has-text("新建文件夹")')
+    .first()
+    .click();
   const renameInput = page.locator('input[aria-label="重命名"]');
   await renameInput.waitFor({ state: "visible", timeout: 5000 });
   await renameInput.fill("LUBAN-Report");
@@ -456,7 +426,7 @@ async function main() {
     ? (JSON.parse(readFileSync(prevReportPath, "utf8")) as AuditReport)
     : null;
 
-  const server = await ensurePreviewServer(opts.url);
+  const stopPreview = await ensurePreviewServer(opts.url, { root });
   let browser: Awaited<ReturnType<typeof chromium.launch>>;
   try {
     browser = await chromium.launch({ channel: "chrome" });
@@ -609,7 +579,7 @@ async function main() {
     console.log(`\n报告已写入：${summaryPath}`);
   } finally {
     await browser.close();
-    if (server) server.kill("SIGTERM");
+    await stopPreview?.();
   }
 }
 
