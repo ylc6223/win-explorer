@@ -25,6 +25,7 @@ export { FinderProvider, type FinderProviderProps } from "./FinderProvider";
 export {
   FinderStoreProvider,
   isLubanHidden,
+  useFinderMutationSeq,
   useFinderStore,
   useFinderStoreApi,
   type FinderStoreProviderProps,

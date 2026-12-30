@@ -20,7 +20,12 @@ import type {
   LubanTagItem,
   LubanViewMode,
 } from "../types";
-import { isLubanHidden, useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
+import {
+  isLubanHidden,
+  useFinderMutationSeq,
+  useFinderStore,
+  useFinderStoreApi,
+} from "./FinderStoreContext";
 
 export interface LubanTagFilterState {
   status: "idle" | "loading" | "loaded" | "error";
@@ -91,6 +96,7 @@ export function ExplorerViewProvider({
   children,
 }: ExplorerViewProviderProps) {
   const storeApi = useFinderStoreApi();
+  const mutationSeq = useFinderMutationSeq();
   const reportError = useReportError();
   const showHidden = useFinderStore((s) => s.showHidden);
   const currentPath = useFinderStore((s) => s.currentPath);
@@ -157,6 +163,8 @@ export function ExplorerViewProvider({
       setDrives([]);
       return;
     }
+    // 监听通用文件变更信号：仅当接入磁盘扩展时按需重新拉取容量
+    void mutationSeq;
     let cancelled = false;
     void drivesApi
       .list()
@@ -169,13 +177,15 @@ export function ExplorerViewProvider({
     return () => {
       cancelled = true;
     };
-  }, [drivesApi]);
+  }, [drivesApi, mutationSeq]);
 
   useEffect(() => {
     if (!tagsApi) {
       setTags([]);
       return;
     }
+    // 监听通用文件变更信号：仅当接入标签扩展时按需重新拉取计数与列表
+    void mutationSeq;
     let cancelled = false;
     void tagsApi
       .list()
@@ -188,7 +198,7 @@ export function ExplorerViewProvider({
     return () => {
       cancelled = true;
     };
-  }, [tagsApi]);
+  }, [tagsApi, mutationSeq]);
 
   // 标签筛选状态
   const [activeTagId, setActiveTagIdState] = useState<string | null>(null);
@@ -223,8 +233,9 @@ export function ExplorerViewProvider({
       setRawTagFilter(IDLE_TAG_FILTER);
       return;
     }
-    // 消费刷新序号以支持手动刷新当前标签筛选结果
+    // 消费刷新序号与通用文件变更信号，支持手动刷新及文件操作后自动重拉
     void tagRefreshSeq;
+    void mutationSeq;
     const controller = new AbortController();
     setRawTagFilter({ status: "loading", items: [] });
 
@@ -250,7 +261,7 @@ export function ExplorerViewProvider({
     return () => {
       controller.abort();
     };
-  }, [activeTagId, listFilesByTag, tagsApi, tagRefreshSeq, reportError, storeApi]);
+  }, [activeTagId, listFilesByTag, tagsApi, tagRefreshSeq, mutationSeq, reportError, storeApi]);
 
   // 根据 showHidden 过滤标签结果；无 listFilesByTag 时回退过滤当前目录已加载条目
   const tagFilterState = useMemo<LubanTagFilterState>(() => {

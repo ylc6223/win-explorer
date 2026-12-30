@@ -47,6 +47,8 @@ export function isLubanHidden(item: FileItem): boolean {
 }
 
 const FinderStoreContext = createContext<FinderStoreApi | null>(null);
+/** 通用文件变更序号：任意文件操作成功（result.ok.length > 0）时递增，不与任何扩展业务绑定 */
+const MutationSeqContext = createContext<number>(0);
 
 function isDevEnvironment(): boolean {
   if (typeof process !== "undefined" && process.env) {
@@ -67,6 +69,7 @@ export function FinderStoreProvider({
   children,
 }: FinderStoreProviderProps) {
   const [initialAdapter] = useState(adapter);
+  const [mutationSeq, setMutationSeq] = useState(0);
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
   const [store] = useState<FinderStoreApi>(() =>
@@ -82,6 +85,11 @@ export function FinderStoreProvider({
       isHidden: isLubanHidden,
       selectionMode,
       onError: (error, context) => onErrorRef.current?.(error, context),
+      onOperation: (event) => {
+        if (event.result.ok.length > 0) {
+          setMutationSeq((seq) => seq + 1);
+        }
+      },
     })
   );
 
@@ -102,7 +110,16 @@ export function FinderStoreProvider({
     };
   }, [store]);
 
-  return <FinderStoreContext.Provider value={store}>{children}</FinderStoreContext.Provider>;
+  return (
+    <FinderStoreContext.Provider value={store}>
+      <MutationSeqContext.Provider value={mutationSeq}>{children}</MutationSeqContext.Provider>
+    </FinderStoreContext.Provider>
+  );
+}
+
+/** 读取当前实例的通用文件变更序号（可选扩展模块按需监听以同步刷新数据） */
+export function useFinderMutationSeq(): number {
+  return useContext(MutationSeqContext);
 }
 
 /** 读取当前实例的 store 对象，常用于在事件回调中触发操作或一次性读取状态 */
