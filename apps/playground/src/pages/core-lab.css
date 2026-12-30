@@ -1,0 +1,134 @@
+.corelab {
+  height: 100%;
+  overflow: auto;
+  background: #f3f6f9;
+  color: #1b3245;
+  font: 14px / 1.6 system-ui;
+}
+.corelab > div {
+  max-width: 1080px;
+  margin: auto;
+  padding: 30px 5% 72px;
+}
+.corelab header,
+.corelab .labtools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.corelab header {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.corelab h1,
+.corelab h2,
+.corelab h3 {
+  margin: 0;
+}
+.corelab h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+.corelab small,
+.corelab b {
+  color: #087671;
+  letter-spacing: 1px;
+}
+.corelab .labgrid,
+.corelab .labpair,
+.corelab .labrow {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 24px;
+}
+.corelab .labpair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.corelab button,
+.corelab article {
+  background: white;
+  border: 1px solid #dce4ea;
+  border-radius: 10px;
+  padding: 12px 16px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.corelab button,
+.corelab summary {
+  cursor: pointer;
+}
+.corelab button:hover,
+.corelab button[aria-pressed="true"] {
+  background: #e1f4f0;
+  border-color: #16867c;
+}
+.corelab nav button,
+.corelab article button {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+}
+.corelab nav b {
+  margin-right: 12px;
+}
+.corelab nav button:last-child {
+  margin-top: 22px;
+  text-align: center;
+}
+.corelab .labpair span {
+  float: right;
+  color: #576679;
+}
+.corelab span[data-pass="false"],
+.corelab [role="alert"] {
+  color: #b73521;
+  font-weight: 600;
+}
+.corelab span[data-pass="true"] {
+  color: #126943;
+}
+.corelab .labtools,
+.corelab article {
+  margin: 16px 0;
+}
+.corelab .labtools button:first-child {
+  background: #086f69;
+  color: white;
+}
+.corelab button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.corelab pre,
+.corelab code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.corelab pre {
+  background: #f5f7fa;
+  padding: 10px;
+  border-radius: 6px;
+}
+.corelab .labrow {
+  grid-template-columns: 135px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid #edf1f4;
+}
+@media (max-width: 740px) {
+  .corelab .labgrid,
+  .corelab .labpair,
+  .corelab .labrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .corelab nav button,
+  .corelab nav button:last-child {
+    display: inline-block;
+    width: auto;
+    margin: 2px;
+    padding: 6px;
+  }
+}

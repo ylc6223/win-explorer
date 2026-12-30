@@ -1,6 +1,7 @@
 import type { MaterialPreset, ThemePreset } from "@win-explorer/ui";
 import type { ComponentType } from "react";
 import { ComparePage } from "./pages/ComparePage";
+import { CoreLabPage } from "./pages/CoreLabPage";
 import { ExplorerPage } from "./pages/ExplorerPage";
 import { IconsPage } from "./pages/IconsPage";
 import { LubanComparePage } from "./pages/LubanComparePage";
@@ -124,6 +125,15 @@ export const DEMO_ROUTES: DemoRoute[] = [
     group: "luban",
     kind: "demo",
     component: LubanMultiInstancePage,
+  },
+  {
+    path: "/core-lab",
+    supportsWin11Appearance: false,
+    title: "Core 实验室",
+    description: "逐步复现文件操作，比较真实内存数据与缓存。",
+    group: "shared",
+    kind: "demo",
+    component: CoreLabPage,
   },
   {
     path: "/tokens",
