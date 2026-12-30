@@ -19,7 +19,7 @@ import {
   useState,
 } from "react";
 import {
-  isLubanHidden,
+  isHiddenItem,
   useExplorerCommands,
   useExplorerTags,
   useFinderStore,
@@ -29,7 +29,7 @@ import { describeError } from "../../errors/messages";
 import { useExplorerActiveSelector } from "../../hooks/useExplorerActive";
 import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
 import { InlineRenameInput } from "./InlineRenameInput";
-import { getLubanItemSelectionClassName } from "./selectionHelpers";
+import { getItemSelectionClassName } from "./selectionHelpers";
 
 export interface ColumnsViewProps {
   /** 第 0 列（当前目录 / 搜索 / 标签筛选）已排序过滤的条目列表 */
@@ -50,7 +50,7 @@ interface ColumnSelectionResult {
 function getOrderedColumnItems(storeApi: FinderStoreApi, dirPath: string): FileItem[] {
   const state = storeApi.getState();
   const raw = selectChildren(state, dirPath);
-  const filtered = state.showHidden ? raw : raw.filter((item) => !isLubanHidden(item));
+  const filtered = state.showHidden ? raw : raw.filter((item) => !isHiddenItem(item));
   return sortItems(filtered, state.sort, state.foldersFirst);
 }
 
@@ -182,7 +182,7 @@ const ColumnRow = memo(function ColumnRow({
         "le:flex le:h-8 le:w-full le:cursor-pointer le:items-center le:gap-2 le:rounded-luban-6 le:border le:border-solid le:px-2 le:select-none le:transition-colors le:duration-100",
         branchHighlight
           ? "le:border-transparent le:bg-luban-hover"
-          : getLubanItemSelectionClassName({
+          : getItemSelectionClassName({
               selected,
               focused,
               isActive: effectiveActive,
@@ -247,7 +247,7 @@ const SubColumnPane = memo(function SubColumnPane({
   const showHidden = useFinderStore((s) => s.showHidden);
 
   const items = useMemo(() => {
-    const filtered = showHidden ? rawChildren : rawChildren.filter((item) => !isLubanHidden(item));
+    const filtered = showHidden ? rawChildren : rawChildren.filter((item) => !isHiddenItem(item));
     return sortItems(filtered, sort, foldersFirst);
   }, [foldersFirst, rawChildren, showHidden, sort]);
 

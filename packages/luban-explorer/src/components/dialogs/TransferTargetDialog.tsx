@@ -36,7 +36,7 @@ import {
   useState,
 } from "react";
 import type { TransferTargetRequest } from "../../commands/types";
-import { isLubanHidden, useFinderStore, useFinderStoreApi } from "../../context";
+import { isHiddenItem, useFinderStore, useFinderStoreApi } from "../../context";
 import { isEditableTarget } from "../../utils/dom";
 
 export type FolderMutationResult = { ok: true; item: FileItem } | { ok: false; error: string };
@@ -253,7 +253,7 @@ function TreeBranch({
   const dirState = useFinderStore((s) => selectDirectory(s, normalizedParent));
   const rawChildren = useFinderStore((s) => selectChildren(s, normalizedParent));
   const items = useMemo(() => {
-    const visible = showHidden ? rawChildren : rawChildren.filter((item) => !isLubanHidden(item));
+    const visible = showHidden ? rawChildren : rawChildren.filter((item) => !isHiddenItem(item));
     return sortItems(visible, { column: "name", direction: "ascending" }, true);
   }, [rawChildren, showHidden]);
 

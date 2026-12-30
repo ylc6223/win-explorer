@@ -19,7 +19,6 @@ export {
   ExplorerTagsProvider,
   useExplorerTags,
   type ExplorerTagsContextValue,
-  type LubanTagFilterState,
 } from "./ExplorerTagsContext";
 export {
   ExplorerViewProvider,
@@ -29,7 +28,7 @@ export {
 export { FinderProvider, type FinderProviderProps } from "./FinderProvider";
 export {
   FinderStoreProvider,
-  isLubanHidden,
+  isHiddenItem,
   useExplorerAdapter,
   useFinderMutationSeq,
   useFinderStore,

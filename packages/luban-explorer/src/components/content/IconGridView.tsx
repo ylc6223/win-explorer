@@ -8,7 +8,7 @@ import { useMarqueeSelection } from "../../hooks/useMarqueeSelection";
 import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
 import { InlineRenameInput } from "./InlineRenameInput";
 import { MarqueeOverlay } from "./MarqueeOverlay";
-import { getLubanItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
+import { getItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
 
 export type IconGridSize = "large" | "medium" | "small";
 
@@ -144,7 +144,7 @@ const IconGridItem = memo(function IconGridItem({
       className={cn(
         "le:flex le:cursor-pointer le:border le:border-solid le:select-none le:transition-colors le:duration-100",
         config.itemClassName,
-        getLubanItemSelectionClassName({
+        getItemSelectionClassName({
           selected,
           focused,
           isActive: effectiveActive,

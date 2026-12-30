@@ -115,7 +115,7 @@ export function ExplorerOperationsProvider({
   const notify = useExplorerNotify();
   const reportError = useExplorerError();
   const openFile = useExplorerOpenFile();
-  const lubanAdapterRef = useLatestRef(useExplorerAdapter());
+  const adapterRef = useLatestRef(useExplorerAdapter());
   const { setActiveTagId, refreshActiveTag } = useExplorerTags();
   const { items: displayedItems, isTagMode } = useDisplayedItems();
 
@@ -138,7 +138,7 @@ export function ExplorerOperationsProvider({
   const commands = useCommandTable({
     storeApi,
     configRef,
-    lubanAdapterRef,
+    adapterRef,
     displayedItemsRef,
     isTagModeRef,
     clearActiveTag,

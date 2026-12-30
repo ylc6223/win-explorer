@@ -219,7 +219,7 @@ describe("P0-2 通用变更信号 mutationSeq：操作成功后按需刷新扩�
     expect(screen.getByRole("button", { name: /紧急/ }).textContent).toContain("1");
   });
 
-  it("删除失败时（result.ok 为空）不触发扩展数据重拉；未传 lubanAdapter 时删除正常完成", async () => {
+  it("删除失败时不重新加载扩展数据，适配器未提供扩展能力时仍可正常删除文件", async () => {
     const failAdapter = new MemoryAdapter({ seed: { "a.txt": "a" } });
     failAdapter.delete = async () => {
       throw new FinderError("permission", "denied");
@@ -267,7 +267,7 @@ describe("P0-2 通用变更信号 mutationSeq：操作成功后按需刷新扩�
     expect(listDrives).toHaveBeenCalledTimes(1);
     first.unmount();
 
-    // 未传入 lubanAdapter 时删除正常完成
+    // 使用只提供基本文件操作的适配器，验证删除仍能正常完成
     const plainAdapter = new MemoryAdapter({ seed: { "plain.txt": "ok" } });
     const second = render(<LubanFileExplorer adapter={plainAdapter} defaultViewMode="details" />);
     await waitFor(() => {

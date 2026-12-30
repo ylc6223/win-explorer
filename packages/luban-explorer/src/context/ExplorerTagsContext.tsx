@@ -13,14 +13,14 @@ import { useExplorerError } from "../errors/ExplorerErrorContext";
 import { asFinderError, describeErrorReason } from "../errors/messages";
 import { type LubanExplorerAdapter, type LubanTagItem, getLubanMeta } from "../types";
 import {
-  isLubanHidden,
+  isHiddenItem,
   useExplorerAdapter,
   useFinderMutationSeq,
   useFinderStore,
   useFinderStoreApi,
 } from "./FinderStoreContext";
 
-export interface LubanTagFilterState {
+interface TagFilterState {
   status: "idle" | "loading" | "loaded" | "error";
   items: FileItem[];
   error?: string;
@@ -32,7 +32,7 @@ export interface ExplorerTagsContextValue {
   activeTagId: string | null;
   setActiveTagId: (tagId: string | null) => void;
   toggleActiveTag: (tagId: string) => void;
-  tagFilterState: LubanTagFilterState;
+  tagFilterState: TagFilterState;
   refreshActiveTag: () => void;
 }
 
@@ -42,45 +42,9 @@ export interface ExplorerTagsProviderProps {
 
 type TagsAdapter = LubanExplorerAdapter["tags"];
 
-const IDLE_TAG_FILTER: LubanTagFilterState = { status: "idle", items: [] };
+const IDLE_TAG_FILTER: TagFilterState = { status: "idle", items: [] };
 
 const ExplorerTagsContext = createContext<ExplorerTagsContextValue | null>(null);
-
-/**
- * 管理当前选中的标签和手动刷新计数。
- * 当你切换到其他目录时，会自动取消当前的标签筛选。
- */
-function useActiveTagState(currentPath: string) {
-  const [activeTagId, setActiveTagIdState] = useState<string | null>(null);
-  const [refreshSeq, setRefreshSeq] = useState(0);
-  const lastPathRef = useRef(currentPath);
-
-  useEffect(() => {
-    if (lastPathRef.current === currentPath) return;
-    lastPathRef.current = currentPath;
-    setActiveTagIdState(null);
-  }, [currentPath]);
-
-  const setActiveTagId = useCallback((tagId: string | null) => {
-    setActiveTagIdState(tagId);
-  }, []);
-
-  const toggleActiveTag = useCallback((tagId: string) => {
-    setActiveTagIdState((prev) => (prev === tagId ? null : tagId));
-  }, []);
-
-  const refreshActiveTag = useCallback(() => {
-    setRefreshSeq((seq) => seq + 1);
-  }, []);
-
-  return {
-    activeTagId,
-    refreshSeq,
-    setActiveTagId,
-    toggleActiveTag,
-    refreshActiveTag,
-  };
-}
 
 /**
  * 加载左侧的标签列表。
@@ -133,10 +97,10 @@ function useRemoteTagFilter(
   activeTagId: string | null,
   refreshSeq: number,
   mutationSeq: number
-): LubanTagFilterState {
+): TagFilterState {
   const storeApi = useFinderStoreApi();
   const reportError = useExplorerError();
-  const [filterState, setFilterState] = useState<LubanTagFilterState>(IDLE_TAG_FILTER);
+  const [filterState, setFilterState] = useState<TagFilterState>(IDLE_TAG_FILTER);
   const listFilesByTag = tagsApi?.listFilesByTag;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refreshSeq（手动刷新）和 mutationSeq（文件写操作）变化时重新拉取筛选结果
@@ -187,39 +151,6 @@ function useRemoteTagFilter(
 }
 
 /**
- * 计算最终的标签筛选结果：
- * 优先使用远端筛选数据；如果适配器没提供远端接口，就直接在当前目录里按标签过滤，
- * 最后根据“显示隐藏文件”开关决定是否过滤掉隐藏项。
- */
-function buildTagFilterState(params: {
-  activeTagId: string | null;
-  hasRemoteFilter: boolean;
-  remoteState: LubanTagFilterState;
-  currentDirItems: readonly FileItem[];
-  showHidden: boolean;
-}): LubanTagFilterState {
-  const { activeTagId, hasRemoteFilter, remoteState, currentDirItems, showHidden } = params;
-  if (!activeTagId) return IDLE_TAG_FILTER;
-
-  const source: LubanTagFilterState = hasRemoteFilter
-    ? remoteState
-    : {
-        status: "loaded",
-        items: currentDirItems.filter((item) =>
-          Boolean(getLubanMeta(item)?.tagIds?.includes(activeTagId))
-        ),
-      };
-
-  if (source.status !== "loaded") return source;
-  if (showHidden) return source;
-
-  return {
-    ...source,
-    items: source.items.filter((item) => !isLubanHidden(item)),
-  };
-}
-
-/**
  * 单独管理左侧的标签列表和标签筛选状态。
  * 把它独立成一个 Provider，是为了在标签数据加载或切换时，避免触发命令栏、导航栏等无关区域重新渲染。
  */
@@ -230,23 +161,44 @@ export function ExplorerTagsProvider({ children }: ExplorerTagsProviderProps) {
   const currentPath = useFinderStore((state) => state.currentPath);
   const currentDirItems = useFinderStore((state) => selectChildren(state, state.currentPath));
 
-  const { activeTagId, refreshSeq, setActiveTagId, toggleActiveTag, refreshActiveTag } =
-    useActiveTagState(currentPath);
+  const [activeTagId, setActiveTagId] = useState<string | null>(null);
+  const [refreshSeq, setRefreshSeq] = useState(0);
+  const lastPathRef = useRef(currentPath);
+
+  // 切换目录时退出标签筛选。
+  useEffect(() => {
+    if (lastPathRef.current === currentPath) return;
+    lastPathRef.current = currentPath;
+    setActiveTagId(null);
+  }, [currentPath]);
+
+  const toggleActiveTag = useCallback((tagId: string) => {
+    setActiveTagId((prev) => (prev === tagId ? null : tagId));
+  }, []);
+
+  const refreshActiveTag = useCallback(() => {
+    setRefreshSeq((seq) => seq + 1);
+  }, []);
 
   const tags = useTagList(tagsApi, mutationSeq);
   const remoteTagFilter = useRemoteTagFilter(tagsApi, activeTagId, refreshSeq, mutationSeq);
 
-  const tagFilterState = useMemo(
-    () =>
-      buildTagFilterState({
-        activeTagId,
-        hasRemoteFilter: Boolean(tagsApi?.listFilesByTag),
-        remoteState: remoteTagFilter,
-        currentDirItems,
-        showHidden,
-      }),
-    [activeTagId, tagsApi?.listFilesByTag, remoteTagFilter, currentDirItems, showHidden]
-  );
+  const tagFilterState = useMemo<TagFilterState>(() => {
+    if (!activeTagId) return IDLE_TAG_FILTER;
+
+    // 优先使用跨目录筛选结果。适配器未提供该接口时，只筛选当前目录。
+    const source: TagFilterState = tagsApi?.listFilesByTag
+      ? remoteTagFilter
+      : {
+          status: "loaded",
+          items: currentDirItems.filter((item) =>
+            getLubanMeta(item)?.tagIds?.includes(activeTagId)
+          ),
+        };
+
+    if (source.status !== "loaded" || showHidden) return source;
+    return { ...source, items: source.items.filter((item) => !isHiddenItem(item)) };
+  }, [activeTagId, tagsApi?.listFilesByTag, remoteTagFilter, currentDirItems, showHidden]);
 
   const value = useMemo<ExplorerTagsContextValue>(
     () => ({
@@ -258,7 +210,7 @@ export function ExplorerTagsProvider({ children }: ExplorerTagsProviderProps) {
       tagFilterState,
       refreshActiveTag,
     }),
-    [tagsApi, tags, activeTagId, setActiveTagId, toggleActiveTag, tagFilterState, refreshActiveTag]
+    [tagsApi, tags, activeTagId, toggleActiveTag, tagFilterState, refreshActiveTag]
   );
 
   return <ExplorerTagsContext.Provider value={value}>{children}</ExplorerTagsContext.Provider>;

@@ -1,6 +1,6 @@
 import { type FileItem, formatDate, formatFileSize } from "@win-explorer/core";
 
-const LUBAN_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+const TIMESTAMP_FORMAT: Intl.DateTimeFormatOptions = {
   year: "numeric",
   month: "2-digit",
   day: "2-digit",
@@ -14,7 +14,7 @@ export function formatTimestamp(ts?: number): string {
   if (ts === undefined) return "";
   return formatDate(ts, {
     locale: "zh-CN",
-    format: LUBAN_DATE_FORMAT,
+    format: TIMESTAMP_FORMAT,
     fallback: "",
   });
 }

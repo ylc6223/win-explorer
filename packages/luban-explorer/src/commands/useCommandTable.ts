@@ -28,7 +28,7 @@ import type {
 export interface CommandTableDeps {
   storeApi: FinderStoreApi;
   configRef: MutableRefObject<FinderConfig>;
-  lubanAdapterRef: MutableRefObject<LubanExplorerAdapter | undefined>;
+  adapterRef: MutableRefObject<LubanExplorerAdapter | undefined>;
   displayedItemsRef: MutableRefObject<readonly FileItem[]>;
   isTagModeRef: MutableRefObject<boolean>;
   clearActiveTag: () => void;
@@ -348,12 +348,12 @@ function createTransferToCommand(runtime: CommandRuntime, mode: "copy" | "move")
   };
 }
 
-/** 通过外部 `lubanAdapter.openWith` 以指定应用打开单个普通文件 */
+/** 通过 `adapter.openWith` 用指定应用打开单个普通文件 */
 function createOpenWithCommand(runtime: CommandRuntime): ExplorerCommand {
-  const { storeApi, lubanAdapterRef, displayedItemsRef, reportError } = runtime;
+  const { storeApi, adapterRef, displayedItemsRef, reportError } = runtime;
   return {
     isEnabled: (state, _config, ctx) => {
-      if (!lubanAdapterRef.current?.openWith) return false;
+      if (!adapterRef.current?.openWith) return false;
       const targets = actionTargets(state, ctx);
       if (targets.length !== 1) return false;
       const path = targets[0];
@@ -362,7 +362,7 @@ function createOpenWithCommand(runtime: CommandRuntime): ExplorerCommand {
       return item?.kind === "file";
     },
     run: async (ctx) => {
-      const openWithApi = lubanAdapterRef.current?.openWith;
+      const openWithApi = adapterRef.current?.openWith;
       if (!openWithApi || !ctx.optionId) return;
       const state = storeApi.getState();
       const targets = actionTargets(state, ctx);
@@ -411,7 +411,7 @@ function createOpenPropertiesCommand(runtime: CommandRuntime): ExplorerCommand {
 export function useCommandTable({
   storeApi,
   configRef,
-  lubanAdapterRef,
+  adapterRef,
   displayedItemsRef,
   isTagModeRef,
   clearActiveTag,
@@ -427,7 +427,7 @@ export function useCommandTable({
     const runtime: CommandRuntime = {
       storeApi,
       getConfig: () => configRef.current,
-      lubanAdapterRef,
+      adapterRef,
       displayedItemsRef,
       isTagModeRef,
       clearActiveTag,
@@ -467,7 +467,7 @@ export function useCommandTable({
     confirmDelete,
     displayedItemsRef,
     isTagModeRef,
-    lubanAdapterRef,
+    adapterRef,
     notify,
     openPropertiesDialog,
     refreshActiveTag,

@@ -23,7 +23,7 @@ import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
 import { InlineRenameInput } from "./InlineRenameInput";
 import { MarqueeOverlay } from "./MarqueeOverlay";
 import { formatDetailsModifiedAt, formatItemSize } from "./formatters";
-import { getLubanItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
+import { getItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
 
 const DEFAULT_SORT_DIRECTION: Record<SortColumn, SortDirection> = {
   name: "ascending",
@@ -156,7 +156,7 @@ const DetailsRow = memo(function DetailsRow({
       className={cn(
         "le:grid le:h-8 le:w-full le:cursor-pointer le:items-center le:border-0 le:border-y le:border-solid le:select-none le:transition-colors le:duration-100",
         isStriped && !selected && "le:bg-luban-panel",
-        getLubanItemSelectionClassName({
+        getItemSelectionClassName({
           selected,
           focused,
           isActive: effectiveActive,

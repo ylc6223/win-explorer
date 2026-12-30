@@ -8,7 +8,7 @@ import { useMarqueeSelection } from "../../hooks/useMarqueeSelection";
 import { useSlowRenameClick } from "../../hooks/useSlowRenameClick";
 import { InlineRenameInput } from "./InlineRenameInput";
 import { MarqueeOverlay } from "./MarqueeOverlay";
-import { getLubanItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
+import { getItemSelectionClassName, handleItemSelectionClick } from "./selectionHelpers";
 
 export interface ListViewProps {
   items: FileItem[];
@@ -91,7 +91,7 @@ const ListRow = memo(function ListRow({
       }
       className={cn(
         "le:flex le:h-[28px] le:w-[254px] le:cursor-pointer le:items-center le:gap-2 le:rounded-luban-6 le:border le:border-solid le:px-2 le:select-none le:transition-colors le:duration-100",
-        getLubanItemSelectionClassName({
+        getItemSelectionClassName({
           selected,
           focused,
           isActive: effectiveActive,

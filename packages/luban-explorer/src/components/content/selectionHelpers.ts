@@ -64,7 +64,7 @@ export function handleItemSelectionClick(
   store.selectSingle(path);
 }
 
-export interface LubanItemSelectionStyleOptions {
+export interface ItemSelectionStyleOptions {
   selected: boolean;
   focused: boolean;
   isActive: boolean;
@@ -77,12 +77,12 @@ export interface LubanItemSelectionStyleOptions {
  * 未选中悬停、激活选中胶囊态、失焦选中态、键盘焦点环。
  * 调用方自带 `le:border`（或 `le:border-0 le:border-y`）与 `le:border-solid`，边框颜色统一由此函数按选中状态互斥返回，避免与 `le:border-transparent` 同优先级冲突。
  */
-export function getLubanItemSelectionClassName({
+export function getItemSelectionClassName({
   selected,
   focused,
   isActive,
   showFocusRing,
-}: LubanItemSelectionStyleOptions): string {
+}: ItemSelectionStyleOptions): string {
   const showKeyboardRing = focused && isActive && showFocusRing;
 
   if (!selected) {

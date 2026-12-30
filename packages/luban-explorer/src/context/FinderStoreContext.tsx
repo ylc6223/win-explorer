@@ -29,7 +29,7 @@ export interface FinderStoreProviderProps {
 }
 
 /** 新建文件和文件夹时的默认名称。 */
-const LUBAN_DEFAULT_NAMES = {
+const DEFAULT_NAMES = {
   file: "新建文本文档.txt",
   directory: "新建文件夹",
 };
@@ -47,7 +47,7 @@ const MutationSeqContext = createContext<number>(0);
  * 判断某个文件或文件夹是否应该被隐藏。
  * 如果数据里明确标记了 `hidden`（true 或 false），就以它为准；否则按文件名规则判断。
  */
-export function isLubanHidden(item: FileItem): boolean {
+export function isHiddenItem(item: FileItem): boolean {
   const hidden = getLubanMeta(item)?.hidden;
   if (typeof hidden === "boolean") return hidden;
   return isHiddenName(item.name);
@@ -98,9 +98,9 @@ export function FinderStoreProvider({
       autoWatch: false,
       disposeAdapter: false,
       nameRules: "windows",
-      defaultNames: LUBAN_DEFAULT_NAMES,
+      defaultNames: DEFAULT_NAMES,
       showHidden: false,
-      isHidden: isLubanHidden,
+      isHidden: isHiddenItem,
       onError: (error, context) => reportErrorRef.current(error, context),
       onOperation: (event) => {
         if (event.result.ok.length > 0) {
