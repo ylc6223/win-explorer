@@ -67,7 +67,12 @@ describe("P0-1 标签模式选区、连选、删除确认与汇总", () => {
       return origDelete(path, opts);
     };
     const { container } = render(
-      <LubanFileExplorer adapter={adapter} lubanAdapter={lubanAdapter} defaultViewMode="details" />
+      <LubanFileExplorer
+        adapter={adapter}
+        lubanAdapter={lubanAdapter}
+        defaultSidebarOpen
+        defaultViewMode="details"
+      />
     );
 
     await waitFor(() => {
@@ -119,6 +124,7 @@ describe("P0-1 标签模式选区、连选、删除确认与汇总", () => {
       <LubanFileExplorer
         adapter={adapter}
         lubanAdapter={lubanAdapter}
+        defaultSidebarOpen
         defaultViewMode="details"
         primaryAction={{ label: "打开工具", onClick: onPrimaryClick }}
       />
@@ -206,6 +212,7 @@ describe("P0-3 内联错误去重与宿主 onError 接管", () => {
       <LubanFileExplorer
         adapter={adapter}
         lubanAdapter={lubanAdapter}
+        defaultSidebarOpen
         defaultViewMode="details"
         onError={onError}
       />

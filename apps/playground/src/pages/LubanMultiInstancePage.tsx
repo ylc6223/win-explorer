@@ -1,4 +1,4 @@
-import { LubanFileExplorer } from "@win-explorer/luban-explorer";
+import { LubanFileExplorer, LubanWindow } from "@win-explorer/luban-explorer";
 import { useMemo } from "react";
 import { createLubanDemoAdapters } from "../data/lubanMockData";
 
@@ -45,14 +45,14 @@ export function LubanMultiInstancePage() {
             background: "#ffffff",
           }}
         >
-          <LubanFileExplorer
-            adapter={leftDemo.adapter}
-            lubanAdapter={leftDemo.lubanAdapter}
-            title="实例 A（详细信息）"
-            layoutMode="window"
-            defaultViewMode="details"
-            defaultSidebarOpen={false}
-          />
+          <LubanWindow title="实例 A（详细信息）">
+            <LubanFileExplorer
+              adapter={leftDemo.adapter}
+              lubanAdapter={leftDemo.lubanAdapter}
+              defaultViewMode="details"
+              defaultSidebarOpen={false}
+            />
+          </LubanWindow>
         </div>
 
         <div
@@ -65,14 +65,14 @@ export function LubanMultiInstancePage() {
             background: "#ffffff",
           }}
         >
-          <LubanFileExplorer
-            adapter={rightDemo.adapter}
-            lubanAdapter={rightDemo.lubanAdapter}
-            title="实例 B（中图标）"
-            layoutMode="window"
-            defaultViewMode="medium-icons"
-            defaultSidebarOpen={false}
-          />
+          <LubanWindow title="实例 B（中图标）">
+            <LubanFileExplorer
+              adapter={rightDemo.adapter}
+              lubanAdapter={rightDemo.lubanAdapter}
+              defaultViewMode="medium-icons"
+              defaultSidebarOpen={false}
+            />
+          </LubanWindow>
         </div>
       </div>
     </div>

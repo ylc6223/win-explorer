@@ -49,7 +49,12 @@ describe("P1-1 命令表收口：导航与刷新统一经命令表执行", () =>
   it("标签模式下按 F5、点导航栏刷新、点操作菜单刷新都会重新请求标签结果", async () => {
     const { adapter, lubanAdapter, listFilesByTag } = createNavigationFixture();
     const { container } = render(
-      <LubanFileExplorer adapter={adapter} lubanAdapter={lubanAdapter} defaultViewMode="details" />
+      <LubanFileExplorer
+        adapter={adapter}
+        lubanAdapter={lubanAdapter}
+        defaultSidebarOpen
+        defaultViewMode="details"
+      />
     );
 
     await waitFor(() => {
@@ -87,7 +92,12 @@ describe("P1-1 命令表收口：导航与刷新统一经命令表执行", () =>
   it("标签模式下点击导航栏后退和上一级会退出标签模式并正常切换目录", async () => {
     const { adapter, lubanAdapter } = createNavigationFixture();
     const { container } = render(
-      <LubanFileExplorer adapter={adapter} lubanAdapter={lubanAdapter} defaultViewMode="details" />
+      <LubanFileExplorer
+        adapter={adapter}
+        lubanAdapter={lubanAdapter}
+        defaultSidebarOpen
+        defaultViewMode="details"
+      />
     );
 
     await waitFor(() => {
@@ -186,6 +196,7 @@ describe("P0-2 通用变更信号 mutationSeq：操作成功后按需刷新扩�
           drives: { list: listDrives },
           tags: { list: listTags, listFilesByTag },
         }}
+        defaultSidebarOpen
         defaultViewMode="details"
       />
     );
@@ -243,6 +254,7 @@ describe("P0-2 通用变更信号 mutationSeq：操作成功后按需刷新扩�
           drives: { list: listDrives },
           tags: { list: listTags, listFilesByTag },
         }}
+        defaultSidebarOpen
         defaultViewMode="details"
         onError={() => false}
       />

@@ -1,6 +1,6 @@
 import { cn } from "@win-explorer/ui/luban";
 import { type KeyboardEvent, useCallback, useRef } from "react";
-import { useFinderStoreApi, useLubanLayout } from "../context";
+import { useFinderStoreApi, useIsInsideLubanWindow, useLubanLayout } from "../context";
 import { useExplorerDialogs } from "../context/ExplorerOperationsContext";
 import { ExplorerToastViewport } from "../context/ExplorerToastContext";
 import { ExplorerActiveContext, useExplorerActive } from "../hooks/useExplorerActive";
@@ -21,37 +21,26 @@ import type { SearchBoxHandle } from "./navigation/SearchBox";
 import { PreviewPane } from "./preview-pane/PreviewPane";
 import { SidebarNav } from "./sidebar/SidebarNav";
 import { StatusBar } from "./status-bar/StatusBar";
-import { TitleBar } from "./title-bar/TitleBar";
 
 export interface LubanExplorerLayoutProps {
-  /** 窗口标题（仅 window 模式显示） */
-  title?: string;
   /** 命令栏主业务按钮扩展位 */
   primaryAction?: LubanPrimaryAction;
-  onWindowMinimize?: () => void;
-  onWindowMaximize?: () => void;
-  onWindowClose?: () => void;
 }
 
 /**
- * LUBAN 文件管理器双模式布局壳：
- * - `window` 模式：展示顶部标题栏，左侧边栏默认展开；
- * - `embedded` 模式：隐藏标题栏，左侧边栏默认收起；
- * - 支持侧栏拖拽调宽（双击复位）、实例级快捷键（Alt+D / Ctrl+L / Ctrl+F）、五种视图、预览面板与状态栏。
+ * LUBAN 文件管理器主体布局：
+ * - 位于 `<LubanWindow />` 内部时自动采用浅灰壳 + 左侧 16px 圆角内容区；
+ * - 独立使用时采用扁平白底内嵌风格；
+ * - 支持侧栏拖拽调宽（双击复位）、实例级快捷键（Alt+D / Ctrl+L / Ctrl+F）、六种视图、预览面板与状态栏。
  */
-export function LubanExplorerLayout({
-  title,
-  primaryAction,
-  onWindowMinimize,
-  onWindowMaximize,
-  onWindowClose,
-}: LubanExplorerLayoutProps) {
+export function LubanExplorerLayout({ primaryAction }: LubanExplorerLayoutProps) {
   const layoutRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const addressBarRef = useRef<AddressBarHandle>(null);
   const searchBoxRef = useRef<SearchBoxHandle>(null);
   const storeApi = useFinderStoreApi();
-  const { layoutMode, sidebarOpen, previewOpen } = useLubanLayout();
+  const isInsideWindow = useIsInsideLubanWindow();
+  const { sidebarOpen, previewOpen } = useLubanLayout();
   const {
     hasOpenDialog,
     deleteDialogItems,
@@ -122,15 +111,6 @@ export function LubanExplorerLayout({
         onKeyDown={handleRootKeyDown}
         className="le:relative le:flex le:h-full le:w-full le:flex-col le:overflow-hidden le:select-none le:bg-luban-panel le:text-luban-primary"
       >
-        {layoutMode === "window" && (
-          <TitleBar
-            title={title}
-            onMinimize={onWindowMinimize}
-            onMaximize={onWindowMaximize}
-            onClose={onWindowClose}
-          />
-        )}
-
         <div className="le:flex le:min-h-0 le:flex-1 le:overflow-hidden">
           {sidebarOpen && (
             <>
@@ -177,7 +157,7 @@ export function LubanExplorerLayout({
             <div
               className={cn(
                 "le:relative le:flex le:min-h-0 le:flex-1 le:overflow-hidden le:bg-luban-content",
-                layoutMode === "window" &&
+                isInsideWindow &&
                   "le:rounded-tl-luban-16 le:rounded-bl-luban-16 le:border le:border-solid le:border-luban-divider"
               )}
             >

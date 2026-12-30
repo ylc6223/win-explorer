@@ -1,4 +1,4 @@
-import { LubanFileExplorer } from "@win-explorer/luban-explorer";
+import { LubanFileExplorer, LubanWindow } from "@win-explorer/luban-explorer";
 import { LubanIcon } from "@win-explorer/ui/luban";
 import { useEffect, useMemo, useState } from "react";
 import { createLubanCompareAdapters } from "./luban-compare/compareMockData";
@@ -79,6 +79,24 @@ export function LubanComparePage() {
   const targetWidth = reference.layoutMode === "embedded" ? embeddedBox.width : reference.width;
   const targetHeight = reference.layoutMode === "embedded" ? embeddedBox.height : reference.height;
 
+  const coreExplorer = (
+    <LubanFileExplorer
+      key={reference.file}
+      adapter={demo.adapter}
+      lubanAdapter={demo.lubanAdapter}
+      initialPath={demo.initialPath}
+      defaultViewMode={reference.viewMode}
+      defaultPreviewOpen={reference.previewOpen}
+      defaultSidebarOpen={reference.layoutMode === "window"}
+      primaryAction={{
+        label: "WebApp Pro",
+        icon: <LubanIcon name="webapp" size={20} />,
+        disabled: demo.primaryActionDisabled,
+        onClick: () => {},
+      }}
+    />
+  );
+
   const explorerNode = (
     <div
       data-slot="luban-compare-canvas"
@@ -89,23 +107,11 @@ export function LubanComparePage() {
         background: "#ffffff",
       }}
     >
-      <LubanFileExplorer
-        key={reference.file}
-        adapter={demo.adapter}
-        lubanAdapter={demo.lubanAdapter}
-        initialPath={demo.initialPath}
-        title="文件管理"
-        layoutMode={reference.layoutMode}
-        defaultViewMode={reference.viewMode}
-        defaultPreviewOpen={reference.previewOpen}
-        defaultSidebarOpen={reference.layoutMode === "window"}
-        primaryAction={{
-          label: "WebApp Pro",
-          icon: <LubanIcon name="webapp" size={20} />,
-          disabled: demo.primaryActionDisabled,
-          onClick: () => {},
-        }}
-      />
+      {reference.layoutMode === "window" ? (
+        <LubanWindow title="文件管理">{coreExplorer}</LubanWindow>
+      ) : (
+        coreExplorer
+      )}
     </div>
   );
 

@@ -10,7 +10,7 @@ import {
   type LubanFileExplorerErrorHandler,
   useReportError,
 } from "../errors/ExplorerErrorContext";
-import type { LubanExplorerAdapter, LubanLayoutMode, LubanViewMode } from "../types";
+import type { LubanExplorerAdapter, LubanViewMode } from "../types";
 import { ExplorerEventsProvider } from "./ExplorerEventsContext";
 import { ExplorerOperationsProvider } from "./ExplorerOperationsContext";
 import { ExplorerToastProvider } from "./ExplorerToastContext";
@@ -21,7 +21,6 @@ export interface FinderProviderProps {
   adapter: FileSystemAdapter;
   lubanAdapter?: LubanExplorerAdapter;
   initialPath?: string;
-  layoutMode?: LubanLayoutMode;
   defaultSidebarOpen?: boolean;
   defaultPreviewOpen?: boolean;
   defaultShowHidden?: boolean;
@@ -72,7 +71,6 @@ export function FinderProvider({
   adapter,
   lubanAdapter,
   initialPath = "/",
-  layoutMode = "window",
   defaultSidebarOpen,
   defaultPreviewOpen = false,
   defaultShowHidden = false,
@@ -97,7 +95,6 @@ export function FinderProvider({
         >
           <ExplorerViewProvider
             lubanAdapter={lubanAdapter}
-            layoutMode={layoutMode}
             defaultSidebarOpen={defaultSidebarOpen}
             defaultPreviewOpen={defaultPreviewOpen}
             viewMode={viewMode}

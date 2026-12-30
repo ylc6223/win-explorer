@@ -1,6 +1,6 @@
 import { cn } from "@win-explorer/ui/luban";
 import { useMemo } from "react";
-import { useFinderStore, useFinderStoreApi, useLubanLayout } from "../../context";
+import { useFinderStore, useFinderStoreApi, useIsInsideLubanWindow } from "../../context";
 import {
   resolveSelectedItems,
   summarizeSelectedItems,
@@ -13,7 +13,7 @@ import { formatSelectionSize } from "../content/formatters";
  */
 export function StatusBar() {
   const storeApi = useFinderStoreApi();
-  const { layoutMode } = useLubanLayout();
+  const isInsideWindow = useIsInsideLubanWindow();
   const { items, isTagMode, isSearchingMode, isLoading } = useDisplayedItems();
   const selectedPaths = useFinderStore((s) => s.selectedPaths);
   const cache = useFinderStore((s) => s.cache);
@@ -43,8 +43,7 @@ export function StatusBar() {
       data-slot="status-bar"
       className={cn(
         "le-text-body le:flex le:h-[var(--luban-size-32)] le:shrink-0 le:items-center le:gap-4 le:bg-luban-panel le:px-4 le:text-luban-secondary",
-        layoutMode === "embedded" &&
-          "le:border-0 le:border-t le:border-solid le:border-luban-divider"
+        !isInsideWindow && "le:border-0 le:border-t le:border-solid le:border-luban-divider"
       )}
     >
       <span className="le:shrink-0 le:tabular-nums">{statusText}</span>

@@ -20,6 +20,7 @@ import {
   useExplorerCommands,
   useFinderStore,
   useFinderStoreApi,
+  useIsInsideLubanWindow,
   useLubanLayout,
 } from "../../context";
 import { resolveSelectedItems } from "../../hooks/useDisplayedItems";
@@ -162,8 +163,8 @@ const CommandSelectionActions = memo(function CommandSelectionActions() {
 export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBarProps) {
   const storeApi = useFinderStoreApi();
   const { getDisplayedItems } = useExplorerCommands();
+  const isInsideWindow = useIsInsideLubanWindow();
   const {
-    layoutMode,
     sidebarOpen,
     toggleSidebar,
     previewOpen,
@@ -190,7 +191,7 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
   const sortDirection = useFinderStore((s) => s.sort.direction);
 
   const canCreateAny = newFolder.enabled || newFile.enabled;
-  const sidebarActiveHighlight = layoutMode === "embedded" && sidebarOpen;
+  const sidebarActiveHighlight = !isInsideWindow && sidebarOpen;
 
   const buildPrimaryActionContext = useCallback(() => {
     const state = storeApi.getState();
@@ -230,7 +231,7 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
       data-slot="command-bar"
       className={cn(
         "le:flex le:h-[var(--luban-size-48)] le:min-w-0 le:shrink-0 le:items-center le:gap-6 le:overflow-hidden le:px-4",
-        layoutMode === "embedded"
+        !isInsideWindow
           ? "le:border-0 le:border-b le:border-solid le:border-luban-divider le:bg-luban-content"
           : "le:bg-luban-panel"
       )}

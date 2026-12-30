@@ -1,4 +1,4 @@
-import { LubanFileExplorer } from "@win-explorer/luban-explorer";
+import { LubanFileExplorer, LubanWindow } from "@win-explorer/luban-explorer";
 import { LubanIcon } from "@win-explorer/ui/luban";
 import { useMemo, useState } from "react";
 import { createLubanDemoAdapters } from "../data/lubanMockData";
@@ -32,7 +32,7 @@ export function LubanExplorerPage() {
           color: "#475569",
         }}
       >
-        <strong>独立窗口模式（layoutMode=&quot;window&quot;）</strong>
+        <strong>独立窗口模式（LubanWindow + LubanFileExplorer）</strong>
         <span>{notice}</span>
       </div>
 
@@ -47,59 +47,61 @@ export function LubanExplorerPage() {
           background: "#ffffff",
         }}
       >
-        <LubanFileExplorer
-          adapter={mainDemo.adapter}
-          lubanAdapter={mainDemo.lubanAdapter}
+        <LubanWindow
           title="文件管理"
-          layoutMode="window"
-          defaultPreviewOpen
-          primaryAction={{
-            label: "WebApp Pro",
-            icon: <LubanIcon name="webapp" size={20} />,
-            items: [
-              {
-                id: "catia",
-                label: "CATIA",
-                onSelect: ({ currentPath, selectedItems }) => {
-                  setNotice(
-                    `使用 CATIA 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
-                  );
+          onMinimize={() => setNotice("触发窗口最小化")}
+          onMaximize={() => setNotice("触发窗口最大化")}
+          onClose={() => setNotice("触发窗口关闭")}
+        >
+          <LubanFileExplorer
+            adapter={mainDemo.adapter}
+            lubanAdapter={mainDemo.lubanAdapter}
+            defaultPreviewOpen
+            primaryAction={{
+              label: "WebApp Pro",
+              icon: <LubanIcon name="webapp" size={20} />,
+              items: [
+                {
+                  id: "catia",
+                  label: "CATIA",
+                  onSelect: ({ currentPath, selectedItems }) => {
+                    setNotice(
+                      `使用 CATIA 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
+                    );
+                  },
                 },
-              },
-              {
-                id: "ansys",
-                label: "ANSYS",
-                onSelect: ({ currentPath, selectedItems }) => {
-                  setNotice(
-                    `使用 ANSYS 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
-                  );
+                {
+                  id: "ansys",
+                  label: "ANSYS",
+                  onSelect: ({ currentPath, selectedItems }) => {
+                    setNotice(
+                      `使用 ANSYS 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
+                    );
+                  },
                 },
-              },
-              {
-                id: "hypermesh",
-                label: "HyperMesh",
-                onSelect: ({ currentPath, selectedItems }) => {
-                  setNotice(
-                    `使用 HyperMesh 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
-                  );
+                {
+                  id: "hypermesh",
+                  label: "HyperMesh",
+                  onSelect: ({ currentPath, selectedItems }) => {
+                    setNotice(
+                      `使用 HyperMesh 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
+                    );
+                  },
                 },
-              },
-              {
-                id: "abaqus",
-                label: "ABAQUS",
-                onSelect: ({ currentPath, selectedItems }) => {
-                  setNotice(
-                    `使用 ABAQUS 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
-                  );
+                {
+                  id: "abaqus",
+                  label: "ABAQUS",
+                  onSelect: ({ currentPath, selectedItems }) => {
+                    setNotice(
+                      `使用 ABAQUS 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
+                    );
+                  },
                 },
-              },
-            ],
-          }}
-          onOpenFile={(item) => setNotice(`打开文件：${item.path}`)}
-          onWindowMinimize={() => setNotice("触发窗口最小化")}
-          onWindowMaximize={() => setNotice("触发窗口最大化")}
-          onWindowClose={() => setNotice("触发窗口关闭")}
-        />
+              ],
+            }}
+            onOpenFile={(item) => setNotice(`打开文件：${item.path}`)}
+          />
+        </LubanWindow>
       </div>
     </div>
   );

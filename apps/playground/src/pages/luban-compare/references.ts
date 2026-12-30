@@ -1,5 +1,7 @@
-import type { LubanLayoutMode, LubanViewMode } from "@win-explorer/luban-explorer";
+import type { LubanViewMode } from "@win-explorer/luban-explorer";
 import metrics from "../../../../../docs/measurements/luban-figma/metrics.json";
+
+export type CompareLayoutMode = "window" | "embedded";
 
 const screenshotUrls = import.meta.glob<string>(
   "../../../../../docs/measurements/luban-figma/screenshots/*.png",
@@ -12,7 +14,7 @@ export interface LubanReferenceScreen {
   nodeId: string;
   title: string;
   scope: string;
-  layoutMode: LubanLayoutMode;
+  layoutMode: CompareLayoutMode;
   viewMode: LubanViewMode;
   previewOpen: boolean;
   width: number;
@@ -30,7 +32,7 @@ export const LUBAN_REFERENCES: LubanReferenceScreen[] = metrics.screens.flatMap(
   return [
     {
       ...screen,
-      layoutMode: screen.layoutMode as LubanLayoutMode,
+      layoutMode: screen.layoutMode as CompareLayoutMode,
       viewMode: screen.viewMode as LubanViewMode,
       stem: screen.file.replace(/\.png$/i, ""),
       url: matchEntry[1],

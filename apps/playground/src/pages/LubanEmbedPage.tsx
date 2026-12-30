@@ -276,7 +276,6 @@ export function LubanEmbedPage() {
             <LubanFileExplorer
               adapter={demo.adapter}
               lubanAdapter={demo.lubanAdapter}
-              layoutMode="embedded"
               defaultViewMode="medium-icons"
               primaryAction={{
                 label: "WebApp Pro",

@@ -12,7 +12,7 @@
 
 ```tsx
 import { MemoryAdapter } from "@win-explorer/core/memory";
-import { LubanFileExplorer } from "@win-explorer/luban-explorer";
+import { LubanFileExplorer, LubanWindow } from "@win-explorer/luban-explorer";
 import "@win-explorer/luban-explorer/styles.css";
 
 const adapter = new MemoryAdapter({
@@ -22,16 +22,18 @@ const adapter = new MemoryAdapter({
   },
 });
 
+// 独立窗口模式：外层包一层 <LubanWindow />，自动切换为浅灰壳 + 左侧圆角内容区并默认展开侧栏
+// 嵌入业务网页：直接渲染 <LubanFileExplorer /> 即可
 export function Demo() {
   return (
     <div style={{ height: 640 }}>
-      <LubanFileExplorer
-        adapter={adapter}
-        initialPath="/"
-        title="文件管理"
-        layoutMode="window"
-        onOpenFile={(item) => console.log("打开文件：", item.path)}
-      />
+      <LubanWindow title="文件管理">
+        <LubanFileExplorer
+          adapter={adapter}
+          initialPath="/"
+          onOpenFile={(item) => console.log("打开文件：", item.path)}
+        />
+      </LubanWindow>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { LubanExplorerAdapter, LubanLayoutMode, LubanViewMode } from "../types";
+import type { LubanExplorerAdapter, LubanViewMode } from "../types";
 import {
   type ExplorerDrivesContextValue,
   ExplorerDrivesProvider,
@@ -21,15 +21,14 @@ import {
   useLubanTags,
 } from "./ExplorerTagsContext";
 import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
+import { useIsInsideLubanWindow } from "./LubanWindowContext";
 
 export type { LubanTagFilterState };
 
 export interface ExplorerViewProviderProps {
   /** LUBAN 扩展能力适配器（可选） */
   lubanAdapter?: LubanExplorerAdapter;
-  /** 布局模式（window / embedded） */
-  layoutMode?: LubanLayoutMode;
-  /** 默认是否展开左侧边栏（不传时 window 为 true，embedded 为 false） */
+  /** 默认是否展开左侧边栏（不传时：位于 `<LubanWindow>` 内为 true，独立使用为 false） */
   defaultSidebarOpen?: boolean;
   /** 默认是否展开右侧预览面板 */
   defaultPreviewOpen?: boolean;
@@ -46,7 +45,6 @@ export interface ExplorerViewProviderProps {
 export interface LubanLayoutContextValue {
   viewMode: LubanViewMode;
   setViewMode: (mode: LubanViewMode) => void;
-  layoutMode: LubanLayoutMode;
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
   toggleSidebar: () => void;
@@ -74,7 +72,6 @@ const ExplorerLayoutContext = createContext<LubanLayoutContextValue | null>(null
  */
 export function ExplorerViewProvider({
   lubanAdapter,
-  layoutMode = "window",
   defaultSidebarOpen,
   defaultPreviewOpen = false,
   viewMode: controlledViewMode,
@@ -83,6 +80,7 @@ export function ExplorerViewProvider({
   children,
 }: ExplorerViewProviderProps) {
   const storeApi = useFinderStoreApi();
+  const isInsideWindow = useIsInsideLubanWindow();
   const showHidden = useFinderStore((s) => s.showHidden);
 
   // 视图模式（受控/非受控）
@@ -109,9 +107,7 @@ export function ExplorerViewProvider({
   );
 
   // 面板开关
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(
-    defaultSidebarOpen ?? layoutMode === "window"
-  );
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(defaultSidebarOpen ?? isInsideWindow);
   const [previewOpen, setPreviewOpen] = useState<boolean>(defaultPreviewOpen);
 
   const toggleSidebar = useCallback(() => {
@@ -139,7 +135,6 @@ export function ExplorerViewProvider({
     () => ({
       viewMode,
       setViewMode,
-      layoutMode,
       sidebarOpen,
       setSidebarOpen,
       toggleSidebar,
@@ -154,7 +149,6 @@ export function ExplorerViewProvider({
     [
       viewMode,
       setViewMode,
-      layoutMode,
       sidebarOpen,
       toggleSidebar,
       previewOpen,

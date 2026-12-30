@@ -13,7 +13,6 @@ export type {
 } from "./adapter";
 export type {
   LubanFileExplorerProps,
-  LubanLayoutMode,
   LubanPrimaryAction,
   LubanPrimaryActionItem,
   LubanViewMode,

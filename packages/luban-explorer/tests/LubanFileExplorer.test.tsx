@@ -34,8 +34,6 @@ describe("LubanFileExplorer 骨架与协议类型", () => {
     const props: LubanFileExplorerProps = {
       adapter,
       lubanAdapter,
-      title: "文件管理",
-      layoutMode: "embedded",
       defaultViewMode: "details",
     };
 

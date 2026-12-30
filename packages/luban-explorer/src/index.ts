@@ -1,4 +1,5 @@
 export { LubanFileExplorer } from "./LubanFileExplorer";
+export { LubanWindow, type LubanWindowProps } from "./LubanWindow";
 export { getLubanMeta } from "./types";
 export type {
   LubanAclEntry,
@@ -8,7 +9,6 @@ export type {
   LubanFileExplorerErrorHandler,
   LubanFileExplorerProps,
   LubanFileMeta,
-  LubanLayoutMode,
   LubanOpenWithOption,
   LubanPreviewDetailItem,
   LubanPrimaryAction,
