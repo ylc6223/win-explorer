@@ -10,7 +10,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:e2e": "node --test --test-concurrency=1 e2e/m2-selection.mjs e2e/m3-operations.mjs e2e/m4-navigation.mjs",
+    "test:e2e": "node --test --test-concurrency=1 e2e/m2-selection.mjs e2e/m3-operations.mjs e2e/m4-navigation.mjs e2e/luban-interactions.mjs",
     "perf:explorer": "node scripts/perf/explorer.mjs",
     "test:visual:explorer": "node --experimental-strip-types scripts/measure/visual-regression.mts",
     "visual:audit": "node --experimental-strip-types scripts/measure/visual-audit.mts",
