@@ -74,14 +74,6 @@ export function getTransferDestinationError(
   return null;
 }
 
-function isDescendantOrSelf(path: string, target: string | null): boolean {
-  if (!target) return false;
-  const a = normalizePath(path);
-  const b = normalizePath(target);
-  if (a === b) return true;
-  return b.startsWith(a === "/" ? "/" : `${a}/`);
-}
-
 /** 收集目标路径的全部祖先目录（不含 "/" 自身），用于自动展开到目标路径 */
 function collectAncestorPaths(path: string): string[] {
   const normalized = normalizePath(path);
@@ -295,8 +287,6 @@ function TreeBranch({
     );
   }
 
-  const branchHasSelected = isCreatingHere || isDescendantOrSelf(normalizedParent, selectedPath);
-
   return (
     <ul
       role={depth === 0 ? "tree" : "group"}
@@ -305,26 +295,6 @@ function TreeBranch({
     >
       {isCreatingHere && (
         <li role="treeitem" aria-selected="true" className="le:relative">
-          {depth > 0 && (
-            <>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "le:pointer-events-none le:absolute le:top-0 le:bottom-0 le:w-px",
-                  branchHasSelected ? "le:bg-luban-accent" : "le:bg-luban-divider"
-                )}
-                style={{ left: (depth - 1) * 24 + 16 }}
-              />
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "le:pointer-events-none le:absolute le:top-4 le:h-px le:w-3",
-                  branchHasSelected ? "le:bg-luban-accent" : "le:bg-luban-divider"
-                )}
-                style={{ left: (depth - 1) * 24 + 16 }}
-              />
-            </>
-          )}
           <div
             data-slot="transfer-tree-new-folder-row"
             className="le:flex le:h-8 le:items-center le:gap-2 le:rounded-luban-6 le:bg-luban-selected le:pr-2 le:text-[12px] le:leading-4"
@@ -357,27 +327,6 @@ function TreeBranch({
             aria-selected={isSelected || isRenaming}
             className="le:relative"
           >
-            {depth > 0 && (
-              <>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "le:pointer-events-none le:absolute le:top-0 le:bottom-0 le:w-px",
-                    branchHasSelected ? "le:bg-luban-accent" : "le:bg-luban-divider"
-                  )}
-                  style={{ left: (depth - 1) * 24 + 16 }}
-                />
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "le:pointer-events-none le:absolute le:top-4 le:h-px le:w-3",
-                    branchHasSelected ? "le:bg-luban-accent" : "le:bg-luban-divider"
-                  )}
-                  style={{ left: (depth - 1) * 24 + 16 }}
-                />
-              </>
-            )}
-
             <div
               data-slot="transfer-tree-row"
               data-path={item.path}
