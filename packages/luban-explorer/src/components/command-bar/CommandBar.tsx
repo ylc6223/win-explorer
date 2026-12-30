@@ -251,16 +251,12 @@ export const CommandBar = memo(function CommandBar({ renderCommandBarActions }: 
       >
         {sidebarOpen ? (
           <>
-            <LubanIcon
-              name="sidebar-left-active"
-              size={20}
-              className="le:in-[[data-slot=luban-window]]:hidden"
-            />
-            <LubanIcon
-              name="sidebar-left"
-              size={20}
-              className="le:hidden le:in-[[data-slot=luban-window]]:inline-flex"
-            />
+            <span className="le:inline-flex le:in-[[data-slot=luban-window]]:hidden">
+              <LubanIcon name="sidebar-left-active" size={20} />
+            </span>
+            <span className="le:hidden le:in-[[data-slot=luban-window]]:inline-flex">
+              <LubanIcon name="sidebar-left" size={20} />
+            </span>
           </>
         ) : (
           <LubanIcon name="sidebar-left" size={20} />
