@@ -1,6 +1,6 @@
-# LUBAN 分支架构审查问题清单（待核对）
+# LUBAN 分支架构审查：问题清单、重构路线图与 AI 开发规范草案（待核对）
 
-这份文档记录了一次针对 `feat/luban-explorer` 分支的只读架构审查。它只列出审查时发现的疑似问题，**每一条都还需要你逐项核对**：有些可能是审查方和设计意图没对齐造成的误判，核对后在“核对结论”一栏填写即可。本文属于一次性评审归档，不作为进度表勾选。
+这份文档记录了一次针对 `feat/luban-explorer` 分支的只读架构审查，包含三部分：疑似问题清单（第二～五节）、渐进式重构路线图（第六节）和后续 AI 开发规范草案（第七节）。**每一条都还需要逐项核对**，有些可能是审查方和设计意图没对齐造成的误判。核对方式见[第八节](#八核对方式与多方审查记录)，支持多位审查者（例如人工和 Gemini）分别填写结论。本文属于一次性评审归档，不作为进度表勾选。
 
 > 审查基于提交 `d1f8624`（`feat/luban-explorer`，比 `origin/master` 多 26 个提交）。审查只阅读代码与文档，没有安装依赖，也没有运行测试，所以下面的结论都是根据代码推导出来的，没有运行验证。
 
@@ -287,8 +287,160 @@ P2 的打标（`tags.assign`）、只读与隐藏属性（`permissions.updateAtt
 
 ---
 
-## 六、核对后的处理方式
+## 六、渐进式重构路线图（草案，待核对）
 
-1. 核对时在第二节总览表的“核对结论”一栏填写：**确认问题** / **设计如此** / **需补充信息**。
-2. 结论为“设计如此”的条目，建议把原因补到 [LUBAN-EXPLORER-SPEC.md](../specs/LUBAN-EXPLORER-SPEC.md)，避免以后被重复误判。
-3. 确认的问题，按里程碑流程放进 `docs/plans/` 当前里程碑的批次里推进；本文只作归档，不在这里勾选进度。
+路线图把上面的问题拆成 5 个可以单独交给 AI 执行、单独验收的阶段。它有两个前提：
+
+- **遵守第一节的两条设计前提**：不合并两个文件管理器包的代码，也不往 core 里加标签。所有改动都在 `packages/luban-explorer`、`packages/ui/src/components/luban/`、`scripts/` 和 `e2e/` 中完成，`packages/core` 与 `packages/file-explorer` 保持不变。
+- **阶段跟着问题走**：每个阶段都标明对应哪几条问题。某条问题核对后被判为“设计如此”，对应阶段里的相关部分就删掉；一个阶段的问题全部被否决，这个阶段就整个取消。
+
+> **注意**：这份路线图写于第一节两条前提确认之前，之后已按前提修订：删掉了“把复制的文件合并到共享包”的阶段。如果核对时发现其他地方仍和前提冲突，以前提为准。
+
+每个阶段完成后，都要通过 `pnpm build && pnpm typecheck && pnpm test && pnpm check:treeshake && pnpm exec biome check packages apps`。
+
+### 阶段总览
+
+| 阶段 | 对应问题 | 目标 | 建议时机 | 审查结论 |
+| :--- | :--- | :--- | :--- | :--- |
+| 阶段 1 | P0-1、P0-3 | 标签模式下的全选和连选改为作用在屏幕上的条目；错误提示不重复，宿主能接管 | 立即 | 待核对 |
+| 阶段 2 | P0-2、P1-1 | 用一处统一的数据决定“当前显示哪些条目”；操作后自动刷新标签数据 | 阶段 1 之后 | 待核对 |
+| 阶段 3 | P1-2、P1-3 | 拆分 `ExplorerViewContext`；统一读取和写入元数据的方式 | P2 第二批开工前 | 待核对 |
+| 阶段 4 | P1-4、P1-5 | 补齐 LUBAN 的打包体积检查和端到端测试 | 可以和 P2 开发同时进行 | 待核对 |
+| 阶段 5 | P2-1 ～ P2-6 | 顺手清理 | 随时，可以拆开做 | 待核对 |
+
+### 阶段 1：修复标签模式选区与错误提示（P0-1、P0-3）
+
+**目标**
+
+- 标签模式下，Ctrl+A 和 Shift 连选都作用在屏幕上显示的条目上。
+- LUBAN 的错误提示不再重复出现，宿主可以通过 `onError` 接管。
+
+**改动范围**（只改 `packages/luban-explorer`）
+
+- `commands/useCommandTable.ts`：标签模式下的 `selectAll` 改为调用 core 的 `setSelection`，传入屏幕上显示的全部条目路径，`isEnabled` 也按显示的条目数判断。
+- `components/content/selectionHelpers.ts`：`handleItemSelectionClick` 增加一个可选参数，传入显示顺序，Shift 连选按这个顺序计算范围。做法和 `ColumnsView.tsx` 里的 `handleColumnItemClick` 一样。
+- `errors/ExplorerErrorContext.tsx`：增加一个“已在界面内显示的操作”名单（至少包含 `list`、`rename`），名单里的操作不再弹出轻提示。
+- `types/explorer.ts`、`LubanFileExplorer.tsx`、`context/FinderProvider.tsx`：增加 `onError`，并一路传给 `ExplorerErrorProvider`。
+
+**验收标准**
+
+- 满足 [P0-1](#p0-1-标签模式下全选连选作用在当前目录而不是屏幕上显示的条目) 列出的 4 条验收标准。
+- 新增测试：目录加载失败时不弹轻提示，只在内容区显示“重试”；改名失败只在输入框下方提示一次。
+- 新增测试：宿主的 `onError` 返回 `false` 时，内置提示不出现。
+- 现有的 LUBAN 测试全部通过。
+
+### 阶段 2：统一“当前显示的条目”，操作后自动刷新（P0-2、P1-1）
+
+**目标**
+
+- 列表、状态栏、预览面板、键盘导航和选区都从同一个地方读取“当前显示哪些条目”。
+- 刷新、上一级、后退、前进都经过命令表，组件里不再各自判断是否在标签模式。
+- 文件操作完成后，标签结果和侧栏的标签计数自动更新。
+
+**改动范围**（只改 `packages/luban-explorer`）
+
+- 新增一个 Hook（例如 `hooks/useDisplayedItems.ts`），把“目录 / 搜索 / 标签筛选”三种来源合成一份列表。`ExplorerContent`、`StatusBar`、`PreviewPane`、`ColumnsView` 第一列和 `useExplorerKeyboard` 都改用这个 Hook。
+- `commands/useCommandTable.ts`：`refresh`、`up`、`back`、`forward` 改成能识别标签模式的命令。`NavigationBar`、`CommandBar`、`ExplorerContextMenu`、`ExplorerContent` 改成只调用命令。
+- `hooks/useExplorerKeyboard.ts`：在 `SHORTCUT_COMMANDS` 里加上刷新。
+- `context/FinderStoreContext.tsx`：接上 core 现有的 `onOperation` 回调，每次操作完成后让一个版本号加一。标签结果和标签列表都依赖这个版本号重新请求。
+
+**验收标准**
+
+- 在 `src/components` 中搜索 `activeTagId`，只剩侧栏高亮、地址栏标签面包屑这类只负责显示的用法。
+- 在 `src/components` 中搜索 `storeApi.getState().refresh|goBack|goForward`，结果为空。地址栏输入跳转、双击进入目录调用 `navigate` 属于例外，要写进 `commands/README.md` 的例外清单。
+- 新增测试：标签模式下删除一个条目后，它从列表中消失，侧栏计数随之更新。
+- 新增测试：标签模式下按 F5，标签结果会重新请求。
+
+### 阶段 3：拆分视图上下文，统一元数据读写（P1-2、P1-3）
+
+**目标**
+
+- `ExplorerViewContext` 按内容拆成几个 Provider，标签请求进入加载状态时，不会让无关的组件重新渲染。
+- 读取 `FileItem.meta` 都经过同一个函数；P2 写入元数据之前，先定下统一的刷新方式。
+
+**改动范围**（只改 `packages/luban-explorer`）
+
+- 把 `context/ExplorerViewContext.tsx` 拆成三部分：视图与面板开关、磁盘、标签。原来的 `useLubanView` 暂时保留，改成组合这几个新 Hook，组件之后再逐个迁移。
+- 在 `types/meta.ts` 中新增 `getLubanMeta(item)`，替换代码中所有 `meta as LubanFileMeta`。
+- 在 `LUBAN-EXPLORER-SPEC.md` 中写明 P2 写入元数据的流程：调用扩展适配器 → 对受影响的目录调用 core 的 `invalidate` → 让阶段 2 的版本号加一。
+
+**验收标准**
+
+- 在 `packages/` 中搜索 `meta as LubanFileMeta`，结果为空（Playground 的模拟数据可以除外）。
+- 新增测试，或用渲染计数验证：标签请求从加载中变为加载完成时，`CommandBar` 不会重新渲染。
+- 现有测试全部通过，对外导出的内容不变。
+
+> **需要单独确认**：如果以后必须只更新列表中的某一个条目，而不刷新整个目录，就要给 core 增加一个与业务无关的条目更新方法。这件事要按 [CORE-UPSTREAM-DIFF.md](../specs/CORE-UPSTREAM-DIFF.md) 的流程另外评估，不放在这个阶段里做。
+
+### 阶段 4：补齐 LUBAN 的自动化检查（P1-4、P1-5）
+
+**目标**
+
+- `@win-explorer/ui/luban` 和 Win11 入口一样有打包体积检查。
+- LUBAN 的主要交互在真实浏览器里有端到端测试，并在 CI 中运行。
+
+**改动范围**
+
+- `scripts/check-ui-treeshake.mjs`：增加“只引入 `@win-explorer/ui/luban`”的场景，以及 LUBAN 封装层允许组合的基础组件白名单。
+- `AGENTS.md`：补一条和 Win11 对称的规则：LUBAN 封装层组合新的基础组件时，要同时登记 `styles/luban/theme.css` 的 `@source` 和上面的白名单。
+- 新增 `e2e/luban-*.mjs`，先覆盖三条主要流程：框选、分栏视图横向自动滚动、标签模式全选。然后把它加入根目录 `package.json` 的 `test:e2e`。
+
+**验收标准**
+
+- 故意在 `packages/ui/src/components/luban/` 中引入白名单之外的依赖时，`pnpm check:treeshake` 会失败。
+- CI 的 `e2e` 任务会运行 LUBAN 用例，并且全部通过。
+
+### 阶段 5：顺手清理（P2-1 ～ P2-6）
+
+这些都是低风险的小改动，可以合并到其他阶段一起做，也可以单独提交。每条的具体做法见[第五节](#五p2低风险的顺手清理)。
+
+**验收标准**：每条清理改动都不改变现有测试结果；P2-6 完成后，`src/components` 中的 `biome-ignore lint/a11y/useKeyWithClickEvents` 数量明显减少。
+
+---
+
+## 七、后续 AI 开发规范草案（待核对）
+
+下面这些规则是根据本次审查中反复出现的问题整理的，核对通过后可以写入 `AGENTS.md`，用来约束之后所有 AI 生成的代码。每条规则都标明了它来自哪条问题。如果来源问题被判为“设计如此”，对应的规则也应该删掉或修改。
+
+> **注意**：这份草案已按第一节的两条前提修订，删掉了原稿中“禁止跨包复制逻辑代码”这一条，因为两个包本来就是刻意各自维护的。
+
+| 编号 | 规则 | 来源问题 | 审查结论 |
+| :--- | :--- | :--- | :--- |
+| R1 | **组件里不能直接调用 store 的导航和写操作**：`packages/luban-explorer/src/components/**` 中不得出现 `storeApi.getState()` 后面紧跟 `refresh`、`goBack`、`goForward`、`deleteItems`、`paste`、`rename`、`move`、`copy`、`createFile`、`createDirectory` 的写法，一律改成 `useExplorerCommand(name).run(ctx)`。确实需要例外的（如地址栏输入跳转），必须写进 `commands/README.md` 的例外清单。 | P1-1 | 待核对 |
+| R2 | **“当前显示哪些条目”只能有一个来源**：列表视图、状态栏、预览面板、键盘导航、全选和连选都从同一个 Hook 读取。以后新增任何筛选模式（标签、搜索、收藏等），只能扩展这个 Hook，不能在组件里再写 `if (某某模式)`。 | P0-1、P1-1 | 待核对 |
+| R3 | **扩展层的条目要单独处理选区**：显示的条目不在 core 的当前目录中时（例如扩展接口返回的结果），全选和连选必须按屏幕上的显示顺序计算。对这些条目执行写入操作前，要有测试证明操作的目标就是屏幕上选中的条目。 | P0-1 | 待核对 |
+| R4 | **错误只有一个出口**：所有异步操作的失败都要经过 `reportError(error, { operation, ... })`，不允许写 `.catch(() => {})` 或 `.catch(() => setX([]))` 这样把错误直接丢掉的代码。新增 `operation` 时，要同时在 `errors/messages.ts` 中补上文案，并决定它是否属于“已在界面内显示、不再弹提示”的操作。 | P0-3、P2-1 | 待核对 |
+| R5 | **写入扩展数据后必须触发刷新**：调用 `lubanAdapter` 的任何写入接口（`tags.assign/create/update/remove`、`permissions.*` 等）成功后，都要通过统一的版本号或 core 的 `invalidate` 刷新相关数据，不能在组件里另外保存一份临时覆盖的数据。 | P0-2、P1-3 | 待核对 |
+| R6 | **读取扩展元数据要经过有类型的函数**：读取 `FileItem.meta` 只能通过 `getLubanMeta()` 这类函数，业务代码里不写 `item.meta as 某类型`。 | P1-3 | 待核对 |
+| R7 | **一个 Context 只管一类内容**：视图与面板、磁盘、标签、传输等分别放在不同的 Context 中，单个 Context 对外提供的字段不超过 10 个。单个组件或 Hook 超过 400 行时，先拆分，再继续加功能。 | P1-2 | 待核对 |
+| R8 | **还没实现的协议不对外导出**：`types/` 中不属于当前里程碑的协议（目前是 P3 的 `transfers`、`archive`、`share`），不从包入口导出，或者标注 `@experimental`。修改已经导出的类型，要写进当前里程碑的验收文档。 | P2-4 | 待核对 |
+| R9 | **两套风格的 UI 检查保持对称**：在 `packages/ui/src/components/win11/` 或 `components/luban/` 中组合新的基础组件时，都要同时登记对应风格 `theme.css` 的 `@source` 和 `check-ui-treeshake.mjs` 中对应风格的白名单。 | P1-4 | 待核对 |
+| R10 | **新增交互功能要有真实浏览器测试**：LUBAN 新增的交互功能，至少要有一条 `e2e/luban-*.mjs` 用例在真实浏览器中覆盖主要流程。依赖尺寸、滚动、焦点的行为，不能只靠 jsdom 单元测试验证。 | P1-5 | 待核对 |
+
+---
+
+## 八、核对方式与多方审查记录
+
+### 1. 如何填写结论
+
+在第二节的问题总览、第六节的阶段总览和第七节的规则表中，“核对结论”或“审查结论”一栏统一填写以下三种之一：
+
+- **确认问题**（规则表中写“采纳”）：认同这条问题或规则，按路线图推进。
+- **设计如此**（规则表中写“不采纳”）：这是有意的设计，并在备注中写明原因。
+- **需补充信息**：还判断不了，写明需要补充什么，例如“需要在浏览器中复现”。
+
+### 2. 多位审查者分别记录
+
+如果有多位审查者（例如人工和 Gemini），请不要直接覆盖别人的结论，统一追加到下面的表格中，每条一行，写明审查者。所有审查者都给出结论后，再把最终结论填回对应的表格。
+
+| 条目编号 | 审查者 | 结论 | 理由或补充说明 |
+| :--- | :--- | :--- | :--- |
+| P0-1 | 需求方 | 确认问题 | 标签视图需要支持全选和批量删除 |
+
+> **提示**：交给其他 AI 审查时，建议明确要求它：先读第一节的两条设计前提；每条结论都要给出具体的文件路径和代码依据；只追加记录，不修改已有的结论。
+
+### 3. 核对之后怎么推进
+
+1. 结论为“设计如此”的条目，把原因补进 [LUBAN-EXPLORER-SPEC.md](../specs/LUBAN-EXPLORER-SPEC.md)，避免以后再被误判。
+2. 确认的问题按第六节的阶段，放进 `docs/plans/` 中当前里程碑的批次里推进；本文只作归档，不在这里勾选进度。
+3. 采纳的规则写入 `AGENTS.md`，没采纳的规则在第七节的表格里注明原因。
