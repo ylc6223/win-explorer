@@ -26,8 +26,6 @@ export interface LubanTagFilterState {
   error?: string;
 }
 
-const IDLE_TAG_FILTER: LubanTagFilterState = { status: "idle", items: [] };
-
 export interface ExplorerTagsContextValue {
   hasTags: boolean;
   tags: LubanTagItem[];
@@ -38,15 +36,56 @@ export interface ExplorerTagsContextValue {
   refreshActiveTag: () => void;
 }
 
-const ExplorerTagsContext = createContext<ExplorerTagsContextValue | null>(null);
-
 export interface ExplorerTagsProviderProps {
   children: ReactNode;
 }
 
 type TagsAdapter = LubanExplorerAdapter["tags"];
 
-/** 加载左侧标签列表；仅在接入 `adapter.tags` 时请求，并在文件变更后自动刷新。 */
+const IDLE_TAG_FILTER: LubanTagFilterState = { status: "idle", items: [] };
+
+const ExplorerTagsContext = createContext<ExplorerTagsContextValue | null>(null);
+
+/**
+ * 管理当前选中的标签和手动刷新计数。
+ * 当你切换到其他目录时，会自动取消当前的标签筛选。
+ */
+function useActiveTagState(currentPath: string) {
+  const [activeTagId, setActiveTagIdState] = useState<string | null>(null);
+  const [refreshSeq, setRefreshSeq] = useState(0);
+  const lastPathRef = useRef(currentPath);
+
+  useEffect(() => {
+    if (lastPathRef.current === currentPath) return;
+    lastPathRef.current = currentPath;
+    setActiveTagIdState(null);
+  }, [currentPath]);
+
+  const setActiveTagId = useCallback((tagId: string | null) => {
+    setActiveTagIdState(tagId);
+  }, []);
+
+  const toggleActiveTag = useCallback((tagId: string) => {
+    setActiveTagIdState((prev) => (prev === tagId ? null : tagId));
+  }, []);
+
+  const refreshActiveTag = useCallback(() => {
+    setRefreshSeq((seq) => seq + 1);
+  }, []);
+
+  return {
+    activeTagId,
+    refreshSeq,
+    setActiveTagId,
+    toggleActiveTag,
+    refreshActiveTag,
+  };
+}
+
+/**
+ * 加载左侧的标签列表。
+ * 只有在接入了 `adapter.tags` 时才会发起请求，每当文件发生变化时会自动重新拉取。
+ */
 function useTagList(tagsApi: TagsAdapter, mutationSeq: number): LubanTagItem[] {
   const storeApi = useFinderStoreApi();
   const reportError = useExplorerError();
@@ -58,6 +97,7 @@ function useTagList(tagsApi: TagsAdapter, mutationSeq: number): LubanTagItem[] {
       setTags([]);
       return;
     }
+
     let cancelled = false;
     const api = tagsApi;
 
@@ -85,7 +125,9 @@ function useTagList(tagsApi: TagsAdapter, mutationSeq: number): LubanTagItem[] {
   return tags;
 }
 
-/** 通过 `adapter.tags.listFilesByTag` 异步拉取指定标签下的跨目录文件列表。 */
+/**
+ * 通过 `adapter.tags.listFilesByTag` 从远端拉取指定标签下的跨目录文件列表。
+ */
 function useRemoteTagFilter(
   tagsApi: TagsAdapter,
   activeTagId: string | null,
@@ -103,10 +145,12 @@ function useRemoteTagFilter(
       setFilterState(IDLE_TAG_FILTER);
       return;
     }
+
     const controller = new AbortController();
     const api = tagsApi;
     const fetchByTag = listFilesByTag;
     const tagId = activeTagId;
+
     setFilterState({ status: "loading", items: [] });
 
     async function loadTaggedFiles() {
@@ -119,8 +163,10 @@ function useRemoteTagFilter(
         }
       } catch (error) {
         if (controller.signal.aborted) return;
+
         const finderError = asFinderError(error);
         if (finderError.code === "aborted") return;
+
         const reason = describeErrorReason(finderError, "tagFilter");
         setFilterState({ status: "error", items: [], error: reason });
         reportError(finderError, {
@@ -140,7 +186,11 @@ function useRemoteTagFilter(
   return filterState;
 }
 
-/** 合并远端标签结果或当前目录回退结果，并按隐藏文件开关过滤。 */
+/**
+ * 计算最终的标签筛选结果：
+ * 优先使用远端筛选数据；如果适配器没提供远端接口，就直接在当前目录里按标签过滤，
+ * 最后根据“显示隐藏文件”开关决定是否过滤掉隐藏项。
+ */
 function buildTagFilterState(params: {
   activeTagId: string | null;
   hasRemoteFilter: boolean;
@@ -161,44 +211,27 @@ function buildTagFilterState(params: {
       };
 
   if (source.status !== "loaded") return source;
-  const items = showHidden ? source.items : source.items.filter((item) => !isLubanHidden(item));
-  return { ...source, items };
+  if (showHidden) return source;
+
+  return {
+    ...source,
+    items: source.items.filter((item) => !isLubanHidden(item)),
+  };
 }
 
 /**
- * 独立管理左侧“标签”可选扩展与按标签筛选状态。
- * 拆分后，标签加载中/加载完成不会牵动命令栏、导航栏等无关组件重新渲染。
+ * 单独管理左侧的标签列表和标签筛选状态。
+ * 把它独立成一个 Provider，是为了在标签数据加载或切换时，避免触发命令栏、导航栏等无关区域重新渲染。
  */
 export function ExplorerTagsProvider({ children }: ExplorerTagsProviderProps) {
   const { tags: tagsApi } = useExplorerAdapter();
   const mutationSeq = useFinderMutationSeq();
-  const showHidden = useFinderStore((s) => s.showHidden);
-  const currentPath = useFinderStore((s) => s.currentPath);
-  const currentDirItems = useFinderStore((s) => selectChildren(s, s.currentPath));
+  const showHidden = useFinderStore((state) => state.showHidden);
+  const currentPath = useFinderStore((state) => state.currentPath);
+  const currentDirItems = useFinderStore((state) => selectChildren(state, state.currentPath));
 
-  const [activeTagId, setActiveTagIdState] = useState<string | null>(null);
-  const [refreshSeq, setRefreshSeq] = useState(0);
-  const lastPathRef = useRef(currentPath);
-
-  // 当前目录发生变化时自动退出标签筛选
-  useEffect(() => {
-    if (lastPathRef.current !== currentPath) {
-      lastPathRef.current = currentPath;
-      setActiveTagIdState(null);
-    }
-  }, [currentPath]);
-
-  const setActiveTagId = useCallback((tagId: string | null) => {
-    setActiveTagIdState(tagId);
-  }, []);
-
-  const toggleActiveTag = useCallback((tagId: string) => {
-    setActiveTagIdState((prev) => (prev === tagId ? null : tagId));
-  }, []);
-
-  const refreshActiveTag = useCallback(() => {
-    setRefreshSeq((seq) => seq + 1);
-  }, []);
+  const { activeTagId, refreshSeq, setActiveTagId, toggleActiveTag, refreshActiveTag } =
+    useActiveTagState(currentPath);
 
   const tags = useTagList(tagsApi, mutationSeq);
   const remoteTagFilter = useRemoteTagFilter(tagsApi, activeTagId, refreshSeq, mutationSeq);
@@ -231,11 +264,14 @@ export function ExplorerTagsProvider({ children }: ExplorerTagsProviderProps) {
   return <ExplorerTagsContext.Provider value={value}>{children}</ExplorerTagsContext.Provider>;
 }
 
-/** 订阅标签列表与当前标签筛选状态（与视图布局隔离） */
+/**
+ * 读取标签列表和当前的标签筛选状态。
+ * 它与视图布局状态相互独立，适合只需要标签数据的组件使用。
+ */
 export function useExplorerTags(): ExplorerTagsContextValue {
-  const ctx = useContext(ExplorerTagsContext);
-  if (!ctx) {
+  const tagsContext = useContext(ExplorerTagsContext);
+  if (!tagsContext) {
     throw new Error("useExplorerTags 必须在 <FinderProvider> 内使用");
   }
-  return ctx;
+  return tagsContext;
 }
