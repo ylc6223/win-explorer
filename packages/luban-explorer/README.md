@@ -65,7 +65,7 @@ export function Demo() {
 | 目录 / 文件 | 职责说明 | 详细说明 |
 | :--- | :--- | :--- |
 | `src/index.ts` | 包主入口，导出 `LubanFileExplorer`、`LubanWindow`、`createLubanAdapter`、`getLubanMeta` 及对外协议类型 | — |
-| `src/LubanFileExplorer.tsx` | 根组件，建立 `.le-root` 作用域与 Portal 容器，组装 `FinderProvider` 和 `LubanExplorerLayout` | — |
+| `src/LubanFileExplorer.tsx` | 根组件，建立 `.le-root` 作用域与 Portal 容器，组装 `FinderProvider` 和 `ExplorerLayout` | — |
 | `src/context/` | 实例级上下文层，按变化频率拆分核心数据、布局、扩展能力、事件、提示与命令弹窗 | [context/README.md](src/context/README.md) |
 | `src/commands/` | 统一命令表，集中管理命令栏、右键菜单与快捷键共用的可用性判断和执行流程 | [commands/README.md](src/commands/README.md) |
 | `src/hooks/` | 跨区域复用的交互 Hook（显示条目合并、焦点活跃态、键盘导航、框选、侧栏调宽、慢点重命名） | [hooks/README.md](src/hooks/README.md) |

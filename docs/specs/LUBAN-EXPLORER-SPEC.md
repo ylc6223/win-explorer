@@ -91,7 +91,7 @@ packages/luban-explorer/             # 第 3 层：LUBAN 文件管理器（对�
     ├── context/                     # 从 file-explorer 拷贝并按需调整的上下文（按实例隔离）
     ├── hooks/                       # 从 file-explorer 拷贝并按需调整的交互 Hook
     └── components/
-        ├── LubanExplorerLayout.tsx
+        ├── ExplorerLayout.tsx
         ├── title-bar/               # 独立窗口标题栏（内嵌模式隐藏）
         ├── sidebar/                 # 磁盘空间卡片、彩色标签栏与折叠控制
         ├── navigation/              # 前进/后退/上一级/刷新、分段面包屑路径栏、搜索框

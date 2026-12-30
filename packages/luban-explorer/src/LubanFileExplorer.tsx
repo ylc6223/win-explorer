@@ -1,6 +1,6 @@
 import { LubanPortalProvider, cn } from "@win-explorer/ui/luban";
 import { useState } from "react";
-import { LubanExplorerLayout } from "./components/LubanExplorerLayout";
+import { ExplorerLayout } from "./components/ExplorerLayout";
 import { FinderProvider } from "./context";
 import type { LubanFileExplorerProps } from "./types";
 
@@ -47,7 +47,7 @@ export function LubanFileExplorer({
           onNavigate={onNavigate}
           onError={onError}
         >
-          <LubanExplorerLayout renderCommandBarActions={renderCommandBarActions} />
+          <ExplorerLayout renderCommandBarActions={renderCommandBarActions} />
         </FinderProvider>
       </LubanPortalProvider>
     </div>
