@@ -284,7 +284,7 @@ function ExplorerContextMenuBody({
             >
               复制到/移动到...
             </LubanContextMenuSubTrigger>
-            <LubanContextMenuSubContent className="le:min-w-[128px] le:p-1">
+            <LubanContextMenuSubContent compact>
               <LubanContextMenuItem
                 icon={<LubanIcon name="copy" size={16} />}
                 disabled={!copyTo.enabled}
@@ -459,7 +459,8 @@ export function ExplorerContextMenu({ items, children }: ExplorerContextMenuProp
       </LubanContextMenuTrigger>
 
       <LubanContextMenuContent
-        className={isItemMenu ? "le:w-[296px] le:p-0" : undefined}
+        padded={!isItemMenu}
+        className={isItemMenu ? "le:w-[296px]" : undefined}
         onCloseAutoFocus={(event) => {
           if (suppressCloseFocusRef.current) {
             suppressCloseFocusRef.current = false;

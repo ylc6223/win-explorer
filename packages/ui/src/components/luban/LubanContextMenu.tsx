@@ -20,6 +20,8 @@ export const LubanContextMenuRadioGroup = ContextMenuRadioGroup;
 
 export interface LubanContextMenuContentProps
   extends React.ComponentProps<typeof ContextMenuPrimitive.Content> {
+  /** 是否内置默认 8px 内边距（顶部含通栏快捷条时传 false 避免双层内边距），默认 true */
+  padded?: boolean;
   /** 显式覆盖 Portal 挂载容器；省略时自动读取 `LubanPortalProvider` */
   portalContainer?: HTMLElement | null;
 }
@@ -29,6 +31,7 @@ export interface LubanContextMenuContentProps
  */
 export function LubanContextMenuContent({
   className,
+  padded = true,
   collisionPadding = 8,
   collisionBoundary,
   portalContainer,
@@ -45,7 +48,8 @@ export function LubanContextMenuContent({
         collisionPadding={collisionPadding}
         collisionBoundary={collisionBoundary ?? container ?? undefined}
         className={cn(
-          "le-root le:pointer-events-auto le:z-50 le:min-w-[180px] le:overflow-hidden le:rounded-luban-8 le:border le:border-solid le:border-luban-divider le:bg-luban-content le:p-2 le:text-luban-primary le:shadow-luban-popup le:outline-none le:select-none",
+          "le-root le:pointer-events-auto le:z-50 le:min-w-[180px] le:overflow-hidden le:rounded-luban-8 le:border le:border-solid le:border-luban-divider le:bg-luban-content le:text-luban-primary le:shadow-luban-popup le:outline-none le:select-none",
+          padded && "le:p-2",
           className
         )}
         {...props}
@@ -178,13 +182,16 @@ export function LubanContextMenuSubTrigger({
 
 export interface LubanContextMenuSubContentProps
   extends React.ComponentProps<typeof ContextMenuPrimitive.SubContent> {
+  /** 紧凑子菜单样式（对应 Figma E06：最小宽 128px、4px 内边距），默认 false */
+  compact?: boolean;
   portalContainer?: HTMLElement | null;
 }
 
-/** LUBAN 通用右键菜单子菜单浮层（默认 sideOffset=10，紧贴一级菜单外边缘不重合） */
+/** LUBAN 通用右键菜单子菜单浮层（默认 sideOffset=9，紧贴一级菜单 8px 内边距 + 1px 边框的外边缘） */
 export function LubanContextMenuSubContent({
   className,
-  sideOffset = 10,
+  compact = false,
+  sideOffset = 9,
   alignOffset = -4,
   collisionPadding = 8,
   collisionBoundary,
@@ -204,7 +211,8 @@ export function LubanContextMenuSubContent({
         collisionPadding={collisionPadding}
         collisionBoundary={collisionBoundary ?? container ?? undefined}
         className={cn(
-          "le-root le:pointer-events-auto le:z-50 le:min-w-[168px] le:overflow-hidden le:rounded-luban-8 le:border le:border-solid le:border-luban-divider le:bg-luban-content le:p-2 le:text-luban-primary le:shadow-luban-popup le:outline-none le:select-none",
+          "le-root le:pointer-events-auto le:z-50 le:overflow-hidden le:rounded-luban-8 le:border le:border-solid le:border-luban-divider le:bg-luban-content le:text-luban-primary le:shadow-luban-popup le:outline-none le:select-none",
+          compact ? "le:min-w-[128px] le:p-1" : "le:min-w-[168px] le:p-2",
           className
         )}
         {...props}
