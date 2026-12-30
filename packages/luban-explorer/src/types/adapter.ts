@@ -1,4 +1,4 @@
-import type { FileItem } from "@win-explorer/core";
+import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
 import type { ReactNode } from "react";
 import type { LubanAclEntry } from "./meta";
 
@@ -119,4 +119,30 @@ export interface LubanExplorerAdapter {
     listOptions(item: FileItem): Promise<LubanOpenWithOption[]>;
     open(item: FileItem, optionId: string): Promise<void>;
   };
+}
+
+/**
+ * LUBAN 文件管理器统一适配器协议：
+ * 基础文件系统能力（`@win-explorer/core` 的 `FileSystemAdapter`）+ 可选 LUBAN 业务扩展能力。
+ * 未提供扩展字段（如只传标准 `MemoryAdapter`）时，对应界面入口会自动隐藏或禁用。
+ */
+export type LubanFileSystemAdapter = FileSystemAdapter & LubanExplorerAdapter;
+
+/**
+ * 将标准 `FileSystemAdapter`（包括 class 实例，如 `MemoryAdapter`）与可选 LUBAN 扩展能力
+ * 组合成单一 `LubanFileSystemAdapter`，不修改原适配器实例且保留其 `this` 绑定。
+ */
+export function createLubanAdapter(
+  base: FileSystemAdapter,
+  extensions: LubanExplorerAdapter
+): LubanFileSystemAdapter {
+  return new Proxy(base as LubanFileSystemAdapter, {
+    get(target, prop) {
+      if (prop in extensions) {
+        return extensions[prop as keyof LubanExplorerAdapter];
+      }
+      const value = Reflect.get(target, prop, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
 }

@@ -2,12 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { type FileItem, FinderError } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type LubanExplorerAdapter, LubanFileExplorer } from "../src";
+import { LubanFileExplorer, createLubanAdapter } from "../src";
 
 afterEach(cleanup);
 
 function createNavigationFixture() {
-  const adapter = new MemoryAdapter({
+  const baseAdapter = new MemoryAdapter({
     seed: {
       sub: {
         "child.txt": "child",
@@ -34,27 +34,22 @@ function createNavigationFixture() {
     },
   ]);
 
-  const lubanAdapter: LubanExplorerAdapter = {
+  const adapter = createLubanAdapter(baseAdapter, {
     drives: { list: listDrives },
     tags: {
       list: listTags,
       listFilesByTag,
     },
-  };
+  });
 
-  return { adapter, lubanAdapter, listFilesByTag, listTags, listDrives };
+  return { adapter, listFilesByTag, listTags, listDrives };
 }
 
 describe("P1-1 命令表收口：导航与刷新统一经命令表执行", () => {
   it("标签模式下按 F5、点导航栏刷新、点操作菜单刷新都会重新请求标签结果", async () => {
-    const { adapter, lubanAdapter, listFilesByTag } = createNavigationFixture();
+    const { adapter, listFilesByTag } = createNavigationFixture();
     const { container } = render(
-      <LubanFileExplorer
-        adapter={adapter}
-        lubanAdapter={lubanAdapter}
-        defaultSidebarOpen
-        defaultViewMode="details"
-      />
+      <LubanFileExplorer adapter={adapter} defaultSidebarOpen defaultViewMode="details" />
     );
 
     await waitFor(() => {
@@ -90,14 +85,9 @@ describe("P1-1 命令表收口：导航与刷新统一经命令表执行", () =>
   });
 
   it("标签模式下点击导航栏后退和上一级会退出标签模式并正常切换目录", async () => {
-    const { adapter, lubanAdapter } = createNavigationFixture();
+    const { adapter } = createNavigationFixture();
     const { container } = render(
-      <LubanFileExplorer
-        adapter={adapter}
-        lubanAdapter={lubanAdapter}
-        defaultSidebarOpen
-        defaultViewMode="details"
-      />
+      <LubanFileExplorer adapter={adapter} defaultSidebarOpen defaultViewMode="details" />
     );
 
     await waitFor(() => {
@@ -151,7 +141,7 @@ describe("P1-1 命令表收口：导航与刷新统一经命令表执行", () =>
 
 describe("P0-2 通用变更信号 mutationSeq：操作成功后按需刷新扩展数据", () => {
   it("标签模式下删除文件后自动重拉标签结果、标签计数和磁盘列表", async () => {
-    const adapter = new MemoryAdapter({
+    const baseAdapter = new MemoryAdapter({
       seed: {
         sub: {
           "a.txt": "a",
@@ -160,8 +150,8 @@ describe("P0-2 通用变更信号 mutationSeq：操作成功后按需刷新扩�
       },
     });
     const tagged = new Set(["/sub/a.txt", "/sub/b.txt"]);
-    const origDelete = adapter.delete.bind(adapter);
-    adapter.delete = async (path, opts) => {
+    const origDelete = baseAdapter.delete.bind(baseAdapter);
+    baseAdapter.delete = async (path, opts) => {
       await origDelete(path, opts);
       tagged.delete(path);
     };
@@ -191,11 +181,10 @@ describe("P0-2 通用变更信号 mutationSeq：操作成功后按需刷新扩�
 
     const { container } = render(
       <LubanFileExplorer
-        adapter={adapter}
-        lubanAdapter={{
+        adapter={createLubanAdapter(baseAdapter, {
           drives: { list: listDrives },
           tags: { list: listTags, listFilesByTag },
-        }}
+        })}
         defaultSidebarOpen
         defaultViewMode="details"
       />
@@ -249,11 +238,10 @@ describe("P0-2 通用变更信号 mutationSeq：操作成功后按需刷新扩�
 
     const first = render(
       <LubanFileExplorer
-        adapter={failAdapter}
-        lubanAdapter={{
+        adapter={createLubanAdapter(failAdapter, {
           drives: { list: listDrives },
           tags: { list: listTags, listFilesByTag },
-        }}
+        })}
         defaultSidebarOpen
         defaultViewMode="details"
         onError={() => false}

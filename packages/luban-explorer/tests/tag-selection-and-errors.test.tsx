@@ -2,12 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { type FileItem, FinderError } from "@win-explorer/core";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type LubanExplorerAdapter, LubanFileExplorer } from "../src";
+import { LubanFileExplorer, createLubanAdapter } from "../src";
 
 afterEach(cleanup);
 
 function createCrossDirTagFixture() {
-  const adapter = new MemoryAdapter({
+  const baseAdapter = new MemoryAdapter({
     seed: {
       sub: {
         "model.glb": "1234567890", // 10 bytes
@@ -45,34 +45,29 @@ function createCrossDirTagFixture() {
     },
   ];
 
-  const lubanAdapter: LubanExplorerAdapter = {
+  const adapter = createLubanAdapter(baseAdapter, {
     tags: {
       list: async () => [
         { id: "urgent", name: "紧急", color: "var(--luban-tag-urgent)", count: 3 },
       ],
       listFilesByTag: async () => taggedItems,
     },
-  };
+  });
 
-  return { adapter, lubanAdapter, taggedItems };
+  return { adapter, baseAdapter, taggedItems };
 }
 
 describe("P0-1 标签模式选区、连选、删除确认与汇总", () => {
   it("Ctrl+A 只选中屏幕上显示的条目，Delete 仅提交这 3 个屏幕上的条目", async () => {
-    const { adapter, lubanAdapter } = createCrossDirTagFixture();
+    const { adapter, baseAdapter } = createCrossDirTagFixture();
     const deletedPaths: string[] = [];
-    const origDelete = adapter.delete.bind(adapter);
-    adapter.delete = async (path, opts) => {
+    const origDelete = baseAdapter.delete.bind(baseAdapter);
+    baseAdapter.delete = async (path, opts) => {
       deletedPaths.push(path);
       return origDelete(path, opts);
     };
     const { container } = render(
-      <LubanFileExplorer
-        adapter={adapter}
-        lubanAdapter={lubanAdapter}
-        defaultSidebarOpen
-        defaultViewMode="details"
-      />
+      <LubanFileExplorer adapter={adapter} defaultSidebarOpen defaultViewMode="details" />
     );
 
     await waitFor(() => {
@@ -118,12 +113,11 @@ describe("P0-1 标签模式选区、连选、删除确认与汇总", () => {
   });
 
   it("鼠标与键盘 Shift 连选均按屏幕顺序跨目录生效，命令栏业务插槽拿到完整子目录条目", async () => {
-    const { adapter, lubanAdapter } = createCrossDirTagFixture();
+    const { adapter } = createCrossDirTagFixture();
     const onPrimaryClick = vi.fn();
     const { container } = render(
       <LubanFileExplorer
         adapter={adapter}
-        lubanAdapter={lubanAdapter}
         defaultSidebarOpen
         defaultViewMode="details"
         renderCommandBarActions={(ctx) => (
@@ -187,20 +181,20 @@ describe("P0-1 标签模式选区、连选、删除确认与汇总", () => {
 
 describe("P0-3 内联错误去重与宿主 onError 接管", () => {
   it("list、tagFilter、rename 失败只在界面原位提示，不再弹出多余 Toast", async () => {
-    const adapter = new MemoryAdapter({ seed: { "a.txt": "a" } });
-    const origList = adapter.list.bind(adapter);
+    const baseAdapter = new MemoryAdapter({ seed: { "a.txt": "a" } });
+    const origList = baseAdapter.list.bind(baseAdapter);
     let failList = true;
-    adapter.list = async (path, opts) => {
+    baseAdapter.list = async (path, opts) => {
       if (failList) throw new FinderError("permission", "denied");
       return origList(path, opts);
     };
-    const origMove = adapter.move.bind(adapter);
-    adapter.move = async (from, to, opts) => {
+    const origMove = baseAdapter.move.bind(baseAdapter);
+    baseAdapter.move = async (from, to, opts) => {
       if (to.endsWith("/denied.txt")) throw new FinderError("permission", "denied");
       return origMove(from, to, opts);
     };
 
-    const lubanAdapter: LubanExplorerAdapter = {
+    const adapter = createLubanAdapter(baseAdapter, {
       tags: {
         list: async () => [
           { id: "urgent", name: "紧急", color: "var(--luban-tag-urgent)", count: 1 },
@@ -209,13 +203,12 @@ describe("P0-3 内联错误去重与宿主 onError 接管", () => {
           throw new FinderError("unknown", "tag boom");
         },
       },
-    };
+    });
 
     const onError = vi.fn();
     const { container } = render(
       <LubanFileExplorer
         adapter={adapter}
-        lubanAdapter={lubanAdapter}
         defaultSidebarOpen
         defaultViewMode="details"
         onError={onError}
@@ -292,8 +285,8 @@ describe("P0-3 内联错误去重与宿主 onError 接管", () => {
   });
 
   it("drives.list 与 tags.list 加载失败时经 reportError 弹出提示且不崩溃，宿主可拦截", async () => {
-    const adapter = new MemoryAdapter({ seed: { "a.txt": "a" } });
-    const failingLuban: LubanExplorerAdapter = {
+    const baseAdapter = new MemoryAdapter({ seed: { "a.txt": "a" } });
+    const failingAdapter = createLubanAdapter(baseAdapter, {
       drives: {
         list: async () => {
           throw new FinderError("unknown", "drives boom");
@@ -304,9 +297,9 @@ describe("P0-3 内联错误去重与宿主 onError 接管", () => {
           throw new FinderError("permission", "tags denied");
         },
       },
-    };
+    });
 
-    const first = render(<LubanFileExplorer adapter={adapter} lubanAdapter={failingLuban} />);
+    const first = render(<LubanFileExplorer adapter={failingAdapter} />);
     await waitFor(() => {
       expect(screen.getByText(/加载磁盘列表失败/)).toBeTruthy();
       expect(screen.getByText(/加载标签列表失败/)).toBeTruthy();
@@ -315,7 +308,7 @@ describe("P0-3 内联错误去重与宿主 onError 接管", () => {
     first.unmount();
 
     const onError = vi.fn(() => false);
-    render(<LubanFileExplorer adapter={adapter} lubanAdapter={failingLuban} onError={onError} />);
+    render(<LubanFileExplorer adapter={failingAdapter} onError={onError} />);
     await waitFor(() => {
       expect(onError).toHaveBeenCalledWith(
         expect.anything(),

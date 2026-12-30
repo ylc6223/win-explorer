@@ -7,6 +7,7 @@ import {
   LubanFileExplorer,
   type LubanFileMeta,
   LubanWindow,
+  createLubanAdapter,
 } from "../src";
 
 afterEach(cleanup);
@@ -47,7 +48,7 @@ function createFixture() {
     };
   };
 
-  const lubanAdapter: LubanExplorerAdapter = {
+  const extensions: LubanExplorerAdapter = {
     drives: {
       list: async () => [
         {
@@ -74,15 +75,19 @@ function createFixture() {
     },
   };
 
-  return { adapter, lubanAdapter };
+  return {
+    baseAdapter: adapter,
+    extensions,
+    adapter: createLubanAdapter(adapter, extensions),
+  };
 }
 
 describe("LubanFileExplorer 独立窗口壳与内嵌模式", () => {
   it("包在 LubanWindow 内时显示标题栏且默认展开侧栏，独立使用时隐藏标题栏且默认收起侧栏", () => {
-    const { adapter, lubanAdapter } = createFixture();
+    const { adapter } = createFixture();
     const { container, rerender } = render(
       <LubanWindow title="LUBAN 文件管理">
-        <LubanFileExplorer adapter={adapter} lubanAdapter={lubanAdapter} />
+        <LubanFileExplorer adapter={adapter} />
       </LubanWindow>
     );
 
@@ -98,7 +103,7 @@ describe("LubanFileExplorer 独立窗口壳与内嵌模式", () => {
     fireEvent.click(screen.getByRole("button", { name: "切换预览面板" }));
     expect(container.querySelector('[data-slot="preview-pane"]')).not.toBeNull();
 
-    rerender(<LubanFileExplorer key="embedded" adapter={adapter} lubanAdapter={lubanAdapter} />);
+    rerender(<LubanFileExplorer key="embedded" adapter={adapter} />);
     expect(container.querySelector('[data-slot="title-bar"]')).toBeNull();
     expect(container.querySelector('[data-slot="sidebar-nav"]')).toBeNull();
   });
@@ -106,15 +111,10 @@ describe("LubanFileExplorer 独立窗口壳与内嵌模式", () => {
 
 describe("LubanFileExplorer 侧栏磁盘与标签筛选", () => {
   it("展示磁盘卡片与容量、点击切换目录，未提供 drives/tags 时自动隐藏分组", async () => {
-    const { adapter, lubanAdapter } = createFixture();
+    const { adapter, baseAdapter } = createFixture();
     const onNavigate = vi.fn();
     const { container, rerender } = render(
-      <LubanFileExplorer
-        adapter={adapter}
-        lubanAdapter={lubanAdapter}
-        defaultSidebarOpen
-        onNavigate={onNavigate}
-      />
+      <LubanFileExplorer adapter={adapter} defaultSidebarOpen onNavigate={onNavigate} />
     );
 
     const diskZ = await waitFor(() => {
@@ -134,17 +134,15 @@ describe("LubanFileExplorer 侧栏磁盘与标签筛选", () => {
       container.querySelector('[data-drive-id="public"]')?.getAttribute("data-selected")
     ).toBeNull();
 
-    // 未提供 lubanAdapter 时不渲染磁盘空间和标签分组
-    rerender(<LubanFileExplorer key="no-ext" adapter={adapter} defaultSidebarOpen />);
+    // 未提供 drives/tags 扩展字段时不渲染磁盘空间和标签分组
+    rerender(<LubanFileExplorer key="no-ext" adapter={baseAdapter} defaultSidebarOpen />);
     expect(screen.queryByText("磁盘空间")).toBeNull();
     expect(screen.queryByText("标签")).toBeNull();
   });
 
   it("无 listFilesByTag 时回退按 meta.tagIds 筛选，有 listFilesByTag 时优先调用扩展接口", async () => {
-    const { adapter, lubanAdapter } = createFixture();
-    const { container } = render(
-      <LubanFileExplorer adapter={adapter} lubanAdapter={lubanAdapter} defaultSidebarOpen />
-    );
+    const { adapter, baseAdapter, extensions } = createFixture();
+    const { container } = render(<LubanFileExplorer adapter={adapter} defaultSidebarOpen />);
 
     await waitFor(() => {
       expect(screen.getByText("urgent-plan.docx")).toBeTruthy();
@@ -178,20 +176,15 @@ describe("LubanFileExplorer 侧栏磁盘与标签筛选", () => {
       kind: "file",
     };
     const listFilesByTag = vi.fn(async () => [taggedItem]);
-    const extAdapter: LubanExplorerAdapter = {
-      ...lubanAdapter,
+    const extAdapter = createLubanAdapter(baseAdapter, {
+      ...extensions,
       tags: {
-        list: lubanAdapter.tags?.list ?? (async () => []),
+        list: extensions.tags?.list ?? (async () => []),
         listFilesByTag,
       },
-    };
+    });
     const second = render(
-      <LubanFileExplorer
-        key="remote-tag"
-        adapter={adapter}
-        lubanAdapter={extAdapter}
-        defaultSidebarOpen
-      />
+      <LubanFileExplorer key="remote-tag" adapter={extAdapter} defaultSidebarOpen />
     );
     const secondUrgentBtn = await waitFor(() => {
       const el = second.container.querySelector('[data-tag-id="urgent"]');
@@ -211,8 +204,8 @@ describe("LubanFileExplorer 侧栏磁盘与标签筛选", () => {
 
 describe("LubanFileExplorer 隐藏文件过滤、导航与命令栏", () => {
   it("操作菜单中的显示隐藏文件开关可控制 meta.hidden 条目显隐", async () => {
-    const { adapter, lubanAdapter } = createFixture();
-    render(<LubanFileExplorer adapter={adapter} lubanAdapter={lubanAdapter} />);
+    const { adapter } = createFixture();
+    render(<LubanFileExplorer adapter={adapter} />);
 
     await waitFor(() => {
       expect(screen.getByText("readme.md")).toBeTruthy();

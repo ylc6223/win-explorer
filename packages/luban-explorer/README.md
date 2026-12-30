@@ -41,9 +41,13 @@ export function Demo() {
 
 > **提示**：`adapter` 仅在组件首次挂载时生效。如果业务上需要切换数据源或重置整个实例，请变更 `<LubanFileExplorer key={...} />` 的 `key`。
 
-### 可选扩展能力（`lubanAdapter`）
+### 可选扩展能力（统一挂在 `adapter` 上）
 
-基础浏览、搜索、排序、新建、重命名、复制/剪切/粘贴和删除全部由 `FileSystemAdapter` 驱动。磁盘空间卡片、彩色标签筛选、属性权限等 LUBAN 专属能力通过可选的 `lubanAdapter` 接入；未传入对应子模块时，界面会自动隐藏或禁用相关入口。
+`LubanFileExplorer` 只接收一个 `adapter` 参数（类型为 `LubanFileSystemAdapter = FileSystemAdapter & LubanExplorerAdapter`）：
+
+- 基础浏览、搜索、排序、新建、重命名、复制/剪切/粘贴和删除由 `FileSystemAdapter` 标准方法驱动；
+- 磁盘空间卡片（`drives`）、彩色标签（`tags`）、打开方式（`openWith`）、属性权限（`properties`）等 LUBAN 专属能力作为可选字段直接挂在同一个 `adapter` 上；未提供某项字段时，界面会自动隐藏或禁用相关入口。
+- 业务接入时可以在自己实现的 Adapter 对象/类上直接实现这些方法；如果要把现成的 `FileSystemAdapter`（如 `MemoryAdapter`）和扩展能力拼在一起，可使用 `createLubanAdapter(baseAdapter, { drives, tags, ... })`。
 
 其中带有 `@experimental` 标记的协议（`transfers`、`archive`、`share`）属于后续里程碑的预览定义，正式实现前签名可能调整。
 
@@ -60,7 +64,7 @@ export function Demo() {
 
 | 目录 / 文件 | 职责说明 | 详细说明 |
 | :--- | :--- | :--- |
-| `src/index.ts` | 包主入口，导出 `LubanFileExplorer`、`getLubanMeta` 及对外协议类型 | — |
+| `src/index.ts` | 包主入口，导出 `LubanFileExplorer`、`LubanWindow`、`createLubanAdapter`、`getLubanMeta` 及对外协议类型 | — |
 | `src/LubanFileExplorer.tsx` | 根组件，建立 `.le-root` 作用域与 Portal 容器，组装 `FinderProvider` 和 `LubanExplorerLayout` | — |
 | `src/context/` | 实例级上下文层，按变化频率拆分核心数据、布局、扩展能力、事件、提示与命令弹窗 | [context/README.md](src/context/README.md) |
 | `src/commands/` | 统一命令表，集中管理命令栏、右键菜单与快捷键共用的可用性判断和执行流程 | [commands/README.md](src/commands/README.md) |

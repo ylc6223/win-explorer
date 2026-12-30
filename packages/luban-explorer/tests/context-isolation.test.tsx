@@ -5,7 +5,7 @@ import { Profiler } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CommandBar } from "../src/components/command-bar/CommandBar";
 import { FinderProvider, useLubanLayout, useLubanTags } from "../src/context";
-import { getLubanMeta } from "../src/types";
+import { createLubanAdapter, getLubanMeta } from "../src/types";
 
 afterEach(cleanup);
 
@@ -48,10 +48,9 @@ describe("P1-2 上下文拆分与渲染隔离", () => {
     let commandBarCommits = 0;
     render(
       <FinderProvider
-        adapter={adapter}
-        lubanAdapter={{
+        adapter={createLubanAdapter(adapter, {
           tags: { list: listTags, listFilesByTag },
-        }}
+        })}
       >
         <LayoutProbe />
         <TagTrigger />
@@ -125,15 +124,14 @@ describe("P1-2 上下文拆分与渲染隔离", () => {
     let commandBarCommits = 0;
     render(
       <FinderProvider
-        adapter={adapter}
-        lubanAdapter={{
+        adapter={createLubanAdapter(adapter, {
           tags: {
             list: async () => [
               { id: "urgent", name: "紧急", color: "var(--luban-tag-urgent)", count: 1 },
             ],
             listFilesByTag,
           },
-        }}
+        })}
       >
         <TagTrigger />
         <Profiler

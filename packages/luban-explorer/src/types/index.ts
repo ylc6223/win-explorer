@@ -3,13 +3,15 @@ export type {
   LubanFileExplorerErrorHandler,
 } from "../errors/ExplorerErrorContext";
 export type { LubanThemePreset } from "@win-explorer/ui/luban";
-export type {
-  LubanDriveInfo,
-  LubanExplorerAdapter,
-  LubanOpenWithOption,
-  LubanShareInfo,
-  LubanTagItem,
-  LubanTransferTask,
+export {
+  createLubanAdapter,
+  type LubanDriveInfo,
+  type LubanExplorerAdapter,
+  type LubanFileSystemAdapter,
+  type LubanOpenWithOption,
+  type LubanShareInfo,
+  type LubanTagItem,
+  type LubanTransferTask,
 } from "./adapter";
 export type {
   LubanCommandBarActionsRenderer,

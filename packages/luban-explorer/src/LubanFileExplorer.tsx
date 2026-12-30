@@ -11,7 +11,6 @@ import type { LubanFileExplorerProps } from "./types";
  */
 export function LubanFileExplorer({
   adapter,
-  lubanAdapter,
   initialPath = "/",
   defaultSidebarOpen,
   defaultPreviewOpen = false,
@@ -43,7 +42,6 @@ export function LubanFileExplorer({
       <LubanPortalProvider container={portalContainer} theme="luban-light">
         <FinderProvider
           adapter={adapter}
-          lubanAdapter={lubanAdapter}
           initialPath={initialPath}
           defaultSidebarOpen={defaultSidebarOpen}
           defaultPreviewOpen={defaultPreviewOpen}

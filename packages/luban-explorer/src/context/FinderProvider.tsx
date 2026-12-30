@@ -1,16 +1,11 @@
-import type {
-  FileItem,
-  FileSystemAdapter,
-  FinderStoreOptions,
-  SelectionMode,
-} from "@win-explorer/core";
+import type { FileItem, FinderStoreOptions, SelectionMode } from "@win-explorer/core";
 import type { ReactNode } from "react";
 import {
   ExplorerErrorProvider,
   type LubanFileExplorerErrorHandler,
   useReportError,
 } from "../errors/ExplorerErrorContext";
-import type { LubanExplorerAdapter, LubanViewMode } from "../types";
+import type { LubanFileSystemAdapter, LubanViewMode } from "../types";
 import { ExplorerEventsProvider } from "./ExplorerEventsContext";
 import { ExplorerOperationsProvider } from "./ExplorerOperationsContext";
 import { ExplorerToastProvider } from "./ExplorerToastContext";
@@ -18,8 +13,7 @@ import { ExplorerViewProvider } from "./ExplorerViewContext";
 import { FinderStoreProvider } from "./FinderStoreContext";
 
 export interface FinderProviderProps {
-  adapter: FileSystemAdapter;
-  lubanAdapter?: LubanExplorerAdapter;
+  adapter: LubanFileSystemAdapter;
   initialPath?: string;
   defaultSidebarOpen?: boolean;
   defaultPreviewOpen?: boolean;
@@ -69,7 +63,6 @@ function StoreWithErrorBridge({
  */
 export function FinderProvider({
   adapter,
-  lubanAdapter,
   initialPath = "/",
   defaultSidebarOpen,
   defaultPreviewOpen = false,
@@ -94,7 +87,7 @@ export function FinderProvider({
           selectionMode={selectionMode}
         >
           <ExplorerViewProvider
-            lubanAdapter={lubanAdapter}
+            lubanAdapter={adapter}
             defaultSidebarOpen={defaultSidebarOpen}
             defaultPreviewOpen={defaultPreviewOpen}
             viewMode={viewMode}

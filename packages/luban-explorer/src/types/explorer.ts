@@ -1,7 +1,7 @@
-import type { FileItem, FileSystemAdapter } from "@win-explorer/core";
+import type { FileItem } from "@win-explorer/core";
 import type { ReactNode } from "react";
 import type { LubanFileExplorerErrorHandler } from "../errors/ExplorerErrorContext";
-import type { LubanExplorerAdapter } from "./adapter";
+import type { LubanFileSystemAdapter } from "./adapter";
 
 /** LUBAN 版支持的文件视图模式 */
 export type LubanViewMode =
@@ -25,10 +25,8 @@ export type LubanCommandBarActionsRenderer = (context: LubanCommandBarSlotContex
 
 /** `<LubanFileExplorer />` 对外属性（专注文件管理本体；独立窗口外壳请使用 `<LubanWindow />`） */
 export interface LubanFileExplorerProps {
-  /** 基础文件系统适配器（必填，来自 @win-explorer/core） */
-  adapter: FileSystemAdapter;
-  /** LUBAN 版扩展能力适配器（可选；未接入的能力自动隐藏或禁用） */
-  lubanAdapter?: LubanExplorerAdapter;
+  /** 统一文件系统适配器（必填基础文件能力，可选附带磁盘、标签、打开方式等 LUBAN 扩展能力） */
+  adapter: LubanFileSystemAdapter;
   /** 初始路径，默认为 "/" */
   initialPath?: string;
   /** 默认是否显示左侧边栏（不传时：位于 `<LubanWindow>` 内默认为 true，独立内嵌时默认为 false） */

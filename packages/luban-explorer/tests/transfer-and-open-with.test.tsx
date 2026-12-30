@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryAdapter } from "@win-explorer/core/memory";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LubanFileExplorer } from "../src";
+import { LubanFileExplorer, createLubanAdapter } from "../src";
 import { getTransferDestinationError } from "../src/components/dialogs/TransferTargetDialog";
-import type { LubanExplorerAdapter, LubanFileExplorerErrorHandler } from "../src/types";
+import type { LubanFileExplorerErrorHandler } from "../src/types";
 
 afterEach(cleanup);
 
@@ -196,22 +196,20 @@ describe("P2 第二批：目标目录弹窗与右键打开方式", () => {
   });
 
   it("右键“打开方式”子菜单动态加载应用选项、触发 open 回调，文件夹禁用，异常走统一错误出口", async () => {
-    const adapter = createFixture();
+    const baseAdapter = createFixture();
     const openSpy = vi.fn().mockResolvedValue(undefined);
     const listOptionsSpy = vi.fn().mockResolvedValue([
       { id: "vscode", label: "VS Code" },
       { id: "notepad", label: "记事本" },
     ]);
-    const lubanAdapter: LubanExplorerAdapter = {
+    const adapter = createLubanAdapter(baseAdapter, {
       openWith: {
         listOptions: listOptionsSpy,
         open: openSpy,
       },
-    };
+    });
 
-    const { container } = render(
-      <LubanFileExplorer adapter={adapter} lubanAdapter={lubanAdapter} defaultViewMode="details" />
-    );
+    const { container } = render(<LubanFileExplorer adapter={adapter} defaultViewMode="details" />);
 
     await waitFor(() => {
       expect(screen.getByText("alpha.txt")).toBeTruthy();
@@ -256,19 +254,14 @@ describe("P2 第二批：目标目录弹窗与右键打开方式", () => {
 
     // listOptions 失败时通过 onError 上报
     const onError = vi.fn<LubanFileExplorerErrorHandler>(() => false);
-    const failingAdapter: LubanExplorerAdapter = {
+    const failingAdapter = createLubanAdapter(adapter, {
       openWith: {
         listOptions: vi.fn().mockRejectedValue(new Error("boom")),
         open: vi.fn(),
       },
-    };
+    });
     const { container: container2 } = render(
-      <LubanFileExplorer
-        adapter={adapter}
-        lubanAdapter={failingAdapter}
-        onError={onError}
-        defaultViewMode="details"
-      />
+      <LubanFileExplorer adapter={failingAdapter} onError={onError} defaultViewMode="details" />
     );
 
     await waitFor(() => {
