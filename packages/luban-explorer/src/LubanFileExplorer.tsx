@@ -14,8 +14,6 @@ export function LubanFileExplorer({
   initialPath = "/",
   defaultSidebarOpen,
   defaultPreviewOpen = false,
-  defaultShowHidden = false,
-  viewMode,
   defaultViewMode = "large-icons",
   onViewModeChange,
   renderCommandBarActions,
@@ -45,8 +43,6 @@ export function LubanFileExplorer({
           initialPath={initialPath}
           defaultSidebarOpen={defaultSidebarOpen}
           defaultPreviewOpen={defaultPreviewOpen}
-          defaultShowHidden={defaultShowHidden}
-          viewMode={viewMode}
           defaultViewMode={defaultViewMode}
           onViewModeChange={onViewModeChange}
           onOpenFile={onOpenFile}

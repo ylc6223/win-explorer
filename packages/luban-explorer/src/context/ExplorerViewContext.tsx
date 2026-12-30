@@ -32,9 +32,7 @@ export interface ExplorerViewProviderProps {
   defaultSidebarOpen?: boolean;
   /** 默认是否展开右侧预览面板 */
   defaultPreviewOpen?: boolean;
-  /** 受控视图模式 */
-  viewMode?: LubanViewMode;
-  /** 非受控初始视图模式，默认为 "large-icons" */
+  /** 默认视图模式，默认为 "large-icons" */
   defaultViewMode?: LubanViewMode;
   /** 视图模式切换回调 */
   onViewModeChange?: (mode: LubanViewMode) => void;
@@ -74,7 +72,6 @@ export function ExplorerViewProvider({
   lubanAdapter,
   defaultSidebarOpen,
   defaultPreviewOpen = false,
-  viewMode: controlledViewMode,
   defaultViewMode = "large-icons",
   onViewModeChange,
   children,
@@ -83,10 +80,8 @@ export function ExplorerViewProvider({
   const isInsideWindow = useIsInsideLubanWindow();
   const showHidden = useFinderStore((s) => s.showHidden);
 
-  // 视图模式（受控/非受控）
-  const [uncontrolledViewMode, setUncontrolledViewMode] = useState<LubanViewMode>(defaultViewMode);
-  const isControlled = controlledViewMode !== undefined;
-  const viewMode = isControlled ? controlledViewMode : uncontrolledViewMode;
+  // 视图模式由组件内部维护，切换时通知外部回调
+  const [viewMode, setViewModeState] = useState<LubanViewMode>(defaultViewMode);
 
   const currentViewModeRef = useRef(viewMode);
   const onViewModeChangeRef = useRef(onViewModeChange);
@@ -95,16 +90,12 @@ export function ExplorerViewProvider({
     onViewModeChangeRef.current = onViewModeChange;
   }, [viewMode, onViewModeChange]);
 
-  const setViewMode = useCallback(
-    (nextMode: LubanViewMode) => {
-      if (nextMode === currentViewModeRef.current) return;
-      if (!isControlled) {
-        setUncontrolledViewMode(nextMode);
-      }
-      onViewModeChangeRef.current?.(nextMode);
-    },
-    [isControlled]
-  );
+  const setViewMode = useCallback((nextMode: LubanViewMode) => {
+    if (nextMode === currentViewModeRef.current) return;
+    currentViewModeRef.current = nextMode;
+    setViewModeState(nextMode);
+    onViewModeChangeRef.current?.(nextMode);
+  }, []);
 
   // 面板开关
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(defaultSidebarOpen ?? isInsideWindow);
@@ -209,7 +200,7 @@ export function useLubanView(): LubanViewContextValue {
   );
 }
 
-/** 获取并切换当前实例的视图模式（支持受控与非受控） */
+/** 获取并切换当前实例的视图模式 */
 export function useFinderViewMode(): [LubanViewMode, (mode: LubanViewMode) => void] {
   const { viewMode, setViewMode } = useLubanLayout();
   return [viewMode, setViewMode];

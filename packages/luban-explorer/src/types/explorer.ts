@@ -33,13 +33,9 @@ export interface LubanFileExplorerProps {
   defaultSidebarOpen?: boolean;
   /** 默认是否显示右侧预览与详情面板 */
   defaultPreviewOpen?: boolean;
-  /** 默认是否显示隐藏文件 */
-  defaultShowHidden?: boolean;
-  /** 受控视图模式 */
-  viewMode?: LubanViewMode;
-  /** 非受控初始视图模式 */
+  /** 默认视图模式，默认为 "large-icons" */
   defaultViewMode?: LubanViewMode;
-  /** 视图模式变化回调 */
+  /** 视图模式变化回调（可用于持久化用户偏好） */
   onViewModeChange?: (mode: LubanViewMode) => void;
   /** 命令栏业务扩展区插槽（位于“新建文件夹”与编辑按钮组之间，接收当前路径与实时选中条目） */
   renderCommandBarActions?: LubanCommandBarActionsRenderer;

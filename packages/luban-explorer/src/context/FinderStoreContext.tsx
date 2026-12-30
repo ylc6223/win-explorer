@@ -4,7 +4,6 @@ import {
   type FinderStore,
   type FinderStoreApi,
   type FinderStoreOptions,
-  type SelectionMode,
   createFinderStore,
   isHiddenName,
 } from "@win-explorer/core";
@@ -24,12 +23,8 @@ export interface FinderStoreProviderProps {
   adapter: FileSystemAdapter;
   /** 首次挂载时的初始路径，默认为根目录 "/" */
   initialPath?: string;
-  /** 默认是否显示隐藏文件 */
-  defaultShowHidden?: boolean;
   /** store 报告的错误（读取目录、搜索、文件操作失败），始终调用最新传入的函数 */
   onError?: FinderStoreOptions["onError"];
-  /** 选择模式，仅首次挂载生效 */
-  selectionMode?: SelectionMode;
   children: ReactNode;
 }
 
@@ -63,9 +58,7 @@ function isDevEnvironment(): boolean {
 export function FinderStoreProvider({
   adapter,
   initialPath = "/",
-  defaultShowHidden = false,
   onError,
-  selectionMode,
   children,
 }: FinderStoreProviderProps) {
   const [initialAdapter] = useState(adapter);
@@ -81,9 +74,8 @@ export function FinderStoreProvider({
       disposeAdapter: false,
       nameRules: "windows",
       defaultNames: LUBAN_DEFAULT_NAMES,
-      showHidden: defaultShowHidden,
+      showHidden: false,
       isHidden: isLubanHidden,
-      selectionMode,
       onError: (error, context) => onErrorRef.current?.(error, context),
       onOperation: (event) => {
         if (event.result.ok.length > 0) {

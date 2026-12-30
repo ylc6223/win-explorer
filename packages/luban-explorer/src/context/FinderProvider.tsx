@@ -1,4 +1,4 @@
-import type { FileItem, FinderStoreOptions, SelectionMode } from "@win-explorer/core";
+import type { FileItem, FinderStoreOptions } from "@win-explorer/core";
 import type { ReactNode } from "react";
 import {
   ExplorerErrorProvider,
@@ -17,41 +17,27 @@ export interface FinderProviderProps {
   initialPath?: string;
   defaultSidebarOpen?: boolean;
   defaultPreviewOpen?: boolean;
-  defaultShowHidden?: boolean;
-  viewMode?: LubanViewMode;
   defaultViewMode?: LubanViewMode;
   onViewModeChange?: (mode: LubanViewMode) => void;
   onOpenFile?: (item: FileItem) => void;
   onSelectionChange?: (items: FileItem[]) => void;
   onNavigate?: (path: string) => void;
   onError?: LubanFileExplorerErrorHandler;
-  selectionMode?: SelectionMode;
   children: ReactNode;
 }
 
 function StoreWithErrorBridge({
   adapter,
   initialPath,
-  defaultShowHidden,
-  selectionMode,
   children,
-}: Pick<
-  FinderProviderProps,
-  "adapter" | "initialPath" | "defaultShowHidden" | "selectionMode" | "children"
->) {
+}: Pick<FinderProviderProps, "adapter" | "initialPath" | "children">) {
   const reportError = useReportError();
   const handleStoreError: FinderStoreOptions["onError"] = (error, context) => {
     reportError(error, context);
   };
 
   return (
-    <FinderStoreProvider
-      adapter={adapter}
-      initialPath={initialPath}
-      defaultShowHidden={defaultShowHidden}
-      selectionMode={selectionMode}
-      onError={handleStoreError}
-    >
+    <FinderStoreProvider adapter={adapter} initialPath={initialPath} onError={handleStoreError}>
       {children}
     </FinderStoreProvider>
   );
@@ -66,31 +52,22 @@ export function FinderProvider({
   initialPath = "/",
   defaultSidebarOpen,
   defaultPreviewOpen = false,
-  defaultShowHidden = false,
-  viewMode,
   defaultViewMode = "large-icons",
   onViewModeChange,
   onOpenFile,
   onSelectionChange,
   onNavigate,
   onError,
-  selectionMode,
   children,
 }: FinderProviderProps) {
   return (
     <ExplorerToastProvider>
       <ExplorerErrorProvider onError={onError}>
-        <StoreWithErrorBridge
-          adapter={adapter}
-          initialPath={initialPath}
-          defaultShowHidden={defaultShowHidden}
-          selectionMode={selectionMode}
-        >
+        <StoreWithErrorBridge adapter={adapter} initialPath={initialPath}>
           <ExplorerViewProvider
             lubanAdapter={adapter}
             defaultSidebarOpen={defaultSidebarOpen}
             defaultPreviewOpen={defaultPreviewOpen}
-            viewMode={viewMode}
             defaultViewMode={defaultViewMode}
             onViewModeChange={onViewModeChange}
           >
