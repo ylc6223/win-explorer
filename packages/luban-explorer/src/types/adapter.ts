@@ -25,7 +25,10 @@ export interface LubanTagItem {
   count: number;
 }
 
-/** 传输任务记录（上传、下载、压缩、解压） */
+/**
+ * 传输任务记录（上传、下载、压缩、解压）
+ * @experimental P3 预览协议，正式实现前签名可能调整
+ */
 export interface LubanTransferTask {
   id: string;
   kind: "upload" | "download" | "compress" | "extract";
@@ -39,7 +42,10 @@ export interface LubanTransferTask {
   createdAt: number;
 }
 
-/** 文件共享链接信息 */
+/**
+ * 文件共享链接信息
+ * @experimental P3 预览协议，正式实现前签名可能调整
+ */
 export interface LubanShareInfo {
   url: string;
   expiresAt?: number;
@@ -71,7 +77,10 @@ export interface LubanExplorerAdapter {
     update?(id: string, patch: { name?: string; color?: string }): Promise<LubanTagItem>;
     remove?(id: string): Promise<void>;
   };
-  /** 传输任务列表：上传、下载、压缩的后台记录（P3 使用） */
+  /**
+   * 传输任务列表：上传、下载、压缩的后台记录（P3 使用）
+   * @experimental P3 预览协议，正式实现前签名可能调整
+   */
   transfers?: {
     list(): Promise<LubanTransferTask[]>;
     subscribe?(listener: (tasks: LubanTransferTask[]) => void): () => void;
@@ -81,7 +90,10 @@ export interface LubanExplorerAdapter {
     upload?(targetDir: string, files: File[]): Promise<LubanTransferTask[]>;
     download?(paths: string[]): Promise<LubanTransferTask[]>;
   };
-  /** 压缩与解压（P3 使用） */
+  /**
+   * 压缩与解压（P3 使用）
+   * @experimental P3 预览协议，正式实现前签名可能调整
+   */
   archive?: {
     compress(
       paths: string[],
@@ -89,7 +101,10 @@ export interface LubanExplorerAdapter {
     ): Promise<LubanTransferTask>;
     extract(path: string, targetDir: string): Promise<LubanTransferTask>;
   };
-  /** 文件共享链接（P3 使用） */
+  /**
+   * 文件共享链接（P3 使用）
+   * @experimental P3 预览协议，正式实现前签名可能调整
+   */
   share?: {
     createLink(path: string): Promise<LubanShareInfo>;
     getLink?(path: string): Promise<LubanShareInfo | null>;

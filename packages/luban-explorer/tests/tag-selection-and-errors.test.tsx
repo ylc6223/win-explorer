@@ -279,4 +279,43 @@ describe("P0-3 内联错误去重与宿主 onError 接管", () => {
     });
     expect(screen.queryByText(/删除失败/)).toBeNull();
   });
+
+  it("drives.list 与 tags.list 加载失败时经 reportError 弹出提示且不崩溃，宿主可拦截", async () => {
+    const adapter = new MemoryAdapter({ seed: { "a.txt": "a" } });
+    const failingLuban: LubanExplorerAdapter = {
+      drives: {
+        list: async () => {
+          throw new FinderError("unknown", "drives boom");
+        },
+      },
+      tags: {
+        list: async () => {
+          throw new FinderError("permission", "tags denied");
+        },
+      },
+    };
+
+    const first = render(<LubanFileExplorer adapter={adapter} lubanAdapter={failingLuban} />);
+    await waitFor(() => {
+      expect(screen.getByText(/加载磁盘列表失败/)).toBeTruthy();
+      expect(screen.getByText(/加载标签列表失败/)).toBeTruthy();
+    });
+    expect(screen.getByText("a.txt")).toBeTruthy();
+    first.unmount();
+
+    const onError = vi.fn(() => false);
+    render(<LubanFileExplorer adapter={adapter} lubanAdapter={failingLuban} onError={onError} />);
+    await waitFor(() => {
+      expect(onError).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ operation: "drivesList" })
+      );
+      expect(onError).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ operation: "tagsList" })
+      );
+    });
+    expect(screen.queryByText(/加载磁盘列表失败/)).toBeNull();
+    expect(screen.queryByText(/加载标签列表失败/)).toBeNull();
+  });
 });

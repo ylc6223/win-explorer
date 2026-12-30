@@ -75,13 +75,19 @@ export function ExplorerTagsProvider({ tagsApi, children }: ExplorerTagsProvider
       .then((list) => {
         if (!cancelled) setTags(list);
       })
-      .catch(() => {
-        if (!cancelled) setTags([]);
+      .catch((error) => {
+        if (cancelled) return;
+        setTags([]);
+        reportError(error, {
+          operation: "tagsList",
+          locationId: storeApi.getState().currentLocationId,
+          paths: [],
+        });
       });
     return () => {
       cancelled = true;
     };
-  }, [tagsApi, mutationSeq]);
+  }, [tagsApi, mutationSeq, reportError, storeApi]);
 
   // 当前目录发生变化时自动清空标签筛选
   useEffect(() => {

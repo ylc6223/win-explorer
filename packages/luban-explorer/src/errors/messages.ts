@@ -24,6 +24,8 @@ export type ExplorerErrorOperation =
   | "copyPath"
   | "navigate"
   | "tagFilter"
+  | "drivesList"
+  | "tagsList"
   | "render";
 
 /** 每个操作失败时提示的开头 */
@@ -42,6 +44,8 @@ const OPERATION_LABELS: Record<ExplorerErrorOperation, string> = {
   copyPath: "复制文件地址失败",
   navigate: "无法打开此位置",
   tagFilter: "加载标签文件失败",
+  drivesList: "加载磁盘列表失败",
+  tagsList: "加载标签列表失败",
   render: "文件管理器出现问题",
 };
 

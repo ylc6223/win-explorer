@@ -47,7 +47,7 @@ export interface ExplorerCommandsValue {
   tagSelectAllEnabled: boolean | null;
 }
 
-/** 删除确认和同名冲突两个弹窗的状态（弹窗 UI 在第四批接入） */
+/** 删除确认和同名冲突两个弹窗的状态 */
 export interface ExplorerDialogsValue {
   hasOpenDialog: boolean;
   deleteDialogItems: readonly FileItem[] | null;

@@ -69,7 +69,7 @@
 | P1-4 | P1 | `@win-explorer/ui/luban` 子路径没有打包体积检查 | 确认问题 | 在 `check-ui-treeshake.mjs` 补齐 LUBAN 检查用例和白名单，并在 `AGENTS.md` 补对称规则 |
 | P1-5 | P1 | LUBAN 版没有端到端测试 | 确认问题 | 新增 `e2e/luban-*.mjs` 覆盖主流程并接入 `test:e2e` 与 CI |
 | P2-1 | P2 | 磁盘和标签列表加载失败时错误被静默吞掉 | 确认问题 | 改为经过 `reportError` 弹轻提示，侧栏对应分组保持隐藏或空态 |
-| P2-2 | P2 | `FinderProvider` 的 `selectionMode` 参数上层从来不会传 | 确认问题 | 删除闲置的 `selectionMode` 参数 |
+| P2-2 | P2 | `FinderProvider` 的 `selectionMode` 参数上层从来不会传 | 暂保留 | 需求方确认保留 `selectionMode` 以便后续扩展 |
 | P2-3 | P2 | `ExplorerOperationsContext` 中有过时注释 | 确认问题 | 删除第 44 行“弹窗 UI 在第四批接入” |
 | P2-4 | P2 | P3 才实现的协议类型已经对外导出 | 确认问题 | 保留导出，统一标注 `@experimental` 注明为 P3 预览协议 |
 | P2-5 | P2 | 预览服务启动函数在脚本和 e2e 中写了 5 份 | 确认问题 | 抽取 `ensurePreviewServer` 到 `scripts/lib/` 共用 |
@@ -122,7 +122,7 @@ flowchart LR
 ### P2 逐项说明
 
 - **P2-1（确认问题）**：`ExplorerViewContext.tsx` 第 166、185 行 `drives.list()`、`tags.list()` 失败时不再静默清空，改为调用 `reportError` 弹出轻提示（并在 `errors/messages.ts` 补充文案），侧栏对应分组保持隐藏或空态。
-- **P2-2（确认问题）**：删除 `FinderProvider.tsx` 与 `FinderStoreContext.tsx` 中未对外开放、上层从不传入的 `selectionMode` 参数。
+- **P2-2（暂保留）**：需求方确认保留 `FinderProvider.tsx` 与 `FinderStoreContext.tsx` 中的 `selectionMode` 参数，便于后续需要单选模式时直接对外开放。
 - **P2-3（确认问题）**：删除 `ExplorerOperationsContext.tsx` 第 44 行过时注释“弹窗 UI 在第四批接入”。
 - **P2-4（确认问题）**：`types/adapter.ts` 与 `src/index.ts` 中暂未实现的 `transfers`、`archive`、`share` 协议保留导出，但统一标注 `@experimental`，注明属于 P3 预览协议、正式实现前可能调整签名。
 - **P2-5（确认问题）**：把 `scripts/measure/visual-audit.mts`、`scripts/measure/luban-visual-audit.mts`、`e2e/m2-selection.mjs`、`e2e/m3-operations.mjs`、`e2e/m4-navigation.mjs` 里重复的 `ensurePreviewServer` 抽到 `scripts/lib/` 共用。
