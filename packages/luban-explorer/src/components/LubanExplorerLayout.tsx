@@ -169,7 +169,7 @@ export function LubanExplorerLayout({
 
             <div
               className={cn(
-                "le:flex le:min-h-0 le:flex-1 le:overflow-hidden le:bg-luban-content",
+                "le:relative le:flex le:min-h-0 le:flex-1 le:overflow-hidden le:bg-luban-content",
                 layoutMode === "window" &&
                   "le:rounded-tl-luban-16 le:rounded-bl-luban-16 le:border le:border-solid le:border-luban-divider"
               )}
@@ -183,6 +183,8 @@ export function LubanExplorerLayout({
               </main>
 
               {previewOpen && <PreviewPane />}
+
+              <ExplorerToastViewport />
             </div>
 
             <StatusBar />
@@ -201,7 +203,6 @@ export function LubanExplorerLayout({
           onCancel={cancelConflictDialog}
           onCloseAutoFocus={focusContentImmediately}
         />
-        <ExplorerToastViewport />
       </div>
     </ExplorerActiveContext.Provider>
   );
