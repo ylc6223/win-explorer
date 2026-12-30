@@ -1,6 +1,7 @@
 import { useExplorerDialogs } from "../../context/ExplorerOperationsContext";
 import { ConflictResolutionDialog } from "./ConflictResolutionDialog";
 import { DeleteConfirmDialog } from "./DeleteConfirmDialog";
+import { TagManagerDialog } from "./TagManagerDialog";
 import { TransferTargetDialog } from "./TransferTargetDialog";
 
 export interface ExplorerDialogsProps {
@@ -9,11 +10,13 @@ export interface ExplorerDialogsProps {
 }
 
 /**
- * 统一托管删除确认、同名冲突、复制/移动目标目录三个操作弹窗。
+ * 统一托管删除确认、同名冲突、复制/移动目标目录和标签管理弹窗。
  * 内部自行订阅弹窗状态，避免主布局组件中转大量弹窗属性。
  */
 export function ExplorerDialogs({ onCloseAutoFocus }: ExplorerDialogsProps) {
   const {
+    tagManager,
+    closeTagManager,
     deleteDialogItems,
     confirmDeleteDialog,
     cancelDeleteDialog,
@@ -30,6 +33,13 @@ export function ExplorerDialogs({ onCloseAutoFocus }: ExplorerDialogsProps) {
 
   return (
     <>
+      {tagManager && (
+        <TagManagerDialog
+          startNew={tagManager === "new"}
+          onClose={closeTagManager}
+          onCloseAutoFocus={onCloseAutoFocus}
+        />
+      )}
       <DeleteConfirmDialog
         items={deleteDialogItems}
         onConfirm={confirmDeleteDialog}

@@ -26,6 +26,8 @@ export type ExplorerErrorOperation =
   | "tagFilter"
   | "drivesList"
   | "tagsList"
+  | "saveTags"
+  | "assignTags"
   | "openWithList"
   | "openWith"
   | "render";
@@ -47,6 +49,8 @@ const OPERATION_LABELS: Record<ExplorerErrorOperation, string> = {
   navigate: "无法打开此位置",
   tagFilter: "加载标签文件失败",
   drivesList: "加载磁盘列表失败",
+  saveTags: "保存标签失败",
+  assignTags: "设置文件标签失败",
   tagsList: "加载标签列表失败",
   openWithList: "加载打开方式失败",
   openWith: "打开方式失败",

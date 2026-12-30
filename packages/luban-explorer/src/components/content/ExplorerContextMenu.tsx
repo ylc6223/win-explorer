@@ -38,6 +38,7 @@ import {
 import { useExplorerError } from "../../errors/ExplorerErrorContext";
 import type { LubanOpenWithOption, LubanViewMode } from "../../types";
 import { isEditableTarget } from "../../utils/dom";
+import { TagSubmenu } from "./TagSubmenu";
 
 export interface ExplorerContextMenuProps {
   items: readonly FileItem[];
@@ -312,6 +313,15 @@ function ExplorerContextMenuBody({
           >
             复制文件地址
           </LubanContextMenuItem>
+          {contextItem && (
+            <TagSubmenu
+              target={contextItem}
+              items={items}
+              onManage={() => {
+                suppressCloseFocusRef.current = true;
+              }}
+            />
+          )}
         </div>
       </>
     );

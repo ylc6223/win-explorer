@@ -7,6 +7,7 @@ import {
   type LubanTagItem,
   createLubanAdapter,
 } from "@win-explorer/luban-explorer";
+import { createTagCatalog } from "../../data/tagCatalog";
 
 const CAR_MODEL_THUMB = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="288" height="158" viewBox="0 0 288 158"><rect width="288" height="158" fill="#ffffff"/><polygon points="56,96 96,62 178,56 226,84 226,112 56,112" fill="#e5e7eb" stroke="#94a3b8" stroke-width="2"/><polygon points="104,64 170,60 198,84 96,84" fill="#3b82f6" opacity="0.28"/><polygon points="58,96 96,84 132,110 58,110" fill="#facc15" opacity="0.45"/><polygon points="132,84 198,84 224,96 224,110 132,110" fill="#7c3aed" opacity="0.35"/><circle cx="94" cy="112" r="14" fill="#64748b"/><circle cx="94" cy="112" r="6" fill="#e2e8f0"/><circle cx="192" cy="112" r="14" fill="#64748b"/><circle cx="192" cy="112" r="6" fill="#e2e8f0"/></svg>'
@@ -62,12 +63,14 @@ export interface LubanCompareFixture {
  * 不修改也不影响组件本体及 #/luban-explorer、#/luban-embed 演示数据。
  */
 export function createLubanCompareFixture(screenFile: string): LubanCompareFixture {
+  const tagManager = screenFile === "E02-tag-manager.png" || screenFile === "E02-A-tag-color.png";
   const isLdbScreen =
+    tagManager ||
     screenFile === "A04-preview-empty.png" ||
     screenFile === "A05-preview-detail.png" ||
     screenFile === "A07-rename.png";
   const modelFileName = isLdbScreen ? "汽车模型.ldb" : "汽车模型.jpg";
-  const includeHiddenFolder = screenFile === "A05-preview-detail.png";
+  const includeHiddenFolder = tagManager || screenFile === "A05-preview-detail.png";
   const pdfCount =
     screenFile === "B03-small-icons.png"
       ? 6
@@ -195,9 +198,11 @@ export function createLubanCompareFixture(screenFile: string): LubanCompareFixtu
     drives: {
       list: async () => COMPARE_DRIVES,
     },
-    tags: {
-      list: async () => COMPARE_TAGS,
-    },
+    tags: tagManager
+      ? createTagCatalog(COMPARE_TAGS)
+      : {
+          list: async () => COMPARE_TAGS,
+        },
   });
 
   return {

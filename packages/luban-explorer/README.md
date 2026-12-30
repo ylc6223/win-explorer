@@ -52,6 +52,10 @@ export function Demo() {
 
 标签默认只筛选当前目录。跨目录筛选还需要实现 `adapter.tags.listFilesByTag`。命令栏可通过 `renderCommandBarActions` 读取当前路径和选中条目并渲染业务按钮，见 [独立窗口示例](../../apps/playground/src/pages/LubanExplorerPage.tsx)。
 
+提供 `adapter.tags.assign` 后，右键菜单会显示“标签…”。请在文件的 `meta.tagIds` 中返回完整的标签 ID 列表，组件会保留每个文件的其他标签。实现 `create`、`update` 或 `remove` 中任意一个方法后，侧栏会显示“所有标签”，弹窗只开放已提供的操作。只实现 `list` 时仍可使用只读筛选。
+
+在“所有标签”里点击圆点或取色桶，可以直接选预设色，也可以拖动调色盘、输入 HEX（如 `#09F`、`#0099FF`）或修改 RGB 各项（0 到 255）。自定义颜色点“确定”后写入草稿，再点击“保存”提交。适配器需要保留预设色的 CSS 变量引用和自定义的 `#RRGGBB` 色值。
+
 其中带有 `@experimental` 标记的协议（`transfers`、`archive`、`share`）属于后续里程碑的预览定义，正式实现前签名可能调整。
 
 ---

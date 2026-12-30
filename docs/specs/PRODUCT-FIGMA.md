@@ -17,7 +17,7 @@
 | 03 Icons | 统一管理图标和图片资产 | 当前沿用产品素材 |
 | [04 Components](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2003-12316) | 分裂按钮、搜索框、折叠标题和命令菜单 | 默认界面所需控件 |
 | [05 Explorer Components](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2003-12317) | 磁盘、标签、文件项、侧栏、标题栏、路径栏、操作栏和状态栏 | 样板组件及四个业务组件分区 |
-| 06 Screens | 用组件实例组合业务画板 | A 至 I 共 37 个画板 |
+| 06 Screens | 用组件实例组合业务画板 | A 至 I 的 37 个基础画板及后续补充状态 |
 | [07 Interaction](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2007-28856) | 交互目录和可点击原型 | 9 条流程、47 个状态 |
 
 ## 主题变量怎么用
@@ -64,6 +64,8 @@ A01 和业务组件使用 HarmonyOS Sans SC。Caption 为 10 px，Body、Current
 [业务组件页](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2004-36360) 按窗口与导航、操作与预览、菜单与文件操作、属性与传输分区。新增 37 个主组件，其中 28 个组成 9 个变体集。36 个新增画板共引用这些主组件 264 次。路径栏、操作组件、文件项等继续使用原稿实例。
 
 例如，在 E 分区选择目标目录弹窗，通过「操作」属性切换「复制到」和「移动到」。两个状态分别取自产品画板，保留各自的标题、文案和按钮。06 Screens 保留静态画板，演示跳转集中在 07 Interaction。
+
+[E02-A 标签管理选色浮层](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2123-29457) 是在 [E02 原稿](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2004-24404) 上补充的展开状态。点击取色桶时，色板右边缘对齐按钮，间距为 4 px。点击行首圆点时改为左对齐。色板沿用五种标签色，另提供项目强调蓝。当前预设色用同色外环标出。下方的渐变区域控制饱和度和明度，彩虹滑条控制色相。颜色预览、HEX 和 RGB 输入框同步显示当前色值。调色盘覆盖在列表上方，弹窗和各行位置保持不变。
 
 已有颜色和尺寸与产品变量匹配时，优先绑定背景、分隔线、圆角和间距。新组件使用自动布局容器，内部保留原有层叠、选中状态和特殊定位。外部图标沿用原库，业务文字统一绑定本地样式。
 

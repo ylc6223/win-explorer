@@ -111,6 +111,163 @@ describe("LUBAN 文件管理器核心交互端到端验证", () => {
     await context.close();
   });
 
+  it("分栏子目录打标后重新打开菜单能读到新标签", async () => {
+    await page.getByRole("button", { name: "布局" }).click();
+    await page.getByRole("menuitemradio", { name: "分栏" }).click();
+    await page.locator('[data-path="/三维模型"]').click();
+    const child = page.locator('[data-path="/三维模型/主楼结构.glb"]');
+    async function openTags() {
+      await child.click({ button: "right" });
+      await page.getByRole("menuitem", { name: "标签…" }).hover();
+    }
+    await openTags();
+    await page.getByRole("menuitemcheckbox", { name: "待处理" }).click();
+    await page.locator('[data-slot="tag-item"]', { hasText: "待处理3" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await openTags();
+    await page
+      .locator('[role="menuitemcheckbox"][aria-checked="true"]', { hasText: "待处理" })
+      .waitFor();
+    await context.close();
+  });
+
+  it("右键新建标签时名称框获得焦点，取消后保持文件原有标签", async () => {
+    await page.locator('[data-path="/主场景渲染图.png"]').click({ button: "right" });
+    const trigger = page.getByRole("menuitem", { name: "标签…" });
+    await trigger.hover();
+    assert.equal(await trigger.locator('span[style*="background-color"]').count(), 1);
+    await page.getByRole("menuitem", { name: /新建标签/ }).click();
+    const dialog = page.getByRole("dialog", { name: "标签管理" });
+    await dialog.waitFor();
+    await page.waitForFunction(
+      () => document.activeElement?.hasAttribute("data-new-tag"),
+      undefined,
+      { timeout: 3000 }
+    );
+    await page.keyboard.type("Draft");
+    await dialog.getByRole("button", { name: "取消" }).click();
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await page.getByText("Draft").count(), 0);
+    assert.equal(await page.locator('[data-slot="tag-item"]', { hasText: "紧急3" }).count(), 1);
+    await context.close();
+  });
+
+  it("标签色板浮在列表上方，不挤动行或弹窗，Esc 和选色后焦点回到对应入口", async () => {
+    await page.getByRole("button", { name: "所有标签" }).click();
+    const manager = page.getByRole("dialog", { name: "标签管理" });
+    const palette = page.getByRole("dialog", { name: "选择颜色" });
+    const bucket = manager.getByRole("button", { name: "修改颜色 紧急" });
+    const dot = manager.getByRole("button", { name: "选择第1个标签颜色" });
+    const geometry = () =>
+      Promise.all([
+        manager.boundingBox(),
+        manager.getByLabel("标签名称 2").boundingBox(),
+        manager.getByLabel("标签名称 5").boundingBox(),
+        manager.getByRole("button", { name: "保存" }).boundingBox(),
+      ]);
+    const before = await geometry();
+    await bucket.click();
+    await palette.waitFor();
+    const swatches = await palette
+      .locator("button[aria-pressed] > span")
+      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+    assert.deepEqual(swatches, [
+      "rgb(199, 29, 29)",
+      "rgb(227, 183, 9)",
+      "rgb(11, 150, 43)",
+      "rgb(83, 43, 226)",
+      "rgb(71, 85, 105)",
+      "rgb(16, 88, 238)",
+    ]);
+    assert.deepEqual(await geometry(), before);
+    assert.equal(
+      await palette.getByRole("button", { pressed: true }).getAttribute("aria-label"),
+      "红色"
+    );
+    await page.keyboard.press("Escape");
+    await palette.waitFor({ state: "hidden" });
+    await bucket.and(page.locator(":focus")).waitFor({ timeout: 3000 });
+    await dot.click();
+    await palette.getByRole("button", { name: "绿色" }).click();
+    await palette.waitFor({ state: "hidden" });
+    await dot.and(page.locator(":focus")).waitFor({ timeout: 3000 });
+    assert.deepEqual(await geometry(), before);
+    await bucket.click();
+    assert.equal(
+      await palette.getByRole("button", { pressed: true }).getAttribute("aria-label"),
+      "绿色"
+    );
+    await manager.getByLabel("标签名称 1").click();
+    await palette.waitFor({ state: "hidden" });
+    assert.deepEqual(await geometry(), before);
+    await context.close();
+  });
+
+  it("调色盘支持拖动和直接输入，取消保留原色，保存后再打开显示自定义色", async () => {
+    const open = page.getByRole("button", { name: "所有标签" });
+    await open.click();
+    const manager = page.getByRole("dialog", { name: "标签管理" });
+    const picker = page.getByRole("dialog", { name: "选择颜色" });
+    const trigger = manager.getByRole("button", { name: "修改颜色 紧急" });
+    const hex = picker.getByLabel("HEX 色值");
+    await trigger.click();
+    assert.equal(await hex.inputValue(), "#C71D1D");
+    const hue = picker.locator(".react-colorful__hue");
+    await hue.click({ position: { x: 100, y: 5 } });
+    const beforeDrag = await hex.inputValue();
+    assert.notEqual(beforeDrag, "#C71D1D");
+    const rect = await picker.locator(".react-colorful__saturation").boundingBox();
+    assert.ok(rect);
+    await page.mouse.move(rect.x + 80, rect.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(rect.x + 155, rect.y + 76, { steps: 4 });
+    await page.mouse.up();
+    assert.notEqual(await hex.inputValue(), beforeDrag);
+    await page.keyboard.press("Escape");
+    await trigger.click();
+    assert.equal(await hex.inputValue(), "#C71D1D");
+    await hex.fill("xy");
+    assert.match(await picker.getByRole("alert").innerText(), /十六进制/);
+    assert.ok(await picker.getByRole("button", { name: "确定" }).isDisabled());
+    await hex.fill("12abef");
+    const green = picker.getByLabel("G", { exact: true });
+    assert.equal(await green.inputValue(), "171");
+    await green.fill("64");
+    assert.equal(await hex.inputValue(), "#1240EF");
+    await green.press("Enter");
+    await picker.waitFor({ state: "hidden" });
+    await manager.getByRole("button", { name: "保存" }).click();
+    await manager.waitFor({ state: "hidden" });
+    await open.click();
+    await trigger.click();
+    assert.equal(await hex.inputValue(), "#1240EF");
+    await context.close();
+  });
+
+  it("管理标签后在右键菜单连续打标、取消和清空，侧栏同步计数", async () => {
+    await page.getByRole("button", { name: "所有标签" }).click();
+    const dialog = page.getByRole("dialog", { name: "标签管理" });
+    await dialog.getByRole("button", { name: /新标签/ }).click();
+    await dialog.getByRole("textbox").last().fill("待复核");
+    await dialog.getByRole("button", { name: "保存" }).click();
+    const counter = page.getByRole("button", { name: /待复核/ });
+    await counter.waitFor();
+    await page.locator('[data-path="/主场景渲染图.png"]').click({ button: "right" });
+    await page.getByRole("menuitem", { name: "标签…" }).hover();
+    const tag = page.getByRole("menuitemcheckbox", { name: "待复核" });
+    const urgent = page.getByRole("menuitemcheckbox", { name: "紧急" });
+    await tag.click();
+    await page.locator('[data-slot="tag-item"]', { hasText: "待复核1" }).waitFor();
+    assert.equal(await urgent.getAttribute("aria-checked"), "true");
+    assert.equal(await tag.getAttribute("aria-checked"), "true");
+    await tag.click();
+    await page.locator('[data-slot="tag-item"]', { hasText: "待复核0" }).waitFor();
+    await page.getByRole("menuitem", { name: "清空此文件标签" }).click();
+    await page.locator('[data-slot="tag-item"]', { hasText: "紧急2" }).waitFor();
+    await context.close();
+  });
+
   it("标签模式支持跨目录 Ctrl+A 全选、Shift 连选、删除并自动刷新列表与计数", async () => {
     await page.getByRole("button", { name: /紧急/ }).click();
     await page.locator('[data-path="/三维模型/主楼结构.glb"]').waitFor({ state: "visible" });

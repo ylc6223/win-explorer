@@ -181,7 +181,19 @@ function formatPct(pct: number, prev?: number): string {
 }
 
 async function prepareInteractiveScreen(page: import("playwright").Page, stem: string) {
-  if (stem === "A05-preview-detail") {
+  if (stem === "E02-tag-manager" || stem === "E02-A-tag-color") {
+    await page.locator('button[aria-label="操作"]').click();
+    await page.getByRole("menuitemcheckbox", { name: "显示隐藏文件" }).click();
+    await page.keyboard.press("Escape");
+    await page.locator('[data-path$="/汽车模型.ldb"]').first().click();
+    await page.getByRole("button", { name: "所有标签" }).click();
+    await page.getByRole("dialog", { name: "标签管理" }).waitFor();
+    if (stem === "E02-A-tag-color") {
+      await page.getByRole("button", { name: "修改颜色 紧急" }).click();
+      await page.getByRole("dialog", { name: "选择颜色" }).waitFor();
+      await page.mouse.move(0, 0);
+    }
+  } else if (stem === "A05-preview-detail") {
     // 开启显示隐藏文件、选中 汽车模型.ldb 并保持操作菜单展开
     const actionsBtn = page.locator('button[aria-label="操作"]');
     await actionsBtn.click();
@@ -452,6 +464,12 @@ async function main() {
       const screenOutDir = join(outDir, stem);
       mkdirSync(screenOutDir, { recursive: true });
 
+      // 弹窗相对视口居中，截取弹窗画板时让视口与设计稿同尺寸。
+      await page.setViewportSize(
+        stem === "E02-tag-manager" || stem === "E02-A-tag-color"
+          ? { width: screen.width, height: screen.height }
+          : { width: 1680, height: 1120 }
+      );
       const targetUrl = `${opts.url}/#/luban-compare?screen=${encodeURIComponent(screen.file)}&capture=1`;
       await page.goto(targetUrl, { waitUntil: "networkidle" });
 

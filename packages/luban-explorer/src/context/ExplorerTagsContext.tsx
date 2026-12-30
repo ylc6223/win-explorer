@@ -30,7 +30,7 @@ export interface ExplorerTagsContextValue {
   hasTags: boolean;
   tags: LubanTagItem[];
   activeTagId: string | null;
-  setActiveTagId: (tagId: string | null) => void;
+  setActiveTagId: React.Dispatch<React.SetStateAction<string | null>>;
   toggleActiveTag: (tagId: string) => void;
   tagFilterState: TagFilterState;
   refreshActiveTag: () => void;

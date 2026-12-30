@@ -3,7 +3,7 @@
  * 1. 所有工具类使用独立 le: 前缀，并置于 le-utilities 层（在 Win11 的 utilities 层之后），
  *    确保同页共存时 Luban 控件的 le: 类稳定覆盖 shadcn 基础件自带的 we: 默认样式，同时双方互不串台。
  * 2. 省略全局 Preflight，不在全局根选择器声明变量；57 个 --luban-* 变量与局部重置全部限定在 .le-root 内。
- * 3. 只扫描 ../components/luban，不污染 Win11 styles.css。
+ * 3. 扫描 LUBAN 封装和登记的基础控件，不污染 Win11 styles.css。
  */
 @layer theme, base, components, utilities, le-theme, le-base, le-components, le-utilities;
 @import "tailwindcss/theme.css" layer(le-theme) prefix(le);
@@ -11,6 +11,7 @@
 @import "./tokens-theme.css";
 
 @source "../../components/luban";
+@source "../../components/ui/popover.tsx";
 
 @layer le-base {
   .le-root {
@@ -201,5 +202,39 @@
 
   .le-root .le-scroll::-webkit-scrollbar-thumb:hover {
     background-color: rgba(71, 85, 105, 0.55);
+  }
+}
+
+/* react-colorful 自带样式在运行时注入，覆盖范围限定到 LUBAN 调色盘。 */
+.le-root[data-slot="luban-color-picker"] {
+  & [aria-pressed="true"] > span {
+    box-shadow: 0 0 0 2px var(--luban-surface-content), 0 0 0 4px currentColor;
+  }
+
+  & .react-colorful {
+    width: 100%;
+    height: 134px;
+    gap: 12px;
+  }
+
+  & .react-colorful__saturation {
+    border: 0;
+    border-radius: 6px;
+  }
+
+  & .react-colorful__hue {
+    height: 10px;
+    border-radius: 5px;
+  }
+
+  & .react-colorful__pointer {
+    width: 14px;
+    height: 14px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 16%), 0 1px 4px rgb(0 0 0 / 20%);
+  }
+
+  & .react-colorful__interactive:focus-visible {
+    outline: 2px solid var(--luban-accent-default);
+    outline-offset: 3px;
   }
 }

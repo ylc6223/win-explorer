@@ -185,6 +185,17 @@
       "height": 960
     },
     {
+      "file": "E02-A-tag-color.png",
+      "nodeId": "2123:29457",
+      "title": "E02-A · 标签管理（选择颜色）",
+      "scope": "p2",
+      "layoutMode": "window",
+      "viewMode": "medium-icons",
+      "previewOpen": true,
+      "width": 1566,
+      "height": 960
+    },
+    {
       "file": "E04-copy-to.png",
       "nodeId": "2004:25818",
       "title": "E04 · 复制到弹窗",

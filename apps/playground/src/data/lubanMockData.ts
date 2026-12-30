@@ -6,6 +6,7 @@ import type {
   LubanFileSystemAdapter,
   LubanTagItem,
 } from "@win-explorer/luban-explorer";
+import { createTagCatalog } from "./tagCatalog";
 
 function svgThumb(bg: string, accent: string, label: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" rx="12" fill="${bg}"/><circle cx="88" cy="74" r="28" fill="${accent}" opacity="0.22"/><path d="M40 154 L128 84 L198 134 L242 102 L286 154 Z" fill="${accent}" opacity="0.35"/><text x="160" y="182" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="${accent}">${label}</text></svg>`;
@@ -171,75 +172,81 @@ const DEMO_SEED = {
   ".sync-cache": "cache",
 };
 
-const mainFs = new MemoryAdapter({ seed: DEMO_SEED });
-const embedFs = new MemoryAdapter({ seed: DEMO_SEED });
-const leftFs = new MemoryAdapter({ seed: DEMO_SEED });
-const rightFs = new MemoryAdapter({ seed: DEMO_SEED });
+/** 每个演示实例单独维护文件和标签，目录移动时一起迁移子项的标签。 */
+function createDemoAdapter(): LubanFileSystemAdapter {
+  const fs = new MemoryAdapter({ seed: DEMO_SEED });
 
-/** 独立窗口演示页专用适配器 */
-export const lubanDemoAdapter: LubanFileSystemAdapter = {
-  list: async (path, opts) => {
-    const res = await mainFs.list(path, opts);
-    return { ...res, items: res.items.map(enrichItem) };
-  },
-  stat: async (path, opts) => enrichItem(await mainFs.stat(path, opts)),
-  createDirectory: (path, opts) => mainFs.createDirectory(path, opts),
-  createFile: (path, opts) => mainFs.createFile(path, opts),
-  delete: (path, opts) => mainFs.delete(path, opts),
-  move: (from, to, opts) => mainFs.move(from, to, opts),
-  copy: (from, to, opts) => mainFs.copy(from, to, opts),
-  search: (query, opts) => mainFs.search(query, opts),
-  drives: { list: async () => DEMO_DRIVES },
-  tags: { list: async () => DEMO_TAGS },
-};
+  const bindings = new Map<string, string[]>();
+  for (const [path, extra] of Object.entries(DEMO_META_MAP)) {
+    if (extra.meta?.tagIds) bindings.set(path, [...extra.meta.tagIds]);
+  }
 
-/** 网页内嵌演示页专用适配器 */
-export const lubanEmbedDemoAdapter: LubanFileSystemAdapter = {
-  list: async (path, opts) => {
-    const res = await embedFs.list(path, opts);
-    return { ...res, items: res.items.map(enrichItem) };
-  },
-  stat: async (path, opts) => enrichItem(await embedFs.stat(path, opts)),
-  createDirectory: (path, opts) => embedFs.createDirectory(path, opts),
-  createFile: (path, opts) => embedFs.createFile(path, opts),
-  delete: (path, opts) => embedFs.delete(path, opts),
-  move: (from, to, opts) => embedFs.move(from, to, opts),
-  copy: (from, to, opts) => embedFs.copy(from, to, opts),
-  search: (query, opts) => embedFs.search(query, opts),
-  drives: { list: async () => DEMO_DRIVES },
-  tags: { list: async () => DEMO_TAGS },
-};
+  const catalog = createTagCatalog(DEMO_TAGS, (id) => {
+    for (const [path, ids] of bindings)
+      bindings.set(
+        path,
+        ids.filter((value) => value !== id)
+      );
+  });
 
-/** 双实例演示页（左侧）专用适配器 */
-export const lubanLeftDemoAdapter: LubanFileSystemAdapter = {
-  list: async (path, opts) => {
-    const res = await leftFs.list(path, opts);
-    return { ...res, items: res.items.map(enrichItem) };
-  },
-  stat: async (path, opts) => enrichItem(await leftFs.stat(path, opts)),
-  createDirectory: (path, opts) => leftFs.createDirectory(path, opts),
-  createFile: (path, opts) => leftFs.createFile(path, opts),
-  delete: (path, opts) => leftFs.delete(path, opts),
-  move: (from, to, opts) => leftFs.move(from, to, opts),
-  copy: (from, to, opts) => leftFs.copy(from, to, opts),
-  search: (query, opts) => leftFs.search(query, opts),
-  drives: { list: async () => DEMO_DRIVES },
-  tags: { list: async () => DEMO_TAGS },
-};
+  function readItem(item: FileItem) {
+    const enriched = enrichItem(item);
+    return { ...enriched, meta: { ...enriched.meta, tagIds: bindings.get(item.path) ?? [] } };
+  }
 
-/** 双实例演示页（右侧）专用适配器 */
-export const lubanRightDemoAdapter: LubanFileSystemAdapter = {
-  list: async (path, opts) => {
-    const res = await rightFs.list(path, opts);
-    return { ...res, items: res.items.map(enrichItem) };
-  },
-  stat: async (path, opts) => enrichItem(await rightFs.stat(path, opts)),
-  createDirectory: (path, opts) => rightFs.createDirectory(path, opts),
-  createFile: (path, opts) => rightFs.createFile(path, opts),
-  delete: (path, opts) => rightFs.delete(path, opts),
-  move: (from, to, opts) => rightFs.move(from, to, opts),
-  copy: (from, to, opts) => rightFs.copy(from, to, opts),
-  search: (query, opts) => rightFs.search(query, opts),
-  drives: { list: async () => DEMO_DRIVES },
-  tags: { list: async () => DEMO_TAGS },
-};
+  function transfer(from: string, to?: string, copy = false) {
+    for (const [path, ids] of [...bindings]) {
+      if (path !== from && !path.startsWith(`${from}/`)) continue;
+      if (!copy) bindings.delete(path);
+      if (to) bindings.set(to + path.slice(from.length), [...ids]);
+    }
+  }
+
+  return {
+    async list(path, opts) {
+      const result = await fs.list(path, opts);
+      return { ...result, items: result.items.map(readItem) };
+    },
+    stat: async (path, opts) => readItem(await fs.stat(path, opts)),
+    search: async (query, opts) => (await fs.search(query, opts)).map(readItem),
+    createDirectory: (path, opts) => fs.createDirectory(path, opts),
+    createFile: (path, opts) => fs.createFile(path, opts),
+    async delete(path, opts) {
+      const result = await fs.delete(path, opts);
+      transfer(path);
+      return result;
+    },
+    async move(from, to, opts) {
+      const result = await fs.move(from, to, opts);
+      transfer(from, to);
+      return result;
+    },
+    async copy(from, to, opts) {
+      const result = await fs.copy(from, to, opts);
+      transfer(from, to, true);
+      return result;
+    },
+    drives: { list: async () => DEMO_DRIVES },
+    tags: {
+      ...catalog,
+      list: async () =>
+        (await catalog.list()).map((tag) => ({
+          ...tag,
+          count: [...bindings.values()].filter((ids) => ids.includes(tag.id)).length,
+        })),
+      async listFilesByTag(id, opts) {
+        const paths = [...bindings].filter(([, ids]) => ids.includes(id)).map(([path]) => path);
+        return Promise.all(paths.map(async (path) => readItem(await fs.stat(path, opts))));
+      },
+      async assign(paths, ids) {
+        await Promise.all(paths.map((path) => fs.stat(path)));
+        for (const path of paths) bindings.set(path, [...ids]);
+      },
+    },
+  };
+}
+
+export const lubanDemoAdapter = createDemoAdapter();
+export const lubanEmbedDemoAdapter = createDemoAdapter();
+export const lubanLeftDemoAdapter = createDemoAdapter();
+export const lubanRightDemoAdapter = createDemoAdapter();

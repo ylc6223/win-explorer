@@ -32,7 +32,12 @@ import { useLatestRef } from "../hooks/useLatestRef";
 import { useExplorerOpenFile } from "./ExplorerEventsContext";
 import { useExplorerTags } from "./ExplorerTagsContext";
 import { useExplorerNotify } from "./ExplorerToastContext";
-import { useExplorerAdapter, useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
+import {
+  useExplorerAdapter,
+  useFinderStore,
+  useFinderStoreApi,
+  useNotifyMutation,
+} from "./FinderStoreContext";
 
 export type { RenameCommitResult };
 
@@ -50,6 +55,8 @@ export interface ExplorerCommandsValue {
 
 /** 供 `<ExplorerDialogs />` 消费的完整弹窗状态与目录维护回调 */
 export interface ExplorerDialogsValue {
+  tagManager: "list" | "new" | null;
+  closeTagManager: () => void;
   hasOpenDialog: boolean;
   deleteDialogItems: readonly FileItem[] | null;
   confirmDeleteDialog: () => void;
@@ -135,7 +142,12 @@ export function ExplorerOperationsProvider({
   const conflictDialog = usePendingAnswer<PasteConflictRequest, ConflictResolution | null>(null);
   const transferTargetDialog = usePendingAnswer<TransferTargetRequest, string | null>(null);
 
+  const [tagManager, setTagManager] = useState<"list" | "new" | null>(null);
+  const notifyMutation = useNotifyMutation();
   const commands = useCommandTable({
+    setTagManager,
+    setActiveTagId,
+    notifyMutation,
     storeApi,
     configRef,
     adapterRef,
@@ -155,6 +167,7 @@ export function ExplorerOperationsProvider({
     useDialogFolderActions(storeApi);
 
   const hasOpenDialog =
+    tagManager !== null ||
     Boolean(deleteDialog.request?.length) ||
     Boolean(conflictDialog.request) ||
     Boolean(transferTargetDialog.request);
@@ -177,6 +190,8 @@ export function ExplorerOperationsProvider({
   const dialogsValue = useMemo<ExplorerDialogsValue>(
     () => ({
       hasOpenDialog,
+      tagManager,
+      closeTagManager: () => setTagManager(null),
       deleteDialogItems: deleteDialog.request,
       confirmDeleteDialog: () => answerDelete(true),
       cancelDeleteDialog: () => answerDelete(false),
@@ -191,6 +206,7 @@ export function ExplorerOperationsProvider({
       deleteFolderInDirectory,
     }),
     [
+      tagManager,
       answerConflict,
       answerDelete,
       answerTransferTarget,

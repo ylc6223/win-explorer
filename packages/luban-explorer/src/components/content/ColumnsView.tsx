@@ -242,6 +242,12 @@ const SubColumnPane = memo(function SubColumnPane({
   const storeApi = useFinderStoreApi();
   const directory = useFinderStore((s) => selectDirectory(s, dirPath));
   const rawChildren = useFinderStore((s) => selectChildren(s, dirPath));
+  // 子列不属于目录树展开项。标签写入让缓存过期后，按需刷新仍显示的子列。
+  useEffect(() => {
+    if (directory?.stale && directory.status === "loaded") {
+      storeApi.getState().loadDirectory(dirPath);
+    }
+  }, [dirPath, directory?.stale, directory?.status, storeApi]);
   const sort = useFinderStore((s) => s.sort);
   const foldersFirst = useFinderStore((s) => s.foldersFirst);
   const showHidden = useFinderStore((s) => s.showHidden);

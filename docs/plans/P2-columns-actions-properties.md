@@ -24,14 +24,20 @@
 
 ## 第三批：右键文件打标与“所有标签”管理弹窗（对应 P2-4）
 
-- [ ] **3.1 升级右键菜单标签子菜单**：在 `ExplorerContextMenu.tsx` 中新增“标签… >”多选子菜单（彩色圆点、勾选切换、“+ 新建标签”、“清空此文件标签”及主菜单已绑定标签圆点预览），调用 `adapter.tags.assign`。
-- [ ] **3.2 侧栏入口与标签管理弹窗 `TagManagerDialog.tsx`**：在 `SidebarNav.tsx` / `TagList.tsx` 底部增加“所有标签”入口按钮；实现 `packages/luban-explorer/src/components/dialogs/TagManagerDialog.tsx`（`+ 新标签`、行内改名、色板选色、删除、非空/重名拦截与保存），保存后刷新侧栏标签与计数并同步当前标签筛选视图。
-- [ ] **3.3 批次校验与进度同步**：补充打标与标签增删改单元测试，跑通全量校验并更新本清单。
+- [x] **3.1 升级右键菜单标签子菜单**：在 `ExplorerContextMenu.tsx` 中新增“标签… >”多选子菜单（彩色圆点、勾选切换、“+ 新建标签”、“清空此文件标签”及主菜单已绑定标签圆点预览），调用 `adapter.tags.assign`。
+- [x] **3.2 侧栏入口与标签管理弹窗 `TagManagerDialog.tsx`**：在 `SidebarNav.tsx` / `TagList.tsx` 底部增加“所有标签”入口按钮；实现 `packages/luban-explorer/src/components/dialogs/TagManagerDialog.tsx`（`+ 新标签`、行内改名、色板选色、删除、非空/重名拦截与保存），保存后刷新侧栏标签与计数并同步当前标签筛选视图。
+- [x] **3.3 批次校验与进度同步**：补充打标与标签增删改单元测试，跑通全量校验并更新本清单。
+
+第三批已提前接入演示页的标签读写、跨目录查询和 E02 弹窗截图。独立窗口、嵌入页和双实例页分别维护自己的标签。对比页仅为 E02 和 E02-A 开放标签管理，以保留 P1 的只读示例。
+
+2026-12-30 复核时，构建、类型检查、393 项单元测试、按需打包检查和 Biome 均通过。8 项 LUBAN 浏览器测试覆盖分栏子目录打标、右键新建标签的焦点与取消、连续打标与清空、跨目录选区和删除后刷新。E02 画板修正弹窗定位后，整图差异从 4.13% 降到 2.85%，内容区从 3.89% 降到 1.47%。预览缩略图和字体渲染仍与设计稿有差异。
+
+第三批补充了 [E02-A 自定义调色盘](https://www.figma.com/design/oGv2YAHjeMNZKwwNMUTbBC/?node-id=2123-29457)。`LubanColorPicker` 参考 [shadcn-color-picker](https://github.com/nightspite/shadcn-color-picker)，用 shadcn Popover 与 `react-colorful` 提供预设色、拖动调色、HEX 和 RGB 输入。浏览器测试覆盖两处入口、焦点恢复、色值联动、非法输入、取消和保存。五行标签时，色板展开前后的弹窗高度均为 308 px。E02-A 整图差异为 2.89%，调色盘区域（258 × 274 px）的差异为 1.02%。
 
 ## 第四批：文件属性弹窗（常规 / 权限）、Playground 接入与 P2 视觉对齐（对应 P2-5）
 
 - [ ] **4.1 命令栏入口与属性弹窗骨架**：在 `CommandBar.tsx` 补齐属性（扳手）按钮；实现 `packages/luban-explorer/src/components/dialogs/PropertiesDialog.tsx`（`860 × 544` 左侧“常规 / 权限”双页签布局）。
 - [ ] **4.2 实现“常规”页签**：展示大图标、可编辑文件名输入框（保存时触发重命名）、元信息表（类型、大小、包含直接子项统计、修改日期、创建时间、位置与一键复制路径），以及“只读”和“隐藏”复选框（接 `adapter.permissions.updateAttributes`）。
 - [ ] **4.3 实现“权限”页签**：实现工具栏（新增、编辑、删除、高级选项、文件夹专属“应用到子文件夹及文件”）、全选/半选权限表格（支持排序）以及新增/编辑主体权限表单（接 `adapter.permissions.updateAcl`），无写能力时自动只读降级。
-- [ ] **4.4 Playground 与视觉审计接入**：在 `LubanExplorerPage.tsx`、`LubanEmbedPage.tsx`、`LubanComparePage.tsx` 与 `compareMockData.ts` 接入 P2 Mock 能力（`openWith`、标签读写、权限读写与子目录树）；扩展 `scripts/measure/luban-visual-audit.mts` 支持 `--scope p2` 交互驱动截图并完成 P2 视觉对齐自检。
+- [ ] **4.4 Playground 与视觉审计接入**：在 `LubanExplorerPage.tsx`、`LubanEmbedPage.tsx`、`LubanComparePage.tsx` 与 `compareMockData.ts` 补齐其余 P2 演示能力（`openWith`、权限读写与子目录树）；扩展 `scripts/measure/luban-visual-audit.mts` 支持 `--scope p2` 交互驱动截图并完成 P2 视觉对齐自检。
 - [ ] **4.5 全量校验与验收准备**：补充属性与权限单元测试，跑通 `pnpm build && pnpm typecheck && pnpm test && pnpm check:treeshake && pnpm exec biome check packages apps` 与 `pnpm visual:audit:luban --scope p2`，同步更新 `docs/acceptance/P2-columns-actions-properties.md` 等待用户确认。

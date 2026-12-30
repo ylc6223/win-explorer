@@ -62,6 +62,7 @@ packages/ui/                         # 公共 UI Kit（第 1 层底座 + 第 2 �
             ├── LubanButton.tsx
             ├── LubanSplitButton.tsx
             ├── LubanInput.tsx
+            ├── LubanColorPicker.tsx
             ├── LubanDropdownMenu.tsx
             ├── LubanContextMenu.tsx
             ├── LubanDialog.tsx
@@ -187,7 +188,10 @@ export interface LubanFileMeta {
 
 - 侧边栏展开且提供了 `drives.list` 时才读取磁盘容量。文件写入成功后，已挂载的侧边栏会刷新容量。
 - `tags.list` 提供标签和计数。提供 `tags.listFilesByTag` 时可跨目录筛选，否则只按当前目录条目的 `meta.tagIds` 筛选。
-- `openWith` 提供打开方式。标签写入和权限编辑属于 P2 后续工作。`transfers`、`archive`、`share` 是标有 `@experimental` 的 P3 预览协议，正式实现前签名可能调整。
+- `tags.assign(paths, tagIds)` 用完整的标签集合替换这些条目原有的标签，空数组表示清空。请让目录列表、搜索结果和跨目录筛选结果都返回最新的 `meta.tagIds`。例如，同时选中“紧急”和“待处理”两个文件并添加“归档”时，组件会分别提交“紧急、归档”和“待处理、归档”。
+- 侧栏根据 `tags.create`、`tags.update`、`tags.remove` 开放新增、编辑和删除。新增和修改要返回保存后的标签，删除标签时适配器需要同步移除文件上的关联。各次调用独立生效，失败后重试会跳过已经成功的操作。宿主可通过 `onError` 的 `info.operation` 区分文件打标失败（`assignTags`）和标签管理失败（`saveTags`）。
+- 从 `@win-explorer/ui/luban` 引入 `LubanColorPicker` 和 `LubanColorPickerProps`。用 `label` 标注入口，`colors` 传入一组名称和 CSS 颜色值组成的二元组，`value` 指定当前值。点击预设色会直接返回原色值。拖动调色盘或输入 HEX、RGB 时只更新颜色预览。点击“确定”或按回车后，`onValueChange` 返回修改后的六位 HEX 色值。按 Esc 或点击外部放弃本次调色。默认显示圆点，可通过 `children` 改用图标，通过 `align` 指定对齐边缘，通过 `disabled` 禁用入口。标签管理弹窗只更新草稿，点击“保存”才提交。
+- `openWith` 提供打开方式。权限编辑留到 P2 第四批。`transfers`、`archive`、`share` 是标有 `@experimental` 的 P3 预览协议，正式实现前签名可能调整。
 
 ```ts
 export interface LubanDriveInfo {

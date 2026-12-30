@@ -13,3 +13,8 @@
 .le-root.le-explorer {
   container-type: inline-size;
 }
+
+/* E02 的弹窗用阴影区分层级，透明遮罩仍会拦截背景操作。 */
+.le-root[data-slot="luban-dialog-overlay"]:has(+ [data-tag-manager]) {
+  background: transparent;
+}

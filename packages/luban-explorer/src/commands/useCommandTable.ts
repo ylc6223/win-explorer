@@ -18,6 +18,7 @@ import { type MutableRefObject, useMemo } from "react";
 import type { ExplorerNotify } from "../context/ExplorerToastContext";
 import type { ReportError } from "../errors/ExplorerErrorContext";
 import type { LubanExplorerAdapter } from "../types";
+import { createTagCommands } from "./tagCommands";
 import type {
   ExplorerCommand,
   ExplorerCommandTable,
@@ -26,6 +27,9 @@ import type {
 } from "./types";
 
 export interface CommandTableDeps {
+  setTagManager: (mode: "list" | "new") => void;
+  setActiveTagId: (update: (id: string | null) => string | null) => void;
+  notifyMutation: () => void;
   storeApi: FinderStoreApi;
   configRef: MutableRefObject<FinderConfig>;
   adapterRef: MutableRefObject<LubanExplorerAdapter | undefined>;
@@ -421,6 +425,9 @@ export function useCommandTable({
   confirmDelete,
   resolveConflicts,
   selectTransferTarget,
+  setTagManager,
+  setActiveTagId,
+  notifyMutation,
   openPropertiesDialog,
 }: CommandTableDeps): ExplorerCommandTable {
   return useMemo<ExplorerCommandTable>(() => {
@@ -437,10 +444,14 @@ export function useCommandTable({
       confirmDelete,
       resolveConflicts,
       selectTransferTarget,
+      setTagManager,
+      setActiveTagId,
+      notifyMutation,
       openPropertiesDialog,
     };
 
     return {
+      ...createTagCommands(runtime),
       back: createNavigationCommand(runtime, "back"),
       forward: createNavigationCommand(runtime, "forward"),
       up: createNavigationCommand(runtime, "up"),
@@ -469,6 +480,9 @@ export function useCommandTable({
     isTagModeRef,
     adapterRef,
     notify,
+    setTagManager,
+    setActiveTagId,
+    notifyMutation,
     openPropertiesDialog,
     refreshActiveTag,
     reportError,

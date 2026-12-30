@@ -81,3 +81,5 @@ export {
   LubanTooltipTrigger,
   type LubanTooltipContentProps,
 } from "./LubanTooltip";
+
+export { LubanColorPicker, type LubanColorPickerProps } from "./LubanColorPicker";

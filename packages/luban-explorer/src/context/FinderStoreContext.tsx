@@ -8,6 +8,7 @@ import {
 import {
   type ReactNode,
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -41,6 +42,11 @@ const ExplorerAdapterContext = createContext<LubanFileSystemAdapter | null>(null
  * 记录文件发生变化的次数。
  * 每当有文件操作成功时，这个数字就会加 1，方便其他扩展模块知道数据变了、需要同步刷新。
  */
+const MutationNotifierContext = createContext<() => void>(() => {});
+export function useNotifyMutation() {
+  return useContext(MutationNotifierContext);
+}
+
 const MutationSeqContext = createContext<number>(0);
 
 /**
@@ -87,6 +93,7 @@ export function FinderStoreProvider({
   const reportError = useExplorerError();
   const [mutationSeq, setMutationSeq] = useState(0);
 
+  const notifyMutation = useCallback(() => setMutationSeq((seq) => seq + 1), []);
   const reportErrorRef = useRef(reportError);
   reportErrorRef.current = reportError;
 
@@ -104,7 +111,7 @@ export function FinderStoreProvider({
       onError: (error, context) => reportErrorRef.current(error, context),
       onOperation: (event) => {
         if (event.result.ok.length > 0) {
-          setMutationSeq((seq) => seq + 1);
+          notifyMutation();
         }
       },
     })
@@ -122,7 +129,9 @@ export function FinderStoreProvider({
   return (
     <ExplorerAdapterContext.Provider value={adapter}>
       <FinderStoreContext.Provider value={store}>
-        <MutationSeqContext.Provider value={mutationSeq}>{children}</MutationSeqContext.Provider>
+        <MutationNotifierContext.Provider value={notifyMutation}>
+          <MutationSeqContext.Provider value={mutationSeq}>{children}</MutationSeqContext.Provider>
+        </MutationNotifierContext.Provider>
       </FinderStoreContext.Provider>
     </ExplorerAdapterContext.Provider>
   );

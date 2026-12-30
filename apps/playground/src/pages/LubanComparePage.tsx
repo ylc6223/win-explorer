@@ -112,7 +112,7 @@ export function LubanComparePage() {
   // 自动化截图纯画布模式：1:1 渲染，无任何多余外框或控制栏
   if (isCaptureMode) {
     return (
-      <div style={{ margin: 0, padding: 0, background: "#ffffff", display: "inline-block" }}>
+      <div style={{ position: "fixed", top: 0, left: 0, background: "#ffffff" }}>
         {explorerNode}
       </div>
     );

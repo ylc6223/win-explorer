@@ -1,4 +1,5 @@
 import type { ActionContext, FinderConfig, FinderState } from "@win-explorer/core";
+import type { LubanTagItem } from "../types";
 
 /**
  * 粘贴或复制/移动同名冲突请求参数。
@@ -21,11 +22,15 @@ export interface TransferTargetRequest {
  */
 export interface ExplorerCommandContext extends ActionContext {
   optionId?: string;
+  tagId?: string | null;
+  tagChanges?: TagChange[];
+  onTagSaved?: (change: TagChange, saved?: LubanTagItem) => void;
+  newTag?: boolean;
 }
 
 /**
  * 命令栏、右键菜单和快捷键共用的命令名。
- * 除 `copyPath`、`copyTo`、`moveTo`、`openWith`、`openProperties` 外，其余与 core 的 `finderActions` 同名。
+ * 除标签命令、`copyPath`、`copyTo`、`moveTo`、`openWith`、`openProperties` 外，其余与 core 的 `finderActions` 同名。
  */
 export type ExplorerCommandName =
   | "back"
@@ -34,6 +39,9 @@ export type ExplorerCommandName =
   | "refresh"
   | "open"
   | "openWith"
+  | "manageTags"
+  | "saveTags"
+  | "assignTags"
   | "openProperties"
   | "newFile"
   | "newFolder"
@@ -55,3 +63,9 @@ export interface ExplorerCommand {
 }
 
 export type ExplorerCommandTable = Record<ExplorerCommandName, ExplorerCommand>;
+
+type TagFields = { name: string; color: string };
+export type TagChange =
+  | { kind: "remove"; id: string }
+  | { kind: "update"; id: string; fields: TagFields }
+  | { kind: "create"; key: string; fields: TagFields };

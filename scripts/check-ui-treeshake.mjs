@@ -55,6 +55,7 @@ const LUBAN_BASE_COMPONENTS = new Set([
   "dialog",
   "dropdown-menu",
   "input",
+  "popover",
   "switch",
   "tooltip",
 ]);

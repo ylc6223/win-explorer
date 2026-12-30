@@ -45,6 +45,10 @@ import statusInfoSvg from "./ui/status-info.svg";
 import statusSuccessSvg from "./ui/status-success.svg";
 import statusWarningSvg from "./ui/status-warning.svg";
 import tagAllSvg from "./ui/tag-all.svg";
+import tagColorSvg from "./ui/tag-color.svg";
+import tagDeleteSvg from "./ui/tag-delete.svg";
+import tagNewSvg from "./ui/tag-new.svg";
+import tagSvg from "./ui/tag.svg";
 import toolsSvg from "./ui/tools.svg";
 import uploadSvg from "./ui/upload.svg";
 import viewColumnsActiveSvg from "./ui/view-columns-active.svg";
@@ -72,6 +76,10 @@ const LUBAN_ICON_URLS = {
   drive: driveSvg,
   "chevron-down": chevronDownSvg,
   "chevron-up": chevronUpSvg,
+  tag: tagSvg,
+  "tag-new": tagNewSvg,
+  "tag-color": tagColorSvg,
+  "tag-delete": tagDeleteSvg,
   "tag-all": tagAllSvg,
   "nav-back": navBackSvg,
   "nav-forward": navForwardSvg,

@@ -1,4 +1,5 @@
-import { cn } from "@win-explorer/ui/luban";
+import { LubanButton, LubanIcon, cn } from "@win-explorer/ui/luban";
+import { useExplorerCommand } from "../../context";
 import type { LubanTagItem } from "../../types";
 
 export interface TagListProps {
@@ -11,7 +12,8 @@ export interface TagListProps {
  * 左侧“标签”分组列表（对齐 Figma `Tag / 侧栏标签`：32px 高、8px 圆角、14px 文字与右侧计数）。
  */
 export function TagList({ tags, activeTagId, onSelectTag }: TagListProps) {
-  if (tags.length === 0) {
+  const manage = useExplorerCommand("manageTags");
+  if (tags.length === 0 && !manage.enabled) {
     return <div className="le-text-body le:px-4 le:py-2 le:text-luban-hint">暂无标签</div>;
   }
 
@@ -53,6 +55,16 @@ export function TagList({ tags, activeTagId, onSelectTag }: TagListProps) {
           </button>
         );
       })}
+      {manage.enabled && (
+        <LubanButton
+          variant="ghost"
+          className="le:justify-start le:px-4 le:rounded-luban-8"
+          onClick={() => manage.run()}
+        >
+          <LubanIcon name="tag-all" size={16} />
+          <span className="le-text-label">所有标签</span>
+        </LubanButton>
+      )}
     </div>
   );
 }
