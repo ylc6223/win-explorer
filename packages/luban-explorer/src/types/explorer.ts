@@ -15,12 +15,23 @@ export type LubanViewMode =
 /** LUBAN 版布局模式：独立窗口或内嵌业务页面 */
 export type LubanLayoutMode = "window" | "embedded";
 
-/** 命令栏主业务按钮扩展位 */
+/** 命令栏主业务按钮下拉菜单项 */
+export interface LubanPrimaryActionItem {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  disabled?: boolean;
+  onSelect: (context: { currentPath: string; selectedItems: FileItem[] }) => void;
+}
+
+/** 命令栏主业务按钮扩展位（支持普通点击按钮或类似 Ant Design Dropdown 的下拉菜单按钮） */
 export interface LubanPrimaryAction {
   label: string;
   icon?: ReactNode;
   disabled?: boolean;
-  onClick: (context: { currentPath: string; selectedItems: FileItem[] }) => void;
+  onClick?: (context: { currentPath: string; selectedItems: FileItem[] }) => void;
+  /** 传入下拉菜单项时呈现下拉按钮形态，点击展开菜单 */
+  items?: readonly LubanPrimaryActionItem[];
 }
 
 /** `<LubanFileExplorer />` 对外属性 */

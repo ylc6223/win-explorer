@@ -12,6 +12,7 @@ export type {
   LubanOpenWithOption,
   LubanPreviewDetailItem,
   LubanPrimaryAction,
+  LubanPrimaryActionItem,
   LubanShareInfo,
   LubanTagItem,
   LubanThemePreset,

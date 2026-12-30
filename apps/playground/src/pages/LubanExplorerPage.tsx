@@ -56,9 +56,44 @@ export function LubanExplorerPage() {
           primaryAction={{
             label: "WebApp Pro",
             icon: <LubanIcon name="webapp" size={20} />,
-            onClick: ({ currentPath, selectedItems }) => {
-              setNotice(`已点击 WebApp Pro：路径 ${currentPath}，已选 ${selectedItems.length} 项`);
-            },
+            items: [
+              {
+                id: "catia",
+                label: "CATIA",
+                onSelect: ({ currentPath, selectedItems }) => {
+                  setNotice(
+                    `使用 CATIA 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
+                  );
+                },
+              },
+              {
+                id: "ansys",
+                label: "ANSYS",
+                onSelect: ({ currentPath, selectedItems }) => {
+                  setNotice(
+                    `使用 ANSYS 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
+                  );
+                },
+              },
+              {
+                id: "hypermesh",
+                label: "HyperMesh",
+                onSelect: ({ currentPath, selectedItems }) => {
+                  setNotice(
+                    `使用 HyperMesh 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
+                  );
+                },
+              },
+              {
+                id: "abaqus",
+                label: "ABAQUS",
+                onSelect: ({ currentPath, selectedItems }) => {
+                  setNotice(
+                    `使用 ABAQUS 打开：路径 ${currentPath}，已选 ${selectedItems.length} 项`
+                  );
+                },
+              },
+            ],
           }}
           onOpenFile={(item) => setNotice(`打开文件：${item.path}`)}
           onWindowMinimize={() => setNotice("触发窗口最小化")}

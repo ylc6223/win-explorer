@@ -15,6 +15,7 @@ export type {
   LubanFileExplorerProps,
   LubanLayoutMode,
   LubanPrimaryAction,
+  LubanPrimaryActionItem,
   LubanViewMode,
 } from "./explorer";
 export {

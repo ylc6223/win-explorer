@@ -181,6 +181,7 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
   const suppressNewMenuCloseFocusRef = useRef(false);
 
   const [newMenuOpen, setNewMenuOpen] = useState(false);
+  const [primaryMenuOpen, setPrimaryMenuOpen] = useState(false);
   const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
@@ -191,14 +192,18 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
   const canCreateAny = newFolder.enabled || newFile.enabled;
   const sidebarActiveHighlight = layoutMode === "embedded" && sidebarOpen;
 
-  const handlePrimaryActionClick = useCallback(() => {
-    if (!primaryAction || primaryAction.disabled) return;
+  const buildPrimaryActionContext = useCallback(() => {
     const state = storeApi.getState();
-    primaryAction.onClick({
+    return {
       currentPath: state.currentPath,
       selectedItems: resolveSelectedItems(state, getDisplayedItems()),
-    });
-  }, [getDisplayedItems, primaryAction, storeApi]);
+    };
+  }, [getDisplayedItems, storeApi]);
+
+  const handlePrimaryActionClick = useCallback(() => {
+    if (!primaryAction || primaryAction.disabled || !primaryAction.onClick) return;
+    primaryAction.onClick(buildPrimaryActionContext());
+  }, [buildPrimaryActionContext, primaryAction]);
 
   const handleSortColumnChange = useCallback(
     (column: string) => {
@@ -319,38 +324,106 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
         <span>新建文件夹</span>
       </LubanSplitButton>
 
-      {primaryAction && (
-        <LubanButton
-          variant="primary"
-          size="md"
-          data-slot="primary-action-button"
-          disabled={primaryAction.disabled}
-          onClick={handlePrimaryActionClick}
-          className={cn(
-            "le-text-action le:h-[var(--luban-size-32)] le:gap-3 le:overflow-hidden le:rounded-luban-6 le:border-0 le:p-0 le:pr-3 le:disabled:opacity-100",
-            !primaryAction.icon && "le:pl-3"
-          )}
-          style={{
-            backgroundImage: primaryAction.disabled ? PRIMARY_BG_DISABLED : PRIMARY_BG_ENABLED,
-          }}
-        >
-          {primaryAction.icon && (
-            <span
-              className="le:flex le:size-8 le:shrink-0 le:items-center le:justify-center le:rounded-l-luban-6 le:rounded-r-none"
+      {primaryAction &&
+        (primaryAction.items && primaryAction.items.length > 0 ? (
+          <LubanDropdownMenu open={primaryMenuOpen} onOpenChange={setPrimaryMenuOpen}>
+            <LubanDropdownMenuTrigger asChild>
+              <LubanButton
+                variant="primary"
+                size="md"
+                data-slot="primary-action-button"
+                disabled={primaryAction.disabled}
+                className={cn(
+                  "le-text-action le:h-[var(--luban-size-32)] le:gap-2.5 le:overflow-hidden le:rounded-luban-6 le:border-0 le:disabled:opacity-100"
+                )}
+                style={{
+                  paddingLeft: primaryAction.icon ? 0 : 12,
+                  paddingRight: 10,
+                  backgroundImage: primaryAction.disabled
+                    ? PRIMARY_BG_DISABLED
+                    : PRIMARY_BG_ENABLED,
+                }}
+              >
+                {primaryAction.icon && (
+                  <span
+                    className="le:flex le:size-8 le:shrink-0 le:items-center le:justify-center le:rounded-l-luban-6 le:rounded-r-none"
+                    style={{
+                      backgroundImage: primaryAction.disabled
+                        ? PRIMARY_ICON_BG_DISABLED
+                        : PRIMARY_ICON_BG_ENABLED,
+                    }}
+                  >
+                    {primaryAction.icon}
+                  </span>
+                )}
+                <span
+                  className={cn(
+                    "le:flex le:items-center le:gap-1.5",
+                    primaryAction.disabled && "le:opacity-50"
+                  )}
+                >
+                  <span>{primaryAction.label}</span>
+                  <LubanIcon
+                    name="dropdown-chevron"
+                    size={14}
+                    className={cn(
+                      "le:brightness-0 le:invert le:transition-transform le:duration-150",
+                      primaryMenuOpen && "le:rotate-180"
+                    )}
+                  />
+                </span>
+              </LubanButton>
+            </LubanDropdownMenuTrigger>
+            <LubanDropdownMenuContent
+              align="start"
               style={{
-                backgroundImage: primaryAction.disabled
-                  ? PRIMARY_ICON_BG_DISABLED
-                  : PRIMARY_ICON_BG_ENABLED,
+                width: "var(--radix-dropdown-menu-trigger-width)",
+                minWidth: 0,
+                maxWidth: "var(--radix-dropdown-menu-trigger-width)",
               }}
             >
-              {primaryAction.icon}
+              {primaryAction.items.map((item) => (
+                <LubanDropdownMenuItem
+                  key={item.id}
+                  disabled={item.disabled}
+                  onSelect={() => item.onSelect(buildPrimaryActionContext())}
+                >
+                  {item.label}
+                </LubanDropdownMenuItem>
+              ))}
+            </LubanDropdownMenuContent>
+          </LubanDropdownMenu>
+        ) : (
+          <LubanButton
+            variant="primary"
+            size="md"
+            data-slot="primary-action-button"
+            disabled={primaryAction.disabled}
+            onClick={handlePrimaryActionClick}
+            className="le-text-action le:h-[var(--luban-size-32)] le:gap-3 le:overflow-hidden le:rounded-luban-6 le:border-0 le:disabled:opacity-100"
+            style={{
+              paddingLeft: primaryAction.icon ? 0 : 12,
+              paddingRight: 12,
+              backgroundImage: primaryAction.disabled ? PRIMARY_BG_DISABLED : PRIMARY_BG_ENABLED,
+            }}
+          >
+            {primaryAction.icon && (
+              <span
+                className="le:flex le:size-8 le:shrink-0 le:items-center le:justify-center le:rounded-l-luban-6 le:rounded-r-none"
+                style={{
+                  backgroundImage: primaryAction.disabled
+                    ? PRIMARY_ICON_BG_DISABLED
+                    : PRIMARY_ICON_BG_ENABLED,
+                }}
+              >
+                {primaryAction.icon}
+              </span>
+            )}
+            <span className={cn(primaryAction.disabled && "le:opacity-50")}>
+              {primaryAction.label}
             </span>
-          )}
-          <span className={cn(primaryAction.disabled && "le:opacity-50")}>
-            {primaryAction.label}
-          </span>
-        </LubanButton>
-      )}
+          </LubanButton>
+        ))}
 
       <span aria-hidden="true" className="le:h-4 le:w-px le:shrink-0 le:bg-luban-divider" />
 
