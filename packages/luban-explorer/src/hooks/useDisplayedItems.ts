@@ -73,6 +73,24 @@ export function useDisplayedItems(): DisplayedItemsResult {
   };
 }
 
+function resolveSelectedItemsFromEntries(
+  selectedPaths: ReadonlySet<string>,
+  displayedItems: readonly FileItem[],
+  entries?: Readonly<Record<string, FileItem>>
+): FileItem[] {
+  if (selectedPaths.size === 0) return [];
+  const displayedByPath = new Map<string, FileItem>();
+  for (const item of displayedItems) {
+    displayedByPath.set(item.path, item);
+  }
+  const result: FileItem[] = [];
+  for (const path of selectedPaths) {
+    const item = displayedByPath.get(path) ?? entries?.[path];
+    if (item) result.push(item);
+  }
+  return result;
+}
+
 /**
  * 解析当前选中路径对应的完整条目列表：
  * 优先从当前显示的列表（含扩展筛选结果）中查找，找不到再回退到 store 目录缓存（兼容分栏视图展开的子列）。
@@ -92,6 +110,22 @@ export function resolveSelectedItems(
     if (item) result.push(item);
   }
   return result;
+}
+
+/**
+ * 统一读取当前选中的完整条目列表：
+ * 优先按当前屏幕实际显示的列表（兼容目录、搜索与标签筛选）解析，
+ * 找不到时回退到当前位置的目录缓存（兼容分栏视图展开的子列）。
+ */
+export function useSelectedItems(): FileItem[] {
+  const { items: displayedItems } = useDisplayedItems();
+  const selectedPaths = useFinderStore((s) => s.selectedPaths);
+  const entries = useFinderStore((s) => s.cache[s.currentLocationId]?.entries);
+
+  return useMemo(
+    () => resolveSelectedItemsFromEntries(selectedPaths, displayedItems, entries),
+    [displayedItems, entries, selectedPaths]
+  );
 }
 
 export interface DisplayedSelectionSummary {

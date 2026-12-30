@@ -1,12 +1,7 @@
 import { type FileItem, dirname, formatItemType } from "@win-explorer/core";
 import { LubanFileIcon, LubanIcon, cn } from "@win-explorer/ui/luban";
 import { useMemo } from "react";
-import { useFinderStore, useFinderStoreApi } from "../../context";
-import {
-  resolveSelectedItems,
-  summarizeSelectedItems,
-  useDisplayedItems,
-} from "../../hooks/useDisplayedItems";
+import { summarizeSelectedItems, useSelectedItems } from "../../hooks/useDisplayedItems";
 import { getLubanMeta } from "../../types";
 import {
   formatItemCreatedAt,
@@ -54,16 +49,7 @@ function buildDetailEntries(item: FileItem): DetailEntry[] {
  * - 单选时展示 288×200 预览框（大图缩略图或 120×120 类型图标）、16px 标题与 92px 标签列元信息。
  */
 export function PreviewPane() {
-  const storeApi = useFinderStoreApi();
-  const { items: displayedItems } = useDisplayedItems();
-  const selectedPaths = useFinderStore((s) => s.selectedPaths);
-  const cache = useFinderStore((s) => s.cache);
-
-  const selectedItems = useMemo(() => {
-    void selectedPaths;
-    void cache;
-    return resolveSelectedItems(storeApi.getState(), displayedItems);
-  }, [cache, displayedItems, selectedPaths, storeApi]);
+  const selectedItems = useSelectedItems();
   const selectionSummary = useMemo(() => summarizeSelectedItems(selectedItems), [selectedItems]);
 
   const singleItem = selectedItems.length === 1 ? selectedItems[0] : null;

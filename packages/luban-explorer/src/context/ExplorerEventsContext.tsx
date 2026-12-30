@@ -1,16 +1,8 @@
 import type { FileItem } from "@win-explorer/core";
 import { useIsomorphicLayoutEffect } from "@win-explorer/ui/luban";
-import {
-  type MutableRefObject,
-  type ReactNode,
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-} from "react";
-import { resolveSelectedItems, useDisplayedItems } from "../hooks/useDisplayedItems";
-import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
+import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { useSelectedItems } from "../hooks/useDisplayedItems";
+import { useFinderStoreApi } from "./FinderStoreContext";
 
 function sameSelectionItems(a: readonly FileItem[], b: readonly FileItem[]): boolean {
   if (a === b) return true;
@@ -38,37 +30,6 @@ interface ExplorerEventsContextValue {
 const ExplorerEventsContext = createContext<ExplorerEventsContextValue | null>(null);
 
 /**
- * 独立的选区监听桥接组件：
- * 订阅当前屏幕实际显示的条目列表与选区路径，与命令栏插槽保持同一解析口径，
- * 且不触发外层 ExplorerEventsProvider 重渲染。
- */
-function SelectionChangeBridge({
-  onSelectionChangeRef,
-}: {
-  onSelectionChangeRef: MutableRefObject<((items: FileItem[]) => void) | undefined>;
-}) {
-  const storeApi = useFinderStoreApi();
-  const selectedPaths = useFinderStore((s) => s.selectedPaths);
-  const cache = useFinderStore((s) => s.cache);
-  const { items: displayedItems } = useDisplayedItems();
-  const lastSelectedRef = useRef<FileItem[]>(
-    resolveSelectedItems(storeApi.getState(), displayedItems)
-  );
-
-  useEffect(() => {
-    void selectedPaths;
-    void cache;
-    const nextSelected = resolveSelectedItems(storeApi.getState(), displayedItems);
-    if (!sameSelectionItems(lastSelectedRef.current, nextSelected)) {
-      lastSelectedRef.current = nextSelected;
-      onSelectionChangeRef.current?.(nextSelected);
-    }
-  }, [cache, displayedItems, onSelectionChangeRef, selectedPaths, storeApi]);
-
-  return null;
-}
-
-/**
  * 承载宿主传入的外部交互事件回调（onOpenFile、onSelectionChange、onNavigate）。
  * 内部通过 ref 读取最新回调，避免宿主传入内联函数引发子树重渲染。
  */
@@ -79,9 +40,11 @@ export function ExplorerEventsProvider({
   children,
 }: ExplorerEventsProviderProps) {
   const storeApi = useFinderStoreApi();
+  const selectedItems = useSelectedItems();
   const onOpenFileRef = useRef(onOpenFile);
   const onSelectionChangeRef = useRef(onSelectionChange);
   const onNavigateRef = useRef(onNavigate);
+  const lastSelectedRef = useRef<FileItem[]>(selectedItems);
 
   useIsomorphicLayoutEffect(() => {
     onOpenFileRef.current = onOpenFile;
@@ -94,6 +57,13 @@ export function ExplorerEventsProvider({
   useIsomorphicLayoutEffect(() => {
     onNavigateRef.current = onNavigate;
   }, [onNavigate]);
+
+  useEffect(() => {
+    if (!sameSelectionItems(lastSelectedRef.current, selectedItems)) {
+      lastSelectedRef.current = selectedItems;
+      onSelectionChangeRef.current?.(selectedItems);
+    }
+  }, [selectedItems]);
 
   useEffect(() => {
     let lastPath = storeApi.getState().currentPath;
@@ -114,12 +84,7 @@ export function ExplorerEventsProvider({
     []
   );
 
-  return (
-    <ExplorerEventsContext.Provider value={events}>
-      <SelectionChangeBridge onSelectionChangeRef={onSelectionChangeRef} />
-      {children}
-    </ExplorerEventsContext.Provider>
-  );
+  return <ExplorerEventsContext.Provider value={events}>{children}</ExplorerEventsContext.Provider>;
 }
 
 /** 获取当前实例用于触发“打开普通文件”的稳定回调 */

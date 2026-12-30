@@ -10,7 +10,7 @@
 
 | 文件 | 职责 | 主要导出 |
 | :--- | :--- | :--- |
-| `useDisplayedItems.ts` | 统一合并“目录 / 搜索 / 标签筛选”三种显示来源，并提供按当前显示列表解析选区和汇总大小的工具函数 | `useDisplayedItems`、`resolveSelectedItems`、`summarizeSelectedItems` |
+| `useDisplayedItems.ts` | 统一合并“目录 / 搜索 / 标签筛选”三种显示来源，并提供统一选区读取与大小汇总能力 | `useDisplayedItems`、`useSelectedItems`、`resolveSelectedItems`、`summarizeSelectedItems` |
 | `useExplorerActive.ts` | 追踪单个实例是否处于激活焦点状态，以及当前是鼠标操作还是键盘导航 | `useExplorerActive`、`useExplorerActiveSelector`、`ExplorerActiveContext` |
 | `useExplorerKeyboard.ts` | 实例级键盘导航与快捷键分发（仅绑定在主内容区容器，不监听全局 `window`） | `useExplorerKeyboard`、`getNextNavigationIndex`、`measureGridColumns` |
 | `useMarqueeSelection.ts` | 空白区域拖拽框选，复用于五种内容视图，支持修饰键模式、`Esc` 取消恢复与边缘自动滚动 | `useMarqueeSelection`、`rectsIntersect`、`computeMarqueeSelection` |
@@ -36,7 +36,7 @@ flowchart LR
 
 - 优先级顺序为：**标签筛选 > 搜索结果 > 当前目录**。
 - 在标签模式下，显示的条目可能不属于当前打开的目录，因此列表视图、状态栏、预览面板、键盘导航、全选和连选都必须从 `useDisplayedItems()` 读取同一份 `items`，不要在业务组件里各自写 `if (isTagMode)`。
-- 解析选中项详情时使用 `resolveSelectedItems(state, displayedItems)`：先从当前屏幕显示的条目查找，找不到再回退到 store 目录缓存（兼顾分栏视图展开的子列）。统计选中数量与总大小时使用 `summarizeSelectedItems(items)`。
+- 读取当前选中的完整条目列表时统一使用 `useSelectedItems()`（底层按当前屏幕显示的条目优先查找，找不到再回退到目录缓存，兼顾分栏视图展开的子列）。统计选中数量与总大小时使用 `summarizeSelectedItems(items)`。
 - 搜索出错时，`useDisplayedItems` 会沿用上一次有效列表，避免界面突然闪成空白。
 
 ### 2. 高频交互不触发整树重渲染
