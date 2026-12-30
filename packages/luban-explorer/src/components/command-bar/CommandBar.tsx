@@ -165,8 +165,6 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
     setShowHidden,
     viewMode,
     setViewMode,
-    activeTagId,
-    refreshActiveTag,
   } = useLubanView();
 
   const newFolder = useExplorerCommand("newFolder");
@@ -217,14 +215,6 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
     },
     [storeApi]
   );
-
-  const handleRefresh = useCallback(() => {
-    if (activeTagId) {
-      refreshActiveTag();
-      return;
-    }
-    void refresh.run();
-  }, [activeTagId, refresh, refreshActiveTag]);
 
   return (
     <div
@@ -410,7 +400,8 @@ export const CommandBar = memo(function CommandBar({ primaryAction }: CommandBar
               </LubanDropdownMenuItem>
               <LubanDropdownMenuItem
                 icon={<LubanIcon name="nav-refresh" size={16} />}
-                onSelect={handleRefresh}
+                disabled={!refresh.enabled}
+                onSelect={() => void refresh.run()}
               >
                 刷新
               </LubanDropdownMenuItem>

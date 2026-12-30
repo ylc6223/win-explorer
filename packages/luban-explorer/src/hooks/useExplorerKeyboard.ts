@@ -21,6 +21,7 @@ const SHORTCUT_COMMANDS: Partial<Record<FinderActionName, ExplorerCommandName>> 
   back: "back",
   forward: "forward",
   up: "up",
+  refresh: "refresh",
   open: "open",
   selectAll: "selectAll",
   clearSelection: "clearSelection",
@@ -159,7 +160,13 @@ export function useExplorerKeyboard({
   hasOpenDialog,
   columnsKeyDownRef,
 }: UseExplorerKeyboardOptions): (event: ReactKeyboardEvent<HTMLElement>) => void {
-  const shortcutMap = useMemo(() => mergeShortcuts(shortcuts), [shortcuts]);
+  const shortcutMap = useMemo(
+    () =>
+      shortcuts === false
+        ? mergeShortcuts(false)
+        : mergeShortcuts({ refresh: ["F5"], ...shortcuts }),
+    [shortcuts]
+  );
 
   return useCallback(
     (event: ReactKeyboardEvent<HTMLElement>) => {

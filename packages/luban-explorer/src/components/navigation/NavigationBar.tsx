@@ -1,13 +1,6 @@
-import {
-  dirname,
-  isRoot,
-  selectCanGoBack,
-  selectCanGoForward,
-  selectCanGoUp,
-} from "@win-explorer/core";
 import { LubanButton, LubanIcon, cn } from "@win-explorer/ui/luban";
-import { type Ref, useCallback } from "react";
-import { useFinderStore, useFinderStoreApi, useLubanView } from "../../context";
+import type { Ref } from "react";
+import { useExplorerCommand, useLubanView } from "../../context";
 import { AddressBar, type AddressBarHandle } from "./AddressBar";
 import { SearchBox, type SearchBoxHandle } from "./SearchBox";
 
@@ -21,36 +14,11 @@ export interface NavigationBarProps {
  * LUBAN 顶部导航栏（对齐 Figma `Navigation / 路径与搜索`：44px 高、无底边框、导航历史 176px 宽含分隔线）。
  */
 export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: NavigationBarProps) {
-  const storeApi = useFinderStoreApi();
-  const { layoutMode, activeTagId, setActiveTagId, refreshActiveTag } = useLubanView();
-  const canGoBack = useFinderStore(selectCanGoBack);
-  const canGoForward = useFinderStore(selectCanGoForward);
-  const canGoUp = useFinderStore(selectCanGoUp);
-
-  const handleBack = useCallback(() => {
-    setActiveTagId(null);
-    void storeApi.getState().goBack();
-  }, [setActiveTagId, storeApi]);
-
-  const handleForward = useCallback(() => {
-    setActiveTagId(null);
-    void storeApi.getState().goForward();
-  }, [setActiveTagId, storeApi]);
-
-  const handleUp = useCallback(() => {
-    setActiveTagId(null);
-    const path = storeApi.getState().currentPath;
-    if (isRoot(path)) return;
-    void storeApi.getState().navigate(dirname(path));
-  }, [setActiveTagId, storeApi]);
-
-  const handleRefresh = useCallback(() => {
-    if (activeTagId) {
-      refreshActiveTag();
-      return;
-    }
-    void storeApi.getState().refresh();
-  }, [activeTagId, refreshActiveTag, storeApi]);
+  const { layoutMode } = useLubanView();
+  const back = useExplorerCommand("back");
+  const forward = useExplorerCommand("forward");
+  const up = useExplorerCommand("up");
+  const refresh = useExplorerCommand("refresh");
 
   return (
     <div
@@ -67,9 +35,9 @@ export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: N
             size="icon-sm"
             title="后退"
             aria-label="后退"
-            disabled={!canGoBack}
-            onClick={handleBack}
-            className={!canGoBack ? "le:opacity-35" : undefined}
+            disabled={!back.enabled}
+            onClick={() => void back.run()}
+            className={!back.enabled ? "le:opacity-35" : undefined}
           >
             <LubanIcon name="nav-back" size={20} />
           </LubanButton>
@@ -78,9 +46,9 @@ export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: N
             size="icon-sm"
             title="前进"
             aria-label="前进"
-            disabled={!canGoForward}
-            onClick={handleForward}
-            className={!canGoForward ? "le:opacity-35" : undefined}
+            disabled={!forward.enabled}
+            onClick={() => void forward.run()}
+            className={!forward.enabled ? "le:opacity-35" : undefined}
           >
             <LubanIcon name="nav-forward" size={20} />
           </LubanButton>
@@ -89,9 +57,9 @@ export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: N
             size="icon-sm"
             title="上一级"
             aria-label="上一级"
-            disabled={!canGoUp}
-            onClick={handleUp}
-            className={!canGoUp ? "le:opacity-35" : undefined}
+            disabled={!up.enabled}
+            onClick={() => void up.run()}
+            className={!up.enabled ? "le:opacity-35" : undefined}
           >
             <LubanIcon name="nav-up" size={20} />
           </LubanButton>
@@ -101,7 +69,8 @@ export function NavigationBar({ addressBarRef, searchBoxRef, onRestoreFocus }: N
             size="icon-sm"
             title="刷新"
             aria-label="刷新"
-            onClick={handleRefresh}
+            disabled={!refresh.enabled}
+            onClick={() => void refresh.run()}
           >
             <LubanIcon name="nav-refresh" size={20} />
           </LubanButton>

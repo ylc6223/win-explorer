@@ -68,3 +68,17 @@ flowchart LR
 - **`isEnabled` 必须是纯函数**：它会直接放进 React 订阅 `useFinderStore((state) => command.isEnabled(...))` 里，每次状态变化都可能重新运行。不要在里面修改状态、发请求或弹窗。
 - **异步等待后重新读取最新状态**：在 `await`（比如加载目录、等待用户点确认弹窗）期间，用户可能已经切换目录或清空剪贴板。像 `createPasteCommand` 一样，每次 `await` 之后都要用 `storeApi.getState()` 重新取最新状态再判断，不要继续依赖 `await` 之前的旧快照。
 - **不要绕过 `config.onOpen`**：`open` 命令直接复用 `core` 的 `finderActions.open`，它已经按“目录跳转、文件调用 `config.onOpen`”处理完毕，无需在命令表里再单独接收和调用 `openFile`。
+
+## 允许直接调用 store 的例外清单
+
+组件里不得直接调用 `storeApi.getState()` 的 `refresh`、`goBack`、`goForward` 和文件写操作（统一改用 `useExplorerCommand(name).run(ctx)`）。以下场景属于已知例外，允许直接调用：
+
+| 场景 | 位置 | 允许调用的方法 | 原因 |
+| :--- | :--- | :--- | :--- |
+| 地址栏输入跳转与面包屑点击 | `components/navigation/AddressBar.tsx` | `navigate` | 需要根据用户输入或下拉菜单目标路径直接跳转 |
+| 侧栏磁盘卡片点击 | `components/sidebar/SidebarNav.tsx` | `navigate` | 跳转到磁盘卡片指定的 `rootPath` |
+| 双击进入目录 | `components/content/ExplorerContent.tsx` | `navigate` | 按双击条目直接进入子目录 |
+| 分栏视图展开子列 / 强制重载子列 | `components/content/ColumnsView.tsx` | `loadDirectory` | 加载并缓存子列数据，不改变当前目录路径 |
+| 排序字段与方向切换 | `CommandBar.tsx`、`DetailsView.tsx`、`ExplorerContextMenu.tsx` | `setSort` | 纯视图排序状态，不触发文件写操作 |
+| 搜索框输入与清空 | `components/navigation/SearchBox.tsx` | `setQuery`、`clearSearch` | 防抖搜索输入流 |
+| 点击空白区域清空选区 | `IconGridView.tsx`、`ListView.tsx`、`DetailsView.tsx`、`ColumnsView.tsx` | `clearSelection` | 仅清理界面选中态 |

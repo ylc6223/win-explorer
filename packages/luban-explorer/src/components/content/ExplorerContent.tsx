@@ -43,7 +43,7 @@ export function ExplorerContent({
   const openFile = useFinderOpenFile();
   const { commands, config } = useExplorerCommands();
   const { hasOpenDialog } = useExplorerDialogs();
-  const { viewMode, setActiveTagId, tagFilterState, refreshActiveTag } = useLubanView();
+  const { viewMode, setActiveTagId, tagFilterState } = useLubanView();
   const { items, isTagMode, isSearchingMode } = useDisplayedItems();
 
   const directory = useFinderStore(selectDirectory);
@@ -72,12 +72,8 @@ export function ExplorerContent({
   );
 
   const handleRetry = useCallback(() => {
-    if (isTagMode) {
-      refreshActiveTag();
-      return;
-    }
-    void storeApi.getState().refresh();
-  }, [isTagMode, refreshActiveTag, storeApi]);
+    void commands.refresh.run({});
+  }, [commands]);
 
   const handleKeyDown = useExplorerKeyboard({
     containerRef: contentRef,

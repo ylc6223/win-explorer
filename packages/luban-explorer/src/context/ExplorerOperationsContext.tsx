@@ -27,6 +27,7 @@ import { asFinderError, describeErrorReason } from "../errors/messages";
 import { useDisplayedItems } from "../hooks/useDisplayedItems";
 import { useFinderOpenFile } from "./ExplorerEventsContext";
 import { useExplorerNotify } from "./ExplorerToastContext";
+import { useLubanView } from "./ExplorerViewContext";
 import { useFinderStore, useFinderStoreApi } from "./FinderStoreContext";
 
 export interface RenameCommitResult {
@@ -101,6 +102,10 @@ export function ExplorerOperationsProvider({
   const notify = useExplorerNotify();
   const reportError = useReportError();
   const openFile = useFinderOpenFile();
+  const { setActiveTagId, refreshActiveTag } = useLubanView();
+  const clearActiveTag = useCallback(() => {
+    setActiveTagId(null);
+  }, [setActiveTagId]);
   const { items: displayedItems, isTagMode } = useDisplayedItems();
   const displayedItemsRef = useRef<readonly FileItem[]>(displayedItems);
   displayedItemsRef.current = displayedItems;
@@ -123,6 +128,8 @@ export function ExplorerOperationsProvider({
     configRef,
     displayedItemsRef,
     isTagModeRef,
+    clearActiveTag,
+    refreshActiveTag,
     notify,
     reportError,
     confirmDelete: deleteDialog.ask,

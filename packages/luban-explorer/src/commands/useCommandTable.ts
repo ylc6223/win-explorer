@@ -24,6 +24,8 @@ export interface CommandTableDeps {
   configRef: MutableRefObject<FinderConfig>;
   displayedItemsRef: MutableRefObject<readonly FileItem[]>;
   isTagModeRef: MutableRefObject<boolean>;
+  clearActiveTag: () => void;
+  refreshActiveTag: () => void;
   notify: ExplorerNotify;
   reportError: ReportError;
   confirmDelete: (items: readonly FileItem[]) => Promise<boolean>;
@@ -52,6 +54,39 @@ function guardCoreAction(
     run: (ctx) => {
       if (!action.isEnabled(runtime.storeApi.getState(), runtime.getConfig(), ctx)) return;
       return run(ctx);
+    },
+  };
+}
+
+/** 导航类命令（后退/前进/上一级）：执行前统一退出标签筛选态，再复用 core 标准动作 */
+function createNavigationCommand(
+  runtime: CommandRuntime,
+  name: "back" | "forward" | "up"
+): ExplorerCommand {
+  const { clearActiveTag } = runtime;
+  const action = finderActions[name];
+  return guardCoreAction(runtime, name, (ctx) => {
+    clearActiveTag();
+    return action.run(runtime.storeApi, runtime.getConfig(), ctx);
+  });
+}
+
+/** 刷新命令：标签筛选模式下刷新当前标签结果，否则刷新当前目录 */
+function createRefreshCommand(runtime: CommandRuntime): ExplorerCommand {
+  const { storeApi, isTagModeRef, refreshActiveTag } = runtime;
+  const action = finderActions.refresh;
+  return {
+    isEnabled: (state, config, ctx) => {
+      if (isTagModeRef.current) return true;
+      return action.isEnabled(state, config, ctx);
+    },
+    run: (ctx) => {
+      if (isTagModeRef.current) {
+        refreshActiveTag();
+        return;
+      }
+      if (!action.isEnabled(storeApi.getState(), runtime.getConfig(), ctx)) return;
+      return action.run(storeApi, runtime.getConfig(), ctx);
     },
   };
 }
@@ -243,6 +278,8 @@ export function useCommandTable({
   configRef,
   displayedItemsRef,
   isTagModeRef,
+  clearActiveTag,
+  refreshActiveTag,
   notify,
   reportError,
   confirmDelete,
@@ -254,6 +291,8 @@ export function useCommandTable({
       getConfig: () => configRef.current,
       displayedItemsRef,
       isTagModeRef,
+      clearActiveTag,
+      refreshActiveTag,
       notify,
       reportError,
       confirmDelete,
@@ -261,10 +300,10 @@ export function useCommandTable({
     };
 
     return {
-      back: passthroughAction(runtime, "back"),
-      forward: passthroughAction(runtime, "forward"),
-      up: passthroughAction(runtime, "up"),
-      refresh: passthroughAction(runtime, "refresh"),
+      back: createNavigationCommand(runtime, "back"),
+      forward: createNavigationCommand(runtime, "forward"),
+      up: createNavigationCommand(runtime, "up"),
+      refresh: createRefreshCommand(runtime),
       open: passthroughAction(runtime, "open"),
       newFile: createCreateAndRenameCommand(runtime, "newFile"),
       newFolder: createCreateAndRenameCommand(runtime, "newFolder"),
@@ -278,11 +317,13 @@ export function useCommandTable({
       copyPath: createCopyPathCommand(runtime),
     };
   }, [
+    clearActiveTag,
     configRef,
     confirmDelete,
     displayedItemsRef,
     isTagModeRef,
     notify,
+    refreshActiveTag,
     reportError,
     resolveConflicts,
     storeApi,

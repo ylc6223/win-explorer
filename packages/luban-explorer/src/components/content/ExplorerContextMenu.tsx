@@ -59,7 +59,7 @@ function ExplorerContextMenuBody({
   suppressCloseFocusRef,
 }: ExplorerContextMenuBodyProps) {
   const storeApi = useFinderStoreApi();
-  const { viewMode, setViewMode, activeTagId, refreshActiveTag } = useLubanView();
+  const { viewMode, setViewMode } = useLubanView();
   const selectedCount = useFinderStore((s) => s.selectedPaths.size);
   const sort = useFinderStore((s) => s.sort);
 
@@ -203,13 +203,7 @@ function ExplorerContextMenuBody({
       <LubanContextMenuItem
         icon={<LubanIcon name="nav-refresh" size={16} />}
         disabled={!refresh.enabled}
-        onSelect={() => {
-          if (activeTagId) {
-            refreshActiveTag();
-            return;
-          }
-          refresh.run();
-        }}
+        onSelect={() => void refresh.run()}
       >
         刷新
       </LubanContextMenuItem>
