@@ -71,6 +71,12 @@ win-explorer/
 - **R9 两套风格的 UI 检查保持对称**：在 `packages/ui/src/components/win11/` 或 `packages/ui/src/components/luban/` 组合新的基础组件时，须同步登记对应风格 `theme.css` 的 `@source` 和 `scripts/check-ui-treeshake.mjs` 的对应白名单。
 - **R10 关键交互补真实浏览器测试**：LUBAN 新增涉及真实布局、滚动、焦点或跨组件主流程的交互时，至少补一条 `e2e/luban-*.mjs` 用例在真实浏览器中覆盖主流程。纯逻辑或简单表单弹窗仍以 jsdom 单元测试为主。
 
+### 6. 代码风格与静态扫描约束
+- **禁止使用 `void` 表达式规避静态检查**：不得写 `void asyncFn()` / `void promise.then(...)` 来忽略 Promise 返回值，也不得写 `void dep;` 来凑 `useEffect` / `useMemo` 依赖数组（容易触发 SonarQube / ESLint `no-void` 等代码扫描告警且降低可读性）。
+  - 在 `useEffect` 中发起异步请求时，优先定义具名 `async function` 并用 `try / catch` 完整处理异常后直接调用；
+  - 确需额外信号变量（如 `mutationSeq`）触发副作用重跑时，通过针对性的 `biome-ignore` 注释说明业务意图，而不是写无意义的 `void` 语句。
+- **内部 Hook 与上下文命名保持通用一致**：跨区域复用的内部 Hook 统一使用 `useExplorer*` 前缀（如 `useExplorerError`、`useExplorerAdapter`、`useExplorerLayout`、`useExplorerTags`），避免把具体产品/主题名称写进通用内部 Hook 名。
+
 ---
 
 ## 三、样式、主题令牌与图标规范
